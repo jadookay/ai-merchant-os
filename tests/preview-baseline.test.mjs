@@ -27,7 +27,7 @@ test("isolated preview is versioned V14.4.94 and retains every preview-only exte
  assert.ok(!html.includes("bhtodxjhgucgwarpaqzy"));
  assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v94"));
  assert.ok(worker.includes("const RELEASE='V14.4.94'"));
- for(const path of ['src="payroll.js?v=1"','src="contractors.js?v=1"','src="pos-payment-summary.js?v=1"'])
+ for(const path of ['src="payroll.js?v=1"','src="contractors.js?v=1"','src="pos-payment-summary.js?v=3"'])
   assert.ok(html.includes(path), "Missing preview module "+path);
 });
 
