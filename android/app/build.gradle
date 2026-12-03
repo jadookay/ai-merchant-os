@@ -2,20 +2,29 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'rw.jadookay.aibos'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'rw.jadookay.aibos'
         minSdk 23
-        targetSdk 34
+        targetSdk 36
         // The APK is a WebView shell; business logic is served by the verified production URL.
-        versionCode 2
-        versionName '14.4.81'
+        versionCode 3
+        versionName '14.4.92'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('AIBOS_UPLOAD_STORE_FILE') ?: 'aibos-upload.jks')
+            storePassword System.getenv('AIBOS_UPLOAD_STORE_PASSWORD') ?: ''
+            keyAlias System.getenv('AIBOS_UPLOAD_KEY_ALIAS') ?: ''
+            keyPassword System.getenv('AIBOS_UPLOAD_KEY_PASSWORD') ?: ''
+        }
     }
 
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
