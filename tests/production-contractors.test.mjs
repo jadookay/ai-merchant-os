@@ -25,7 +25,7 @@ test("contractor workflows require finance access and use server-side RPCs",()=>
 test("contractor tables are tenant-isolated and direct writes are denied",()=>{
   for(const table of ["contractors","contractor_invoices","contractor_payments","contractor_wht_remittances"]){
     assert.ok(schema.includes("alter table public."+table+" enable row level security"));
-    assert.ok(schema.includes("public."+table+" for select to authenticated using(private.user_can_access_merchant(merchant_id,'manage_finance'))"));
+    assert.ok(schema.includes("on public."+table+" for select to authenticated using(private.user_can_access_merchant(merchant_id,'manage_finance'))"));
   }
   assert.ok(schema.includes("revoke insert,update,delete on public.contractors,public.contractor_invoices,public.contractor_payments,public.contractor_wht_remittances from anon,authenticated"));
   assert.ok(schema.includes("grant execute on function public.shericeri_record_contractor_payment"));
