@@ -700,8 +700,9 @@ window.ensurePdfJs=async function(){
     <div class="actions" style="justify-content:center;margin-bottom:16px">
       <select id="shericeriLang" style="width:auto;display:inline-block" onchange="sheriSyncLangSelectors(this)">
         <option value="en-US">English</option>
-        <option value="fr-FR">Français</option>
-        <option value="rw-RW">Kinyarwanda</option>
+        <option value="fr-FR" disabled>Français — pack in progress</option>
+        <option value="rw-RW" disabled>Kinyarwanda — pack in progress</option>
+        <option value="sw-KE" disabled>Kiswahili — pack in progress</option>
       </select>
       <button id="shericeriSearchToggle" class="btn secondary" onclick="toggleShericeriSearch()" title="Use Groq Compound Mini live web search; voice research requests can also trigger it automatically">🔍 Web search: off</button>
       <button id="sheriVoiceDiagnosticButton" class="btn secondary" style="display:none" onclick="toggleShericeriDiagnostic()" title="Developer-only voice diagnostics">🔧 Voice diagnostic</button>
@@ -846,8 +847,9 @@ window.ensurePdfJs=async function(){
   <div class="actions" style="margin-top:18px;gap:12px;justify-content:center">
     <select id="sheriHeroLang" style="width:auto;display:inline-block;background:#111;color:#D4AF37;border-color:#D4AF37" onchange="sheriSyncLangSelectors(this)">
       <option value="en-US">English</option>
-      <option value="fr-FR">Français</option>
-      <option value="rw-RW">Kinyarwanda</option>
+      <option value="fr-FR" disabled>Français — pack in progress</option>
+      <option value="rw-RW" disabled>Kinyarwanda — pack in progress</option>
+      <option value="sw-KE" disabled>Kiswahili — pack in progress</option>
     </select>
     <button id="sheriHeroTalkBtn" class="btn" type="button" style="min-width:120px" onclick="heroShericeriTalk()">🎙️ Talk</button>
     <button class="btn danger" type="button" onclick="stopShericeriHero()">End</button>
@@ -7245,7 +7247,7 @@ addOSPurchase=async function(){
 </style>
 <div id="aibosLanguageSwitcher" style="position:fixed;right:12px;top:10px;z-index:1200;display:flex;align-items:center;gap:6px;padding:6px 8px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 2px 10px rgba(15,23,42,.10);font-size:12px;color:#334155">
   <select id="aibosLanguageSelect" aria-label="Choose app language" style="width:auto;min-width:112px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#111827">
-    <option value="en">English</option><option value="rw">Ikinyarwanda</option><option value="fr">Français</option>
+    <option value="en">English</option><option value="rw" disabled>Ikinyarwanda — pack in progress</option><option value="fr" disabled>Français — pack in progress</option><option value="sw" disabled>Kiswahili — pack in progress</option>
   </select>
 </div>
 <script>
@@ -8723,11 +8725,12 @@ addOSPurchase=async function(){
     'inventory':'Stock','operating expense':'Charge d’exploitation','service':'Service','other purchase':'Autre achat',
     'bill number':'Numéro de facture','issue date':'Date de facture','due date':'Date d’échéance','unit cost':'Coût unitaire','discount':'Remise','line total':'Total de ligne','subtotal':'Sous-total','tax':'Taxe','payment summary':'Résumé du paiement','outstanding':'Solde dû','notes':'Notes','supplier bill':'Facture fournisseur'
   });
-  const supported=['en','rw','fr'];
+  const localeBundleStatus={en:{complete:true,version:'1'},rw:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},fr:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},sw:{complete:false,reason:'Kiswahili product translation is not implemented'}};
+  const supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete);
   let current='en';
   // QA-only aggregate coverage counters; retain counts, never merchant text.
-  const coverageSeen={rw:new Set(),fr:new Set()};
-  const coverageMissing={rw:new Set(),fr:new Set()};
+  const coverageSeen={rw:new Set(),fr:new Set(),sw:new Set()};
+  const coverageMissing={rw:new Set(),fr:new Set(),sw:new Set()};
   Object.assign(dictionaries.rw,{
     'pending activities on this device':'Ibikorwa bitegereje koherezwa kuri iki gikoresho',
     'waiting to sync':'Birategereje koherezwa','waiting for retry':'Birategereje kongera kugeragezwa',
@@ -8946,16 +8949,14 @@ addOSPurchase=async function(){
   const normalize=s=>String(s||'').replace(/\s+/g,' ').trim().toLocaleLowerCase();
   function translateString(original,lang){
     if(lang==='en')return original;
-    const dict=dictionaries[lang]||{};
     const key=normalize(original);
     const tracked=coverageSeen[lang]&&key&&/[a-zA-Z]/.test(key);
     if(tracked)coverageSeen[lang].add(key);
-    if(dict[key])return dict[key];
-    let phrase=String(original);for(const pair of (phraseFragments[lang]||[]))phrase=phrase.split(pair[0]).join(pair[1]);
-    if(phrase!==String(original))return phrase;
+    if(!localeBundleStatus[lang]?.complete)throw new Error('Locale bundle is incomplete or unavailable: '+String(lang));
+    const dict=dictionaries[lang]||{};
+    if(Object.prototype.hasOwnProperty.call(dict,key))return dict[key];
     if(tracked)coverageMissing[lang].add(key);
-    const leading=(String(original).match(/^\s*/)||[''])[0],trailing=(String(original).match(/\s*$/)||[''])[0];
-    return leading+String(original).trim()+trailing;
+    throw new Error('Missing required translation key for '+String(lang)+': '+key);
   }
   function translateNode(node){
     if(!node||node.nodeType!==Node.TEXT_NODE)return;
@@ -8997,9 +8998,17 @@ addOSPurchase=async function(){
     if(root.querySelectorAll)root.querySelectorAll('*').forEach(translateElement);
   }
   function applyLanguage(lang){
-    current=supported.includes(lang)?lang:'en';
+    const requested=String(lang||'en').toLowerCase();
+    if(!supported.includes(requested)){
+      const picker=document.getElementById('aibosLanguageSelect');
+      if(picker)picker.value=current;
+      const message='That language is not available yet because its complete translation pack has not passed validation. Your current language has been kept.';
+      if(typeof sheriToast==='function')sheriToast(message,'warning');else console.warn(message);
+      return false;
+    }
+    current=requested;
     try{window.localStorage.setItem('aibos_language',current)}catch(_){try{window.sessionStorage.setItem('aibos_language',current)}catch(__){}}
-    document.documentElement.lang=current==='rw'?'rw':current;
+    document.documentElement.lang=current;
     walk(document.body);
     const label=document.getElementById('aibosLanguageLabel');
     const picker=document.getElementById('aibosLanguageSelect');
@@ -9007,6 +9016,7 @@ addOSPurchase=async function(){
     const voiceValue=current==='rw'?'rw-RW':current==='fr'?'fr-FR':'en-US';
     ['shericeriLang','sheriHeroLang'].forEach(id=>{const voice=document.getElementById(id);if(voice)voice.value=voiceValue;});
     window.dispatchEvent(new CustomEvent('aibos:languagechange',{detail:{language:current}}));
+    return true;
   }
   function init(){
     const picker=document.getElementById('aibosLanguageSelect');
@@ -9020,7 +9030,10 @@ addOSPurchase=async function(){
       window.prompt=(message,defaultValue)=>nativePrompt(translateString(String(message??''),current),defaultValue);
       window.__AIBOS_I18N_DIALOGS=true;
     }
-    applyLanguage(saved);
+    if(!applyLanguage(saved)){
+      try{window.localStorage.setItem('aibos_language','en')}catch(_){try{window.sessionStorage.setItem('aibos_language','en')}catch(__){}}
+      current='en';
+    }
     const observer=new MutationObserver(records=>{
       for(const record of records){
         if(record.type==='characterData')translateNode(record.target);
@@ -9029,7 +9042,7 @@ addOSPurchase=async function(){
       }
     });
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
-    window.AIBOS_I18N={version:'1',getLanguage:()=>current,setLanguage:applyLanguage,translate:(s,lang)=>translateString(s,lang||current),getCoverageReport:()=>Object.keys(coverageSeen).map(lang=>({language:lang,uniqueStrings:coverageSeen[lang].size,exactEnglishFallbacks:coverageMissing[lang].size,exactCoveragePercent:coverageSeen[lang].size?Math.round((1-coverageMissing[lang].size/coverageSeen[lang].size)*10000)/100:100})),resetCoverageReport:()=>{Object.values(coverageSeen).forEach(set=>set.clear());Object.values(coverageMissing).forEach(set=>set.clear());}};
+    window.AIBOS_I18N={version:'2',getLanguage:()=>current,setLanguage:applyLanguage,getLocaleStatus:()=>JSON.parse(JSON.stringify(localeBundleStatus)),translate:(s,lang)=>translateString(s,lang||current),getCoverageReport:()=>Object.keys(coverageSeen).map(lang=>({language:lang,uniqueStrings:coverageSeen[lang].size,exactEnglishFallbacks:coverageMissing[lang].size,exactCoveragePercent:coverageSeen[lang].size?Math.round((1-coverageMissing[lang].size/coverageSeen[lang].size)*10000)/100:100})),resetCoverageReport:()=>{Object.values(coverageSeen).forEach(set=>set.clear());Object.values(coverageMissing).forEach(set=>set.clear());}};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
