@@ -692,3 +692,59 @@ test("business writes fail closed when durable IndexedDB storage is unavailable"
   assert.ok(previewHtml.includes("Enregistrement suspendu"));
   assert.ok(previewHtml.includes("Kubika byahagaritswe"));
 });
+
+
+// Phase 1 offline queue safeguards. These source-level regression checks do not
+// replace browser/device tests or server-side RPC idempotency verification.
+test("offline queue retains the exact operation payload and stable key across retryable failures", () => {
+  const queueStart=previewHtml.indexOf("async function sheriQueue(op){");
+  const queueEnd=previewHtml.indexOf("async function sheriWithSyncBatch",queueStart);
+  const queue=previewHtml.slice(queueStart,queueEnd);
+  assert.match(queue,/const key=sheriUuid\(\)/);
+  assert.match(queue,/await sheriPut\('outbox',key,\{created_at:sheriNow\(\),op,attempts:0,blocked:false\}\)/);
+  const syncStart=previewHtml.indexOf("async function sheriSyncOutbox(){");
+  const syncEnd=previewHtml.indexOf("\nfunction sheriOnlineEvents()",syncStart);
+  const sync=previewHtml.slice(syncStart,syncEnd);
+  assert.match(sync,/await sheriDelete\('outbox',item\.key\)/);
+  assert.match(sync,/const attempts=\(Number\(item\.attempts\)\|\|0\)\+1/);
+  assert.match(sync,/await sheriPut\('outbox',item\.key,\{\.\.\.item,attempts,last_error:info\.message/);
+  assert.match(sync,/next_retry_at:retryAt,blocked:!!info\.permanent/);
+});
+
+test("offline queue uses bounded exponential retry delays and honors the next due timestamp", () => {
+  assert.match(previewHtml,/function sheriSyncDelayMs\(attempts\)\{return Math\.min\(60000,Math\.max\(5000,5000\*Math\.pow\(2,Math\.min\(Number\(attempts\)\|\|0,4\)\)\)\)\}/);
+  assert.match(previewHtml,/\.filter\(item=>!item\.next_retry_at\|\|new Date\(item\.next_retry_at\)\.getTime\(\)<=now\)/);
+  assert.match(previewHtml,/const delay=Math\.max\(0,Math\.min\(2147483000,dueAt-Date\.now\(\)\)\)/);
+});
+
+test("offline queue preserves dependency ordering for product, customer, supplier and stock changes", () => {
+  const start=previewHtml.indexOf("async function sheriSyncOutbox(){");
+  const end=previewHtml.indexOf("\nfunction sheriOnlineEvents()",start);
+  const sync=previewHtml.slice(start,end);
+  for(const value of [
+    "const earlierOps=pendingDependencies.filter(isEarlier).map(x=>x.op||{})",
+    "hasEarlierProduct(productId)",
+    "hasEarlierSupplier(op.record?.supplier_id)",
+    "hasEarlierCustomer(op.record?.customer_id)",
+    "hasEarlierStockChange(op.product_id)",
+    "if(op.type==='sale_cart_upsert'&&(op.records||[]).some"
+  ]) assert.ok(sync.includes(value),"Missing offline dependency guard: "+value);
+});
+
+test("sale cart sync keeps one atomic RPC boundary and records stock conflicts instead of silently overwriting", () => {
+  const start=previewHtml.indexOf("async function sheriSyncSaleCartOperation(op){");
+  const end=previewHtml.indexOf("\nasync function sheriEnsureProductBeforeStockChange",start);
+  assert.ok(start>=0&&end>start,"Atomic sale-cart sync function is present");
+  const block=previewHtml.slice(start,end);
+  assert.match(block,/sb\.rpc\('shericeri_sync_sale_cart'/);
+  assert.match(block,/if\(data\?\.stock_conflict\)/);
+  assert.match(block,/await sheriRecordConflict\(/);
+  assert.match(block,/if\(data\?\.ok!==true\)throw new Error/);
+});
+
+test("sync has a per-tab busy guard; cross-tab serialization remains a required device test", () => {
+  assert.match(previewHtml,/let sheriSyncBusy=false/);
+  assert.match(previewHtml,/sheriSyncBusy\)return/);
+  assert.match(previewHtml,/sheriSyncBusy=true/);
+  assert.match(previewHtml,/finally\{sheriSyncBusy=false; sheriScheduleSyncRetry\(\);\}/);
+});
