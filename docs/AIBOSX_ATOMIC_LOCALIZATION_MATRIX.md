@@ -84,3 +84,55 @@ The current preview translator previously returned original English text when no
 - Exposes locale status through window.AIBOS_I18N.getLocaleStatus().
 
 This is deliberately restrictive until complete bundles are available. It does not mean the three non-English packs are implemented, reviewed or ready.
+
+
+## V14.5.0-rc.2 engineering progress (12 Dec 2026)
+
+The first reproducible source inventory and draft locale packs are now committed on the isolated localization branch.
+
+| Workstream | Current evidence | Status |
+|---|---|---|
+| Static UI source inventory | 514 normalized static text/attribute candidates, including accessibility labels | Baseline captured |
+| Existing runtime dictionary inventory | 1,009 distinct rw/fr source keys; combined inventory contains 1,088 required keys | Baseline captured; dynamic JS/server-generated strings still need a full call-site audit |
+| Kinyarwanda draft pack | 1,088 inventory keys represented | Draft coverage complete against this baseline; not human-approved |
+| French draft pack | 1,090 translation entries; covers the 1,088-key baseline | Draft coverage complete against this baseline; not human-approved |
+| Kiswahili draft pack | Two draft batches: 248 translation entries | In progress |
+| Automated release validator | Node-based inventory parity, missing-key, placeholder parity, namespace and reviewer gates | Implemented; CI integration added |
+| Runtime atomic activation | Existing V2 fail-closed gate remains active | External versioned pack loading and full pre-activation validation still pending |
+| Offline pack lifecycle | No complete version-compatible locale cache/rollback implementation yet | Pending |
+| Shericeri voice parity | Existing English/French and partial Kinyarwanda paths remain | Per-device language, STT/TTS and voice review pending |
+
+**Important interpretation:** zero missing keys in the current Kinyarwanda/French draft packs means only that the draft covers this v1 inventory. It is not proof that every dynamic JavaScript message, backend-generated response, PDF/print string, AI response or voice interaction has been localized. The packs remain status draft and complete false; human and voice review are not approved. The product language selector remains fail-closed for rw/fr/sw.
+
+### Work plan 1–6
+
+1. **Canonical inventory:** initial versioned inventory committed. Next audit expands coverage to dynamic JavaScript, Supabase/server responses, generated documents and Shericeri prompts/fast lanes.
+2. **Complete language packs:** Kinyarwanda and French draft coverage completed against the initial inventory; Kiswahili draft batch two is complete. Translation terminology and missing dynamic surfaces remain.
+3. **Atomic validator:** deterministic CI validator now checks inventory coverage, missing translations, placeholders, namespace coverage, pack version and separate human/voice approval. Runtime integration is still pending.
+4. **Offline packs:** design and implementation remain pending; must cache only a previously validated pack and reject version mismatch without changing the active language.
+5. **Cross-product testing:** static CI coverage is being added. POS, inventory, accounting, reports, documents, offline recovery, AI Advisor and Shericeri still require per-locale test evidence.
+6. **Enablement:** no non-English language is enabled by this branch. A locale can be enabled only after all source surfaces, human review, voice review, offline behaviour and device checks pass together.
+
+No production code, database, transaction logic, journal posting, formulas or synchronization behaviour was changed by this localization branch.
+
+
+### Dynamic source-surface discovery (V14.5.0-rc.2)
+
+A separate heuristic scan of inline JavaScript UI sinks has now identified **357 unique candidate strings** for human classification before they are promoted into the canonical key inventory:
+- 104 dialog/confirmation candidates.
+- 125 toast/status candidates.
+- 21 DOM text/HTML assignment candidates.
+- 1 dynamic accessibility-attribute candidate.
+- 106 exception/error-message candidates.
+
+The candidate set is stored in locales/dynamic-surface-audit.v14.5.0-rc.2.json and is intentionally marked review-required. The scan is heuristic: it can include duplicates, HTML fragments and technical exceptions, and it does not yet discover every backend-generated string, template-built response, PDF/print output or Shericeri prompt. Do not treat 357 as the total number of remaining strings. A reviewer must classify and normalize these candidates before they become required translation keys.
+
+
+### Dynamic candidate triage (12 Dec 2026)
+
+Added `locales/dynamic-surface-triage.v14.5.0-rc.2.json` as a structured companion to the heuristic scan. It accounts for all 357 discovered candidates without prematurely treating them as approved translation keys:
+- 251 candidates from dialog, toast/status, DOM assignment or accessibility surfaces are retained as user-facing review candidates.
+- 106 exception-message candidates require call-site/propagation review to determine whether they can reach a user or are internal diagnostics.
+- All 357 remain namespace-unassigned, call-site review pending and translation-not-started. A new regression assertion prevents candidate loss or accidental promotion to reviewed/translated status.
+
+This is an inventory-governance improvement, not a translation-completion claim. The next required step is call-site classification and namespace assignment, followed by translation and human review. Backend/RPC, generated-document and Shericeri source discovery remain separate gaps.

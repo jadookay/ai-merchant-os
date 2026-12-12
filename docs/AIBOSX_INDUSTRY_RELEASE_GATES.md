@@ -45,3 +45,10 @@ A gate can be marked **passed** only with a reproducible test result or review a
 
 ## QA instrumentation note — localization fallback measurement
 The preview localization runtime exposes `window.AIBOS_I18N.getCoverageReport()` for QA. It reports, per currently implemented non-English locale, the number of unique source strings observed, exact untranslated English fallbacks, and an exact-match coverage percentage. `resetCoverageReport()` resets the counters for a controlled QA pass. The diagnostic stores aggregate counts only and does not retain merchant text. This is a measurement aid, not a declaration of complete translation coverage: phrase-fragment substitutions may still leave mixed-language strings and must be reviewed separately.
+
+
+## Atomic localization release gate
+
+A non-English locale is not production-ready merely because a language selector or partial dictionary exists. The release candidate must include a versioned source inventory and locale pack, zero missing required keys, placeholder parity, non-empty required namespaces, matching pack/inventory versions, signed human review and signed voice review. Offline startup must use only a previously validated compatible pack. Runtime activation must validate the entire pack before mutating the active UI, voice selector or persisted preference. A failed validation must leave the current locale unchanged.
+
+The initial V14.5.0-rc.2 inventory and draft packs are engineering baselines only. Dynamic JavaScript/server-generated strings, generated documents, full Shericeri responses and real-device voice coverage remain open. Kinyarwanda, French and Kiswahili remain blocked in the product selector until the full locale release gate passes.

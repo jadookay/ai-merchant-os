@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runAudit, extractStaticKeys, auditLocale } from '../scripts/localization-release-gate.mjs';
+
+const report = runAudit();
+const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const dynamicAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
+const dynamicTriage = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-triage.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
+
+test('canonical inventory contains every statically visible interface string', () => {
+  assert.equal(report.missingStaticCount, 0, report.missingStatic.join('\\n'));
+  assert.ok(report.staticKeyCount >= 500);
+  assert.ok(report.inventoryKeyCount >= report.staticKeyCount);
+});
+
+test('locale packs are versioned and remain blocked until complete', () => {
+  for (const locale of ['rw', 'fr', 'sw']) {
+    assert.equal(report.locales[locale].versionMatches, true);
+    assert.equal(report.locales[locale].complete, false);
+    assert.equal(report.locales[locale].humanApproved, false);
+    assert.equal(report.locales[locale].voiceApproved, false);
+  }
+  assert.equal(report.locales.rw.missingCount, 0);
+  assert.equal(report.locales.fr.missingCount, 0);
+  assert.ok(report.locales.sw.missingCount > 0);
+  assert.ok(app.includes('rw:{complete:false'));
+  assert.ok(app.includes('fr:{complete:false'));
+  assert.ok(app.includes('sw:{complete:false'));
+});
+
+test('locale release gate requires zero missing keys, placeholder parity and human/voice approval', () => {
+  const inventory = {
+    releaseLine: 'test-v1',
+    requiredNamespaces: ['core'],
+    keys: [{ key: 'hello {name}', namespace: 'core' }]
+  };
+  const approved = {
+    locale: 'fr', version: 'test-v1', inventoryVersion: 'test-v1',
+    status: 'approved', complete: true,
+    humanReview: { status: 'approved', reviewer: 'reviewer', reviewedAt: '2026-12-12' },
+    voiceReview: { status: 'approved', reviewer: 'reviewer', reviewedAt: '2026-12-12' },
+    translations: { 'hello {name}': 'Bonjour {name}' }
+  };
+  assert.equal(auditLocale(approved, inventory).complete, true);
+  approved.translations['hello {name}'] = 'Bonjour';
+  assert.equal(auditLocale(approved, inventory).placeholderMismatchCount, 1);
+  assert.equal(auditLocale(approved, inventory).complete, false);
+});
+
+test('static extractor normalizes HTML entities and ignores script/style source', () => {
+  const keys = extractStaticKeys('<p>Suppliers &amp; purchases</p><script>const x="hidden"</script><style>.x{}</style>');
+  assert.deepEqual(keys, ['suppliers & purchases']);
+});
+
+test('dynamic UI sink audit captures user-facing candidates for manual inventory review', () => {
+  assert.ok(dynamicAudit.counts.candidateStrings >= 300);
+  assert.ok(dynamicAudit.candidates.every(candidate => candidate.reviewRequired === true));
+  assert.ok(dynamicAudit.candidates.some(candidate => candidate.surfaces.includes('dialog')));
+  assert.ok(dynamicAudit.candidates.some(candidate => candidate.surfaces.includes('toast-status')));
+  assert.ok(dynamicAudit.candidates.some(candidate => candidate.surfaces.includes('exception-message')));
+  assert.equal(dynamicTriage.candidates.length, dynamicAudit.candidates.length);
+  assert.equal(dynamicTriage.counts.candidateStrings, dynamicAudit.candidates.length);
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.reviewRequired === true));
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.callsiteReview === 'pending'));
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.namespace === 'unassigned'));
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.translationStatus === 'not-started'));
+});
