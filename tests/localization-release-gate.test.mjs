@@ -168,7 +168,8 @@ test('expanded document and error candidates remain gated pending human review',
 test('database error call/catch propagation review records merchant exposure and safe display implementation', () => {
   assert.equal(surfaceExpansion.propagationReview.length, 6);
   assert.ok(surfaceExpansion.propagationReview.every(item => item.flow && item.risk && item.next));
-  assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'outbox RPC family' && item.flow.includes('connectivity/degraded status')));\n  assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'pending outbox activity panel' && item.sourceLines.includes(949)));
+  assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'outbox RPC family' && item.flow.includes('connectivity/degraded status')));
+  assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'pending outbox activity panel' && item.sourceLines.includes(949)));
   assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'shericeri_record_customer_receipt' && item.next.includes('payment_id')));
   assert.match(surfaceExpansion.review.callCatchPropagation, /source-line trace completed/);
   assert.equal(surfaceExpansion.review.runtimeChanges, true);
@@ -196,7 +197,8 @@ test('merchant-facing database errors use stable safe localized messages', () =>
   assert.equal(mapper({ message: 'secret SQL detail' }, 'Safe fallback'), 'Safe fallback');
   assert.equal(app.includes('String(correctionError.message||correctionError)'), false);
   assert.equal(app.includes('First issue: ${firstFailure.info.message}'), false);
-  assert.equal(app.includes('Sync service unavailable — local changes remain safe: ${msg}'), false);\n  assert.equal(app.includes('const reason=item.last_error||'), false);\n  assert.ok(app.includes('const reason=item.last_error?sheriLocalized('));
+  assert.equal(app.includes('Sync service unavailable — local changes remain safe: ${msg}'), false);\n  assert.equal(app.includes('const reason=item.last_error||'), false);
+  assert.ok(app.includes('const reason=item.last_error?sheriLocalized('));
   assert.ok(app.includes("console.warn('[Device session revocation]',e)"));
   assert.ok(app.includes("console.error('[Purchase void]',e)"));
   assert.ok(app.includes("Payment recorded. Accounts Receivable reduced."));
