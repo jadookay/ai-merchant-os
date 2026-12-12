@@ -96,3 +96,41 @@ This was a source-level audit only. It did not establish:
 ## Next task
 
 Implement Phase 1 in small preview-only increments, starting with automated tests and durable-storage health reporting. Preserve the existing sale, payment, inventory, journal and audit paths.
+
+
+## Phase 1.2 — preview database/RPC idempotency audit (2026-12-12)
+
+Read-only inspection was performed against the isolated Supabase preview project configured in this branch (`hicvgrkltwkqhnioakcg`). No SQL writes, migrations, Edge Function deployments or production database access were performed.
+
+### Confirmed protections
+
+- `shericeri_sync_sale_cart` validates a single merchant/transaction/invoice identity, checks complete line identity, locks all product rows in deterministic product-ID order, checks server stock, then updates stock and inserts sale rows within one database transaction.
+- Replaying an already fully recorded cart with the same line IDs returns `already_recorded=true`. A partial server invoice is rejected for reconciliation rather than silently completed.
+- Inventory movement rows have a unique partial index on `(merchant_id, product_id, movement_type, source_id)` when `source_id` is not null.
+- Journal headers have a unique partial source index on `(merchant_id, source_type, source_id)` for active, non-voided entries.
+- `shericeri_sync_journal_batch` takes a transaction-scoped advisory lock per merchant/source, verifies existing headers and line content, and inserts only missing lines. Its behavior is materially stronger than the older `shericeri_post_journal_entry` function, which performs a read-before-insert without the same explicit race recovery.
+- `shericeri_record_customer_receipt` takes an advisory transaction lock per merchant/credit-sale transaction and recognizes retries when the same payment UUID is reused.
+
+### Gaps and risk findings
+
+- The `sales` table has a primary key on row ID and lookup indexes for transaction ID, but no unique constraint on `(merchant_id, transaction_id)`. This is intentional for multi-line invoices, so a blanket unique constraint on transaction ID would be incorrect. The RPC currently protects normal same-product concurrency through row locks and stock preconditions; concurrent duplicate attempts with stale stock may return a stock conflict rather than an idempotent success.
+- The `payments` table has a primary key on payment ID but no unique source index, which is necessary because an invoice can receive multiple partial receipts. The client receipt handler previously generated a fresh payment UUID on each click. If the server committed but the response was lost, a second click could send a new UUID and be interpreted as a new partial receipt. The existing RPC's idempotency depends on reusing the same payment UUID.
+- The older `shericeri_post_journal_entry` function checks for an existing source and then inserts without advisory locking or a unique-violation recovery handler. The active offline queue uses `shericeri_sync_journal_batch`, not this older function, but remaining call sites and permissions should be reviewed before deprecation.
+- `shericeri_record_customer_receipt` is online-only in the current UI; it is not part of the offline outbox. It should not be represented as an offline-capable operation until deliberately redesigned.
+
+### Phase 1.2 client-side fix
+
+- The customer-receipt UI now writes a pending receipt record to durable IndexedDB before calling the RPC.
+- A retry for the same credit-sale invoice reuses the same payment UUID and original date/amount/method. The pending record is removed only after the server confirms success.
+- If a pending receipt exists with different amount or method, the UI blocks a second receipt attempt and asks the operator to retry the original details first. This avoids creating a second payment while the first result remains unknown.
+- This client change uses the existing RPC contract; no database schema, journal, payment allocation or stock logic was changed.
+
+### Required next tests
+
+1. Simulate a committed receipt with a lost client response, then retry using the persisted payment UUID and verify one payment and one receipt journal only.
+2. Simulate a pre-commit network failure, retry with the same UUID, and verify exactly one payment and journal.
+3. Attempt a different amount/method while a pending receipt exists; verify the client blocks it until the original outcome is resolved.
+4. Run two-device sale tests with overlapping and non-overlapping products, same transaction identity, stale stock and interrupted responses.
+5. Verify journal batch replay after partial line persistence, and ensure exact line multiset comparison remains intact.
+6. Review/deprecate the legacy journal-post RPC only after checking every client, trigger and external call site.
+
