@@ -1,8 +1,8 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v100';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v101';
 const APP='./index.html';
 const BRAND_LOGO='./assets/aibosx-logo.webp';
-const RELEASE='V14.4.100';
+const RELEASE='V14.4.101';
 
 async function patchAppResponse(response){
   if(!response||!response.ok)return response;
@@ -14,7 +14,7 @@ async function patchAppResponse(response){
     );
     html=html.replace(
       "const audio=new Audio(`data:${body.mime_type||'audio/wav'};base64,${body.audio_base64}`);audio.preload='auto';await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=()=>reject(new Error('Kinyarwanda TTS audio playback failed'));audio.play().catch(reject)});finish('online-kinya-tts');return true;",
-      "const bin=atob(body.audio_base64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const blob=new Blob([bytes],{type:body.mime_type||'audio/wav'});const objectUrl=URL.createObjectURL(blob);const audio=new Audio();audio.preload='auto';audio.src=objectUrl;await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=()=>reject(new Error(`Kinyarwanda TTS audio playback failed (${audio.error?.code||'MEDIA_ERR_UNKNOWN'})`));audio.play().catch(reject)});URL.revokeObjectURL(objectUrl);finish('online-kinya-tts');return true;"
+      "const bin=atob(body.audio_base64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const blob=new Blob([bytes],{type:body.mime_type||'audio/wav'});const objectUrl=URL.createObjectURL(blob);const audio=new Audio();audio.preload='auto';audio.src=objectUrl;try{await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=()=>reject(new Error(`Kinyarwanda TTS audio playback failed (${audio.error?.code||'MEDIA_ERR_UNKNOWN'})`));audio.play().catch(reject)});}finally{audio.onended=null;audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();URL.revokeObjectURL(objectUrl);}finish('online-kinya-tts');return true;"
     );
     html=html.replace(
       "if(window.SHERICERI_VOICE_BRIDGE?.speak){sheriDiagSet('Kinyarwanda TTS fallback','LOCAL NATIVE BRIDGE');await window.SHERICERI_VOICE_BRIDGE.speak(next,lang);finish('local-bridge-fallback');return;}",
