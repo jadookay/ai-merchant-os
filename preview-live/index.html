@@ -468,7 +468,7 @@ window.ensurePdfJs=async function(){
 </aside>
 <main class="main">
   <div id="sheriOfflineBar" style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;margin:0 0 16px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;position:sticky;top:8px;z-index:20">
-    <div><b id="sheriConnectivityLabel">🟢 Online</b> <span id="sheriSyncLabel" style="opacity:.72">Checking server…</span></div>
+    <div><b id="sheriConnectivityLabel">🟢 Online</b> <span id="sheriSyncLabel" style="opacity:.72">Checking server…</span><span id="sheriStorageLabel" style="display:block;opacity:.78;margin-top:3px">Checking local storage…</span></div>
     <div style="display:flex;gap:6px"><button id="sheriPendingSyncButton" class="btn small secondary" onclick="sheriTogglePendingSync()">Pending activity</button><button class="btn small secondary" onclick="sheriSyncOutbox()">Sync now</button><button class="btn small secondary" onclick="sheriOfflineDiagnostics()">Offline status</button></div>
   </div>
 <div id="sheriPendingSyncPanel" class="sheri-pending-panel" aria-live="polite"></div>
@@ -948,8 +948,20 @@ async function sheriRetryBlockedWithConfirm(){
   const count=await sheriRetryBlockedSync();sheriToast(count+' activities returned to the sync queue.');
   const panel=document.getElementById('sheriPendingSyncPanel');if(panel){panel.style.display='none';await sheriTogglePendingSync();}
 }
+function sheriSetStorageHealth(mode){
+  const el=document.getElementById('sheriStorageLabel');
+  const copy=mode==='durable'
+    ?sheriLocalized('Local storage: ready','Stockage local : prêt','Ububiko bwo kuri iki gikoresho buriteguye')
+    :mode==='memory'
+      ?sheriLocalized('⚠ Temporary memory only — offline changes may be lost if this tab closes. Stay connected.','⚠ Mémoire temporaire uniquement — les changements hors ligne peuvent être perdus si cet onglet se ferme. Restez connecté.','⚠ Harakoreshwa ububiko bw’agateganyo gusa — ibyo uhinduye udafite interineti bishobora gutakara ufunze iyi paji. Komeza uhuze na interineti.')
+      :sheriLocalized('Checking local storage…','Vérification du stockage local…','Haragenzurwa ububiko bwo kuri iki gikoresho…');
+  if(el){el.textContent=copy;el.dataset.storageMode=mode;el.title=copy;}
+  const bar=document.getElementById('sheriOfflineBar');
+  if(bar){bar.dataset.storageMode=mode;bar.style.borderColor=mode==='memory'?'#d97706':'#cbd5e1';}
+}
 function sheriSetConnectivity(mode,reason=''){
   sheriConnectivity=mode;
+  sheriSetStorageHealth(sheriMemoryOnly?'memory':(sheriOfflineDb?'durable':'checking'));
   const dot=mode==='online'?'🟢':mode==='degraded'?'🟠':'🔴';
   const label=mode==='online'?'Online':mode==='degraded'?'Syncing with retry':'Offline';
   const el=document.getElementById('sheriConnectivityLabel'); if(el)el.textContent=`${dot} ${label}`;
@@ -962,19 +974,19 @@ let sheriMemoryOnly=false;
 const sheriMemoryStores=new Map();
 function sheriMemoryStore(name){if(!sheriMemoryStores.has(name))sheriMemoryStores.set(name,new Map());return sheriMemoryStores.get(name);}
 function sheriOpenLocalDb(){
-  if(sheriOfflineDb)return Promise.resolve(sheriOfflineDb);
-  if(sheriMemoryOnly||!window.indexedDB){sheriMemoryOnly=true;return Promise.resolve(null);}
+  if(sheriOfflineDb){sheriSetStorageHealth('durable');return Promise.resolve(sheriOfflineDb);}
+  if(sheriMemoryOnly||!window.indexedDB){sheriMemoryOnly=true;sheriSetStorageHealth('memory');return Promise.resolve(null);}
   return new Promise(resolve=>{
     let settled=false;const finish=value=>{if(settled)return;settled=true;resolve(value)};
-    let req;try{req=indexedDB.open(SHERI_LOCAL_DB,SHERI_LOCAL_DB_VERSION)}catch(_){sheriMemoryOnly=true;finish(null);return;}
+    let req;try{req=indexedDB.open(SHERI_LOCAL_DB,SHERI_LOCAL_DB_VERSION)}catch(_){sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null);return;}
     req.onupgradeneeded=()=>{
       const db=req.result,tx=req.transaction;
       for(const store of ['meta','merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog'])if(!db.objectStoreNames.contains(store))db.createObjectStore(store,{keyPath:'key'});
       try{tx.objectStore('meta').put({key:'schema',version:14,migrated_at:new Date().toISOString()})}catch(_){}
     };
-    req.onsuccess=()=>{sheriOfflineDb=req.result;finish(req.result)};
-    req.onerror=()=>{sheriMemoryOnly=true;finish(null)};
-    req.onblocked=()=>{sheriMemoryOnly=true;finish(null)};
+    req.onsuccess=()=>{sheriOfflineDb=req.result;sheriSetStorageHealth('durable');finish(req.result)};
+    req.onerror=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
+    req.onblocked=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
   });
 }
 function sheriTx(store,mode='readonly'){if(!sheriOfflineDb)throw new Error('Offline database not initialized');return sheriOfflineDb.transaction(store,mode).objectStore(store);}
