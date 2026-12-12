@@ -2220,7 +2220,12 @@ async function handleSignIn(){
       authResult=await sheriWithTimeout(sb.auth.signInWithPassword({...credentials,options:{captchaToken}}),10000,'Verified sign-in request timed out');
       ({data,error}=authResult);
     }
-    if(error)return setAuthStatus(friendlyAuthError(error),true);
+    if(error){
+      if(email&&/invalid login credentials|invalid login/i.test(String(error.message||''))){
+        return setAuthStatus('Email sign-in was not accepted. If this is the optional contact email on a phone-first account, use the registered phone number instead; that contact email is not yet linked as an Auth login.',true);
+      }
+      return setAuthStatus(friendlyAuthError(error),true);
+    }
     if(data?.session){setAuthStatus('Signed in. Loading your business…');await onAuthed(data.session);}
     else setAuthStatus('Authentication completed. Loading your business…');
   }catch(e){setAuthStatus(friendlyAuthError(e),true)}
