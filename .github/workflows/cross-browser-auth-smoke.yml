@@ -1,0 +1,35 @@
+name: AIBOS cross-browser auth smoke tests
+on:
+  pull_request:
+    branches: [main, roadmap/rwanda-competitive-build-2026-12-12]
+  push:
+    branches: [roadmap/rwanda-competitive-build-2026-12-12]
+permissions:
+  contents: read
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Playwright test runner
+        run: npm install --no-save @playwright/test@1.56.1
+      - name: Install browser engines
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run browser auth smoke tests
+        run: npx playwright test --config=playwright.config.cjs
+  windows-chromium:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Playwright test runner
+        run: npm install --no-save @playwright/test@1.56.1
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Run Windows browser auth smoke tests
+        run: npx playwright test --config=playwright.config.cjs --project=chromium-desktop
