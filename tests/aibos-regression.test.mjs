@@ -450,9 +450,12 @@ test("preview localization covers recently identified navigation, payments and s
   ]) assert.ok(previewHtml.includes(value), "Missing preview translation: "+value);
 });
 
-test("preview localization retains English, French and Kinyarwanda and exposes a runtime language switch", () => {
-  assert.match(previewHtml, /<option value="en">English<\/option><option value="rw">Ikinyarwanda<\/option><option value="fr">Français<\/option>/);
-  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'1',getLanguage:.*?setLanguage:applyLanguage/s);
+test("preview locale runtime exposes an atomic language gate and only activates validated bundles", () => {
+  assert.match(previewHtml, /<option value="en">English<\/option><option value="rw" disabled>/);
+  assert.match(previewHtml, /<option value="fr" disabled>/);
+  assert.match(previewHtml, /<option value="sw" disabled>/);
+  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'2',getLanguage:.*?setLanguage:applyLanguage/s);
+  assert.match(previewHtml, /getLocaleStatus:/);
   assert.match(previewHtml, /window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
 });
 
