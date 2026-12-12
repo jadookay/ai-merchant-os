@@ -24,7 +24,7 @@
     ],
     "commit": "single-indexeddb-readwrite-transaction",
     "versionedKeys": true,
-    "rollback": "retain-previous-approved-bundle-until-new-transaction-commits"
+    "rollback": "previous approved versioned bundle remains stored; the active pointer changes only in the same IndexedDB transaction that commits every pack and the manifest"
   },
   "releaseGates": {
     "dynamicTranslationDrafts": 148,
@@ -36,5 +36,6 @@
     "voiceReview": false
   },
   "activationPolicy": "fail-closed; no non-English locale is enabled until manifest and all three packs are complete, approved, version-compatible, key-aligned, and pass both human and voice review",
-  "sourceBlobSha": "eaf57d4e4757bc3073d4e93bc405aac80d75f266"
+  "sourceBlobSha": "0ca076f513fd8e8a7d8438d8b97d37d362e95e92",
+  "exceptionTraceStatus": "static source and catch boundaries mapped; dynamic runtime verification pending"
 }
