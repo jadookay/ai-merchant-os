@@ -40,7 +40,7 @@ test("contractor accounting schema is tenant-scoped and uses balanced payable an
 
 test("preview worker cache is versioned without changing the sync wake-up path",()=>{
  assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v100"));
- assert.ok(worker.includes("const RELEASE='V14.4.99'"));
+ assert.ok(worker.includes("const RELEASE='V14.4.100'"));
  assert.ok(worker.includes("shericeri-outbox-sync"));
 });
 
