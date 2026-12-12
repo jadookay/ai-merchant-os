@@ -5,6 +5,7 @@ import { runAudit, extractStaticKeys, auditLocale } from '../scripts/localizatio
 
 const report = runAudit();
 const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const dynamicAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 
 test('canonical inventory contains every statically visible interface string', () => {
   assert.equal(report.missingStaticCount, 0, report.missingStatic.join('\\n'));
@@ -49,4 +50,12 @@ test('locale release gate requires zero missing keys, placeholder parity and hum
 test('static extractor normalizes HTML entities and ignores script/style source', () => {
   const keys = extractStaticKeys('<p>Suppliers &amp; purchases</p><script>const x="hidden"</script><style>.x{}</style>');
   assert.deepEqual(keys, ['suppliers & purchases']);
+});
+
+test('dynamic UI sink audit captures user-facing candidates for manual inventory review', () => {
+  assert.ok(dynamicAudit.counts.candidateStrings >= 300);
+  assert.ok(dynamicAudit.candidates.every(candidate => candidate.reviewRequired === true));
+  assert.ok(dynamicAudit.candidates.some(candidate => candidate.surfaces.includes('dialog')));
+  assert.ok(dynamicAudit.candidates.some(candidate => candidate.surfaces.includes('toast-status')));
+  assert.ok(dynamicAudit.candidates.some(candidate => candidate.surfaces.includes('exception-message')));
 });
