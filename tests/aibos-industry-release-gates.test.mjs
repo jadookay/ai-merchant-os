@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const serviceWorker = readFileSync(new URL('../preview-live/shericeri_v14_4_aibos_sync_sw.js', import.meta.url), 'utf8');
 const roadmap = readFileSync(new URL('../docs/AIBOSX_MASTER_PRODUCT_ROADMAP.md', import.meta.url), 'utf8');
 const gates = readFileSync(new URL('../docs/AIBOSX_INDUSTRY_RELEASE_GATES.md', import.meta.url), 'utf8');
 
@@ -40,4 +41,12 @@ test('current silent English translation fallback remains a release blocker unti
 test('roadmap continues to prohibit false claims of implemented or certified capabilities', () => {
   assert.match(roadmap, /not a claim that every listed capability is already implemented, certified, integrated or production-ready/);
   assert.match(roadmap, /Do not deploy, merge, migrate production/);
+});
+
+
+test('Kinyarwanda online TTS always releases temporary audio resources, including rejected playback', () => {
+  assert.match(serviceWorker, /try\\{await new Promise\\(\\(resolve,reject\\)=>\\{audio\\.onended=resolve/);
+  assert.match(serviceWorker, /finally\\{audio\\.onended=null;audio\\.onerror=null;audio\\.pause\\(\\);audio\\.removeAttribute\\('src'\\);audio\\.load\\(\\);URL\\.revokeObjectURL\\(objectUrl\\);\\}/);
+  assert.match(serviceWorker, /V14\\.4\\.101/);
+  assert.match(serviceWorker, /aibos-sync-v101/);
 });
