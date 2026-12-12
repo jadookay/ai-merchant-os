@@ -933,3 +933,14 @@ test("preview inventory write-off reporting preserves as-of-date reversal treatm
   assert.equal(calculate("inventory_adjustment","6000","2026-11-01","2026-11-07"),574200);
   assert.equal(calculate("inventory_adjustment","6000","2026-11-01","2026-11-12"),0);
 });
+
+test("offline outbox defers expense and cash source deletion until the exact accounting reversal is synced", () => {
+  const start=previewHtml.indexOf("const pendingDependencies=(await sheriGetAll('outbox')).filter(x=>x.key!==item.key)");
+  const end=previewHtml.indexOf("const isEarlier=(dependency)=>",start);
+  assert.ok(start>=0&&end>start,"outbox dependency guard must exist");
+  const guard=previewHtml.slice(start,end);
+  assert.ok(guard.includes("pending.type==='accounting_journal_batch'"));
+  assert.ok(guard.includes("entry.source_type===sourceType&&entry.source_id===sourceId"));
+  assert.ok(guard.includes("op.type==='expense_delete'&&hasPendingReversal('expense_delete',op.id)"));
+  assert.ok(guard.includes("op.type==='cash_delete'&&hasPendingReversal('cash_entry_delete',op.id)"));
+});
