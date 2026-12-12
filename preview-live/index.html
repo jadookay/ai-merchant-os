@@ -4770,7 +4770,7 @@ async function startShericeriLoop(){
     sheriDiagSet('Microphone','granted — '+(micTrack?.label||'selected input'));
     sheriDiagSet('Mic settings',(micSettings.sampleRate||'?')+' Hz, '+(micSettings.channelCount||'?')+' channel(s)');
   }catch(err){
-    sheriDiagSet('Microphone','FAILED: '+(err?.name||err?.message||err));
+    console.warn('[Shericeri microphone access]',err);sheriDiagSet('Microphone',sheriDocumentText('Microphone access failed. Check the site permission and selected device.','L’accès au microphone a échoué. Vérifiez l’autorisation du site et le périphérique sélectionné.','Gukoresha mikoro byanze. Reba uruhushya rwa site n’igikoresho wahisemo.','Ufikiaji wa maikrofoni umeshindwa. Kagua ruhusa ya tovuti na kifaa kilichochaguliwa.'));
     setSheriStatus(sheriDocumentText('Could not access the microphone. Check microphone permission for this site.','Impossible d’accéder au microphone. Vérifiez son autorisation pour ce site.','Ntibyashobotse gukoresha mikoro. Reba uruhushya rw’iyi site.','Imeshindwa kufikia maikrofoni. Kagua ruhusa ya tovuti hii.'));
     hideSheriHero();
     return;
