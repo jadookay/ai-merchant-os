@@ -1,0 +1,24 @@
+name: Localization Release Gate
+
+on:
+  pull_request:
+    branches:
+      - roadmap/rwanda-competitive-build-2026-12-12
+  push:
+    branches:
+      - feature/atomic-localization-release-2026-12-12
+
+jobs:
+  localization-release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run localization regression tests
+        run: node --test tests/localization-release-gate.test.mjs
+      - name: Print locale release audit
+        run: node scripts/localization-release-gate.mjs
