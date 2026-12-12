@@ -325,9 +325,19 @@ test('102 pre-existing translations are checked against their original source ca
 test('106 exception candidates are traced and unhandled async rejections receive a safe localized fallback', () => {
   assert.equal(exceptionTrace.candidateCount, 106);
   assert.equal(exceptionTrace.candidates.length, 106);
+  assert.equal(Object.values(exceptionTrace.traceCounts).reduce((sum,count)=>sum+count,0),106);
+  assert.equal(exceptionTrace.rawMessageExposureCount,0);
+  assert.ok(exceptionTrace.candidates.every(item => !String(item.traceStatus).includes('require-review')));
   assert.match(app, /window\.addEventListener\('unhandledrejection'/);
   assert.match(app, /function sheriLocalizedErrorMessage/);
   assert.match(app, /sheriLocalizedErrorMessage\(reason/);
+  const safeErrorStart=app.indexOf('function sheriLocalizedErrorMessage');
+  const safeErrorEnd=app.indexOf('\\nwindow.addEventListener',safeErrorStart);
+  const safeErrorHelper=app.slice(safeErrorStart,safeErrorEnd);
+  assert.match(safeErrorHelper,/sheriSafeErrorMessage\\(error/);
+  assert.doesNotMatch(safeErrorHelper,/sheriUiLangCode\\(\\)==='en'\\)return raw/);
+  assert.match(app,/warning=' '\\+sheriLocalizedErrorMessage\\(err/);
+  assert.doesNotMatch(app,/alert\\(error\\?\\.message\\|\\|'Could not create the invoice PDF/);
 });
 
 test('locale packs are fetched and cached atomically, and language changes preflight before mutation', () => {
