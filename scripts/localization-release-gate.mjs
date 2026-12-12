@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const inventoryPath = resolve(root, 'locales/source-inventory.v14.5.0-rc.2.json');
+const inventoryPath = resolve(root, 'locales/source-inventory.v14.5.0-rc.6.json');
 const appPath = resolve(root, 'preview-live/index.html');
 const locales = ['rw', 'fr', 'sw'];
 
@@ -79,7 +79,7 @@ export function runAudit() {
   const missingStatic = staticKeys.filter(key => !inventoryKeys.has(key));
   const reports = {};
   for (const locale of locales) {
-    const packPath = resolve(root, 'locales/' + locale + '.v14.5.0-rc.2.json');
+    const packPath = resolve(root, 'locales/' + locale + '.v14.5.0-rc.6.json');
     reports[locale] = auditLocale(JSON.parse(readFileSync(packPath, 'utf8')), inventory);
   }
   return {
