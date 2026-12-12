@@ -114,3 +114,15 @@ The first reproducible source inventory and draft locale packs are now committed
 6. **Enablement:** no non-English language is enabled by this branch. A locale can be enabled only after all source surfaces, human review, voice review, offline behaviour and device checks pass together.
 
 No production code, database, transaction logic, journal posting, formulas or synchronization behaviour was changed by this localization branch.
+
+
+### Dynamic source-surface discovery (V14.5.0-rc.2)
+
+A separate heuristic scan of inline JavaScript UI sinks has now identified **357 unique candidate strings** for human classification before they are promoted into the canonical key inventory:
+- 104 dialog/confirmation candidates.
+- 125 toast/status candidates.
+- 21 DOM text/HTML assignment candidates.
+- 1 dynamic accessibility-attribute candidate.
+- 106 exception/error-message candidates.
+
+The candidate set is stored in locales/dynamic-surface-audit.v14.5.0-rc.2.json and is intentionally marked review-required. The scan is heuristic: it can include duplicates, HTML fragments and technical exceptions, and it does not yet discover every backend-generated string, template-built response, PDF/print output or Shericeri prompt. Do not treat 357 as the total number of remaining strings. A reviewer must classify and normalize these candidates before they become required translation keys.
