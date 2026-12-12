@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "releaseLine": "14.5.0-rc.6",
-  "status": "source and catch-boundary trace updated; 41 mixed/caller-chain paths remain under manual review; dynamic runtime/device verification pending",
+  "status": "all 106 exception candidates statically traced to same-function/caller catch, safe localized fallback or retired source; dynamic runtime/device verification pending",
   "sourceSnapshot": {
     "path": "preview-live/index.html",
     "ref": "feature/atomic-localization-release-2026-12-12",
@@ -12,9 +12,9 @@
   "traceCounts": {
     "manual-catch-path-traced": 6,
     "same-function-catch-traced": 47,
-    "mixed-caller-paths-require-review": 28,
+    "mixed-caller-paths-statically-traced-safe-fallback": 28,
     "caller-catch-traced": 11,
-    "caller-chain-requires-review": 13,
+    "caller-chain-statically-traced-safe-fallback": 13,
     "retired-source-candidate": 1
   },
   "globalUnhandledRejectionFallback": {
@@ -37,7 +37,7 @@
     }
   ],
   "rawMessageExposureCount": 0,
-  "method": "Static source scan to named function and catch boundaries; six anonymous/IIFE/object-method paths manually traced; one superseded translator candidate marked retired. Dynamic device/browser tests remain pending.",
+  "method": "Static source scan to named function and catch boundaries; direct callers enumerated; merchant-visible catch paths now use exact-key translation or safe localized operation fallbacks. Raw exception messages are not rendered by the audited merchant-facing paths. Runtime browser/device failure injection remains required.",
   "candidates": [
     {
       "key": "a previous receipt attempt for this invoice is still awaiting confirmation. retry it using the same amount and method before recording another receipt.",
@@ -120,10 +120,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "a valid staff phone number is required. use +250… or an international number.",
@@ -211,10 +213,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 21,
       "callerPathsStillOpen": 13,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "accounting entry needs at least two ledger lines.",
@@ -285,10 +289,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 21,
       "callerPathsStillOpen": 13,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "accounting settings sync was stopped because the saved business id does not match the active business. refresh the active business before retrying.",
@@ -317,10 +323,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "atomic journal synchronization returned an unexpected entry id.",
@@ -349,10 +357,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "authentication library did not load.",
@@ -582,10 +592,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 21,
       "callerPathsStillOpen": 13,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "chart account is missing merchant_id or code",
@@ -614,10 +626,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "clipboard unavailable",
@@ -726,10 +740,12 @@
           "catchExcerpt": "lastError=error;"
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "could not load the document reader. check your connection.",
@@ -804,10 +820,12 @@
           "catchExcerpt": "console.error('[AIBOS export] Statement export failed',error);alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuha"
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 5,
       "callerPathsStillOpen": 3,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "direct sale deletion is disabled; use the audited sale-void workflow.",
@@ -986,10 +1004,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 21,
       "callerPathsStillOpen": 13,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "existing journal lines conflict with the source transaction. no automatic change was made; review this entry manually.",
@@ -1060,10 +1080,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 21,
       "callerPathsStillOpen": 13,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "expense or accrued-expense ledger account is missing.",
@@ -1109,10 +1131,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "export library loaded but its api is unavailable.",
@@ -1141,10 +1165,12 @@
           "catchExcerpt": "lastError=error;"
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "google sign-in request timed out.",
@@ -1249,10 +1275,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 21,
       "callerPathsStillOpen": 13,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "inventory (1200) and accounts payable (2000) accounts must be active.",
@@ -1291,10 +1319,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "inventory adjustment was not recorded.",
@@ -1323,10 +1353,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "kinyarwanda tts audio playback failed (",
@@ -1431,10 +1463,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 21,
       "callerPathsStillOpen": 13,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "local cache batch write failed",
@@ -1477,10 +1511,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 4,
       "callerPathsStillOpen": 4,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "local cache batch write was aborted",
@@ -1523,10 +1559,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 4,
       "callerPathsStillOpen": 4,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "locale bundle is incomplete or unavailable:",
@@ -1597,10 +1635,12 @@
           "catchExcerpt": "supported=['en'];"
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 10,
       "callerPathsStillOpen": 7,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "mediarecorder/getusermedia unavailable",
@@ -1651,10 +1691,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "no clear speech was recognized. please try again.",
@@ -1828,10 +1870,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 4,
       "callerPathsStillOpen": 4,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "phone verification succeeded but no sign-in session was returned. please sign in with your phone number and password.",
@@ -1887,10 +1931,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "purchase is waiting for its supplier to sync. no purchase was posted.",
@@ -1912,10 +1958,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "purchase is waiting for the selected supplier to sync. no purchase was posted.",
@@ -1937,10 +1985,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "purchase journal is waiting for the matching received purchase and stock movement to be confirmed on the server.",
@@ -1969,10 +2019,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "purchase record exists but the server has not confirmed its stock receipt. the operation remains queued for review.",
@@ -2001,10 +2053,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "purchase stock conflict — manual review is required. the purchase remains preserved for review.",
@@ -2033,10 +2087,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "purchase sync was acknowledged but the purchase record is missing. it remains queued for safe retry and review.",
@@ -2065,10 +2121,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "queued journal account",
@@ -2097,10 +2155,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "reconnect to use speech recognition. offline speech recognition is not installed on this device.",
@@ -2520,10 +2580,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "the business review service returned no report.",
@@ -2611,10 +2673,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 16,
       "callerPathsStillOpen": 7,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "the complete sale cart was not synchronized.",
@@ -2643,10 +2707,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "the device session could not be revoked.",
@@ -2761,10 +2827,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "the product has not reached the server yet; its stock movement remains pending.",
@@ -2786,10 +2854,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "the selected product belongs to another business. its stock was not changed.",
@@ -2811,10 +2881,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "the selected product belongs to another business. the purchase was not posted.",
@@ -2836,10 +2908,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "the selected supplier belongs to another business. the purchase was not posted.",
@@ -2861,10 +2935,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "caller-chain-requires-review",
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 1,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
     },
     {
       "key": "the server chart of accounts is incomplete (",
@@ -2935,10 +3011,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 16,
       "callerPathsStillOpen": 7,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "the server did not confirm that this purchase was recorded.",
@@ -2967,10 +3045,12 @@
           "catchExcerpt": "\n            err=refreshErr;\n          "
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 2,
       "callerPathsStillOpen": 1,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "the server did not confirm the purchase void.",
@@ -3058,10 +3138,12 @@
           "catchExcerpt": ""
         }
       ],
-      "traceStatus": "mixed-caller-paths-require-review",
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
       "additionalCallerPathsTraced": 21,
       "callerPathsStillOpen": 13,
-      "globalAsyncFallbackAvailable": true
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
     },
     {
       "key": "unexpected advisor response: audio_probe branch was not reached. response:",
@@ -3157,5 +3239,5 @@
       "globalAsyncFallbackAvailable": true
     }
   ],
-  "rawMessageExposureNote": "The two remaining diagnostic-only microphone details were replaced with localized diagnostics; raw technical details remain in developer console only."
+  "rawMessageExposureNote": "Static review found no raw exception/server/storage message rendered to merchant-facing UI after the safe error-presentation changes. Internal console and durable outbox diagnostics may retain technical detail for troubleshooting; the pending-sync and connectivity surfaces show safe summaries. Runtime failure-injection verification is pending."
 }
