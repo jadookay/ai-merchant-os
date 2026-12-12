@@ -9216,6 +9216,44 @@ input[aria-invalid="true"]{border-color:#dc2626!important;box-shadow:0 0 0 2px #
   const original=window.renderReports;
   const labelMap={"Current assets":["Actifs courants","Umutungo w’igihe gito"],"Total current assets":["Total des actifs courants","Umutungo w’igihe gito wose"],"Non-current assets":["Actifs non courants","Umutungo w’igihe kirekire"],"Total non-current assets":["Total des actifs non courants","Umutungo w’igihe kirekire wose"],"Unclassified assets":["Actifs non classés","Umutungo utarashyizwe mu byiciro"],"Total unclassified assets":["Total des actifs non classés","Umutungo utarashyizwe mu byiciro wose"],"Total assets":["Total des actifs","Umutungo wose"],"Current liabilities":["Passifs courants","Imyenda y’igihe gito"],"Total current liabilities":["Total des passifs courants","Imyenda y’igihe gito yose"],"Non-current liabilities":["Passifs non courants","Imyenda y’igihe kirekire"],"Total non-current liabilities":["Total des passifs non courants","Imyenda y’igihe kirekire yose"],"Unclassified liabilities":["Passifs non classés","Imyenda itarashyirwa mu byiciro"],"Total unclassified liabilities":["Total des passifs non classés","Imyenda itarashyirwa mu byiciro yose"],"Total liabilities":["Total des passifs","Imyenda yose"],"Equity":["Capitaux propres","Imari shingiro"],"Retained earnings / current period profit":["Résultats non distribués / résultat de la période","Inyungu zasigaye / inyungu y’iki gihe"],"Total equity":["Total des capitaux propres","Imari shingiro yose"],"Total liabilities and equity":["Total des passifs et des capitaux propres","Imyenda n’imari shingiro byose hamwe"],"Revenue":["Chiffre d’affaires","Amafaranga yinjijwe mu igurisha"],"Total revenue":["Total du chiffre d’affaires","Amafaranga yose yinjijwe mu igurisha"],"Cost of sales":["Coût des ventes","Ikiguzi cy’ibyagurishijwe"],"Total cost of sales":["Total du coût des ventes","Ikiguzi cy’ibyagurishijwe cyose"],"Gross profit":["Marge brute","Inyungu mbumbe"],"Inventory write-offs / stock losses":["Sorties et pertes de stock","Ibicuruzwa byakuwe mu bubiko n’igihombo cyabyo"],"Other income":["Autres produits","Ayandi mafaranga yinjijwe"],"Total other income":["Total des autres produits","Ayandi mafaranga yose yinjijwe"],"Operating expenses":["Charges d’exploitation","Amafaranga akoreshwa mu bikorwa"],"Total operating expenses":["Total des charges d’exploitation","Amafaranga yose akoreshwa mu bikorwa"],"Profit before tax":["Résultat avant impôt","Inyungu mbere y’imisoro"],"Income tax expense":["Charge d’impôt sur le revenu","Ikiguzi cy’umusoro ku nyungu"],"Total income tax expense":["Total de la charge d’impôt sur le revenu","Ikiguzi cy’umusoro ku nyungu cyose"],"Profit for the period":["Résultat de la période","Inyungu y’iki gihe"]};
   const labelText=label=>{const t=labelMap[label];return t?sheriLocalized(label,t[0],t[1]):label};
+  const accountLabelMap={
+    '1000':['Caisse','Amafaranga ari mu isanduku','Fedha taslimu'],
+    '1010':['Comptes bancaires','Konti za banki','Akaunti za benki'],
+    '1020':['Argent mobile','Amafaranga yo kuri telefoni','Pesa za simu'],
+    '1100':['Comptes clients','Amafaranga abakiriya batubereyemo','Madeni ya wateja'],
+    '1200':['Stocks','Ibicuruzwa biri mu bubiko','Hisa za bidhaa'],
+    '2000':['Comptes fournisseurs','Amafaranga tubereyemo abatanga ibicuruzwa','Madeni ya wasambazaji'],
+    '2050':['Charges à payer','Amafaranga y’ibyakoreshejwe atarishyurwa','Gharama zilizokusanywa kulipwa'],
+    '2100':['Impôts à payer','Imisoro igomba kwishyurwa','Kodi zinazopaswa kulipwa'],
+    '2110':['TVA déductible à récupérer','Umusoro ku nyongeragaciro twishyuwe tugomba gusubizwa','Kodi ya pembejeo inayodaiwa'],
+    '2200':['Autres passifs','Indi myenda','Madeni mengine'],
+    '2210':['Salaires nets à payer','Imishahara isigaye kwishyurwa','Mishahara halisi inayopaswa kulipwa'],
+    '2220':['PAYE à payer','PAYE igomba kwishyurwa','PAYE inayopaswa kulipwa'],
+    '2230':['Cotisations de pension RSSB à payer','Imisanzu ya pansiyo ya RSSB igomba kwishyurwa','Michango ya pensheni ya RSSB inayopaswa kulipwa'],
+    '2240':['Cotisations RSSB pour risques professionnels à payer','Imisanzu ya RSSB y’impanuka zo ku kazi igomba kwishyurwa','Michango ya RSSB ya hatari za kazini inayopaswa kulipwa'],
+    '2250':['Cotisations RSSB pour prestations de maternité à payer','Imisanzu ya RSSB y’ubwishingizi bw’ababyeyi igomba kwishyurwa','Michango ya RSSB ya mafao ya uzazi inayopaswa kulipwa'],
+    '2260':['Cotisations mutuelles de santé communautaire à payer','Imisanzu ya Mituweli igomba kwishyurwa','Michango ya bima ya afya ya jamii inayopaswa kulipwa'],
+    '2270':['Retenue à la source sur les paiements aux prestataires à payer','Umusoro ukatwa ku bo twishyura ugomba kwishyurwa','Kodi ya zuio kwa wakandarasi inayopaswa kulipwa'],
+    '3000':['Capitaux propres du propriétaire','Imari shingiro ya nyirธุ','Mtaji wa mmiliki'],
+    '3100':['Prélèvements du propriétaire','Amafaranga nyirธุ yikuye mu bucuruzi','Fedha alizochukua mmiliki'],
+    '4000':['Chiffre d’affaires','Amafaranga yinjijwe mu igurisha','Mapato ya mauzo'],
+    '4050':['Retours et remises sur ventes','Ibicuruzwa byagarujwe n’igabanyirizwa ry’ibiciro','Marejesho na punguzo la mauzo'],
+    '4100':['Autres produits','Ayandi mafaranga yinjijwe','Mapato mengine'],
+    '5000':['Coût des marchandises vendues','Ikiguzi cy’ibicuruzwa byagurishijwe','Gharama ya bidhaa zilizouzwa'],
+    '6000':['Charges d’exploitation','Amafaranga akoreshwa mu bikorwa','Gharama za uendeshaji'],
+    '6100':['Charge fiscale','Ikiguzi cy’imisoro','Gharama ya kodi'],
+    '6200':['Services et honoraires professionnels','Serivisi n’amafaranga y’abanyamwuga','Huduma na ada za kitaalamu'],
+    '6300':['Charges de salaires','Ikiguzi cy’imishahara','Gharama za mishahara'],
+    '6310':['Cotisations patronales','Imisanzu y’umukoresha ku bakozi','Michango ya mwajiri kwa wafanyakazi']
+  };
+  function sheriLocalizedAccountName(account){
+    const code=String(account?.code??'');
+    const english=String(account?.name??'');
+    const translations=accountLabelMap[code];
+    if(!translations)return english;
+    const lang=typeof sheriLangCode==='function'?sheriLangCode():'en';
+    return lang==='fr'?translations[0]:(lang==='rw'?translations[1]:(lang==='sw'?translations[2]:english));
+  }
   const moneyRow=(label,value,cls='')=>'<div class="row '+cls+'"><span>'+labelText(label)+'</span><b>'+money(value)+'</b></div>';
   const section=(label,rows,totalLabel,total)=>'<div class="row statement-section-row"><span>'+labelText(label)+'</span><b></b></div>'+rows+moneyRow(totalLabel,total,'statement-total-row');
   function accountRows(accounts,balances,naturalSide){
