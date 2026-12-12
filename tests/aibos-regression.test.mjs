@@ -789,20 +789,25 @@ test("two-device sale sync submits stable invoice-line IDs and server stock expe
   const rpcEnd=previewHtml.indexOf("\\nasync function sheriEnsureProductBeforeStockChange",rpcStart);
   assert.ok(rpcStart>=0&&rpcEnd>rpcStart,"Atomic cart RPC adapter exists");
   const rpc=previewHtml.slice(rpcStart,rpcEnd);
-  assert.match(rpc,/p_sales:\\(op\\.records\\|\\|\\[\\]\\)\\.map\\(sheriServerRecord\\)/);
-  assert.match(rpc,/p_stock_checks:op\\.stockChecks\\|\\|\\[\\]/);
-  assert.match(rpc,/if\\(data\\?\\.stock_conflict\\)/);
-  assert.match(rpc,/await sheriRecordConflict\\(/);
-  assert.match(rpc,/if\\(data\\?\\.ok!==true\\)throw new Error/);
+  for(const expected of [
+    "p_sales:(op.records||[]).map(sheriServerRecord)",
+    "p_stock_checks:op.stockChecks||[]",
+    "if(data?.stock_conflict)",
+    "await sheriRecordConflict(",
+    "if(data?.ok!==true)throw new Error"
+  ]) assert.ok(rpc.includes(expected),"Missing atomic cart behavior: "+expected);
 
   const checkout=previewHtml.indexOf("const stockChecks=[...new Map(checked.map");
   const queue=previewHtml.indexOf("await sheriQueue({type:'sale_cart_upsert',records:rows,stockChecks})",checkout);
   assert.ok(checkout>=0&&queue>checkout,"Checkout persists the cart and its stock preconditions together");
   const checkoutBlock=previewHtml.slice(checkout,queue);
-  assert.match(checkoutBlock,/expected_server_stock:Number\\(p\\.stock\\|\\|0\\)\\+qty/);
-  assert.match(checkoutBlock,/local_stock:Number\\(p\\.stock\\|\\|0\\)/);
-  assert.match(checkoutBlock,/product_id:p\\.id/);
+  for(const expected of [
+    "expected_server_stock:Number(p.stock||0)+qty",
+    "local_stock:Number(p.stock||0)",
+    "product_id:p.id"
+  ]) assert.ok(checkoutBlock.includes(expected),"Missing stock precondition: "+expected);
 });
+
 
 test("same transaction replay is delegated to the atomic server RPC, not split into client-side line writes", () => {
   const start=previewHtml.indexOf("async function sheriSyncSaleCartOperation(op){");
