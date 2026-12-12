@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "version": "14.5.0-rc.6",
+  "inventoryVersion": "V14.5.0-rc.6",
+  "status": "draft",
+  "complete": false,
+  "defaultLocale": "en",
+  "requiredLocales": [
+    "rw",
+    "fr",
+    "sw"
+  ],
+  "requiredKeyCount": 1236,
+  "packFiles": {
+    "rw": "rw.v14.5.0-rc.6.json",
+    "fr": "fr.v14.5.0-rc.6.json",
+    "sw": "sw.v14.5.0-rc.6.json"
+  },
+  "atomicCache": {
+    "database": "aibos_locale_cache_v1",
+    "stores": [
+      "packs",
+      "meta"
+    ],
+    "commit": "single-indexeddb-readwrite-transaction",
+    "versionedKeys": true,
+    "rollback": "retain-previous-approved-bundle-until-new-transaction-commits"
+  },
+  "releaseGates": {
+    "dynamicTranslationDrafts": 148,
+    "existingTranslationCallsites": 102,
+    "exceptionPaths": 106,
+    "documentOutput": false,
+    "atomicOfflineTests": false,
+    "nativeLanguageReview": false,
+    "voiceReview": false
+  },
+  "activationPolicy": "fail-closed; no non-English locale is enabled until manifest and all three packs are complete, approved, version-compatible, key-aligned, and pass both human and voice review",
+  "sourceBlobSha": "eaf57d4e4757bc3073d4e93bc405aac80d75f266"
+}
