@@ -958,3 +958,15 @@ test("complete business insight mode uses only supplied records and selected lan
   assert.ok(handler.includes("complete: choice?.finish_reason !== \"length\""));
   assert.ok(previewHtml.includes("mode:'business_insight'"));
 });
+
+
+test("Android preview wrapper is isolated from production app identity and backend", () => {
+  const gradle = readFileSync(new URL("../android/app/build.gradle", import.meta.url), "utf8");
+  const manifest = readFileSync(new URL("../android/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
+  const activity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
+  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview'"));
+  assert.ok(gradle.includes("versionName '14.5.0-rc1-preview'"));
+  assert.ok(manifest.includes('android:label="AIBOSX Preview"'));
+  assert.ok(activity.includes("https://deploy-preview-98--heartfelt-medovik-3587a8.netlify.app/preview-live/"));
+  assert.ok(!activity.includes("https://jadookay.github.io/ai-merchant-os/"));
+});
