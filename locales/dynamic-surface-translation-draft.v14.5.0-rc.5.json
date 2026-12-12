@@ -1,0 +1,3755 @@
+{
+  "schemaVersion": 1,
+  "releaseLine": "V14.5.0-rc.5",
+  "capturedAt": "2026-12-12",
+  "status": "draft-not-runtime-enabled",
+  "sourceAudit": "locales/dynamic-surface-triage.v14.5.0-rc.2.json",
+  "purpose": "Translation worklist for the 149 user-facing dynamic strings absent from all three current draft packs. Source context is retained for review. This file is not loaded at runtime.",
+  "candidateCount": 149,
+  "translatedDraftCount": 30,
+  "pendingContextualTranslationCount": 119,
+  "localeStatus": {
+    "fr": "draft",
+    "rw": "draft",
+    "sw": "draft"
+  },
+  "translationBatch": {
+    "batch": 1,
+    "scope": "first high-priority selection/dropdown, validation, authentication and accounting labels/messages",
+    "count": 30,
+    "method": "Model-assisted draft; native/professional review required."
+  },
+  "records": [
+    {
+      "key": "— no existing purchase / standalone bill —",
+      "namespace": "purchases",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6476,
+          "excerpt": "const current=select.value;select.innerHTML='<option value=\"\">— No existing purchase / standalone bill —</option>'+eligible.map(p=>'<option value=\"'+p.id+'\">'+esc(p.product_name_snapshot||'Purchase')+' · '+Number(p.qty||"
+        }
+      ],
+      "fr": "— Aucun achat existant / facture autonome —",
+      "rw": "— Nta gurwa risanzwe / fagitire yihariye —",
+      "sw": "— Hakuna ununuzi uliopo / bili tofauti —",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "— product optional —",
+      "namespace": "inventory",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6672,
+          "excerpt": "const aa=document.getElementById('accAdjAccount');if(aa)aa.innerHTML=cash||'<option value=\"\">Add a cash/bank account first</option>';const apd=document.getElementById('accAdjProduct');if(apd)apd.innerHTML='<option value="
+        }
+      ],
+      "fr": "— Produit facultatif —",
+      "rw": "— Igicuruzwa si ngombwa —",
+      "sw": "— Bidhaa si lazima —",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "— select debit account —",
+      "namespace": "accounting",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6487,
+          "excerpt": "if(wrap&&select){wrap.hidden=type!=='other_purchase';const eligible=(state.accounts||[]).filter(a=>a.active&&['asset','expense','cogs'].includes(a.type)&&a.code!=='2110').sort((a,b)=>String(a.code).localeCompare(String(b"
+        }
+      ],
+      "fr": "— Sélectionner le compte à débiter —",
+      "rw": "— Hitamo konti iri bukurwemo amafaranga —",
+      "sw": "— Chagua akaunti ya kutoa fedha —",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "— select supplier —",
+      "namespace": "parties",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6106,
+          "excerpt": "const supSel=document.getElementById('osPurchaseSupplier');const selectedSupplierId=supSel?.value||'';if(supSel){supSel.innerHTML='<option value=\"\">— Select supplier —</option>'+ss.map(x=>`<option value=\"${x.id}\">${esc(x"
+        }
+      ],
+      "fr": "— Sélectionner un fournisseur —",
+      "rw": "— Hitamo utanga ibicuruzwa —",
+      "sw": "— Chagua msambazaji —",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "— supplier —",
+      "namespace": "parties",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6667,
+          "excerpt": "const s=document.getElementById('accBillSupplier');if(s){const keep=s.value;s.innerHTML='<option value=\"\">— Supplier —</option>'+osActiveSuppliers().map(x=>`<option value=\"${x.id}\">${esc(x.name)}</option>`).join('');if(k"
+        }
+      ],
+      "fr": "— Fournisseur —",
+      "rw": "— Utanga ibicuruzwa —",
+      "sw": "— Msambazaji —",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "— walk-in / no customer —",
+      "namespace": "parties",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6666,
+          "excerpt": "const ip=document.getElementById('accInvoiceProduct');if(ip){const keep=ip.value;ip.innerHTML='<option value=\"\">— Select product or enter service —</option>'+activeProducts().map(x=>`<option value=\"${x.id}\">${esc(x.name)"
+        }
+      ],
+      "fr": "— Client de passage / aucun client —",
+      "rw": "— Umukiriya utanditswe / nta mukiriya —",
+      "sw": "— Mteja wa moja kwa moja / hakuna mteja —",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "a clear reason is required.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 11,
+      "sourceLocations": [
+        {
+          "line": 2835,
+          "excerpt": "async function editCustomer(id){if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to edit customers.','error');const c=customer(id);if(!c)return;const reason=prompt("
+        },
+        {
+          "line": 2836,
+          "excerpt": "async function editOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to edit suppliers.','error');const x=(state.suppliers||[]).find(s=>s.id===id);if("
+        },
+        {
+          "line": 2837,
+          "excerpt": "async function toggleOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to change supplier status.','error');const x=(state.suppliers||[]).find(s=>s.id"
+        },
+        {
+          "line": 2843,
+          "excerpt": "if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');"
+        },
+        {
+          "line": 3501,
+          "excerpt": "if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to change customer status.','error');const c=customer(id);if(!c)return;const action=c.deleted?'activate':'cancel',r"
+        },
+        {
+          "line": 3506,
+          "excerpt": "const reason=prompt('Reason for removing this customer (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');"
+        },
+        {
+          "line": 6048,
+          "excerpt": "async function deleteOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('Only a Manager, Admin or Owner with supplier access can remove suppliers.','error');const x=state.supplier"
+        },
+        {
+          "line": 6071,
+          "excerpt": "async function deleteOSPurchase(id){if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('Only a Manager, Admin or Owner with inventory access can cancel purchases.','error');const x=state.purchas"
+        },
+        {
+          "line": 6094,
+          "excerpt": "async function deleteOSCash(id){if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete cash movements.','error');const x=state.cashEntrie"
+        },
+        {
+          "line": 6100,
+          "excerpt": "async function deleteOSBudget(id){if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete budgets.','error');const x=state.budgets.find(x="
+        },
+        {
+          "line": 6938,
+          "excerpt": "const reason=prompt('Reason for deleting this cash movement (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');"
+        },
+        {
+          "line": 8668,
+          "excerpt": "\"a clear reason is required.\":\"Ugomba kwandika impamvu isobanutse.\","
+        }
+      ],
+      "fr": "Une justification claire est obligatoire.",
+      "rw": "Hagomba gutangwa impamvu isobanutse.",
+      "sw": "Sababu iliyo wazi inahitajika.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "a new verification code was sent to",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2155,
+          "excerpt": "setAuthStatus('A new verification code was sent to '+phone+'.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "a product in this sale is inactive.",
+      "namespace": "inventory",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2754,
+          "excerpt": "for(const item of items){const p=product(item.productId);if(p?.deleted)return sheriToast('A product in this sale is inactive. Remove it or reactivate the product before recording the sale.','error');if(!p||!Number.isInte"
+        },
+        {
+          "line": 10737,
+          "excerpt": "for(const item of items){const p=product(item.productId);if(p?.deleted)return sheriToast('A product in this sale is inactive.','error');if(!p||!Number.isInteger(item.qty)||item.qty<1||!Number.isFinite(item.price)||item.p"
+        }
+      ],
+      "fr": "Un produit de cette vente est inactif.",
+      "rw": "Igicuruzwa kiri muri iri gurisha ntigikora.",
+      "sw": "Bidhaa katika mauzo haya haijatumika.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "a product in this sale is inactive. remove it or reactivate the product before recording the sale.",
+      "namespace": "inventory",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2754,
+          "excerpt": "for(const item of items){const p=product(item.productId);if(p?.deleted)return sheriToast('A product in this sale is inactive. Remove it or reactivate the product before recording the sale.','error');if(!p||!Number.isInte"
+        }
+      ],
+      "fr": "Un produit de cette vente est inactif. Retirez-le ou réactivez-le avant d’enregistrer la vente.",
+      "rw": "Igicuruzwa kiri muri iri gurisha ntigikora. Gikuremo cyangwa wongere ugikoreshe mbere yo kwandika igurisha.",
+      "sw": "Bidhaa katika mauzo haya haijatumika. Iondoe au uiwashe tena kabla ya kurekodi mauzo.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "a reason is required to delete this expense.",
+      "namespace": "finance",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6919,
+          "excerpt": "const reason=prompt('Reason for deleting this expense (required):');if(!reason||!reason.trim())return sheriToast('A reason is required to delete this expense.','error');"
+        }
+      ],
+      "fr": "Une justification est obligatoire pour supprimer cette dépense.",
+      "rw": "Gusiba aya mafaranga yakoreshejwe bisaba gutanga impamvu.",
+      "sw": "Sababu inahitajika ili kufuta gharama hii.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "account created. let’s set up your business…",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2140,
+          "excerpt": "if(data.session){setAuthStatus('Account created. Let’s set up your business…');await onAuthed(data.session);}"
+        },
+        {
+          "line": 8640,
+          "excerpt": "\"account created. let’s set up your business…\":\"Konti yafunguwe. Reka dutegure amakuru y’ubucuruzi bwawe…\","
+        },
+        {
+          "line": 8690,
+          "excerpt": "\"account created. let’s set up your business…\":\"Compte créé. Configurons votre commerce…\","
+        }
+      ],
+      "fr": "Compte créé. Configurons votre entreprise…",
+      "rw": "Konti yafunguwe. Reka dutegure ubucuruzi bwawe…",
+      "sw": "Akaunti imeundwa. Hebu tusanidi biashara yako…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "accounting ledger not installed yet.",
+      "namespace": "accounting",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 7069,
+          "excerpt": "document.getElementById('accTB').innerHTML='<div class=\"empty\">Accounting ledger not installed yet.</div>';document.getElementById('accGL').innerHTML='<div class=\"empty\">Accounting ledger not installed yet.</div>';docume"
+        }
+      ],
+      "fr": "Le grand livre comptable n’est pas encore configuré.",
+      "rw": "Igitabo cy’ibaruramari ntikirashyirwaho.",
+      "sw": "Daftari la hesabu bado halijawekwa.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "an active tax rate with this name, rate and type already exists.",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6573,
+          "excerpt": "async function accCreateTaxRate(){const name=document.getElementById('accTaxName').value.trim(),rate=Number(document.getElementById('accTaxRate').value),type=document.getElementById('accTaxType').value;if(!name||!Number."
+        }
+      ],
+      "fr": "Un taux de taxe actif portant ce nom, ce taux et ce type existe déjà.",
+      "rw": "Umusoro ukora ufite iri zina, ijanisha n’ubwoko usanzwe uhari.",
+      "sw": "Kodi inayotumika yenye jina, kiwango na aina hii tayari ipo.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "analyzing your complete business review…",
+      "namespace": "core",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6183,
+          "excerpt": "box.style.display='block';box.innerHTML='<b>Analyzing your complete business review…</b>';"
+        }
+      ],
+      "fr": "Analyse complète de votre entreprise en cours…",
+      "rw": "Turimo gusesengura ubucuruzi bwawe bwose…",
+      "sw": "Tunachambua tathmini kamili ya biashara yako…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "audit trail will appear after accounting setup.",
+      "namespace": "accounting",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 7069,
+          "excerpt": "document.getElementById('accTB').innerHTML='<div class=\"empty\">Accounting ledger not installed yet.</div>';document.getElementById('accGL').innerHTML='<div class=\"empty\">Accounting ledger not installed yet.</div>';docume"
+        }
+      ],
+      "fr": "La piste d’audit apparaîtra après la configuration de la comptabilité.",
+      "rw": "Amateka y’ibikorwa azagaragara nyuma yo gutegura ibaruramari.",
+      "sw": "Rekodi ya ukaguzi itaonekana baada ya kuweka mfumo wa hesabu.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "authentication completed. loading your business…",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2205,
+          "excerpt": "else setAuthStatus('Authentication completed. Loading your business…');"
+        },
+        {
+          "line": 8649,
+          "excerpt": "\"authentication completed. loading your business…\":\"Kwinjira byagenze neza. Turimo gufungura ubucuruzi bwawe…\","
+        },
+        {
+          "line": 8699,
+          "excerpt": "\"authentication completed. loading your business…\":\"Authentification réussie. Chargement de votre commerce…\","
+        }
+      ],
+      "fr": "Authentification terminée. Chargement de votre entreprise…",
+      "rw": "Kwinjira byagenze neza. Turimo gufungura ubucuruzi bwawe…",
+      "sw": "Uthibitishaji umekamilika. Tunafungua biashara yako…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "authentication service is still loading. please wait a few seconds and refresh once.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6009,
+          "excerpt": "(async function boot(){try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Please wait a few seconds and refresh once.',true);console.error('[Shericeri auth init]',e);return;}s"
+        },
+        {
+          "line": 8672,
+          "excerpt": "\"authentication service is still loading. please wait a few seconds and refresh once.\":\"Serivisi yo kwinjira iracyafunguka. Tegereza amasegonda make wongere ufungure paji rimwe.\","
+        },
+        {
+          "line": 8722,
+          "excerpt": "\"authentication service is still loading. please wait a few seconds and refresh once.\":\"Le service d’authentification est encore en cours de chargement. Patientez quelques secondes puis actualisez une fois.\","
+        }
+      ],
+      "fr": "Le service d’authentification est toujours en cours de chargement. Patientez quelques secondes, puis actualisez une fois.",
+      "rw": "Serivisi yo kwinjira iracyafunguka. Tegereza amasegonda make wongere ufungure paji rimwe.",
+      "sw": "Huduma ya uthibitishaji bado inapakia. Subiri sekunde chache kisha uonyeshe upya mara moja.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "business name, country and a reachable contact are required for recovery.",
+      "namespace": "parties",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2239,
+          "excerpt": "async function submitBusinessRecovery(){const businessName=document.getElementById('recoveryBusinessName').value.trim(),tin=document.getElementById('recoveryTin').value.trim()||null,country=document.getElementById('recov"
+        },
+        {
+          "line": 8657,
+          "excerpt": "\"business name, country and a reachable contact are required for recovery.\":\"Kugarura konti bisaba izina ry’ubucuruzi, igihugu na telefoni cyangwa imeyili ushobora kubonekaho.\","
+        },
+        {
+          "line": 8707,
+          "excerpt": "\"business name, country and a reachable contact are required for recovery.\":\"La récupération nécessite le nom du commerce, le pays et un moyen de contact valide.\","
+        }
+      ],
+      "fr": "Le nom de l’entreprise, le pays et un contact joignable sont requis pour la récupération.",
+      "rw": "Kugarura konti bisaba izina ry’ubucuruzi, igihugu na telefoni cyangwa imeyili ushobora kubonekaho.",
+      "sw": "Ili kurejesha akaunti, jina la biashara, nchi na mawasiliano yanayopatikana vinahitajika.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "cancel this ordered purchase?\\ reason:",
+      "namespace": "purchases",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6071,
+          "excerpt": "async function deleteOSPurchase(id){if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('Only a Manager, Admin or Owner with inventory access can cancel purchases.','error');const x=state.purchas"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "cart quantity exceeds available stock for",
+      "namespace": "inventory",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2730,
+          "excerpt": "const already=saleCart.filter(x=>x.productId===id).reduce((n,x)=>n+x.qty,0);if(already+qty>p.stock){sheriToast('Cart quantity exceeds available stock for '+p.name+'.','error');return}"
+        },
+        {
+          "line": 8529,
+          "excerpt": "['Cart quantity exceeds available stock for ','Umubare w’ibicuruzwa wahisemo urenze ibiri mu bubiko kuri '],"
+        },
+        {
+          "line": 8546,
+          "excerpt": "['Cart quantity exceeds available stock for ','La quantité demandée dépasse le stock disponible pour '],"
+        }
+      ],
+      "fr": "La quantité du panier dépasse le stock disponible pour",
+      "rw": "Umubare w’ibicuruzwa wahisemo urenze ibiri mu bubiko kuri",
+      "sw": "Idadi ya bidhaa kwenye kikapu imezidi bidhaa zilizopo kwa",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "cash movement saved, but its accounting entry could not be posted:",
+      "namespace": "accounting",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6914,
+          "excerpt": "const _v14_1_addOSCashEntry=addOSCashEntry;addOSCashEntry=async function(){const before=state.cashEntries.length;await _v14_1_addOSCashEntry();if(state.cashEntries.length>before){const x=state.cashEntries[state.cashEntri"
+        },
+        {
+          "line": 8296,
+          "excerpt": "['Cash movement saved, but its accounting entry could not be posted: ','Igikorwa cy’amafaranga cyabitswe, ariko ibyanditswe mu ibaruramari ntibyashoboye kwandikwa: '],"
+        },
+        {
+          "line": 8325,
+          "excerpt": "['Cash movement saved, but its accounting entry could not be posted: ','Mouvement de trésorerie enregistré, mais son écriture comptable n’a pas pu être enregistrée : '],"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "check each product, quantity and selling price.",
+      "namespace": "inventory",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2754,
+          "excerpt": "for(const item of items){const p=product(item.productId);if(p?.deleted)return sheriToast('A product in this sale is inactive. Remove it or reactivate the product before recording the sale.','error');if(!p||!Number.isInte"
+        },
+        {
+          "line": 7834,
+          "excerpt": "[\"Check each product, quantity and selling price.\",\"Reba neza igicuruzwa, umubare n’igiciro cyo kugurisha.\"],"
+        },
+        {
+          "line": 7855,
+          "excerpt": "[\"Check each product, quantity and selling price.\",\"Vérifiez chaque produit, la quantité et le prix de vente.\"],"
+        },
+        {
+          "line": 8663,
+          "excerpt": "\"check each product, quantity and selling price.\":\"Ongera ugenzure igicuruzwa, umubare wacyo n’igiciro cyo kugurisha.\","
+        },
+        {
+          "line": 8713,
+          "excerpt": "\"check each product, quantity and selling price.\":\"Vérifiez chaque produit, la quantité et le prix de vente.\","
+        }
+      ],
+      "fr": "Vérifiez chaque produit, sa quantité et son prix de vente.",
+      "rw": "Reba neza buri gicuruzwa, umubare wacyo n’igiciro cyo kugurisha.",
+      "sw": "Angalia kila bidhaa, idadi yake na bei ya kuuza.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "check product, quantity and price.",
+      "namespace": "inventory",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10737,
+          "excerpt": "for(const item of items){const p=product(item.productId);if(p?.deleted)return sheriToast('A product in this sale is inactive.','error');if(!p||!Number.isInteger(item.qty)||item.qty<1||!Number.isFinite(item.price)||item.p"
+        }
+      ],
+      "fr": "Vérifiez le produit, la quantité et le prix.",
+      "rw": "Reba igicuruzwa, umubare n’igiciro.",
+      "sw": "Angalia bidhaa, idadi na bei.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "choose a due date that is today or later.",
+      "namespace": "formatting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10741,
+          "excerpt": "if(method==='credit'&&dueDate<sheriLocalDateKey(new Date()))return sheriToast('Choose a due date that is today or later.','error');"
+        }
+      ],
+      "fr": "Choisissez une date d’échéance égale ou postérieure à aujourd’hui.",
+      "rw": "Hitamo itariki ntarengwa yo kwishyura ingana n’uyu munsi cyangwa iri imbere.",
+      "sw": "Chagua tarehe ya mwisho ya malipo ya leo au baadaye.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "choose a product and enter a whole-number quantity for a stock adjustment.",
+      "namespace": "inventory",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6593,
+          "excerpt": "p=product(productId);if(!p||qty<=0||!Number.isInteger(qty))return alert('Choose a product and enter a whole-number quantity for a stock adjustment.');"
+        }
+      ],
+      "fr": "Choisissez un produit et saisissez une quantité entière pour l’ajustement du stock.",
+      "rw": "Hitamo igicuruzwa wandike umubare wuzuye kugira ngo uhindure ububiko.",
+      "sw": "Chagua bidhaa na uweke idadi kamili kwa marekebisho ya bidhaa.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "choose a valid active asset or expense account for this bill.",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6502,
+          "excerpt": "if(!debitAccount||!debitAccount.active||!['asset','expense','cogs'].includes(debitAccount.type)||debitAccount.code==='2110')return alert('Choose a valid active asset or expense account for this bill.');"
+        }
+      ],
+      "fr": "Choisissez pour cette facture un compte d’actif ou de charge valide et actif.",
+      "rw": "Hitamo konti y’umutungo cyangwa y’amafaranga akoreshwa ikora kandi yemewe kuri iyi fagitire.",
+      "sw": "Chagua akaunti halali na inayotumika ya mali au gharama kwa bili hii.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "choose a valid cash or bank asset account.",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3443,
+          "excerpt": "if(paymentMode==='paid'&&(!paymentAccount||paymentAccount.type!=='asset'))return alert('Choose a valid cash or bank asset account.');"
+        }
+      ],
+      "fr": "Choisissez un compte d’actif valide de caisse ou de banque.",
+      "rw": "Hitamo konti y’umutungo yemewe ya cash cyangwa banki.",
+      "sw": "Chagua akaunti halali ya mali ya fedha taslimu au benki.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "choose the cash or bank account used to pay this expense.",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3441,
+          "excerpt": "if(paymentMode==='paid'&&!accountId)return alert('Choose the cash or bank account used to pay this expense.');"
+        }
+      ],
+      "fr": "Choisissez le compte de caisse ou bancaire utilisé pour payer cette dépense.",
+      "rw": "Hitamo konti ya cash cyangwa banki yakoreshejwe mu kwishyura aya mafaranga.",
+      "sw": "Chagua akaunti ya fedha taslimu au benki iliyotumika kulipia gharama hii.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "complete the bill line with a positive quantity and cost.",
+      "namespace": "inventory",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6497,
+          "excerpt": "if(!desc||!Number.isFinite(qty)||qty<=0||!Number.isFinite(cost)||cost<=0)return alert('Complete the bill line with a positive quantity and cost.');"
+        }
+      ],
+      "fr": "Complétez la ligne de facture avec une quantité et un coût positifs.",
+      "rw": "Uzuza umurongo wa fagitire ushyiremo umubare n’ikiguzi birenze zeru.",
+      "sw": "Jaza mstari wa bili kwa idadi na gharama zilizo zaidi ya sifuri.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "complete the security check…",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 2151,
+          "excerpt": "sheriTurnstileBusy=true;setAuthStatus('Complete the security check…');"
+        },
+        {
+          "line": 2233,
+          "excerpt": "try{ sheriTurnstileBusy=true; setAuthStatus('Complete the security check…'); const captchaToken=await sheriGetCaptchaToken(); setAuthStatus('Sending recovery link…');"
+        },
+        {
+          "line": 8644,
+          "excerpt": "\"complete the security check…\":\"Banza urangize igenzura ry’umutekano…\","
+        },
+        {
+          "line": 8694,
+          "excerpt": "\"complete the security check…\":\"Terminez la vérification de sécurité…\","
+        }
+      ],
+      "fr": "Terminez la vérification de sécurité…",
+      "rw": "Soza igenzura ry’umutekano…",
+      "sw": "Kamilisha ukaguzi wa usalama…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "confirm sale?\\",
+      "namespace": "pos",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2756,
+          "excerpt": "if(!confirm('Confirm sale?\\\\n'+checked.map(x=>x.qty+' × '+x.product.name+' — '+money(x.qty*x.price)).join('\\\\n')+'\\\\nTotal: '+money(total)))return;"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "could not read pending activities.",
+      "namespace": "offline",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 953,
+          "excerpt": "}catch(e){panel.innerHTML='<b>Could not read pending activities.</b><div class=\"sub\">'+esc(e?.message||String(e))+'</div>';}"
+        },
+        {
+          "line": 8082,
+          "excerpt": "['Could not read pending activities.','Ntibyashobotse gusoma ibikorwa bitaroherezwa.'],"
+        },
+        {
+          "line": 8091,
+          "excerpt": "['Could not read pending activities.','Impossible de lire les opérations en attente.'],"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "could not read that image. please try another file.",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3812,
+          "excerpt": "reader.onerror=()=>alert('Could not read that image. Please try another file.');"
+        }
+      ],
+      "fr": "Impossible de lire cette image. Veuillez essayer un autre fichier.",
+      "rw": "Ntibyashobotse gusoma iyo foto. Gerageza indi dosiye.",
+      "sw": "Imeshindwa kusoma picha hiyo. Tafadhali jaribu faili jingine.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "could not submit the recovery request right now. please try again when online.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2239,
+          "excerpt": "async function submitBusinessRecovery(){const businessName=document.getElementById('recoveryBusinessName').value.trim(),tin=document.getElementById('recoveryTin').value.trim()||null,country=document.getElementById('recov"
+        },
+        {
+          "line": 8661,
+          "excerpt": "\"could not submit the recovery request right now. please try again when online.\":\"Ubusabe bwo kugarura konti ntibwoherejwe. Ongera ugerageze igihe ufite murandasi.\","
+        },
+        {
+          "line": 8711,
+          "excerpt": "\"could not submit the recovery request right now. please try again when online.\":\"Impossible d’envoyer la demande de récupération pour le moment. Réessayez lorsque vous serez connecté.\","
+        }
+      ],
+      "fr": "Impossible d’envoyer la demande de récupération pour le moment. Réessayez lorsque vous serez en ligne.",
+      "rw": "Ubusabe bwo kugarura konti ntibwoherejwe. Ongera ugerageze igihe ufite murandasi.",
+      "sw": "Ombi la kurejesha akaunti halikuweza kutumwa sasa. Tafadhali jaribu tena ukiwa mtandaoni.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify terminology and exact runtime callsite before promotion."
+      ]
+    },
+    {
+      "key": "create your account first, then verify your phone number.",
+      "namespace": "formatting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2162,
+          "excerpt": "if(!phone)return setAuthStatus('Create your account first, then verify your phone number.',true);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "creating account…",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2126,
+          "excerpt": "sheriTurnstileBusy=true;setAuthStatus('Creating account…');"
+        },
+        {
+          "line": 8638,
+          "excerpt": "\"creating account…\":\"Turimo gufungura konti…\","
+        },
+        {
+          "line": 8688,
+          "excerpt": "\"creating account…\":\"Création du compte…\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "creating an account requires internet. after first sign-in, your business workspace can continue offline.",
+      "namespace": "offline",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2124,
+          "excerpt": "if(!navigator.onLine)return setAuthStatus('Creating an account requires internet. After first sign-in, your business workspace can continue offline.',true);"
+        },
+        {
+          "line": 8637,
+          "excerpt": "\"creating an account requires internet. after first sign-in, your business workspace can continue offline.\":\"Gufungura konti bisaba murandasi. Umaze kwinjira bwa mbere, ushobora gukomeza gukoresha ibikorwa by’ubucuruzi u"
+        },
+        {
+          "line": 8687,
+          "excerpt": "\"creating an account requires internet. after first sign-in, your business workspace can continue offline.\":\"La création d’un compte nécessite une connexion Internet. Après la première connexion, vous pourrez continuer à"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "credit limit:",
+      "namespace": "accounting",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2835,
+          "excerpt": "async function editCustomer(id){if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to edit customers.','error');const c=customer(id);if(!c)return;const reason=prompt("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "credit sales require customer name, phone number and due date.",
+      "namespace": "accounting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10740,
+          "excerpt": "if(method==='credit'&&(!customerName||!customerPhone||!dueDate))return sheriToast('Credit sales require customer name, phone number and due date.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "customer name:",
+      "namespace": "parties",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2835,
+          "excerpt": "async function editCustomer(id){if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to edit customers.','error');const c=customer(id);if(!c)return;const reason=prompt("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "customer repayments require an online connection.",
+      "namespace": "parties",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10792,
+          "excerpt": "if(!navigator.onLine)return sheriToast('Customer repayments require an online connection.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "deactivate",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2841,
+          "excerpt": "const deactivating=!p.deleted,action=deactivating?'deactivate':'reactivate';"
+        },
+        {
+          "line": 2845,
+          "excerpt": "if(deactivating&&!confirm('Deactivate '+p.name+'?\\\\n\\\\nThis prevents new sales and purchases. It does NOT delete the product, remove stock, write off inventory or change its value.\\\\n\\\\nStock retained: '+stock+' units\\\\n"
+        },
+        {
+          "line": 2853,
+          "excerpt": "sheriToast(deactivating?'Product deactivated. Stock and inventory value are unchanged.':'Product reactivated. No stock movement or accounting entry was created.');"
+        },
+        {
+          "line": 3193,
+          "excerpt": "document.getElementById('inventoryTable').innerHTML=list.length?`<table class=\"table\"><tr><th></th><th>Product</th><th>Category</th><th>Cost</th><th>Price</th><th>Stock</th><th>User</th><th>Status</th><th>Actions</th></t"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "delete this budget?\\ reason:",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6100,
+          "excerpt": "async function deleteOSBudget(id){if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete budgets.','error');const x=state.budgets.find(x="
+        },
+        {
+          "line": 8535,
+          "excerpt": "['Delete this budget?\\\\nReason: ','Siba iyi ngengo y’imari?\\\\nImpamvu: '],"
+        },
+        {
+          "line": 8552,
+          "excerpt": "['Delete this budget?\\\\nReason: ','Supprimer ce budget ?\\\\nMotif : '],"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "delete this cash movement?\\ reason:",
+      "namespace": "inventory",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 6094,
+          "excerpt": "async function deleteOSCash(id){if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete cash movements.','error');const x=state.cashEntrie"
+        },
+        {
+          "line": 6939,
+          "excerpt": "if(!confirm('Delete this cash movement?\\\\nReason: '+reason.trim()))return;"
+        },
+        {
+          "line": 8534,
+          "excerpt": "['Delete this cash movement?\\\\nReason: ','Siba iki gikorwa cy’amafaranga?\\\\nImpamvu: '],"
+        },
+        {
+          "line": 8551,
+          "excerpt": "['Delete this cash movement?\\\\nReason: ','Supprimer ce mouvement de trésorerie ?\\\\nMotif : '],"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "delete this expense?\\ reason:",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 3462,
+          "excerpt": "if(!confirm('Delete this expense?\\\\nReason: '+reason.trim()))return;"
+        },
+        {
+          "line": 6920,
+          "excerpt": "if(!confirm('Delete this expense?\\\\nReason: '+reason.trim()))return;"
+        },
+        {
+          "line": 8532,
+          "excerpt": "['Delete this expense?\\\\nReason: ','Siba aya mafaranga yakoreshejwe?\\\\nImpamvu: '],"
+        },
+        {
+          "line": 8549,
+          "excerpt": "['Delete this expense?\\\\nReason: ','Supprimer cette dépense ?\\\\nMotif : '],"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "email:",
+      "namespace": "auth",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter a valid amount not greater than the outstanding balance.",
+      "namespace": "formatting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10790,
+          "excerpt": "if(!Number.isFinite(amount)||amount<=0||amount>x.balance+0.005)return sheriToast('Enter a valid amount not greater than the outstanding balance.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter a valid non-negative credit limit.",
+      "namespace": "accounting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2835,
+          "excerpt": "async function editCustomer(id){if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to edit customers.','error');const c=customer(id);if(!c)return;const reason=prompt("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter a valid optional email address.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2120,
+          "excerpt": "if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return setAuthStatus('Enter a valid optional email address.',true);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter a valid phone number in international format, such as +25078… .",
+      "namespace": "formatting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 2119,
+          "excerpt": "if(!phone)return setAuthStatus('Enter a valid phone number in international format, such as +25078… .',true);"
+        },
+        {
+          "line": 2184,
+          "excerpt": "if(isPhone&&!phone)return setAuthStatus('Enter a valid phone number in international format, such as +25078… .',true);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter a valid tax name and non-negative rate.",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6573,
+          "excerpt": "async function accCreateTaxRate(){const name=document.getElementById('accTaxName').value.trim(),rate=Number(document.getElementById('accTaxRate').value),type=document.getElementById('accTaxType').value;if(!name||!Number."
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter the 6-digit sms verification code.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2163,
+          "excerpt": "if(!/^\\d{6}$/.test(token))return setAuthStatus('Enter the 6-digit SMS verification code.',true);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter the email on your account.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2232,
+          "excerpt": "if(!email)return setAuthStatus('Enter the email on your account.',true); if(!navigator.onLine)return setAuthStatus('Password recovery requires internet.',true);"
+        },
+        {
+          "line": 8652,
+          "excerpt": "\"enter the email on your account.\":\"Andika imeyili iri kuri konti yawe.\","
+        },
+        {
+          "line": 8702,
+          "excerpt": "\"enter the email on your account.\":\"Saisissez l’adresse e-mail associée à votre compte.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter the phone number used to create the account.",
+      "namespace": "formatting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2148,
+          "excerpt": "if(!phone)return setAuthStatus('Enter the phone number used to create the account.',true);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter the staff member’s full legal name (at least two name parts).",
+      "namespace": "people",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3653,
+          "excerpt": "if(!full_name)return sheriToast('Enter the staff member’s full legal name (at least two name parts).','error');if(!full_name||full_name.length<2)return sheriToast('Enter the staff member’s full name.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter the staff member’s full name.",
+      "namespace": "people",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3653,
+          "excerpt": "if(!full_name)return sheriToast('Enter the staff member’s full legal name (at least two name parts).','error');if(!full_name||full_name.length<2)return sheriToast('Enter the staff member’s full name.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter your business id, valid phone number and 6–8 digit pin.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3693,
+          "excerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUs"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter your new password.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6009,
+          "excerpt": "(async function boot(){try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Please wait a few seconds and refresh once.',true);console.error('[Shericeri auth init]',e);return;}s"
+        },
+        {
+          "line": 8673,
+          "excerpt": "\"enter your new password.\":\"Andika ijambo rishya ry’ibanga.\","
+        },
+        {
+          "line": 8723,
+          "excerpt": "\"enter your new password.\":\"Saisissez votre nouveau mot de passe.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter your password and password confirmation.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2121,
+          "excerpt": "if(!password||!confirm)return setAuthStatus('Enter your password and password confirmation.',true);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "enter your phone number or email and password.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2183,
+          "excerpt": "if(!identifier||!password)return setAuthStatus('Enter your phone number or email and password.',true);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "expense deleted, but the accounting reversal could not be posted:",
+      "namespace": "accounting",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6911,
+          "excerpt": "const _v14_1_deleteExpense=deleteExpense;deleteExpense=async function(id){const e=state.expenses.find(x=>x.id===id);if(!e)return;const entryDate=String(e.created_at||'').slice(0,10)||accToday();if(accPeriodLocked(entryDa"
+        },
+        {
+          "line": 8295,
+          "excerpt": "['Expense deleted, but the accounting reversal could not be posted: ','Amafaranga yakoreshejwe yasibwe, ariko impinduka mu ibaruramari ntizashoboye kwandikwa: '],"
+        },
+        {
+          "line": 8324,
+          "excerpt": "['Expense deleted, but the accounting reversal could not be posted: ','Dépense supprimée, mais la contrepassation comptable n’a pas pu être enregistrée : '],"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "expense payment recorded.",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6552,
+          "excerpt": "document.getElementById('accPaymentAmount').value='';document.getElementById('accPaymentRef').value='';render();alert('Expense payment recorded.');return;"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "go back to previous page",
+      "namespace": "accessibility",
+      "surfaces": [
+        "accessible-attribute"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2651,
+          "excerpt": "function sheriEnsureViewBack(v){if(v==='dashboard')return;const view=document.getElementById(v),top=view?.querySelector('.top');if(!top||top.querySelector('.view-back'))return;const back=document.createElement('button');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "live barcode scanning isn\\",
+      "namespace": "inventory",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2914,
+          "excerpt": "alert('Live barcode scanning isn\\'t supported in this browser. Try Chrome or Edge, or type the barcode number in manually.');"
+        },
+        {
+          "line": 8538,
+          "excerpt": "['Live barcode scanning isn\\'t supported in this browser. Try Chrome or Edge, or type the barcode number in manually.','Gusikana kode y’ibicuruzwa ukoresheje kamera ntibishoboka muri iyi browser. Gerageza Chrome cyangwa "
+        },
+        {
+          "line": 8555,
+          "excerpt": "['Live barcode scanning isn\\'t supported in this browser. Try Chrome or Edge, or type the barcode number in manually.','La lecture des codes-barres par caméra n’est pas prise en charge dans ce navigateur. Essayez Chrome "
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "new owner accounts must use email registration so the full legal name can be recorded. google/apple sign-in remains available for existing accounts.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2212,
+          "excerpt": "if(signupPanel?.classList.contains('active'))return setAuthStatus('New owner accounts must use email registration so the full legal name can be recorded. Google/Apple sign-in remains available for existing accounts.',tru"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "no inventory movement data for this product and period.",
+      "namespace": "inventory",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3179,
+          "excerpt": "if(!items.length){summary.innerHTML='<div class=\"empty\">No inventory movement data for this product and period.</div>';details.innerHTML='';return;}"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "not enough stock for",
+      "namespace": "inventory",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 2754,
+          "excerpt": "for(const item of items){const p=product(item.productId);if(p?.deleted)return sheriToast('A product in this sale is inactive. Remove it or reactivate the product before recording the sale.','error');if(!p||!Number.isInte"
+        },
+        {
+          "line": 7833,
+          "excerpt": "[\"Not enough stock for \",\"Nta bicuruzwa bihagije mu bubiko kuri \"],"
+        },
+        {
+          "line": 7854,
+          "excerpt": "[\"Not enough stock for \",\"Stock insuffisant pour \"],"
+        },
+        {
+          "line": 10737,
+          "excerpt": "for(const item of items){const p=product(item.productId);if(p?.deleted)return sheriToast('A product in this sale is inactive.','error');if(!p||!Number.isInteger(item.qty)||item.qty<1||!Number.isFinite(item.price)||item.p"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "not specified",
+      "namespace": "core",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2034,
+          "excerpt": "function populateFiscalYear(id,value){const el=document.getElementById(id);if(!el)return;const now=new Date().getFullYear();el.innerHTML='<option value=\"\">Not specified</option>'+Array.from({length:12},(_,i)=>now-i).map("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "only a manager, admin or owner with inventory access can cancel purchases.",
+      "namespace": "purchases",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6071,
+          "excerpt": "async function deleteOSPurchase(id){if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('Only a Manager, Admin or Owner with inventory access can cancel purchases.','error');const x=state.purchas"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "only an authorized manager, admin or owner can reset a staff pin.",
+      "namespace": "people",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3666,
+          "excerpt": "if(!sheriCan('manage_team'))return sheriToast('Only an authorized Manager, Admin or Owner can reset a staff PIN.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "outstanding:",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6521,
+          "excerpt": "const bills=(state.bills||[]).filter(x=>accBillStatus(x)!=='paid').map(x=>({kind:'bill',id:x.id,name:x.bill_number,outstanding:Math.max(0,Number(x.total||0)-accBillPaid(x))}));"
+        },
+        {
+          "line": 6522,
+          "excerpt": "const purchases=(state.purchases||[]).filter(x=>x.status==='received'&&!x.voided_at&&x.supplier_id&&!accPurchaseLinkedBill(x)&&accPurchaseOutstanding(x)>0.005).map(x=>({kind:'purchase',id:x.id,name:(x.product_name_snapsh"
+        },
+        {
+          "line": 6524,
+          "excerpt": "}else if(type==='customer_receipt')rows=(state.invoices||[]).filter(x=>accInvoiceStatus(x)!=='paid').map(x=>({kind:'invoice',id:x.id,name:x.invoice_number,outstanding:Math.max(0,Number(x.total||0)-accInvoicePaid(x))}));"
+        },
+        {
+          "line": 6525,
+          "excerpt": "else if(type==='expense_payment')rows=(state.expenses||[]).filter(x=>!x.deleted&&accExpenseOutstanding(x)>0.005).map(x=>({kind:'expense',id:x.id,name:x.description,outstanding:accExpenseOutstanding(x)}));"
+        },
+        {
+          "line": 10789,
+          "excerpt": "const raw=prompt('Outstanding: '+money(x.balance)+'\\nAmount received:');if(raw===null)return;const amount=Number(raw);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "password recovery requires internet.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2232,
+          "excerpt": "if(!email)return setAuthStatus('Enter the email on your account.',true); if(!navigator.onLine)return setAuthStatus('Password recovery requires internet.',true);"
+        },
+        {
+          "line": 8653,
+          "excerpt": "\"password recovery requires internet.\":\"Kugarura konti ukoresheje ijambo ry’ibanga bisaba murandasi.\","
+        },
+        {
+          "line": 8703,
+          "excerpt": "\"password recovery requires internet.\":\"La récupération du mot de passe nécessite Internet.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "password updated. signing you in…",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2237,
+          "excerpt": "async function updateRecoveredPassword(){const p=document.getElementById('newPassword').value,c=document.getElementById('newPasswordConfirm').value;if(p.length<8)return setAuthStatus('Use a password with at least 8 chara"
+        },
+        {
+          "line": 8656,
+          "excerpt": "\"password updated. signing you in…\":\"Ijambo ry’ibanga ryahinduwe. Turimo kukwinjiza…\","
+        },
+        {
+          "line": 8706,
+          "excerpt": "\"password updated. signing you in…\":\"Mot de passe mis à jour. Connexion en cours…\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "passwords do not match.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 2123,
+          "excerpt": "if(password!==confirm)return setAuthStatus('Passwords do not match.',true);"
+        },
+        {
+          "line": 2237,
+          "excerpt": "async function updateRecoveredPassword(){const p=document.getElementById('newPassword').value,c=document.getElementById('newPasswordConfirm').value;if(p.length<8)return setAuthStatus('Use a password with at least 8 chara"
+        },
+        {
+          "line": 8636,
+          "excerpt": "\"passwords do not match.\":\"Amagambo y’ibanga ntiyahuye.\","
+        },
+        {
+          "line": 8686,
+          "excerpt": "\"passwords do not match.\":\"Les mots de passe ne correspondent pas.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "payment exceeds the outstanding balance of",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6559,
+          "excerpt": "const doc=(state.invoices||[]).find(x=>x.id===sourceId);if(doc&&amount>Math.max(0,Number(doc.total||0)-accInvoicePaid(doc))+0.005)return alert('Payment exceeds the outstanding balance of '+money(Math.max(0,Number(doc.tot"
+        },
+        {
+          "line": 8292,
+          "excerpt": "['Payment exceeds the outstanding balance of ','Ubwishyu burenze amafaranga yari asigaye kwishyurwa: '],"
+        },
+        {
+          "line": 8321,
+          "excerpt": "['Payment exceeds the outstanding balance of ','Le paiement dépasse le solde restant dû de '],"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "payment exceeds the outstanding expense balance of",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6550,
+          "excerpt": "const outstanding=accExpenseOutstanding(expense);if(amount>outstanding+0.005)return alert('Payment exceeds the outstanding expense balance of '+money(outstanding)+'.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "payment exceeds the outstanding supplier balance of",
+      "namespace": "parties",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6557,
+          "excerpt": "const outstanding=sourceKind==='purchase'?accPurchaseOutstanding(doc):Math.max(0,Number(doc.total||0)-accBillPaid(doc));if(amount>outstanding+0.005)return alert('Payment exceeds the outstanding supplier balance of '+mone"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "payment method must be cash or momo.",
+      "namespace": "pos",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10791,
+          "excerpt": "const method=String(prompt('Payment method: cash or momo','cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast('Payment method must be cash or momo.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "payment method: cash or momo",
+      "namespace": "pos",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10791,
+          "excerpt": "const method=String(prompt('Payment method: cash or momo','cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast('Payment method must be cash or momo.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "payment recorded. accounts receivable reduced.",
+      "namespace": "parties",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10813,
+          "excerpt": "sheriToast('Payment recorded. Accounts Receivable reduced.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "payment terms:",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2836,
+          "excerpt": "async function editOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to edit suppliers.','error');const x=(state.suppliers||[]).find(s=>s.id===id);if("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "phone verification requires internet.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2164,
+          "excerpt": "if(!navigator.onLine)return setAuthStatus('Phone verification requires internet.',true);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "phone verified. loading your business…",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2170,
+          "excerpt": "sheriPendingSignupPhone='';setAuthStatus('Phone verified. Loading your business…');await onAuthed(data.session);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "phone:",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "please choose a file smaller than 8 mb.",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3834,
+          "excerpt": "if(file.size>8*1024*1024){alert('Please choose a file smaller than 8 MB.');input.value='';return}"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "please wait for the current security check to finish.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 5,
+      "sourceLocations": [
+        {
+          "line": 2109,
+          "excerpt": "if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);"
+        },
+        {
+          "line": 2146,
+          "excerpt": "if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);"
+        },
+        {
+          "line": 2160,
+          "excerpt": "if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);"
+        },
+        {
+          "line": 2177,
+          "excerpt": "if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);"
+        },
+        {
+          "line": 2230,
+          "excerpt": "async function sendPasswordReset(){if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);"
+        },
+        {
+          "line": 8633,
+          "excerpt": "\"please wait for the current security check to finish.\":\"Tegereza ko igenzura ry’umutekano rirangira.\","
+        },
+        {
+          "line": 8683,
+          "excerpt": "\"please wait for the current security check to finish.\":\"Veuillez attendre la fin de la vérification de sécurité.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "print this pos receipt now?",
+      "namespace": "pos",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10747,
+          "excerpt": "if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');if(confirm('Print this POS receipt now?'))printLastReceipt();"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "product qty unit price total",
+      "namespace": "inventory",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "purchase saved and stock updated, but its accounting journal needs attention:",
+      "namespace": "accounting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 7154,
+          "excerpt": "sheriToast('Purchase saved and stock updated, but its accounting journal needs attention: '+(e?.message||String(e)),'error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "purchase saved and stock updated. its accounting journal is queued or awaiting server confirmation; do not rely on the statements yet.",
+      "namespace": "offline",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 7151,
+          "excerpt": "else sheriToast('Purchase saved and stock updated. Its accounting journal is queued or awaiting server confirmation; do not rely on the statements yet.','warning');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "purchase saved; inventory and accounts payable journal confirmed on the server.",
+      "namespace": "accounting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 7150,
+          "excerpt": "if(serverConfirmed)sheriToast('Purchase saved; inventory and Accounts Payable journal confirmed on the server.','success');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "purchase was not recorded because its accounting setup is unavailable:",
+      "namespace": "accounting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 7122,
+          "excerpt": "sheriToast('Purchase was not recorded because its accounting setup is unavailable: '+(e?.message||String(e)),'error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "reason for cancelling this ordered purchase (required):",
+      "namespace": "purchases",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6071,
+          "excerpt": "async function deleteOSPurchase(id){if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('Only a Manager, Admin or Owner with inventory access can cancel purchases.','error');const x=state.purchas"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "reason for editing this customer (required):",
+      "namespace": "parties",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2835,
+          "excerpt": "async function editCustomer(id){if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to edit customers.','error');const c=customer(id);if(!c)return;const reason=prompt("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "reason for editing this supplier (required):",
+      "namespace": "parties",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2836,
+          "excerpt": "async function editOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to edit suppliers.','error');const x=(state.suppliers||[]).find(s=>s.id===id);if("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "reason to",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 3,
+      "sourceLocations": [
+        {
+          "line": 2837,
+          "excerpt": "async function toggleOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to change supplier status.','error');const x=(state.suppliers||[]).find(s=>s.id"
+        },
+        {
+          "line": 2842,
+          "excerpt": "const reason=prompt('Reason to '+action+' product '+p.name+' (required):');"
+        },
+        {
+          "line": 3501,
+          "excerpt": "if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to change customer status.','error');const c=customer(id);if(!c)return;const action=c.deleted?'activate':'cancel',r"
+        },
+        {
+          "line": 4864,
+          "excerpt": "// Silence before the user begins is not a reason to end the conversation."
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "received purchases cannot be cancelled here because they affect stock and accounting. use the audited void workflow for received purchases.",
+      "namespace": "accounting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6071,
+          "excerpt": "async function deleteOSPurchase(id){if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('Only a Manager, Admin or Owner with inventory access can cancel purchases.','error');const x=state.purchas"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "record this",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3445,
+          "excerpt": "if(!confirm('Record this '+(paymentMode==='paid'?'paid':'unpaid')+' expense?\\\\n'+description+' — '+money(amount)+'\\\\nCategory: '+cat))return;"
+        },
+        {
+          "line": 8472,
+          "excerpt": "'record this expense?':'Andika aya mafaranga yakoreshejwe?',"
+        },
+        {
+          "line": 8520,
+          "excerpt": "'record this expense?':'Enregistrer cette dépense ?',"
+        },
+        {
+          "line": 8525,
+          "excerpt": "['Record this expense?\\n','Andika aya mafaranga yakoreshejwe?\\n'],"
+        },
+        {
+          "line": 8542,
+          "excerpt": "['Record this expense?\\n','Enregistrer cette dépense ?\\n'],"
+        },
+        {
+          "line": 8666,
+          "excerpt": "\"record this expense?\":\"Uremeza ko wandika aya mafaranga yakoreshejwe?\","
+        },
+        {
+          "line": 8716,
+          "excerpt": "\"record this expense?\":\"Confirmer l’enregistrement de cette dépense ?\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "recovery link sent if an account uses that email. open the newest email only; older recovery links can expire after a new request.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2234,
+          "excerpt": "const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:SHERI_AUTH_REDIRECT,captchaToken}); if(error)return setAuthStatus(friendlyAuthError(error),true); setAuthStatus('Recovery link sent if an account uses t"
+        },
+        {
+          "line": 8655,
+          "excerpt": "\"recovery link sent if an account uses that email. open the newest email only; older recovery links can expire after a new request.\":\"Niba iyo imeyili iri kuri konti, twohereje umurongo wo kuyigarura. Fungura ubutumwa bu"
+        },
+        {
+          "line": 8705,
+          "excerpt": "\"recovery link sent if an account uses that email. open the newest email only; older recovery links can expire after a new request.\":\"Un lien a été envoyé si cette adresse est associée à un compte. Ouvrez uniquement le d"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "recovery request submitted. support can verify your business details and contact you using the contact information you provided. shericeri will not reveal the stored account email in the browser.",
+      "namespace": "shericeri",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2239,
+          "excerpt": "async function submitBusinessRecovery(){const businessName=document.getElementById('recoveryBusinessName').value.trim(),tin=document.getElementById('recoveryTin').value.trim()||null,country=document.getElementById('recov"
+        },
+        {
+          "line": 8660,
+          "excerpt": "\"recovery request submitted. support can verify your business details and contact you using the contact information you provided. shericeri will not reveal the stored account email in the browser.\":\"Ubusabe bwo kugarura "
+        },
+        {
+          "line": 8710,
+          "excerpt": "\"recovery request submitted. support can verify your business details and contact you using the contact information you provided. shericeri will not reveal the stored account email in the browser.\":\"Demande de récupérati"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "recovery requests require internet.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2239,
+          "excerpt": "async function submitBusinessRecovery(){const businessName=document.getElementById('recoveryBusinessName').value.trim(),tin=document.getElementById('recoveryTin').value.trim()||null,country=document.getElementById('recov"
+        },
+        {
+          "line": 8658,
+          "excerpt": "\"recovery requests require internet.\":\"Gusaba kugarura konti bisaba murandasi.\","
+        },
+        {
+          "line": 8708,
+          "excerpt": "\"recovery requests require internet.\":\"Les demandes de récupération nécessitent Internet.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "resending the sms code requires internet.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2149,
+          "excerpt": "if(!navigator.onLine)return setAuthStatus('Resending the SMS code requires internet.',true);"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "retry",
+      "namespace": "offline",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "sale captured. saving securely…",
+      "namespace": "pos",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2759,
+          "excerpt": "const pb=document.getElementById('printReceiptBtn');if(pb)pb.disabled=false;saleCart=[];renderSaleCart();render();sheriToast(sheriLocalized('Sale captured. Saving securely…','Vente enregistrée. Enregistrement sécurisé…',"
+        },
+        {
+          "line": 7628,
+          "excerpt": "Object.assign(dictionaries.rw,{'add more products':'Ongeraho ibindi bicuruzwa','restock':'Kongera ibicuruzwa mu bubiko','expiry attention':'Ibyegereje kurangiza igihe','estimated profit':'Inyungu igereranijwe','estimated"
+        },
+        {
+          "line": 7629,
+          "excerpt": "Object.assign(dictionaries.fr,{'add more products':'Ajouter d’autres produits','restock':'Réapprovisionnement','expiry attention':'Attention aux dates d’expiration','estimated profit':'Bénéfice estimé','estimated loss':'"
+        },
+        {
+          "line": 7842,
+          "excerpt": "[\"Sale captured. Saving securely…\",\"Igurisha ryafashwe. Turibika neza…\"],"
+        },
+        {
+          "line": 7862,
+          "excerpt": "[\"Sale captured. Saving securely…\",\"Vente enregistrée. Enregistrement sécurisé…\"],"
+        },
+        {
+          "line": 7955,
+          "excerpt": "'sale captured. saving securely…':'Igurisha ryafashwe. Turibika neza…',"
+        },
+        {
+          "line": 7969,
+          "excerpt": "'sale captured. saving securely…':'Vente enregistrée. Enregistrement sécurisé…',"
+        },
+        {
+          "line": 10747,
+          "excerpt": "if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');if(confirm('Print this POS receipt now?'))printLastReceipt();"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "sale receipt not found.",
+      "namespace": "pos",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 2831,
+          "excerpt": "function printSaleTransaction(transactionId){const rows=state.sales.filter(x=>(x.transaction_id||x.id)===transactionId);if(!rows.length)return sheriToast('Sale receipt not found.','warning');const first=rows[0],receipt={"
+        },
+        {
+          "line": 10763,
+          "excerpt": "if(!rows.length)return sheriToast('Sale receipt not found.','warning');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "security check could not be completed. refresh and try again.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2069,
+          "excerpt": "sheriTurnstileWidgetId=window.turnstile.render(host,{sitekey:SHERI_TURNSTILE_SITE_KEY,theme:'auto',callback:t=>{sheriTurnstileToken=t},'expired-callback':()=>{sheriTurnstileToken=''},'timeout-callback':()=>{sheriTurnstil"
+        },
+        {
+          "line": 8631,
+          "excerpt": "\"security check could not be completed. refresh and try again.\":\"Igenzura ry’umutekano ntiryabashije kurangira. Fungura paji bundi bushya wongere ugerageze.\","
+        },
+        {
+          "line": 8681,
+          "excerpt": "\"security check could not be completed. refresh and try again.\":\"La vérification de sécurité n’a pas abouti. Actualisez la page et réessayez.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "security check could not be loaded. please check your connection and try again.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2066,
+          "excerpt": "try{await sheriLoadTurnstile();}catch(e){setAuthStatus('Security check could not be loaded. Please check your connection and try again.',true);return}"
+        },
+        {
+          "line": 8628,
+          "excerpt": "\"security check could not be loaded. please check your connection and try again.\":\"Igenzura ry’umutekano ntiryafungutse. Reba murandasi yawe wongere ugerageze.\","
+        },
+        {
+          "line": 8678,
+          "excerpt": "\"security check could not be loaded. please check your connection and try again.\":\"La vérification de sécurité n’a pas pu être chargée. Vérifiez votre connexion et réessayez.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "security check could not be loaded. please refresh and try again.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2070,
+          "excerpt": "}catch(e){sheriTurnstileWidgetId=null;setAuthStatus('Security check could not be loaded. Please refresh and try again.',true)}"
+        },
+        {
+          "line": 8632,
+          "excerpt": "\"security check could not be loaded. please refresh and try again.\":\"Igenzura ry’umutekano ntiryafungutse. Ongera ufungure paji ugerageze nanone.\","
+        },
+        {
+          "line": 8682,
+          "excerpt": "\"security check could not be loaded. please refresh and try again.\":\"La vérification de sécurité n’a pas pu être chargée. Actualisez la page et réessayez.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "security check is unavailable right now. please try again.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2067,
+          "excerpt": "if(!window.turnstile){setAuthStatus('Security check is unavailable right now. Please try again.',true);return}"
+        },
+        {
+          "line": 8629,
+          "excerpt": "\"security check is unavailable right now. please try again.\":\"Igenzura ry’umutekano ntiriboneka ubu. Ongera ugerageze.\","
+        },
+        {
+          "line": 8679,
+          "excerpt": "\"security check is unavailable right now. please try again.\":\"La vérification de sécurité est momentanément indisponible. Réessayez.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "security check timed out. please try again.",
+      "namespace": "formatting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2069,
+          "excerpt": "sheriTurnstileWidgetId=window.turnstile.render(host,{sitekey:SHERI_TURNSTILE_SITE_KEY,theme:'auto',callback:t=>{sheriTurnstileToken=t},'expired-callback':()=>{sheriTurnstileToken=''},'timeout-callback':()=>{sheriTurnstil"
+        },
+        {
+          "line": 8630,
+          "excerpt": "\"security check timed out. please try again.\":\"Igenzura ry’umutekano ryarengeje igihe. Ongera ugerageze.\","
+        },
+        {
+          "line": 8680,
+          "excerpt": "\"security check timed out. please try again.\":\"La vérification de sécurité a expiré. Réessayez.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "security verification required…",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 2132,
+          "excerpt": "setAuthStatus('Security verification required…');"
+        },
+        {
+          "line": 2198,
+          "excerpt": "setAuthStatus('Security verification required…');"
+        },
+        {
+          "line": 8639,
+          "excerpt": "\"security verification required…\":\"Turimo kugenzura umutekano…\","
+        },
+        {
+          "line": 8689,
+          "excerpt": "\"security verification required…\":\"Vérification de sécurité requise…\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "select country",
+      "namespace": "core",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2032,
+          "excerpt": "function populateCountrySelect(id,value){const el=document.getElementById(id);if(!el)return;el.innerHTML='<option value=\"\">Select country</option>'+SHERI_COUNTRY_CODES.map(c=>`<option value=\"${c}\">${esc(displayName('regi"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "select currency",
+      "namespace": "formatting",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2033,
+          "excerpt": "function populateCurrencySelect(id,value){const el=document.getElementById(id);if(!el)return;el.innerHTML='<option value=\"\">Select currency</option>'+SHERI_CURRENCY_CODES.map(c=>`<option value=\"${c}\">${esc(displayName('c"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "select the expense this payment is settling.",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6548,
+          "excerpt": "if(!sourceId)return alert('Select the expense this payment is settling.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "select the supplier for this bill.",
+      "namespace": "parties",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6496,
+          "excerpt": "if(!supplierId)return alert('Select the supplier for this bill.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "sending recovery link…",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2233,
+          "excerpt": "try{ sheriTurnstileBusy=true; setAuthStatus('Complete the security check…'); const captchaToken=await sheriGetCaptchaToken(); setAuthStatus('Sending recovery link…');"
+        },
+        {
+          "line": 8654,
+          "excerpt": "\"sending recovery link…\":\"Turimo kohereza umurongo wo kugarura konti…\","
+        },
+        {
+          "line": 8704,
+          "excerpt": "\"sending recovery link…\":\"Envoi du lien de récupération…\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "set a new 6–8 digit pin for",
+      "namespace": "auth",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3667,
+          "excerpt": "const pin=prompt('Set a new 6–8 digit PIN for '+m.full_name+':');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "signed in. loading your business…",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 400,
+          "excerpt": "status('Signed in. Loading your business…');"
+        },
+        {
+          "line": 2204,
+          "excerpt": "if(data?.session){setAuthStatus('Signed in. Loading your business…');await onAuthed(data.session);}"
+        },
+        {
+          "line": 8648,
+          "excerpt": "\"signing in…\":\"Turimo kukwinjiza…\",\"signed in. loading your business…\":\"Winjiye neza. Turimo gufungura amakuru y’ubucuruzi bwawe…\","
+        },
+        {
+          "line": 8698,
+          "excerpt": "\"signing in…\":\"Connexion en cours…\",\"signed in. loading your business…\":\"Connexion réussie. Chargement de votre commerce…\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "signed in. loading your workspace…",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3693,
+          "excerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUs"
+        },
+        {
+          "line": 8671,
+          "excerpt": "\"signed in. loading your workspace…\":\"Winjiye neza. Turimo gufungura aho ukorera…\","
+        },
+        {
+          "line": 8721,
+          "excerpt": "\"signed in. loading your workspace…\":\"Connexion réussie. Chargement de votre espace…\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "signing in…",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 380,
+          "excerpt": "if(btn){btn.disabled=true;btn.textContent='Signing in…'}"
+        },
+        {
+          "line": 381,
+          "excerpt": "status('Signing in…');"
+        },
+        {
+          "line": 2188,
+          "excerpt": "setAuthStatus('Signing in…');"
+        },
+        {
+          "line": 8648,
+          "excerpt": "\"signing in…\":\"Turimo kukwinjiza…\",\"signed in. loading your business…\":\"Winjiye neza. Turimo gufungura amakuru y’ubucuruzi bwawe…\","
+        },
+        {
+          "line": 8698,
+          "excerpt": "\"signing in…\":\"Connexion en cours…\",\"signed in. loading your business…\":\"Connexion réussie. Chargement de votre commerce…\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "social sign-in requires internet.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 407,
+          "excerpt": "if(!navigator.onLine)return status('Social sign-in requires internet.',true);"
+        },
+        {
+          "line": 2214,
+          "excerpt": "if(!navigator.onLine)return setAuthStatus('Social sign-in requires internet.',true);"
+        },
+        {
+          "line": 8650,
+          "excerpt": "\"social sign-in requires internet.\":\"Kwinjira ukoresheje indi konti bisaba murandasi.\","
+        },
+        {
+          "line": 8700,
+          "excerpt": "\"social sign-in requires internet.\":\"La connexion via un autre compte nécessite Internet.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "submitting recovery request…",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2239,
+          "excerpt": "async function submitBusinessRecovery(){const businessName=document.getElementById('recoveryBusinessName').value.trim(),tin=document.getElementById('recoveryTin').value.trim()||null,country=document.getElementById('recov"
+        },
+        {
+          "line": 8659,
+          "excerpt": "\"submitting recovery request…\":\"Turimo kohereza ubusabe bwo kugarura konti…\","
+        },
+        {
+          "line": 8709,
+          "excerpt": "\"submitting recovery request…\":\"Envoi de la demande de récupération…\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "supplier name:",
+      "namespace": "parties",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2836,
+          "excerpt": "async function editOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to edit suppliers.','error');const x=(state.suppliers||[]).find(s=>s.id===id);if("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "that file does not look like a valid aibosx backup, or the database migration is not installed yet.",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3791,
+          "excerpt": "}catch(err){alert('That file does not look like a valid AIBOSX backup, or the database migration is not installed yet.');}"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "the accounts payable or input tax account is missing. refresh the chart of accounts.",
+      "namespace": "accounting",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6503,
+          "excerpt": "const ap=accAccountCode('2000'),taxInput=accAccountCode('2110');if(!ap||!taxInput)return alert('The accounts payable or input tax account is missing. Refresh the chart of accounts.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "the bill total must be positive.",
+      "namespace": "core",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6505,
+          "excerpt": "if(!Number.isFinite(total)||total<=0)return alert('The bill total must be positive.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "the current accounting period is locked. no deletion was made.",
+      "namespace": "accounting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 6921,
+          "excerpt": "const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast('The current accounting period is locked. No deletion was made.','error');"
+        },
+        {
+          "line": 6940,
+          "excerpt": "const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast('The current accounting period is locked. No deletion was made.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "the required accounting account is missing. refresh the chart of accounts.",
+      "namespace": "accounting",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6565,
+          "excerpt": "if(!debitId||!creditId)return alert('The required accounting account is missing. Refresh the chart of accounts.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "the selected expense could not be found.",
+      "namespace": "finance",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6549,
+          "excerpt": "const expense=state.expenses.find(x=>x.id===sourceId&&!x.deleted);if(!expense)return alert('The selected expense could not be found.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "the selected supplier document could not be found.",
+      "namespace": "parties",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6556,
+          "excerpt": "const doc=sourceKind==='purchase'?(state.purchases||[]).find(x=>x.id===sourceId):(state.bills||[]).find(x=>x.id===sourceId);if(!doc)return alert('The selected supplier document could not be found.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "this balance is already settled.",
+      "namespace": "core",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10788,
+          "excerpt": "const x=creditRows().find(v=>v.id===id);if(!x)return sheriToast('This balance is already settled.','warning');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "this credit invoice has customer payments recorded. refund or reverse those receipts before voiding the sale.",
+      "namespace": "shericeri",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 10773,
+          "excerpt": "if(receipts.length)return sheriToast('This credit invoice has customer payments recorded. Refund or reverse those receipts before voiding the sale.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "this invoice will exceed the customer credit limit of",
+      "namespace": "shericeri",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 6469,
+          "excerpt": "await accEnsureBase();const customerId=document.getElementById('accInvoiceCustomer').value||null,date=document.getElementById('accInvoiceDate').value||accToday(),due=document.getElementById('accInvoiceDue').value||date,d"
+        },
+        {
+          "line": 8293,
+          "excerpt": "['This invoice will exceed the customer credit limit of ','Iyi nyemezabuguzi irarenza umubare ntarengwa w’umwenda w’umukiriya: '],"
+        },
+        {
+          "line": 8322,
+          "excerpt": "['This invoice will exceed the customer credit limit of ','Cette facture dépassera la limite de crédit du client de '],"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "this product is inactive. reactivate it before adding it to a sale.",
+      "namespace": "inventory",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2728,
+          "excerpt": "if(p?.deleted){sheriToast('This product is inactive. Reactivate it before adding it to a sale.','error');return}"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "this sale is linked to an accounting invoice. void or credit the invoice and process any payment refund first.",
+      "namespace": "shericeri",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2781,
+          "excerpt": "return sheriToast('This sale is linked to an accounting invoice. Void or credit the invoice and process any payment refund first.','error');"
+        },
+        {
+          "line": 8306,
+          "excerpt": "['This sale is linked to an accounting invoice. Void or credit the invoice and process any payment refund first.','Iri gurisha rifitanye isano n’inyemezabuguzi y’ibaruramari. Banza uhagarike inyemezabuguzi cyangwa ukore "
+        },
+        {
+          "line": 8315,
+          "excerpt": "['This sale is linked to an accounting invoice. Void or credit the invoice and process any payment refund first.','Cette vente est liée à une facture comptable. Annulez ou créditez d’abord la facture et traitez tout remb"
+        },
+        {
+          "line": 8665,
+          "excerpt": "\"this sale is linked to an accounting invoice. void or credit the invoice and process any payment refund first.\":\"Iri gurisha rifitanye isano na fagitire yo mu ibaruramari. Banza uhagarike cyangwa uhindure iyo fagitire, "
+        },
+        {
+          "line": 8715,
+          "excerpt": "\"this sale is linked to an accounting invoice. void or credit the invoice and process any payment refund first.\":\"Cette vente est liée à une facture comptable. Annulez ou établissez un avoir sur la facture et traitez d’a"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "today is inside a locked accounting period. unlock the period before recording this expense.",
+      "namespace": "accounting",
+      "surfaces": [
+        "dialog"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3444,
+          "excerpt": "if(accPeriodLocked(accToday()))return alert('Today is inside a locked accounting period. Unlock the period before recording this expense.');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "unsupported social sign-in provider.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2215,
+          "excerpt": "if(provider!=='google'&&provider!=='apple')return setAuthStatus('Unsupported social sign-in provider.',true);"
+        },
+        {
+          "line": 8651,
+          "excerpt": "\"unsupported social sign-in provider.\":\"Uburyo bwo kwinjira ukoresheje indi konti ntibushyigikiwe.\","
+        },
+        {
+          "line": 8701,
+          "excerpt": "\"unsupported social sign-in provider.\":\"Ce fournisseur de connexion externe n’est pas pris en charge.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "use a password with at least 8 characters.",
+      "namespace": "auth",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 2122,
+          "excerpt": "if(password.length<8)return setAuthStatus('Use a password with at least 8 characters.',true);"
+        },
+        {
+          "line": 2237,
+          "excerpt": "async function updateRecoveredPassword(){const p=document.getElementById('newPassword').value,c=document.getElementById('newPasswordConfirm').value;if(p.length<8)return setAuthStatus('Use a password with at least 8 chara"
+        },
+        {
+          "line": 8635,
+          "excerpt": "\"use a password with at least 8 characters.\":\"Koresha ijambo ry’ibanga rifite nibura inyuguti cyangwa imibare 8.\","
+        },
+        {
+          "line": 8685,
+          "excerpt": "\"use a password with at least 8 characters.\":\"Utilisez un mot de passe d’au moins 8 caractères.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "verifying team access…",
+      "namespace": "people",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3693,
+          "excerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUs"
+        },
+        {
+          "line": 8670,
+          "excerpt": "\"verifying team access…\":\"Turimo kugenzura uburenganzira bw’umukozi…\","
+        },
+        {
+          "line": 8720,
+          "excerpt": "\"verifying team access…\":\"Vérification des accès du personnel…\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "verifying your phone number…",
+      "namespace": "formatting",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2166,
+          "excerpt": "sheriTurnstileBusy=true;setAuthStatus('Verifying your phone number…');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "you are offline. reconnect to sign in, or use an already active saved session.",
+      "namespace": "offline",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2185,
+          "excerpt": "if(!navigator.onLine)return setAuthStatus('You are offline. Reconnect to sign in, or use an already active saved session.',true);"
+        },
+        {
+          "line": 8647,
+          "excerpt": "\"you are offline. reconnect to sign in, or use an already active saved session.\":\"Nta murandasi ufite. Ongera uhuze na murandasi kugira ngo winjire, cyangwa ukoreshe konti wari waramaze gufungura kuri iki gikoresho.\","
+        },
+        {
+          "line": 8697,
+          "excerpt": "\"you are offline. reconnect to sign in, or use an already active saved session.\":\"Vous êtes hors ligne. Reconnectez-vous à Internet pour vous connecter, ou utilisez une session déjà active sur cet appareil.\","
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "you do not have permission to change customer status.",
+      "namespace": "parties",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3501,
+          "excerpt": "if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to change customer status.','error');const c=customer(id);if(!c)return;const action=c.deleted?'activate':'cancel',r"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "you do not have permission to change product status.",
+      "namespace": "inventory",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2839,
+          "excerpt": "if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('You do not have permission to change product status.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "you do not have permission to change supplier status.",
+      "namespace": "parties",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2837,
+          "excerpt": "async function toggleOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to change supplier status.','error');const x=(state.suppliers||[]).find(s=>s.id"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "you do not have permission to edit customers.",
+      "namespace": "parties",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2835,
+          "excerpt": "async function editCustomer(id){if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to edit customers.','error');const c=customer(id);if(!c)return;const reason=prompt("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "you do not have permission to edit suppliers.",
+      "namespace": "parties",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 2836,
+          "excerpt": "async function editOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to edit suppliers.','error');const x=(state.suppliers||[]).find(s=>s.id===id);if("
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "you do not have permission to manage team access.",
+      "namespace": "people",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3613,
+          "excerpt": "if(!sheriCan('manage_team'))return sheriToast('You do not have permission to manage team access.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    },
+    {
+      "key": "you do not have permission to record sales.",
+      "namespace": "people",
+      "surfaces": [
+        "toast-status"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 2752,
+          "excerpt": "if(!sheriCan('create_sale'))return sheriToast('You do not have permission to record sales.','error');"
+        },
+        {
+          "line": 7831,
+          "excerpt": "[\"You do not have permission to record sales.\",\"Ntabwo wemerewe kwandika ibyagurishijwe.\"],"
+        },
+        {
+          "line": 7852,
+          "excerpt": "[\"You do not have permission to record sales.\",\"Vous n’avez pas l’autorisation d’enregistrer des ventes.\"],"
+        },
+        {
+          "line": 8662,
+          "excerpt": "\"you do not have permission to record sales.\":\"Ntabwo wemerewe kwandika ibyagurishijwe.\","
+        },
+        {
+          "line": 8712,
+          "excerpt": "\"you do not have permission to record sales.\":\"Vous n’êtes pas autorisé à enregistrer des ventes.\","
+        },
+        {
+          "line": 10735,
+          "excerpt": "if(!sheriCan('create_sale'))return sheriToast('You do not have permission to record sales.','error');"
+        }
+      ],
+      "fr": null,
+      "rw": null,
+      "sw": null,
+      "status": "awaiting-contextual-translation",
+      "reviewNotes": [
+        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
+      ]
+    }
+  ],
+  "releaseRules": [
+    "Do not promote a candidate until callsite, placeholders, variables, concatenation and display context are verified.",
+    "Do not enable languages based on draft counts.",
+    "Keep internal diagnostics out of merchant-visible translation catalogs.",
+    "Preserve atomic all-or-nothing bundle loading and current English fallback behavior until release gates pass."
+  ]
+}
