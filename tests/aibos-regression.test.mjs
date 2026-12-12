@@ -340,9 +340,9 @@ test("the production application shell uses V14.4.92", () => {
 });
 
 test("the preview application shell is bumped to V14.4.94 without changing production", () => {
-  assert.ok(previewServiceWorker.includes("shericeri-preview-v14.4-aibos-sync-v94"));
-  assert.ok(previewServiceWorker.includes("const RELEASE='V14.4.94'"));
-  assert.ok(previewHtml.includes("V14.4.94"));
+  assert.ok(previewServiceWorker.includes("shericeri-preview-v14.4-aibos-sync-v98"));
+  assert.ok(previewServiceWorker.includes("const RELEASE='V14.4.98'"));
+  assert.ok(previewHtml.includes("V14.4.98"));
 });
 
 test("supplier bills post to the selected inventory, operating expense, service or other asset account", () => {
@@ -668,7 +668,7 @@ test("isolated preview reports whether offline storage is durable or memory-only
   assert.match(previewHtml, /sheriSetStorageHealth\('durable'\)/);
   assert.match(previewHtml, /sheriSetStorageHealth\('memory'\)/);
   assert.match(previewHtml, /mode==='offline'&&sheriMemoryOnly/);
-  assert.match(previewHtml, /offline changes may be lost if this tab closes/i);
+  assert.match(previewHtml, /Do not record transactions offline; changes may be lost/i);
   assert.match(previewHtml, /Ne saisissez pas de transactions hors ligne/);
   assert.match(previewHtml, /Ntukore ibikorwa udafite interineti/);
 });
@@ -744,7 +744,7 @@ test("sale cart sync keeps one atomic RPC boundary and records stock conflicts i
 
 test("sync has a per-tab busy guard; cross-tab serialization remains a required device test", () => {
   assert.match(previewHtml,/let sheriSyncBusy=false/);
-  assert.match(previewHtml,/sheriSyncBusy\)return/);
+  assert.match(previewHtml,/\|\|sheriSyncBusy\|\|/);
   assert.match(previewHtml,/sheriSyncBusy=true/);
   assert.match(previewHtml,/finally\{sheriSyncBusy=false; sheriScheduleSyncRetry\(\);\}/);
 });
