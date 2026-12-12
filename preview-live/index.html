@@ -961,6 +961,7 @@ function sheriSetStorageHealth(mode){
 }
 function sheriSetConnectivity(mode,reason=''){
   sheriConnectivity=mode;
+  if(mode==='offline'&&sheriMemoryOnly)reason=sheriLocalized('WARNING: durable local storage is unavailable. Do not record transactions offline; changes may be lost.','AVERTISSEMENT : le stockage local durable est indisponible. Ne saisissez pas de transactions hors ligne ; les changements peuvent être perdus.','UMUBURO: ububiko burambye bwo kuri iki gikoresho ntibuboneka. Ntukore ibikorwa udafite interineti; ibyo uhinduye bishobora gutakara.');
   sheriSetStorageHealth(sheriMemoryOnly?'memory':(sheriOfflineDb?'durable':'checking'));
   const dot=mode==='online'?'🟢':mode==='degraded'?'🟠':'🔴';
   const label=mode==='online'?'Online':mode==='degraded'?'Syncing with retry':'Offline';
