@@ -2134,7 +2134,7 @@ async function handleSignUp(){
       result=await sheriWithTimeout(sb.auth.signUp({email:loginEmail,password,options:{...options,captchaToken}}),12000,'Verified account creation timed out');
       ({data,error}=result);
     }
-    if(error)return markSignupExistingEmail(friendlyAuthError(error));
+    if(error)return markSignupExistingEmail(sheriLocalizedErrorMessage(error,friendlyAuthError(error),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'));
     const returnedUser=data?.user,identities=Array.isArray(returnedUser?.identities)?returnedUser.identities:[];
     if(returnedUser&&identities.length===0&&!data?.session)return markSignupExistingEmail('This phone number already has a testing account. Sign in with your phone number and password.');
     if(data.session){setAuthStatus('Account created. Let’s set up your business…');await onAuthed(data.session);}
@@ -2200,7 +2200,7 @@ async function handleSignIn(){
       authResult=await sheriWithTimeout(sb.auth.signInWithPassword({...credentials,options:{captchaToken}}),10000,'Verified sign-in request timed out');
       ({data,error}=authResult);
     }
-    if(error)return setAuthStatus(friendlyAuthError(error),true);
+    if(error)return setAuthStatus(sheriLocalizedErrorMessage(error,friendlyAuthError(error),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true);
     if(data?.session){setAuthStatus('Signed in. Loading your business…');await onAuthed(data.session);}
     else setAuthStatus('Authentication completed. Loading your business…');
   }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}
@@ -2224,17 +2224,17 @@ async function signInOAuth(provider){
         scopes:provider==='google'?'openid email profile':undefined
       }
     });
-    if(error)setAuthStatus(friendlyAuthError(error),true);
+    if(error)setAuthStatus(sheriLocalizedErrorMessage(error,friendlyAuthError(error),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true);
   }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}
 }
 async function sendPasswordReset(){if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);
   const email=normalizeAuthEmail(document.getElementById('resetEmail').value); document.getElementById('resetEmail').value=email;
   if(!email)return setAuthStatus('Enter the email on your account.',true); if(!navigator.onLine)return setAuthStatus('Password recovery requires internet.',true);
   try{ sheriTurnstileBusy=true; setAuthStatus('Complete the security check…'); const captchaToken=await sheriGetCaptchaToken(); setAuthStatus('Sending recovery link…');
-    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:SHERI_AUTH_REDIRECT,captchaToken}); if(error)return setAuthStatus(friendlyAuthError(error),true); setAuthStatus('Recovery link sent if an account uses that email. Open the newest email only; older recovery links can expire after a new request.');
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:SHERI_AUTH_REDIRECT,captchaToken}); if(error)return setAuthStatus(sheriLocalizedErrorMessage(error,friendlyAuthError(error),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true); setAuthStatus('Recovery link sent if an account uses that email. Open the newest email only; older recovery links can expire after a new request.');
   }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}finally{sheriTurnstileBusy=false;sheriTurnstileReset()}
 }
-async function updateRecoveredPassword(){const p=document.getElementById('newPassword').value,c=document.getElementById('newPasswordConfirm').value;if(p.length<8)return setAuthStatus('Use a password with at least 8 characters.',true);if(p!==c)return setAuthStatus('Passwords do not match.',true);const {error}=await sb.auth.updateUser({password:p});if(error)return setAuthStatus(friendlyAuthError(error),true);setAuthStatus('Password updated. Signing you in…');const {data:{session:recovered}}=await sb.auth.getSession();if(recovered)await onAuthed(recovered)}
+async function updateRecoveredPassword(){const p=document.getElementById('newPassword').value,c=document.getElementById('newPasswordConfirm').value;if(p.length<8)return setAuthStatus('Use a password with at least 8 characters.',true);if(p!==c)return setAuthStatus('Passwords do not match.',true);const {error}=await sb.auth.updateUser({password:p});if(error)return setAuthStatus(sheriLocalizedErrorMessage(error,friendlyAuthError(error),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true);setAuthStatus('Password updated. Signing you in…');const {data:{session:recovered}}=await sb.auth.getSession();if(recovered)await onAuthed(recovered)}
 function initRecoveryForm(){const c=document.getElementById('recoveryCountry');if(c){populateCountrySelect('recoveryCountry',c.value||'RW')}}
 async function submitBusinessRecovery(){const businessName=document.getElementById('recoveryBusinessName').value.trim(),tin=document.getElementById('recoveryTin').value.trim()||null,country=document.getElementById('recoveryCountry').value,merchantCode=document.getElementById('recoveryMerchantCode').value.trim()||null,contact=document.getElementById('recoveryContact').value.trim();if(!businessName||!country||!contact)return setAuthStatus('Business name, country and a reachable contact are required for recovery.',true);if(!navigator.onLine)return setAuthStatus('Recovery requests require internet.',true);setAuthStatus('Submitting recovery request…');try{const {error}=await sb.from('account_recovery_requests').insert({business_name:businessName,tin,country,merchant_code:merchantCode,contact,source:'forgot_email'});if(error)throw error;setAuthStatus('Recovery request submitted. Support can verify your business details and contact you using the contact information you provided. Shericeri will not reveal the stored account email in the browser.')}catch(e){setAuthStatus('Could not submit the recovery request right now. Please try again when online.',true)}}
 function merchantProfileComplete(m){return !!(m&&m.name&&m.name!=='My Business'&&m.country&&m.currency)}
@@ -4573,7 +4573,7 @@ function sheriDocumentText(en,fr,rw,sw){return sheriLocalized(en,fr,rw,sw);}
 function sheriDocumentAutoText(value){const raw=String(value??'');if(sheriUiLangCode()==='en')return raw;try{return window.AIBOS_I18N?.translate?.(raw)||raw}catch(_){return raw}}
 function sheriDocumentDate(value,options){if(!value)return '—';const date=value instanceof Date?value:(/^\d{4}-\d{2}-\d{2}$/.test(String(value))?new Date(String(value)+'T12:00:00'):new Date(value));if(Number.isNaN(date.getTime()))return String(value);try{return new Intl.DateTimeFormat(sheriDocumentLocale(),options||{year:'numeric',month:'short',day:'numeric'}).format(date)}catch(_){return date.toLocaleDateString()}}
 function sheriDocumentDateTime(value){return sheriDocumentDate(value,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
-function sheriDocumentMoney(value){try{return new Intl.NumberFormat(sheriDocumentLocale(),{style:'currency',currency:merchantCurrency(),maximumFractionDigits:6}).format(Number(value)||0)}catch(_){return money(value)}}
+function sheriDocumentMoney(value){try{return new Intl.NumberFormat(sheriDocumentLocale(),{style:'currency',currency:merchantCurrency(),maximumFractionDigits:20}).format(Number(value)||0)}catch(_){return money(value)}}
 function sheriDocumentPdfText(value){return String(value??'').replace(/[’‘]/g,"'").replace(/[–—]/g,'-');}
 
 function sheriSafeErrorMessage(error,fallbackEn,fallbackFr,fallbackRw,fallbackSw){
