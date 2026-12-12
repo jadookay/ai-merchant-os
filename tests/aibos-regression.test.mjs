@@ -5,6 +5,7 @@ import { Script } from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const quickService = readFileSync(new URL("../supabase/functions/quick-service/index.ts", import.meta.url), "utf8");
+const previewFixtures = readFileSync(new URL("../supabase/functions/preview-test-fixtures/index.ts", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
 const previewHtml = readFileSync(new URL("../preview-live/index.html", import.meta.url), "utf8");
 const previewServiceWorker = readFileSync(new URL("../preview-live/shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
@@ -969,4 +970,17 @@ test("Android preview wrapper is isolated from production app identity and backe
   assert.ok(manifest.includes('android:label="AIBOSX Preview"'));
   assert.ok(activity.includes("https://deploy-preview-98--heartfelt-medovik-3587a8.netlify.app/preview-live/"));
   assert.ok(!activity.includes("https://jadookay.github.io/ai-merchant-os/"));
+});
+
+
+test("preview fixture provisioning is isolated, owner-bound, and cleanup-verified", () => {
+  assert.ok(previewFixtures.includes('"https://deploy-preview-98--heartfelt-medovik-3587a8.netlify.app"'));
+  assert.ok(previewFixtures.includes('const TEST_DOMAIN = "aibosx-test.invalid"'));
+  assert.ok(previewFixtures.includes('const TEST_MARKER = "aibosx_preview_fixture_v1"'));
+  assert.ok(previewFixtures.includes('if (ownerId !== authData.user.id)'));
+  assert.ok(previewFixtures.includes('fixture_type: "owner"'));
+  assert.ok(previewFixtures.includes('fixture_type: "staff"'));
+  assert.ok(previewFixtures.includes('Number((verifyError as { status?: number }).status) !== 404'));
+  assert.ok(previewFixtures.includes('if (origin && origin !== cors["Access-Control-Allow-Origin"])'));
+  assert.ok(!previewFixtures.includes("SUPABASE_SERVICE_ROLE_KEY,\"service_role\""));
 });
