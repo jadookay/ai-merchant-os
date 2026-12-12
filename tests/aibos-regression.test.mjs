@@ -672,3 +672,14 @@ test("isolated preview reports whether offline storage is durable or memory-only
   assert.match(previewHtml, /Ne saisissez pas de transactions hors ligne/);
   assert.match(previewHtml, /Ntukore ibikorwa udafite interineti/);
 });
+
+
+test("service worker pre-caches and serves the Supabase runtime needed for offline application boot", () => {
+  const sw = readFileSync(new URL("../preview-live/shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
+  assert.ok(sw.includes("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"));
+  assert.ok(sw.includes("https://unpkg.com/@supabase/supabase-js@2"));
+  assert.ok(sw.includes("mode:'no-cors'"));
+  assert.ok(sw.includes("response.type==='opaque'"));
+  assert.ok(sw.includes("if(isSupabaseRuntime)"));
+  assert.ok(sw.includes("const cached=await cache.match(request)"));
+});
