@@ -12,6 +12,7 @@ const exceptionPropagationAudit = JSON.parse(readFileSync(new URL('../locales/dy
 const edgeFunctionAudit = JSON.parse(readFileSync(new URL('../locales/edge-function-localization-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const documentOutputAudit = JSON.parse(readFileSync(new URL('../locales/document-output-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const databaseMessageAudit = JSON.parse(readFileSync(new URL('../locales/database-message-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
+const surfaceExpansion = JSON.parse(readFileSync(new URL('../locales/surface-expansion-register.v14.5.0-rc.3.json', import.meta.url), 'utf8'));
 
 test('canonical inventory contains every statically visible interface string', () => {
   assert.equal(report.missingStaticCount, 0, report.missingStatic.join('\\n'));
@@ -144,4 +145,21 @@ test('preview database exception and client propagation audit remains guarded', 
   assert.ok(databaseMessageAudit.errorExposure.immediateUserSurfaces.some(surface => surface.functionName === 'void_received_purchase'));
   assert.equal(databaseMessageAudit.translationsAdded, false);
   assert.equal(databaseMessageAudit.runtimeChanged, false);
+});
+
+
+test('expanded document and error candidates remain gated pending human review', () => {
+  assert.equal(surfaceExpansion.status, 'candidate-register-review-required');
+  assert.equal(surfaceExpansion.sourceBaseline.canonicalKeyCount, 1088);
+  assert.equal(surfaceExpansion.documentCandidates.length, 6);
+  assert.ok(surfaceExpansion.documentCandidates.every(item => item.active === true && item.labels.length > 0));
+  assert.ok(surfaceExpansion.documentCandidates.some(item => item.surface === 'POS thermal receipt' && item.labels.includes('SALES RECEIPT')));
+  assert.ok(surfaceExpansion.documentCandidates.some(item => item.surface === 'Financial statement export'));
+  assert.ok(surfaceExpansion.documentCandidates.some(item => item.surface === 'Inventory movement report'));
+  assert.equal(surfaceExpansion.errorSurfaces.length, 5);
+  assert.ok(surfaceExpansion.errorSurfaces.some(item => item.rpc === 'void_received_purchase'));
+  assert.ok(surfaceExpansion.errorSurfaces.some(item => item.surface === 'Durable outbox failure status'));
+  assert.equal(surfaceExpansion.review.canonicalInventoryPromotion, 'not-approved');
+  assert.equal(surfaceExpansion.review.runtimeChanges, false);
+  assert.equal(surfaceExpansion.review.languageEnablement, false);
 });
