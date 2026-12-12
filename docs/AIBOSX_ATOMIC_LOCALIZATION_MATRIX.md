@@ -96,7 +96,7 @@ The first reproducible source inventory and draft locale packs are now committed
 | Existing runtime dictionary inventory | 1,009 distinct rw/fr source keys; combined inventory contains 1,088 required keys | Baseline captured; dynamic JS/server-generated strings still need a full call-site audit |
 | Kinyarwanda draft pack | 1,088 inventory keys represented | Draft coverage complete against this baseline; not human-approved |
 | French draft pack | 1,090 translation entries; covers the 1,088-key baseline | Draft coverage complete against this baseline; not human-approved |
-| Kiswahili draft pack | 357 translated entries against the 1,088-key baseline; 731 remain missing | In progress; draft only |
+| Kiswahili draft pack | 357 draft entries total, of which 354 cover baseline keys; 734 baseline keys remain missing | In progress; draft only |
 | Automated release validator | Node-based inventory parity, missing-key, placeholder parity, namespace and reviewer gates | Implemented; CI integration added |
 | Runtime atomic activation | Existing V2 fail-closed gate remains active | External versioned pack loading and full pre-activation validation still pending |
 | Offline pack lifecycle | No complete version-compatible locale cache/rollback implementation yet | Pending |
@@ -148,6 +148,6 @@ The dynamic candidate set has now been traced against the actual `preview-live/i
 - Exception/error candidates remain propagation-review-required. Internal diagnostics must not be added to merchant-facing packs unless a user-visible path is established.
 - New evidence is stored in `locales/dynamic-callsite-audit.v14.5.0-rc.2.json` and the structured triage file. The test suite now guards candidate accounting, namespace assignment, source-line bounds and the unresolved-review status.
 
-Kiswahili draft batch 3 adds 109 translations, taking the pack from 248 to **357/1,088** baseline keys. The pack remains `status: draft`, `complete: false`; 731 baseline keys remain untranslated and human/voice review has not started. The language remains disabled.
+Kiswahili draft batch 3 adds 109 translations, taking the pack from 248 to **354/1,088** baseline keys (357 entries total, including 3 entries outside the current inventory). The pack remains `status: draft`, `complete: false`; 731 baseline keys remain untranslated and human/voice review has not started. The language remains disabled.
 
 **Still outside this audit:** Supabase/RPC-generated messages, backend error payloads, server-side AI responses, receipt/PDF/print templates, notification providers and Shericeri prompt/voice content require separate source tracing. Provisional namespace assignment is not human approval or translation sign-off.
