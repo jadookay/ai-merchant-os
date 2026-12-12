@@ -97,8 +97,9 @@ test('Shericeri source audit records current language and voice release blockers
   const lang=app.slice(app.indexOf('function sheriLanguageKey()'),app.indexOf('function sheriTapGreeting()'));
   assert.match(lang,/return \/\^fr\/i\.test\(l\)\?'fr':\/\^rw\/i\.test\(l\)\?'rw':'en'/);
   assert.doesNotMatch(lang,/sw/);
-  assert.match(app,/<option value="rw-RW">Kinyarwanda<\/option>/);
-  assert.doesNotMatch(app,/<option value="sw-KE">Kiswahili<\/option>/);
+  assert.match(app,/<option value="rw-RW" disabled>Kinyarwanda — pack in progress<\/option>/);
+  assert.match(app,/<option value="sw-KE" disabled>Kiswahili — pack in progress<\/option>/);
+  assert.match(app,/<option value="fr-FR" disabled>Français — pack in progress<\/option>/);
   assert.ok(app.includes("if(/^rw/i.test(requestedLang))"));
   assert.ok(app.includes("Kinyarwanda native bridge required — no browser fallback"));
 });
