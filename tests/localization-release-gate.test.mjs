@@ -10,6 +10,7 @@ const dynamicTriage = JSON.parse(readFileSync(new URL('../locales/dynamic-surfac
 const dynamicCallsiteAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-callsite-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const exceptionPropagationAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-exception-propagation-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const edgeFunctionAudit = JSON.parse(readFileSync(new URL('../locales/edge-function-localization-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
+const documentOutputAudit = JSON.parse(readFileSync(new URL('../locales/document-output-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 
 test('canonical inventory contains every statically visible interface string', () => {
   assert.equal(report.missingStaticCount, 0, report.missingStatic.join('\\n'));
@@ -116,4 +117,19 @@ test('preview Edge Function localization gaps remain inventoried and blocked', (
   assert.ok(edgeFunctionAudit.clientPropagationAudit.routes.some(route => route.function === 'team-access' && route.classification === 'confirmed-merchant-visible-server-error'));
   assert.ok(edgeFunctionAudit.clientPropagationAudit.routes.some(route => route.function === 'kinya-tts' && route.classification === 'diagnostic-only-in-inspected-path'));
   assert.equal(edgeFunctionAudit.clientPropagationAudit.translationsAdded, false);
+});
+
+test('print and generated document localization gaps remain inventoried', () => {
+  assert.equal(documentOutputAudit.status, 'review-required');
+  assert.equal(documentOutputAudit.surfaces.length, 7);
+  const receipt = documentOutputAudit.surfaces.find(surface => surface.surface === 'POS thermal receipt');
+  const invoice = documentOutputAudit.surfaces.find(surface => surface.surface === 'Invoice PDF');
+  const paymentReceipt = documentOutputAudit.surfaces.find(surface => surface.surface === 'Payment receipt PDF');
+  const bill = documentOutputAudit.surfaces.find(surface => surface.surface === 'Supplier bill PDF');
+  assert.equal(receipt.activeImplementation, true);
+  assert.ok(receipt.requiredLabels.includes('SALES RECEIPT'));
+  assert.ok(invoice.requiredLabels.includes('Subtotal'));
+  assert.ok(paymentReceipt.requiredLabels.includes('PAYMENT RECEIPT'));
+  assert.match(bill.languageHandling, /no Kiswahili/i);
+  assert.equal(documentOutputAudit.review.renderedOutputValidation, 'not-run');
 });
