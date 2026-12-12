@@ -339,10 +339,10 @@ test("the production application shell uses V14.4.92", () => {
   assert.ok(serviceWorker.includes("const RELEASE='V14.4.92'"));
 });
 
-test("the preview application shell is bumped to V14.4.99 without changing production", () => {
-  assert.ok(previewServiceWorker.includes("shericeri-preview-v14.4-aibos-sync-v99"));
-  assert.ok(previewServiceWorker.includes("const RELEASE='V14.4.99'"));
-  assert.ok(previewHtml.includes("V14.4.99"));
+test("the preview application shell is bumped to V14.4.100 without changing production", () => {
+  assert.ok(previewServiceWorker.includes("shericeri-preview-v14.4-aibos-sync-v100"));
+  assert.ok(previewServiceWorker.includes("const RELEASE='V14.4.100'"));
+  assert.ok(previewHtml.includes("V14.4.100"));
 });
 
 test("supplier bills post to the selected inventory, operating expense, service or other asset account", () => {
@@ -770,4 +770,15 @@ test("installable preview manifest uses AIBOSX branding", () => {
   const manifest=readFileSync(new URL("../preview/manifest.webmanifest",import.meta.url),"utf8");
   assert.match(manifest, /"name": "AIBOSX Feature Preview"/);
   assert.match(manifest, /"short_name": "AIBOSX Preview"/);
+});
+
+
+test("customer receipt retries reuse a durable payment ID until the server confirms success", () => {
+  assert.ok(previewHtml.includes("pending_customer_receipt:' + merchantId + ':' + id") || previewHtml.includes("pending_customer_receipt:'+merchantId+':'+id"));
+  assert.match(previewHtml,/let pending=await sheriGet\('meta',pendingKey\)/);
+  assert.match(previewHtml,/await sheriPut\('meta',pendingKey,pending\)/);
+  assert.match(previewHtml,/p_payment_id:pending\.payment_id/);
+  assert.match(previewHtml,/p_payment_date:pending\.payment_date/);
+  assert.match(previewHtml,/await sheriDelete\('meta',pendingKey\)/);
+  assert.match(previewHtml,/A previous receipt attempt for this invoice is still awaiting confirmation/);
 });
