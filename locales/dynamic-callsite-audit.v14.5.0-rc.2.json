@@ -6,7 +6,7 @@
   "sourceLineCount": 10835,
   "heuristicCandidateCount": 357,
   "sourceLineMatched": 351,
-  "manualTraceRequired": 6,
+  "manualTraceRequired": 0,
   "fullyHumanReviewed": 0,
   "namespaceCounts": {
     "parties": 29,
@@ -867,8 +867,26 @@
       "assignmentConfidence": "low",
       "disposition": "user-facing-review-required",
       "sourceLocations": [],
-      "callsiteReview": "manual-source-trace-required",
-      "errorPropagationReview": "not-applicable"
+      "callsiteReview": "context-traced-but-literal-match-unresolved",
+      "errorPropagationReview": "not-applicable",
+      "contextualSourceLocations": [
+        {
+          "line": 509,
+          "reason": "Static sale-form button label 'Confirm sale'."
+        },
+        {
+          "line": 552,
+          "reason": "Static import preview instruction ends with 'confirm'."
+        },
+        {
+          "line": 556,
+          "reason": "Static 'Confirm import' button."
+        },
+        {
+          "line": 957,
+          "reason": "Native confirm() prompt for retrying blocked sync activities."
+        }
+      ]
     },
     {
       "key": "confirm sale?\\",
@@ -1228,8 +1246,14 @@
       "assignmentConfidence": "low",
       "disposition": "user-facing-review-required",
       "sourceLocations": [],
-      "callsiteReview": "manual-source-trace-required",
-      "errorPropagationReview": "not-applicable"
+      "callsiteReview": "context-traced-but-literal-match-unresolved",
+      "errorPropagationReview": "not-applicable",
+      "contextualSourceLocations": [
+        {
+          "line": 2836,
+          "reason": "Supplier-edit prompt sequence includes email field; verify dialog rendering before promoting phrase."
+        }
+      ]
     },
     {
       "key": "enter a 6–8 digit staff pin.",
@@ -2390,8 +2414,18 @@
       "assignmentConfidence": "low",
       "disposition": "user-facing-review-required",
       "sourceLocations": [],
-      "callsiteReview": "manual-source-trace-required",
-      "errorPropagationReview": "not-applicable"
+      "callsiteReview": "context-traced-but-literal-match-unresolved",
+      "errorPropagationReview": "not-applicable",
+      "contextualSourceLocations": [
+        {
+          "line": 2835,
+          "reason": "Customer-edit prompt sequence includes phone field."
+        },
+        {
+          "line": 2836,
+          "reason": "Supplier-edit prompt sequence includes phone field."
+        }
+      ]
     },
     {
       "key": "photo saved locally but failed to upload:",
@@ -2504,8 +2538,14 @@
       "assignmentConfidence": "low",
       "disposition": "user-facing-review-required",
       "sourceLocations": [],
-      "callsiteReview": "manual-source-trace-required",
-      "errorPropagationReview": "not-applicable"
+      "callsiteReview": "context-traced-but-literal-match-unresolved",
+      "errorPropagationReview": "not-applicable",
+      "contextualSourceLocations": [
+        {
+          "line": 2739,
+          "reason": "Dynamically generated sales-cart table headings: Product, Qty, Unit price, Total."
+        }
+      ]
     },
     {
       "key": "purchase is waiting for its product to sync. no purchase or stock change was posted.",
@@ -2929,8 +2969,18 @@
       "assignmentConfidence": "low",
       "disposition": "user-facing-review-required",
       "sourceLocations": [],
-      "callsiteReview": "manual-source-trace-required",
-      "errorPropagationReview": "not-applicable"
+      "callsiteReview": "context-traced-but-literal-match-unresolved",
+      "errorPropagationReview": "not-applicable",
+      "contextualSourceLocations": [
+        {
+          "line": 2739,
+          "reason": "Dynamically generated cart row includes Remove action."
+        },
+        {
+          "line": 3504,
+          "reason": "Customer removal permission path; actual user-facing text is a longer phrase."
+        }
+      ]
     },
     {
       "key": "resending the sms code requires internet.",
@@ -2949,8 +2999,18 @@
       "assignmentConfidence": "low",
       "disposition": "user-facing-review-required",
       "sourceLocations": [],
-      "callsiteReview": "manual-source-trace-required",
-      "errorPropagationReview": "not-applicable"
+      "callsiteReview": "context-traced-but-literal-match-unresolved",
+      "errorPropagationReview": "not-applicable",
+      "contextualSourceLocations": [
+        {
+          "line": 957,
+          "reason": "Native confirmation prompt before retrying blocked sync activities."
+        },
+        {
+          "line": 958,
+          "reason": "Success toast after activities are returned to the sync queue."
+        }
+      ]
     },
     {
       "key": "revoke this device session? it will lose access on its next server request.",
@@ -4372,5 +4432,6 @@
       "callsiteReview": "source-line-match-found",
       "errorPropagationReview": "required"
     }
-  ]
+  ],
+  "contextTracedLiteralUnresolved": 6
 }
