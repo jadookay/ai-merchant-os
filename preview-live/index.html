@@ -1087,7 +1087,11 @@ async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
     try{await sheriRegisterDeviceSession(merchantId);return true}
     catch(e){
       console.warn('[Shericeri device] owner session rejected',e);
-      await sheriClearMerchantLocalData(merchantId);
+      // Preserve encrypted/local-first business data on transport or server errors.
+      // Clear it only when the server explicitly rejects this device/session.
+      if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e))){
+        await sheriClearMerchantLocalData(merchantId);
+      }
       try{await sb.auth.signOut({scope:'local'})}catch(_){}
       return false;
     }
@@ -1096,8 +1100,16 @@ async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
   if(error)throw error;
   if(data?.status==='active'){
     try{await sheriRegisterDeviceSession(merchantId);state.currentMembership=data;return true;}
-    catch(e){console.warn('[Shericeri device] staff session rejected',e)}
+    catch(e){
+      console.warn('[Shericeri device] staff session rejected',e);
+      if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e))){
+        await sheriClearMerchantLocalData(merchantId);
+      }
+      try{await sb.auth.signOut({scope:'local'})}catch(_){}
+      return false;
+    }
   }
+  // A missing or suspended membership is an explicit authorization denial.
   await sheriClearMerchantLocalData(merchantId);
   try{await sb.auth.signOut({scope:'local'})}catch(_){}
   return false;
