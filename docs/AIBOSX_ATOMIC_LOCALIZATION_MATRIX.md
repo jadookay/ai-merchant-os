@@ -172,3 +172,8 @@ Kiswahili batch 4 adds 156 draft translations. The pack now has 513 entries tota
 ### Kiswahili batch 5 (12 Dec 2026)
 
 Added 98 further Kiswahili draft translations, prioritizing finance/tax, stock and inventory operations, accounting controls, staff permissions, authentication/recovery, document imports/exports and date/search labels. The pack now contains **611 entries**, covering **608/1,088** canonical baseline keys; **480 remain missing**. Three entries outside the canonical inventory are not counted as coverage. The pack remains draft/incomplete, with native human and voice review not started.
+
+
+### Coverage accounting hardening (12 Dec 2026)
+
+The locale release validator now distinguishes total pack entries from canonical inventory coverage. `translatedKeys` is the total entry count; `coveredKeys` counts valid string translations for required keys; `extraCount` reports keys outside the canonical inventory. A pack cannot pass the atomic gate with missing keys, extra keys, non-string values, placeholder mismatches or unapproved reviews. This prevents draft entries outside the controlled inventory from inflating apparent coverage.
