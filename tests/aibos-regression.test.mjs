@@ -455,7 +455,7 @@ test("preview locale runtime exposes an atomic language gate and only activates 
   assert.match(previewHtml, /<option value="en">English<\/option><option value="rw" disabled>/);
   assert.match(previewHtml, /<option value="fr" disabled>/);
   assert.match(previewHtml, /<option value="sw" disabled>/);
-  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'2',getLanguage:.*?setLanguage:applyLanguage/s);
+  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'3',getLanguage:.*?setLanguage:applyLanguage/s);
   assert.match(previewHtml, /getLocaleStatus:/);
   assert.match(previewHtml, /window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
 });
@@ -503,7 +503,8 @@ test("language switching translates dynamically rendered nodes, form attributes 
   assert.ok(previewHtml.includes("function renderReports()"));
   assert.ok(previewHtml.includes("sheriLocalized('Historical inventory valuation is not available"));
   assert.ok(previewHtml.includes("function sheriSyncLangSelectors(source)"));
-  assert.ok(previewHtml.includes("window.AIBOS_I18N?.setLanguage?.(appLang)"));
+  assert.ok(previewHtml.includes("App display language is independent from Shericeri speech language"));
+  assert.doesNotMatch(previewHtml,/window\.AIBOS_I18N\?\.setLanguage\?\.\(appLang\)/);
 });
 
 test("received purchases require a supplier and linked purchase payments roll into the matched bill balance", () => {
