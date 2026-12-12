@@ -446,7 +446,7 @@ window.ensurePdfJs=async function(){
           if(typeof handler==='function')await handler();
           else await passwordLogin();
         }catch(error){
-          status(String(error?.message||error||'Sign-in could not be completed.'),true);
+          status('Sign-in could not be completed. Check your details and try again.',true);
         }
       });
     }
@@ -745,7 +745,7 @@ window.ensurePdfJs=async function(){
       <div><label>Supplier</label><select id="accBillSupplier" onchange="accBillSupplierChanged()"></select></div><div><label>Issue date</label><input id="accBillDate" type="date"></div><div><label>Due date</label><input id="accBillDue" type="date"></div>
       <div><label>What is this bill for?</label><select id="accBillType" onchange="accBillTypeChanged()"><option value="inventory">Inventory / stock</option><option value="operating_expense">Operating expense</option><option value="service">Service / professional fees</option><option value="other_purchase">Other asset or purchase</option></select></div><div id="accBillPurchaseWrap" hidden><label>Match an existing received purchase (optional)</label><select id="accBillPurchase" onchange="accBillPurchaseChanged()"></select><div class="sub">Link the supplier bill to a purchase already recorded in stock. This prevents a second inventory and payable journal.</div></div><div id="accBillOtherAccountWrap" hidden><label>Debit account for this purchase</label><select id="accBillOtherAccount"></select></div><div><label>Product / description</label><input id="accBillDesc" placeholder="Stock, expense or service"></div><div id="accBillSupplierInfo" class="sub">Select a supplier to view saved contact details.</div><div><label>Quantity</label><input id="accBillQty" type="number" min="0.01" step="0.01" value="1"></div><div><label>Unit cost</label><input id="accBillCost" type="number" min="0" step="0.01"></div>
       <div><label>Tax rate</label><select id="accBillTax"></select></div><div><label>Discount</label><input id="accBillDiscount" type="number" min="0" step="0.01" value="0"></div><div><label>Notes</label><input id="accBillNotes" placeholder="Optional"></div>
-    </div><div class="sub">For stock received into inventory, use Record Purchase / Restock. Do not record the same stock receipt in both places; that would duplicate inventory and supplier payable balances.</div><div class="actions" style="margin-top:12px"><button class="btn" type="button" onclick="accCreateBill().catch(error=>{console.error('Create bill failed:',error);alert('The bill could not be created: '+(error?.message||String(error))+'\n\nNo further attempt has been made. Please report this message.');})">Create bill</button></div><div id="accBillSearchHost"></div><div id="accBillTable" style="margin-top:12px"></div></div>
+    </div><div class="sub">For stock received into inventory, use Record Purchase / Restock. Do not record the same stock receipt in both places; that would duplicate inventory and supplier payable balances.</div><div class="actions" style="margin-top:12px"><button class="btn" type="button" onclick="accCreateBill().catch(error=>{console.error('Create bill failed:',error);alert(sheriLocalizedErrorMessage(error,'The bill could not be created. No further attempt was made. Review the bill details and try again.','La facture n’a pas pu être créée. Aucune autre tentative n’a été effectuée. Vérifiez les informations et réessayez.','Fagitire ntiyashoboye gukorwa. Nta yindi gerageza yakozwe. Ongera ugenzure amakuru ugerageze nanone.','Bili haikuweza kuundwa. Hakuna jaribio jingine lililofanywa. Kagua maelezo kisha ujaribu tena.'));})">Create bill</button></div><div id="accBillSearchHost"></div><div id="accBillTable" style="margin-top:12px"></div></div>
 <div class="card"><h2>Record Purchase / Restock</h2><div class="formgrid">
       <div><label>Supplier</label><select id="osPurchaseSupplier" onchange="osPurchaseSupplierChanged()"></select><div id="osPurchaseSupplierInfo" class="sub"></div></div>
       <div><label>Product</label><select id="osPurchaseProduct"></select></div>
@@ -2266,7 +2266,7 @@ async function ensureMerchant(){
   await sheriPut('merchants',business.data.id,{user_id:business.data.user_id,local_user_id:session.user.id,membership:memberResult.data,record:{...business.data}});
   return true;
 }
-async function completeOnboarding(){const name=document.getElementById('onboardName').value.trim(),tin=document.getElementById('onboardTin').value.trim()||null,fy=document.getElementById('onboardFiscalYear').value||null,country=document.getElementById('onboardCountry').value,currency=document.getElementById('onboardCurrency').value,status=document.getElementById('onboardStatus');if(!name||!country||!currency){status.textContent='Business name, country and currency are required.';status.className='sub auth-status bad';return}status.textContent='Saving your business profile…';const record={user_id:session.user.id,name,category:state.merchant?.category||'Other',tin,fiscal_year:fy?Number(fy):null,country,currency};try{let result;if(navigator.onLine){result=state.merchant?.id&&!state.merchant._localOnly?await sb.from('merchants').update(record).eq('id',state.merchant.id).select().single():await sb.from('merchants').insert(record).select().single();if(result.error)throw result.error;state.merchant=result.data}else{state.merchant={id:state.merchant?.id||sheriUuid(),...record,_localOnly:true};await sheriQueue({type:'merchant_upsert',record:{...state.merchant}})}await sheriSaveSnapshot();document.getElementById('onboardingScreen').style.display='none';document.getElementById('appRoot').style.display='';await loadAll();render();if(navigator.onLine)checkAdvisor()}catch(e){status.textContent='Could not save your business profile: '+String(e.message||e);status.className='sub auth-status bad'}}
+async function completeOnboarding(){const name=document.getElementById('onboardName').value.trim(),tin=document.getElementById('onboardTin').value.trim()||null,fy=document.getElementById('onboardFiscalYear').value||null,country=document.getElementById('onboardCountry').value,currency=document.getElementById('onboardCurrency').value,status=document.getElementById('onboardStatus');if(!name||!country||!currency){status.textContent='Business name, country and currency are required.';status.className='sub auth-status bad';return}status.textContent='Saving your business profile…';const record={user_id:session.user.id,name,category:state.merchant?.category||'Other',tin,fiscal_year:fy?Number(fy):null,country,currency};try{let result;if(navigator.onLine){result=state.merchant?.id&&!state.merchant._localOnly?await sb.from('merchants').update(record).eq('id',state.merchant.id).select().single():await sb.from('merchants').insert(record).select().single();if(result.error)throw result.error;state.merchant=result.data}else{state.merchant={id:state.merchant?.id||sheriUuid(),...record,_localOnly:true};await sheriQueue({type:'merchant_upsert',record:{...state.merchant}})}await sheriSaveSnapshot();document.getElementById('onboardingScreen').style.display='none';document.getElementById('appRoot').style.display='';await loadAll();render();if(navigator.onLine)checkAdvisor()}catch(e){status.textContent=sheriLocalizedErrorMessage(e,'Could not save your business profile. Check the details and try again.','Impossible d’enregistrer le profil de votre entreprise. Vérifiez les informations et réessayez.','Ntibyashobotse kubika umwirondoro w’ubucuruzi. Ongera ugenzure amakuru ugerageze nanone.','Haikuwezekana kuhifadhi wasifu wa biashara. Kagua maelezo kisha ujaribu tena.');status.className='sub auth-status bad'}}
 let sheriRealtimeChannel=null;
 let sheriRealtimeMerchantId=null;
 let sheriRealtimeRefreshTimer=null;
@@ -2901,7 +2901,7 @@ async function uploadProductImage(productId){
   const ext=(pendingProductImage.file.name.split('.').pop()||'jpg').toLowerCase();
   const path=`${session.user.id}/${productId}-${Date.now()}.${ext}`;
   const {error}=await sb.storage.from('product-images').upload(path,pendingProductImage.file,{upsert:true});
-  if(error){alert('Photo saved locally but failed to upload: '+error.message);return null}
+  if(error){alert(sheriLocalizedErrorMessage(error,'The photo was saved locally, but its upload failed. Retry when your connection is available.','La photo a été enregistrée localement, mais son envoi a échoué. Réessayez lorsque la connexion sera disponible.','Ifoto yabitswe kuri iki gikoresho, ariko koherezwa kwayo byanze. Ongera ugerageze igihe internet izaba ihari.','Picha imehifadhiwa kwenye kifaa, lakini upakiaji umeshindwa. Jaribu tena muunganisho utakapopatikana.'));return null}
   const {data}=sb.storage.from('product-images').getPublicUrl(path);
   return data?.publicUrl||null;
 }
@@ -3168,7 +3168,7 @@ async function loadInventoryMovementReport(){
     }
     renderInventoryMovementReport(inventoryMovementReportCache);
     if(status)status.textContent=(data?.items||[]).length+' products · '+(data?.can_view_costs?'Valuation and COGS included':'Quantities only; valuation access is restricted')+(data?.movement_detail_truncated?' · '+sheriLocalized('Showing latest 1,000 of '+Number(data.movement_count||0)+' movements; summary totals include all movements.','Affichage des 1 000 mouvements les plus récents sur '+Number(data.movement_count||0)+' ; les totaux du résumé couvrent tous les mouvements.','Hagaragazwa ihinduka 1,000 riheruka muri '+Number(data.movement_count||0)+'; imibare y’incamake ikubiyemo ihinduka ryose.'): '')+(Number(data?.history_incomplete_count||0)>0?' · '+sheriLocalized('Historical stock balances are unavailable for '+Number(data.history_incomplete_count)+' products in this date range; dashes mean unavailable, not zero.','Les soldes historiques de stock ne sont pas disponibles pour '+Number(data.history_incomplete_count)+' produits sur cette période ; les tirets signifient indisponible, pas zéro.','Imibare y’amateka y’ububiko ntiboneka ku bicuruzwa '+Number(data.history_incomplete_count)+' muri iki gihe; uturongo dushushanyije dusobanura ko itaboneka, si zeru.'): '');
-  }catch(e){if(status)status.textContent=e?.message||'Could not load the stock movement report.';}
+  }catch(e){if(status)status.textContent=sheriLocalizedErrorMessage(e,'Could not load the stock movement report. Refresh and try again.','Impossible de charger le rapport des mouvements de stock. Actualisez et réessayez.','Ntibyashobotse gufungura raporo y’ihinduka ry’ububiko. Ongera uvugurure ugerageze nanone.','Haikuwezekana kupakia ripoti ya mabadiliko ya bidhaa. Onyesha upya kisha ujaribu tena.')}
 }
 function renderInventoryMovementReport(report){
   const summary=document.getElementById('inventoryMovementSummary');
@@ -3469,7 +3469,7 @@ async function addExpense(){
     await accPostEntry({date:data.created_at.slice(0,10),description:'Expense '+description,sourceType:'expense',sourceId:data.id,lines:[{accountId:ex.id,debit:amount},{accountId:payable.id,credit:amount}]});
     if(paymentMode==='paid')await accRecordExpensePayment(data,amount,accountId,data.created_at.slice(0,10),null);
     await accAudit('create','expense',data.id,{amount,payment_status:paymentMode});
-  }catch(err){warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);}
+  }catch(err){warning=' '+sheriLocalizedErrorMessage(err,'The expense was recorded, but its accounting entry needs attention. Review the ledger before retrying.','La dépense a été enregistrée, mais son écriture comptable nécessite une vérification. Contrôlez le grand livre avant de réessayer.','Amafaranga yakoreshejwe yaranditswe, ariko inyandiko yayo mu bitabo by’ibaruramari igomba kugenzurwa. Banza urebe ibitabo mbere yo kongera kugerageza.','Gharama imerekodiwa, lakini ingizo lake la uhasibu linahitaji kuangaliwa. Kagua leja kabla ya kujaribu tena.');console.warn('[Sheri accounting] expense posting failed',err);}
   if(navigator.onLine)sherriSyncKick();clearExpenseForm();render();sheriToast('Expense recorded.'+warning,warning?'warning':'success');
 }
 async function deleteExpense(id){
@@ -3676,7 +3676,7 @@ async function editTeamMember(id){
   closeTeamMemberEdit();
   const teamStatus=document.getElementById('teamStatus');if(teamStatus)teamStatus.textContent='Staff access updated. Permission changes take effect on the next data request.';
   await loadTeamMembers(true);
- }catch(e){if(status)status.textContent=e?.message||'Could not update team access.';}
+ }catch(e){if(status)status.textContent=sheriLocalizedErrorMessage(e,'Could not update team access. Refresh and try again.','Impossible de mettre à jour les accès de l’équipe. Actualisez et réessayez.','Ntibyashobotse kuvugurura uburenganzira bw’abakozi. Ongera uvugurure ugerageze nanone.','Haikuwezekana kusasisha ufikiaji wa timu. Onyesha upya kisha ujaribu tena.')}
 }async function resetTeamMemberPin(id){
  const m=(state.teamMembers||[]).find(x=>x.id===id);if(!m)return;
  if(!sheriCan('manage_team'))return sheriToast('Only an authorized Manager, Admin or Owner can reset a staff PIN.','error');
@@ -3693,7 +3693,7 @@ async function editTeamMember(id){
   if(error||!data?.ok)throw await sheriTeamFunctionError(error,data,'Could not reset the staff PIN.');
   if(status)status.textContent='PIN reset successfully. Give the new PIN to the employee privately.';
   sheriToast('Staff PIN reset successfully.');
- }catch(e){if(status)status.textContent=e?.message||'Could not reset the staff PIN.';}
+ }catch(e){if(status)status.textContent=sheriLocalizedErrorMessage(e,'Could not reset the staff PIN. Verify the team member and try again.','Impossible de réinitialiser le code PIN du membre. Vérifiez le membre et réessayez.','Ntibyashobotse gusubiramo PIN y’umukozi. Ongera ugenzure uwo mukozi ugerageze nanone.','Haikuwezekana kuweka upya PIN ya mfanyakazi. Hakiki mfanyakazi kisha ujaribu tena.')}
 }
 async function toggleTeamMemberStatus(id){
  const m=(state.teamMembers||[]).find(x=>x.id===id);if(!m)return;
@@ -4636,9 +4636,10 @@ function sheriSafeErrorMessage(error,fallbackEn,fallbackFr,fallbackRw,fallbackSw
   return fallbacks[({en:0,fr:1,rw:2,sw:3})[sheriUiLangCode()]??0]||fallbackEn||'The action could not be completed.';
 }
 function sheriLocalizedErrorMessage(error,fallbackEn,fallbackFr,fallbackRw,fallbackSw){
-  const raw=String(error?.message||error||'').trim();
-  if(sheriUiLangCode()==='en')return raw||fallbackEn||'This action could not be completed. Please try again.';
-  if(raw){try{const translated=window.AIBOS_I18N?.translate?.(raw);if(translated&&translated!==raw)return translated}catch(_){}}
+  const raw=String(error?.message||error||'').trim(),lang=sheriUiLangCode();
+  // Translate only a known exact application key. Never surface an unknown
+  // server, storage or internal exception message directly to a merchant.
+  if(raw&&lang!=='en'){try{const translated=window.AIBOS_I18N?.translate?.(raw);if(translated&&translated!==raw)return translated}catch(_){}}
   return sheriSafeErrorMessage(error,
     fallbackEn||'This action could not be completed. Your saved data has been preserved. Please try again.',
     fallbackFr||'Cette action n’a pas pu être effectuée. Vos données enregistrées ont été conservées. Veuillez réessayer.',
@@ -6490,7 +6491,7 @@ async function accReconcileOperationalLedger(){
     if(result?.blocked)sheriToast(result.repairedLines+' ledger line(s) queued; '+result.blocked+' conflicting/locked entry(s) need manual review.','warning');
     else if(pending)sheriToast(result?.repairedLines+' ledger line(s) queued; synchronization is still pending.','warning');
     else sheriToast(result?.repairedLines+' missing ledger line(s) repaired and synchronized.');
-  }catch(e){sheriToast(e?.message||'Ledger repair could not be completed.','error');}
+  }catch(e){sheriToast(sheriLocalizedErrorMessage(e,'Ledger repair could not be completed. No further changes were made.','La réparation du grand livre n’a pas pu être effectuée. Aucune autre modification n’a été faite.','Gusana ibitabo by’ibaruramari ntibyashobotse. Nta zindi mpinduka zakozwe.','Urekebishaji wa leja haukuweza kukamilika. Hakuna mabadiliko mengine yaliyofanywa.'),'error');}
   finally{if(button){button.disabled=false;button.textContent=sheriPendingText('Review and repair ledger');}}
 }
 async function accPostEntry({date,description,sourceType,sourceId,lines}){
@@ -6708,9 +6709,9 @@ async function accCreateAdjustment(){
   await accAudit('create','adjustment',null,{type,amount,quantity:qty,product_id:productId});
   document.getElementById('accAdjAmount').value='';document.getElementById('accAdjDesc').value='';document.getElementById('accAdjQty').value='0';render();sheriToast('Adjustment recorded.');
 }
-function accInvoicePdfClick(id){accInvoicePdf(id).catch(error=>{console.error('Invoice PDF failed:',error);alert(error?.message||'Could not create the invoice PDF. Please try again.');});}
-function accBillPdfClick(id){accBillPdf(id).catch(error=>{console.error('Bill PDF failed:',error);alert(error?.message||'Could not create the supplier bill PDF. Please try again.');});}
-function accReceiptPdfClick(id){accReceiptPdf(id).catch(error=>{console.error('Receipt PDF failed:',error);alert(error?.message||'Could not create the receipt PDF. Please try again.');});}
+function accInvoicePdfClick(id){accInvoicePdf(id).catch(error=>{console.error('Invoice PDF failed:',error);alert(sheriLocalizedErrorMessage(error,'Could not create the invoice PDF. Please try again.','Impossible de créer le PDF de la facture. Veuillez réessayer.','Ntibyashobotse gukora PDF y’inyemezabuguzi. Ongera ugerageze.','Haikuwezekana kuunda PDF ya ankara. Tafadhali jaribu tena.'));});}
+function accBillPdfClick(id){accBillPdf(id).catch(error=>{console.error('Bill PDF failed:',error);alert(sheriLocalizedErrorMessage(error,'Could not create the supplier bill PDF. Please try again.','Impossible de créer le PDF de la facture fournisseur. Veuillez réessayer.','Ntibyashobotse gukora PDF ya fagitire y’utanga ibicuruzwa. Ongera ugerageze.','Haikuwezekana kuunda PDF ya bili ya msambazaji. Tafadhali jaribu tena.'));});}
+function accReceiptPdfClick(id){accReceiptPdf(id).catch(error=>{console.error('Receipt PDF failed:',error);alert(sheriLocalizedErrorMessage(error,'Could not create the payment receipt PDF. Please try again.','Impossible de créer le PDF du reçu de paiement. Veuillez réessayer.','Ntibyashobotse gukora PDF y’inyemezabwishyu. Ongera ugerageze.','Haikuwezekana kuunda PDF ya risiti ya malipo. Tafadhali jaribu tena.'));});}
 async function accInvoicePdf(id){
   const i=(state.invoices||[]).find(x=>x.id===id);
   if(!i){alert(sheriDocumentText('This invoice could not be found. Refresh and try again.','Cette facture est introuvable. Actualisez et réessayez.','Iyi fagitire ntibonetse. Ongera uvugurure ugerageze nanone.','Ankara hii haikupatikana. Onyesha upya kisha ujaribu tena.'));return false;}
@@ -7035,10 +7036,10 @@ function accStatementTotal(type,balances,naturalSide){
   },0);
 }
 
-const _v14_1_deleteExpense=deleteExpense;deleteExpense=async function(id){const e=state.expenses.find(x=>x.id===id);if(!e)return;const entryDate=String(e.created_at||'').slice(0,10)||accToday();if(accPeriodLocked(entryDate)||accPeriodLocked(accToday()))return alert('This expense cannot be deleted while its accounting period is locked.');await _v14_1_deleteExpense(id);if(!state.expenses.find(x=>x.id===id)?.deleted)return;try{await accEnsureBase();const amount=Number(e.amount||0);if(amount>0){const ex=accAccountCode('6000'),cash=accAccountCode('1000');await accPostEntry({date:entryDate,description:'Reverse deleted expense '+(e.description||''),sourceType:'expense_delete',sourceId:e.id,lines:[{accountId:cash.id,debit:amount},{accountId:ex.id,credit:amount}]});await accAudit('delete','expense',e.id,{amount})}}catch(err){console.warn('[Sheri accounting] expense reversal failed',err);alert('Expense deleted, but the accounting reversal could not be posted: '+(err.message||err))}render()};
+const _v14_1_deleteExpense=deleteExpense;deleteExpense=async function(id){const e=state.expenses.find(x=>x.id===id);if(!e)return;const entryDate=String(e.created_at||'').slice(0,10)||accToday();if(accPeriodLocked(entryDate)||accPeriodLocked(accToday()))return alert('This expense cannot be deleted while its accounting period is locked.');await _v14_1_deleteExpense(id);if(!state.expenses.find(x=>x.id===id)?.deleted)return;try{await accEnsureBase();const amount=Number(e.amount||0);if(amount>0){const ex=accAccountCode('6000'),cash=accAccountCode('1000');await accPostEntry({date:entryDate,description:'Reverse deleted expense '+(e.description||''),sourceType:'expense_delete',sourceId:e.id,lines:[{accountId:cash.id,debit:amount},{accountId:ex.id,credit:amount}]});await accAudit('delete','expense',e.id,{amount})}}catch(err){console.warn('[Sheri accounting] expense reversal failed',err);alert(sheriLocalizedErrorMessage(err,'The expense was deleted, but its accounting reversal could not be posted. Review the ledger before retrying.','La dépense a été supprimée, mais sa contrepassation comptable n’a pas pu être effectuée. Vérifiez le grand livre avant de réessayer.','Amafaranga yakoreshejwe yasibwe, ariko inyandiko yo kubihindura mu ibaruramari ntiyakozwe. Banza urebe ibitabo mbere yo kongera kugerageza.','Gharama imefutwa, lakini ubatilishaji wake wa uhasibu haukuweza kuchapishwa. Kagua leja kabla ya kujaribu tena.'))}render()};
 // Sale void accounting is handled atomically by sh ericeri_void_sale; no second reversal wrapper.
 
-const _v14_1_addOSCashEntry=addOSCashEntry;addOSCashEntry=async function(){const before=state.cashEntries.length;await _v14_1_addOSCashEntry();if(state.cashEntries.length>before){const x=state.cashEntries[state.cashEntries.length-1];try{await accEnsureBase();const cash=accAccountCode('1000'),amount=Number(x.amount||0);if(amount>0&&x.kind==='income')await accPostEntry({date:String(x.occurred_at||sheriNow()).slice(0,10),description:x.description||'Cash income',sourceType:'cash_entry',sourceId:x.id,lines:[{accountId:cash.id,debit:amount},{accountId:accAccountCode('4100').id,credit:amount}]});else if(amount>0&&x.kind==='expense')await accPostEntry({date:String(x.occurred_at||sheriNow()).slice(0,10),description:x.description||'Cash expense',sourceType:'cash_entry',sourceId:x.id,lines:[{accountId:accAccountCode('6000').id,debit:amount},{accountId:cash.id,credit:amount}]});if(x.kind!=='transfer')await accAudit('create','cash_entry',x.id,{amount,kind:x.kind})}catch(err){console.warn('[Sheri accounting] cash entry failed',err);alert('Cash movement saved, but its accounting entry could not be posted: '+(err.message||err))}}render()};
+const _v14_1_addOSCashEntry=addOSCashEntry;addOSCashEntry=async function(){const before=state.cashEntries.length;await _v14_1_addOSCashEntry();if(state.cashEntries.length>before){const x=state.cashEntries[state.cashEntries.length-1];try{await accEnsureBase();const cash=accAccountCode('1000'),amount=Number(x.amount||0);if(amount>0&&x.kind==='income')await accPostEntry({date:String(x.occurred_at||sheriNow()).slice(0,10),description:x.description||'Cash income',sourceType:'cash_entry',sourceId:x.id,lines:[{accountId:cash.id,debit:amount},{accountId:accAccountCode('4100').id,credit:amount}]});else if(amount>0&&x.kind==='expense')await accPostEntry({date:String(x.occurred_at||sheriNow()).slice(0,10),description:x.description||'Cash expense',sourceType:'cash_entry',sourceId:x.id,lines:[{accountId:accAccountCode('6000').id,debit:amount},{accountId:cash.id,credit:amount}]});if(x.kind!=='transfer')await accAudit('create','cash_entry',x.id,{amount,kind:x.kind})}catch(err){console.warn('[Sheri accounting] cash entry failed',err);alert(sheriLocalizedErrorMessage(err,'The cash movement was saved, but its accounting entry could not be posted. Review the ledger before retrying.','Le mouvement de trésorerie a été enregistré, mais son écriture comptable n’a pas pu être effectuée. Vérifiez le grand livre avant de réessayer.','Igikorwa cy’amafaranga cyaranditswe, ariko inyandiko yacyo mu ibaruramari ntiyakozwe. Banza urebe ibitabo mbere yo kongera kugerageza.','Muamala wa fedha umehifadhiwa, lakini ingizo lake la uhasibu halikuweza kuchapishwa. Kagua leja kabla ya kujaribu tena.'))}}render()};
 // Accounting-safe deletion overrides: reverse posted entries before removing source records.
 deleteExpense=async function(id){
   if(!sheriCan('manage_team')||!sheriCan('manage_expenses'))return sheriToast('Only a Manager, Admin or Owner with expense access can delete expenses.','error');
@@ -7285,7 +7286,7 @@ addOSPurchase=async function(){
       else sheriToast('Purchase saved and stock updated. Its accounting journal is queued or awaiting server confirmation; do not rely on the statements yet.','warning');
     }catch(e){
       console.warn('[Sheri accounting] purchase ledger failed',e);
-      sheriToast('Purchase saved and stock updated, but its accounting journal needs attention: '+(e?.message||String(e)),'error');
+      sheriToast(sheriLocalizedErrorMessage(e,'The purchase was saved and stock updated, but its accounting journal needs attention. Review the ledger before retrying.','L’achat a été enregistré et le stock mis à jour, mais son écriture comptable nécessite une vérification. Contrôlez le grand livre avant de réessayer.','Igurwa ryaranditswe kandi ububiko buravugururwa, ariko inyandiko yaryo mu ibaruramari igomba kugenzurwa. Banza urebe ibitabo mbere yo kongera kugerageza.','Ununuzi umehifadhiwa na bidhaa kusasishwa, lakini ingizo lake la uhasibu linahitaji kuangaliwa. Kagua leja kabla ya kujaribu tena.'),'error');
     }
   }
   render();
