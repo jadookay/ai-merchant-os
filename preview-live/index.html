@@ -3731,6 +3731,32 @@ async function importData(input){
       if(!parsed.products||!parsed.sales||!parsed.expenses)throw new Error('bad shape');
       if(!confirm('This will replace the core business records in your account with the imported backup. New V14 records included in the backup will also be restored. Continue?'))return;
       const mId=state.merchant.id;
+      // Never replace source records after journals have been posted: the legacy
+      // import path regenerates source IDs and would orphan the existing ledger.
+      const {count:journalCount,error:journalCheckError}=await sb
+        .from('journal_entries').select('id',{count:'exact',head:true}).eq('merchant_id',mId);
+      if(journalCheckError||journalCount===null){
+        const lang=window.AIBOS_I18N?.getLanguage?.()||'en';
+        const messages={
+          en:'Restore cancelled: AIBOSX could not verify this account’s accounting history. Nothing was changed. Please reconnect and try again.',
+          rw:'Kugarura amakuru byahagaritswe: AIBOSX ntiyashoboye kugenzura amateka y’ibaruramari y’iyi konti. Nta makuru yahinduwe. Ongera uhuze na interineti maze ugerageze nanone.',
+          fr:'Restauration annulée : AIBOSX n’a pas pu vérifier l’historique comptable de ce compte. Aucune donnée n’a été modifiée. Reconnectez-vous et réessayez.',
+          sw:'Urejeshaji umeghairiwa: AIBOSX haikuweza kuthibitisha historia ya uhasibu ya akaunti hii. Hakuna data iliyobadilishwa. Unganisha tena kisha ujaribu tena.'
+        };
+        alert(messages[lang]||messages.en);
+        return;
+      }
+      if(Number(journalCount)>0){
+        const lang=window.AIBOS_I18N?.getLanguage?.()||'en';
+        const messages={
+          en:'Restore blocked: this account contains posted accounting entries. Replacing sales, expenses or products could detach journal history. Use a verified migration that preserves record IDs. No records were changed.',
+          rw:'Kugarura amakuru byahagaritswe: iyi konti ifite inyandiko z’ibaruramari zamaze kwandikwa. Gusimbuza ibyagurishijwe, ibyakoreshejwe cyangwa ibicuruzwa bishobora gutandukanya amateka y’igitabo cy’ibaruramari. Koresha uburyo bwo kwimura amakuru bwemejwe bubika nimero z’inyandiko. Nta makuru yahinduwe.',
+          fr:'Restauration bloquée : ce compte contient des écritures comptables déjà enregistrées. Remplacer les ventes, les dépenses ou les produits pourrait rompre les liens avec l’historique du grand livre. Utilisez une migration vérifiée qui conserve les identifiants des enregistrements. Aucune donnée n’a été modifiée.',
+          sw:'Urejeshaji umezuiwa: akaunti hii ina maingizo ya uhasibu yaliyokwishaandikwa. Kubadilisha mauzo, matumizi au bidhaa kunaweza kuvunja viungo vya historia ya daftari la hesabu. Tumia uhamishaji uliothibitishwa unaohifadhi vitambulisho vya rekodi. Hakuna data iliyobadilishwa.'
+        };
+        alert(messages[lang]||messages.en);
+        return;
+      }
       await sb.from('sales').delete().eq('merchant_id',mId);
       await sb.from('expenses').delete().eq('merchant_id',mId);
       await sb.from('products').delete().eq('merchant_id',mId);
