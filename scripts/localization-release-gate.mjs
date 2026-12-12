@@ -8,7 +8,7 @@ const appPath = resolve(root, 'preview-live/index.html');
 const locales = ['rw', 'fr', 'sw'];
 
 export function normalizeKey(value) {
-  return String(value ?? '').replace(/\\s+/g, ' ').trim().normalize('NFKC').toLowerCase();
+  return String(value ?? '').replace(/\s+/g, ' ').trim().normalize('NFKC').toLowerCase();
 }
 
 function decodeHtml(value) {
@@ -18,11 +18,11 @@ function decodeHtml(value) {
 }
 
 export function extractStaticKeys(html) {
-  const source = html.replace(/<script\\b[\\s\\S]*?<\\/script\\s*>/gi, ' ')
-    .replace(/<style\\b[\\s\\S]*?<\\/style\\s*>/gi, ' ');
+  const source = html.replace(/<script\b[\s\S]*?<\/script\s*>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style\s*>/gi, ' ');
   const values = [
     ...[...source.matchAll(/>([^<>]+)</g)].map(match => match[1]),
-    ...[...source.matchAll(/\\b(?:placeholder|title|aria-label)\\s*=\\s*(["'])(.*?)\\1/gi)].map(match => match[2])
+    ...[...source.matchAll(/\b(?:placeholder|title|aria-label)\s*=\s*(["'])(.*?)\1/gi)].map(match => match[2])
   ];
   return [...new Set(values.map(value => normalizeKey(decodeHtml(value)))
     .filter(value => value && /[a-z]/i.test(value) && value.length < 240))].sort();
@@ -33,7 +33,7 @@ export function auditLocale(pack, inventory) {
   const translations = pack?.translations && typeof pack.translations === 'object' ? pack.translations : {};
   const missing = required.filter(key => !Object.hasOwn(translations, key) || !String(translations[key] ?? '').trim());
   const extra = Object.keys(translations).filter(key => !required.includes(normalizeKey(key)));
-  const placeholderPattern = /\\{([a-zA-Z][a-zA-Z0-9_]*)\\}/g;
+  const placeholderPattern = /\{([a-zA-Z][a-zA-Z0-9_]*)\}/g;
   const placeholderMismatches = [];
   for (const key of required) {
     if (missing.includes(key)) continue;
@@ -76,7 +76,7 @@ export function runAudit() {
   const missingStatic = staticKeys.filter(key => !inventoryKeys.has(key));
   const reports = {};
   for (const locale of locales) {
-    const packPath = resolve(root, `locales/${locale}.v14.5.0-rc.2.json`);
+    const packPath = resolve(root, \`locales/\${locale}.v14.5.0-rc.2.json\`);
     reports[locale] = auditLocale(JSON.parse(readFileSync(packPath, 'utf8')), inventory);
   }
   return {
