@@ -7341,7 +7341,7 @@ addOSPurchase=async function(){
    account settings, currency, dates, or Shericeri's separate voice-language setting. */
 (function(){
   'use strict';
-  if(window.AIBOS_I18N&&window.AIBOS_I18N.version==='2')return;
+  if(window.AIBOS_I18N&&window.AIBOS_I18N.version==='3')return;
   const dictionaries={
     rw:{
       'good morning,':'Mwaramutse,',
@@ -8809,11 +8809,109 @@ addOSPurchase=async function(){
     'bill number':'Numéro de facture','issue date':'Date de facture','due date':'Date d’échéance','unit cost':'Coût unitaire','discount':'Remise','line total':'Total de ligne','subtotal':'Sous-total','tax':'Taxe','payment summary':'Résumé du paiement','outstanding':'Solde dû','notes':'Notes','supplier bill':'Facture fournisseur'
   });
   const localeBundleStatus={en:{complete:true,version:'1'},rw:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},fr:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},sw:{complete:false,reason:'Kiswahili product translation is not implemented'}};
-  const supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete);
+  let supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete);
   let current='en';
   // QA-only aggregate coverage counters; retain counts, never merchant text.
   const coverageSeen={rw:new Set(),fr:new Set(),sw:new Set()};
   const coverageMissing={rw:new Set(),fr:new Set(),sw:new Set()};
+  const coveragePrefixHits={rw:new Set(),fr:new Set(),sw:new Set()};
+
+  const AIBOS_LOCALE_RELEASE_VERSION='14.5.0-rc.6';
+  const AIBOS_LOCALE_CODES=['rw','fr','sw'];
+  const AIBOS_LOCALE_CACHE_DB='aibos_locale_cache_v1';
+  function idbRequestResult(request){
+    return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Locale cache request failed.'));});
+  }
+  function idbTransactionDone(transaction){
+    return new Promise((resolve,reject)=>{transaction.oncomplete=()=>resolve(true);transaction.onerror=()=>reject(transaction.error||new Error('Locale cache transaction failed.'));transaction.onabort=()=>reject(transaction.error||new Error('Locale cache transaction was aborted.'));});
+  }
+  function openLocaleCacheDb(){
+    if(!window.indexedDB)return Promise.reject(new Error('Offline language-pack storage is unavailable.'));
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open(AIBOS_LOCALE_CACHE_DB,1);
+      request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('packs'))db.createObjectStore('packs');if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta');};
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error||new Error('Could not open the offline language-pack cache.'));
+      request.onblocked=()=>reject(new Error('The offline language-pack cache is busy. Close other AIBOSX tabs and retry.'));
+    });
+  }
+  function validateLocalePackSet(manifest,packs){
+    if(!manifest||manifest.version!==AIBOS_LOCALE_RELEASE_VERSION||manifest.inventoryVersion!=='V14.5.0-rc.6')throw new Error('Language-pack version does not match this application build.');
+    if(manifest.status!=='approved'||manifest.complete!==true)throw new Error('The complete language-pack release has not been approved.');
+    if(!Array.isArray(manifest.requiredLocales)||AIBOS_LOCALE_CODES.some(code=>!manifest.requiredLocales.includes(code)))throw new Error('The language-pack manifest is incomplete.');
+    let referenceKeys=null;
+    for(const locale of AIBOS_LOCALE_CODES){
+      const pack=packs[locale];
+      if(!pack||pack.schemaVersion!==1||pack.locale!==locale||pack.version!==manifest.version||pack.inventoryVersion!==manifest.inventoryVersion||pack.status!=='approved'||pack.complete!==true)throw new Error('The '+locale+' language pack is incomplete or incompatible.');
+      if(pack.humanReview?.status!=='approved'||pack.voiceReview?.status!=='approved')throw new Error('The '+locale+' language pack has not passed language and voice review.');
+      const entries=pack.translations||{},keys=Object.keys(entries).sort();
+      if(keys.length!==Number(manifest.requiredKeyCount)||keys.some(key=>typeof entries[key]!=='string'||!entries[key].trim()))throw new Error('The '+locale+' language pack has missing or empty translations.');
+      if(referenceKeys&&keys.join('\n')!==referenceKeys.join('\n'))throw new Error('The four-language release has inconsistent translation keys.');
+      referenceKeys=keys;
+    }
+    return true;
+  }
+  async function readCachedLocaleBundle(){
+    const db=await openLocaleCacheDb(),tx=db.transaction(['packs','meta'],'readonly'),done=idbTransactionDone(tx);
+    const meta=tx.objectStore('meta'),manifest=await idbRequestResult(meta.get('active-manifest'));
+    if(!manifest){await done;db.close();return null;}
+    const store=tx.objectStore('packs'),packs={};
+    for(const locale of AIBOS_LOCALE_CODES)packs[locale]=await idbRequestResult(store.get(locale+'@'+manifest.version));
+    await done;db.close();
+    if(AIBOS_LOCALE_CODES.some(locale=>!packs[locale]))return null;
+    return{manifest,packs};
+  }
+  async function writeLocaleBundleAtomic(manifest,packs){
+    const db=await openLocaleCacheDb();
+    try{
+      const tx=db.transaction(['packs','meta'],'readwrite'),done=idbTransactionDone(tx),store=tx.objectStore('packs');
+      for(const locale of AIBOS_LOCALE_CODES)store.put(packs[locale],locale+'@'+manifest.version);
+      tx.objectStore('meta').put(manifest,'active-manifest');
+      await done;
+    }finally{db.close();}
+  }
+  function activateLocaleBundle(manifest,packs){
+    const next={rw:{...dictionaries.rw,...packs.rw.translations},fr:{...dictionaries.fr,...packs.fr.translations},sw:{...dictionaries.sw,...packs.sw.translations}};
+    dictionaries.rw=next.rw;dictionaries.fr=next.fr;dictionaries.sw=next.sw;
+    for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:true,version:manifest.version,source:'validated-atomic-offline-cache'};
+    supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete);
+    return true;
+  }
+  async function loadLocalePacks(){
+    let manifest=null;
+    try{
+      const manifestUrl=new URL('../locales/manifest.v14.5.0-rc.6.json',document.baseURI);
+      const response=await fetch(manifestUrl.href,{cache:'no-store'});
+      if(!response.ok)throw new Error('Language-pack manifest request failed: '+response.status);
+      manifest=await response.json();
+      if(manifest.version!==AIBOS_LOCALE_RELEASE_VERSION)throw new Error('Language-pack manifest version mismatch.');
+      if(manifest.status!=='approved'||manifest.complete!==true){
+        for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest.version,reason:'Language-pack release gates are still pending.'};
+        supported=['en'];return false;
+      }
+      const loaded=await Promise.all(AIBOS_LOCALE_CODES.map(async locale=>{
+        const filename=manifest.packFiles?.[locale];if(!filename)throw new Error('Missing '+locale+' pack path in manifest.');
+        const url=new URL('../locales/'+filename,document.baseURI),res=await fetch(url.href,{cache:'no-store'});
+        if(!res.ok)throw new Error(locale+' language-pack request failed: '+res.status);
+        return[locale,await res.json()];
+      }));
+      const packs={};for(const [locale,pack] of loaded)packs[locale]=pack;
+      validateLocalePackSet(manifest,packs);
+      await writeLocaleBundleAtomic(manifest,packs);
+      return activateLocaleBundle(manifest,packs);
+    }catch(networkError){
+      try{
+        const cached=await readCachedLocaleBundle();
+        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){
+          validateLocalePackSet(cached.manifest,cached.packs);
+          return activateLocaleBundle(cached.manifest,cached.packs);
+        }
+      }catch(cacheError){}
+      for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest?.version||null,reason:'No complete, approved and compatible online or offline language pack is available.'};
+      supported=['en'];return false;
+    }
+  }
+
   Object.assign(dictionaries.rw,{
     'pending activities on this device':'Ibikorwa bitegereje koherezwa kuri iki gikoresho',
     'waiting to sync':'Birategereje koherezwa','waiting for retry':'Birategereje kongera kugeragezwa',
@@ -9030,14 +9128,48 @@ addOSPurchase=async function(){
     'select a supplier so this purchase can be tracked and settled through accounts payable.':'Sélectionnez un fournisseur afin de suivre cet achat et de régler la dette dans les comptes fournisseurs.'
   });
   const normalize=s=>String(s||'').replace(/\s+/g,' ').trim().toLocaleLowerCase();
+
+  const dynamicPrefixKeys=[
+    'a new verification code was sent to','cart quantity exceeds available stock for',
+    'cash movement saved, but its accounting entry could not be posted:','confirm sale?',
+    'cancel this ordered purchase? reason:','delete this budget? reason:',
+    'delete this cash movement? reason:','delete this expense? reason:','deactivate',
+    'expense deleted, but the accounting reversal could not be posted:','not enough stock for',
+    'outstanding:','payment exceeds the outstanding balance of',
+    'payment exceeds the outstanding expense balance of','payment exceeds the outstanding supplier balance of',
+    'phone:','purchase saved and stock updated, but its accounting journal needs attention:',
+    'purchase was not recorded because its accounting setup is unavailable:','reason to',
+    'record this','retry','set a new 6–8 digit pin for','this invoice will exceed the customer credit limit of'
+  ].sort((a,b)=>b.length-a.length);
+  function normalizeWithMap(value){
+    const original=String(value??'');let text='',positions=[];
+    for(let i=0;i<original.length;i++){
+      const ch=original[i];
+      if(/\s/.test(ch)){if(text&&!text.endsWith(' ')){text+=' ';positions.push(i);}continue;}
+      const lower=ch.toLocaleLowerCase();
+      for(let j=0;j<lower.length;j++){text+=lower[j];positions.push(i);}
+    }
+    if(text.endsWith(' ')){text=text.slice(0,-1);positions.pop();}
+    return{text,positions};
+  }
+
   function translateString(original,lang){
     if(lang==='en')return original;
     const key=normalize(original);
-    const tracked=coverageSeen[lang]&&key&&/[a-zA-Z]/.test(key);
+    if(!key||!/[a-zA-Z]/.test(key))return original;
+    const tracked=coverageSeen[lang]&&key;
     if(tracked)coverageSeen[lang].add(key);
     if(!localeBundleStatus[lang]?.complete)throw new Error('Locale bundle is incomplete or unavailable: '+String(lang));
     const dict=dictionaries[lang]||{};
     if(Object.prototype.hasOwnProperty.call(dict,key))return dict[key];
+    const mapped=normalizeWithMap(original);
+    for(const prefix of dynamicPrefixKeys){
+      if(!Object.prototype.hasOwnProperty.call(dict,prefix)||!mapped.text.startsWith(prefix+' '))continue;
+      const suffixStart=mapped.positions[prefix.length];
+      if(suffixStart===undefined)continue;
+      if(coveragePrefixHits[lang])coveragePrefixHits[lang].add(prefix);
+      return String(dict[prefix]).replace(/[ \t]+$/,'')+String(original).slice(suffixStart);
+    }
     if(tracked)coverageMissing[lang].add(key);
     throw new Error('Missing required translation key for '+String(lang)+': '+key);
   }
@@ -9080,28 +9212,78 @@ addOSPurchase=async function(){
     let node;while((node=walker.nextNode()))translateNode(node);
     if(root.querySelectorAll)root.querySelectorAll('*').forEach(translateElement);
   }
+  function preflightLanguage(root,lang){
+    if(lang==='en')return true;
+    const checkText=node=>{
+      const record=originals.get(node),source=record&&node.nodeValue===record.lastTranslated?record.source:node.nodeValue;
+      translateString(source,lang);
+    };
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+    while((node=walker.nextNode()))checkText(node);
+    const elements=[];if(root.nodeType===Node.ELEMENT_NODE)elements.push(root);
+    if(root.querySelectorAll)elements.push(...root.querySelectorAll('*'));
+    for(const el of elements){
+      attrs.forEach(attr=>{
+        if(!el.hasAttribute(attr))return;
+        const originalKey='data-aibos-original-'+attr;
+        const value=el.hasAttribute(originalKey)?el.getAttribute(originalKey):el.getAttribute(attr);
+        translateString(value,lang);
+      });
+      if(el.tagName==='INPUT'&&el.type==='submit'){
+        const value=el.getAttribute('data-aibos-original-value')??el.value;
+        translateString(value,lang);
+      }
+    }
+    return true;
+  }
+  function captureLanguageSnapshot(root){
+    const texts=[],walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+    while((node=walker.nextNode())){const record=originals.get(node);texts.push({node,value:node.nodeValue,record,source:record?.source,lastTranslated:record?.lastTranslated});}
+    const elements=[];if(root.nodeType===Node.ELEMENT_NODE)elements.push(root);
+    if(root.querySelectorAll)elements.push(...root.querySelectorAll('*'));
+    const attrs=elements.map(el=>({el,attributes:Array.from(el.attributes).map(a=>[a.name,a.value]),value:('value'in el)?el.value:undefined}));
+    return{texts,attrs,htmlLang:document.documentElement.lang};
+  }
+  function restoreLanguageSnapshot(snapshot){
+    for(const item of snapshot.texts){item.node.nodeValue=item.value;if(item.record){item.record.source=item.source;item.record.lastTranslated=item.lastTranslated;}}
+    for(const item of snapshot.attrs){
+      const el=item.el,keep=new Set(item.attributes.map(a=>a[0]));
+      Array.from(el.attributes).forEach(a=>{if(!keep.has(a.name))el.removeAttribute(a.name);});
+      item.attributes.forEach(([name,value])=>el.setAttribute(name,value));
+      if(item.value!==undefined)el.value=item.value;
+    }
+    document.documentElement.lang=snapshot.htmlLang;
+  }
   function applyLanguage(lang){
-    const requested=String(lang||'en').toLowerCase();
+    const requested=String(lang||'en').toLowerCase(),picker=document.getElementById('aibosLanguageSelect');
     if(!supported.includes(requested)){
-      const picker=document.getElementById('aibosLanguageSelect');
       if(picker)picker.value=current;
       const message='That language is not available yet because its complete translation pack has not passed validation. Your current language has been kept.';
       if(typeof sheriToast==='function')sheriToast(message,'warning');else console.warn(message);
       return false;
     }
-    current=requested;
-    try{window.localStorage.setItem('aibos_language',current)}catch(_){try{window.sessionStorage.setItem('aibos_language',current)}catch(__){}}
-    document.documentElement.lang=current;
-    walk(document.body);
-    const label=document.getElementById('aibosLanguageLabel');
-    const picker=document.getElementById('aibosLanguageSelect');
-    if(picker&&picker.value!==current)picker.value=current;
-    const voiceValue=current==='rw'?'rw-RW':current==='fr'?'fr-FR':'en-US';
-    ['shericeriLang','sheriHeroLang'].forEach(id=>{const voice=document.getElementById(id);if(voice)voice.value=voiceValue;});
-    window.dispatchEvent(new CustomEvent('aibos:languagechange',{detail:{language:current}}));
-    return true;
+    try{preflightLanguage(document.body,requested);}catch(error){
+      if(picker)picker.value=current;
+      const message='The language change was stopped because a required translation is missing. Your current language has been kept.';
+      if(typeof sheriToast==='function')sheriToast(message,'warning');else console.warn(message,error);
+      return false;
+    }
+    const snapshot=captureLanguageSnapshot(document.body),previous=current;
+    try{
+      current=requested;document.documentElement.lang=current;walk(document.body);
+      if(picker&&picker.value!==current)picker.value=current;
+      try{window.localStorage.setItem('aibos_language',current)}catch(_){try{window.sessionStorage.setItem('aibos_language',current)}catch(__){}}
+      window.dispatchEvent(new CustomEvent('aibos:languagechange',{detail:{language:current}}));
+      return true;
+    }catch(error){
+      restoreLanguageSnapshot(snapshot);current=previous;
+      if(picker)picker.value=previous;
+      const message='The language change could not be completed. Your previous language has been restored.';
+      if(typeof sheriToast==='function')sheriToast(message,'warning');else console.warn(message,error);
+      return false;
+    }
   }
-  function init(){
+    async function init(){
     const picker=document.getElementById('aibosLanguageSelect');
     if(!picker)return;
     let saved='en';try{saved=window.localStorage.getItem('aibos_language')||'en'}catch(_){try{saved=window.sessionStorage.getItem('aibos_language')||'en'}catch(__){}}
@@ -9113,6 +9295,7 @@ addOSPurchase=async function(){
       window.prompt=(message,defaultValue)=>nativePrompt(translateString(String(message??''),current),defaultValue);
       window.__AIBOS_I18N_DIALOGS=true;
     }
+    try{await loadLocalePacks()}catch(_){supported=['en'];}
     if(!applyLanguage(saved)){
       try{window.localStorage.setItem('aibos_language','en')}catch(_){try{window.sessionStorage.setItem('aibos_language','en')}catch(__){}}
       current='en';
@@ -9125,7 +9308,7 @@ addOSPurchase=async function(){
       }
     });
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
-    window.AIBOS_I18N={version:'2',getLanguage:()=>current,setLanguage:applyLanguage,getLocaleStatus:()=>JSON.parse(JSON.stringify(localeBundleStatus)),translate:(s,lang)=>translateString(s,lang||current),getCoverageReport:()=>Object.keys(coverageSeen).map(lang=>({language:lang,uniqueStrings:coverageSeen[lang].size,exactEnglishFallbacks:coverageMissing[lang].size,exactCoveragePercent:coverageSeen[lang].size?Math.round((1-coverageMissing[lang].size/coverageSeen[lang].size)*10000)/100:100})),resetCoverageReport:()=>{Object.values(coverageSeen).forEach(set=>set.clear());Object.values(coverageMissing).forEach(set=>set.clear());}};
+    window.AIBOS_I18N={version:'3',getLanguage:()=>current,setLanguage:applyLanguage,loadPacks:loadLocalePacks,getSupportedLanguages:()=>supported.slice(),getLocaleStatus:()=>JSON.parse(JSON.stringify(localeBundleStatus)),getPackVersion:()=>AIBOS_LOCALE_RELEASE_VERSION,translate:(s,lang)=>translateString(s,lang||current),getCoverageReport:()=>Object.keys(coverageSeen).map(lang=>({language:lang,uniqueStrings:coverageSeen[lang].size,exactEnglishFallbacks:coverageMissing[lang].size,prefixTranslations:coveragePrefixHits[lang].size,exactCoveragePercent:coverageSeen[lang].size?Math.round((1-coverageMissing[lang].size/coverageSeen[lang].size)*10000)/100:100})),resetCoverageReport:()=>{Object.values(coverageSeen).forEach(set=>set.clear());Object.values(coverageMissing).forEach(set=>set.clear());Object.values(coveragePrefixHits).forEach(set=>set.clear());}};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
