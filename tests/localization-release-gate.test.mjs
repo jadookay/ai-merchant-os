@@ -171,7 +171,8 @@ test('database error call/catch propagation review records merchant exposure wit
   assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'outbox RPC family' && item.flow.includes('connectivity/degraded status')));
   assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'shericeri_record_customer_receipt' && item.next.includes('payment_id')));
   assert.match(surfaceExpansion.review.callCatchPropagation, /source-line trace completed/);
-  assert.equal(surfaceExpansion.review.runtimeChanges, false);
+  assert.equal(surfaceExpansion.review.runtimeChanges, true);
+  assert.match(surfaceExpansion.review.runtimeChangeScope, /No database, RPC payload, SQLSTATE, retry, outbox transition, idempotency, accounting or transaction behavior changed/);
 });
 
 
