@@ -126,3 +126,13 @@ A separate heuristic scan of inline JavaScript UI sinks has now identified **357
 - 106 exception/error-message candidates.
 
 The candidate set is stored in locales/dynamic-surface-audit.v14.5.0-rc.2.json and is intentionally marked review-required. The scan is heuristic: it can include duplicates, HTML fragments and technical exceptions, and it does not yet discover every backend-generated string, template-built response, PDF/print output or Shericeri prompt. Do not treat 357 as the total number of remaining strings. A reviewer must classify and normalize these candidates before they become required translation keys.
+
+
+### Dynamic candidate triage (12 Dec 2026)
+
+Added `locales/dynamic-surface-triage.v14.5.0-rc.2.json` as a structured companion to the heuristic scan. It accounts for all 357 discovered candidates without prematurely treating them as approved translation keys:
+- 251 candidates from dialog, toast/status, DOM assignment or accessibility surfaces are retained as user-facing review candidates.
+- 106 exception-message candidates require call-site/propagation review to determine whether they can reach a user or are internal diagnostics.
+- All 357 remain namespace-unassigned, call-site review pending and translation-not-started. A new regression assertion prevents candidate loss or accidental promotion to reviewed/translated status.
+
+This is an inventory-governance improvement, not a translation-completion claim. The next required step is call-site classification and namespace assignment, followed by translation and human review. Backend/RPC, generated-document and Shericeri source discovery remain separate gaps.
