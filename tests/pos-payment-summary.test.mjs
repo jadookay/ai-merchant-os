@@ -11,7 +11,7 @@ test("isolated Sell screen loads the payment-method recovery and summary module"
   assert.ok(html.includes('src="pos-payment-summary.js?v=1"'));
   assert.ok(html.includes('V14.4.100 durable offline writes'));
   assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v100"));
-  assert.ok(worker.includes("const RELEASE='V14.4.99'"));
+  assert.ok(worker.includes("const RELEASE='V14.4.100'"));
 });
 
 test("POS payment module parses and supports English, French and Kinyarwanda",()=>{
