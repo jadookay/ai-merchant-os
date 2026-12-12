@@ -786,7 +786,7 @@ test("customer receipt retries reuse a durable payment ID until the server confi
 
 test("two-device sale sync submits stable invoice-line IDs and server stock expectations as one atomic cart", () => {
   const rpcStart=previewHtml.indexOf("async function sheriSyncSaleCartOperation(op){");
-  const rpcEnd=previewHtml.indexOf("\\nasync function sheriEnsureProductBeforeStockChange",rpcStart);
+  const rpcEnd=previewHtml.indexOf("\nasync function sheriEnsureProductBeforeStockChange",rpcStart);
   assert.ok(rpcStart>=0&&rpcEnd>rpcStart,"Atomic cart RPC adapter exists");
   const rpc=previewHtml.slice(rpcStart,rpcEnd);
   for(const expected of [
@@ -811,7 +811,7 @@ test("two-device sale sync submits stable invoice-line IDs and server stock expe
 
 test("same transaction replay is delegated to the atomic server RPC, not split into client-side line writes", () => {
   const start=previewHtml.indexOf("async function sheriSyncSaleCartOperation(op){");
-  const end=previewHtml.indexOf("\\nasync function sheriEnsureProductBeforeStockChange",start);
+  const end=previewHtml.indexOf("\nasync function sheriEnsureProductBeforeStockChange",start);
   const block=previewHtml.slice(start,end);
   assert.equal((block.match(/sb\\.rpc\\('shericeri_sync_sale_cart'/g)||[]).length,1);
   assert.ok(!block.includes(".from('sales').insert"));
