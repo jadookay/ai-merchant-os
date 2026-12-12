@@ -246,3 +246,18 @@ test('runtime language gate stays English-only until all language bundles pass',
   assert.match(app, /sw:\{complete:false/);
   assert.doesNotMatch(app, /Object\.assign\(dictionaries\.sw/);
 });
+
+
+const dynamicTranslationDraft = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-translation-draft.v14.5.0-rc.5.json', import.meta.url), 'utf8'));
+
+test('missing dynamic user-facing candidates are tracked and translated in bounded reviewable batches', () => {
+  assert.equal(dynamicTranslationDraft.candidateCount, 149);
+  assert.equal(dynamicTranslationDraft.records.length, 149);
+  assert.equal(dynamicTranslationDraft.translatedDraftCount, 30);
+  assert.equal(dynamicTranslationDraft.pendingContextualTranslationCount, 119);
+  assert.equal(dynamicTranslationDraft.records.filter(record => record.status === 'draft-machine-assisted-native-review-required').length, 30);
+  assert.equal(dynamicTranslationDraft.records.filter(record => record.status === 'awaiting-contextual-translation').length, 119);
+  assert.ok(dynamicTranslationDraft.records.every(record => record.key && record.namespace && record.sourceLocations.length > 0));
+  assert.ok(dynamicTranslationDraft.records.filter(record => record.status.startsWith('draft')).every(record => record.fr && record.rw && record.sw));
+  assert.equal(dynamicTranslationDraft.status, 'draft-not-runtime-enabled');
+});
