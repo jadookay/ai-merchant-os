@@ -92,11 +92,17 @@ test('offline queue is not applied until reconnect, then each queued event is ap
 });
 
 test('preview localization audit confirms current gap instead of claiming complete four-language support', () => {
-  const localeBlock=app.slice(app.indexOf('/* AIBOS_I18N_V1'),app.indexOf('</script>',app.indexOf('/* AIBOS_I18N_V1')));
-  assert.match(localeBlock,/const supported=\['en','rw','fr'\]/);
-  assert.doesNotMatch(localeBlock,/\bsw\s*:/);
-  assert.match(localeBlock,/return leading\+String\(original\)\.trim\(\)\+trailing/);
-  assert.match(app,/<option value="en">English<\/option><option value="rw">Ikinyarwanda<\/option><option value="fr">Français<\/option>/);
+  const localeBlock=app.slice(app.indexOf('/* AIBOS_I18N_V2'),app.indexOf('</script>',app.indexOf('/* AIBOS_I18N_V2')));
+  assert.match(localeBlock,/const localeBundleStatus=\{en:\{complete:true/);
+  assert.match(localeBlock,/rw:\{complete:false/);
+  assert.match(localeBlock,/fr:\{complete:false/);
+  assert.match(localeBlock,/sw:\{complete:false/);
+  assert.match(localeBlock,/const supported=Object\.keys\(localeBundleStatus\)\.filter/);
+  assert.match(localeBlock,/if\(!localeBundleStatus\[lang\]\?\.complete\)throw new Error/);
+  assert.match(localeBlock,/throw new Error\('Missing required translation key/);
+  assert.match(app,/<option value="en">English<\/option><option value="rw" disabled>/);
+  assert.match(app,/<option value="fr" disabled>/);
+  assert.match(app,/<option value="sw" disabled>/);
 });
 
 test('the real app retains the existing offline durable-write guard and cross-tab sync lock', () => {
