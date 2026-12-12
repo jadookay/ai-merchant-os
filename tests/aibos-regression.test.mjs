@@ -340,7 +340,7 @@ test("the production application shell uses V14.4.92", () => {
 });
 
 test("the preview application shell is bumped to V14.4.94 without changing production", () => {
-  assert.ok(previewServiceWorker.includes("shericeri-preview-v14.4-aibos-sync-v98"));
+  assert.ok(previewServiceWorker.includes("shericeri-preview-v14.4-aibos-sync-v99"));
   assert.ok(previewServiceWorker.includes("const RELEASE='V14.4.98'"));
   assert.ok(previewHtml.includes("V14.4.98"));
 });
@@ -702,7 +702,7 @@ test("offline queue retains the exact operation payload and stable key across re
   const queue=previewHtml.slice(queueStart,queueEnd);
   assert.match(queue,/const key=sheriUuid\(\)/);
   assert.match(queue,/await sheriPut\('outbox',key,\{created_at:sheriNow\(\),op,attempts:0,blocked:false\}\)/);
-  const syncStart=previewHtml.indexOf("async function sheriSyncOutbox(){");
+  const syncStart=previewHtml.indexOf("async function sheriSyncOutboxUnlocked(){");
   const syncEnd=previewHtml.indexOf("\nfunction sheriOnlineEvents()",syncStart);
   const sync=previewHtml.slice(syncStart,syncEnd);
   assert.match(sync,/await sheriDelete\('outbox',item\.key\)/);
@@ -718,7 +718,7 @@ test("offline queue uses bounded exponential retry delays and honors the next du
 });
 
 test("offline queue preserves dependency ordering for product, customer, supplier and stock changes", () => {
-  const start=previewHtml.indexOf("async function sheriSyncOutbox(){");
+  const start=previewHtml.indexOf("async function sheriSyncOutboxUnlocked(){");
   const end=previewHtml.indexOf("\nfunction sheriOnlineEvents()",start);
   const sync=previewHtml.slice(start,end);
   for(const value of [
