@@ -40,6 +40,14 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.ok(app.includes('sw:{complete:false'));
 });
 
+test('exact punctuation keys are not misclassified as locale extras by normalization', () => {
+  const pack = { locale: 'rw', inventoryVersion: 'test-v1', translations: { 'loading…': 'Birimo gutegurwa…' } };
+  const inventory = { releaseLine: 'test-v1', requiredNamespaces: ['core'], keys: [{ key: 'loading…', namespace: 'core' }] };
+  const result = auditLocale(pack, inventory);
+  assert.equal(result.missingCount, 0);
+  assert.equal(result.extraCount, 0);
+});
+
 test('locale release gate requires zero missing keys, placeholder parity and human/voice approval', () => {
   const inventory = {
     releaseLine: 'test-v1',
