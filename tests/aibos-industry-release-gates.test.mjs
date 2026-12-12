@@ -50,3 +50,13 @@ test('Kinyarwanda online TTS always releases temporary audio resources, includin
   assert.ok(serviceWorker.includes("V14.4.101"));
   assert.ok(serviceWorker.includes("aibos-sync-v101"));
 });
+
+
+test('localization QA exposes aggregate exact-fallback coverage without retaining merchant text', () => {
+  assert.match(app, /const coverageSeen=\\{rw:new Set\\(\\),fr:new Set\\(\\)\\}/);
+  assert.match(app, /const tracked=coverageSeen\\[lang\\]&&key&&\\/\\[a-zA-Z\\]\\/\\.test\\(key\\)/);
+  assert.match(app, /coverageMissing\\[lang\\]\\.add\\(key\\)/);
+  assert.match(app, /getCoverageReport:/);
+  assert.match(app, /exactEnglishFallbacks:coverageMissing\\[lang\\]\\.size/);
+  assert.match(app, /resetCoverageReport:/);
+});
