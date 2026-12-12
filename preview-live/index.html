@@ -2424,9 +2424,9 @@ async function sheriFetchAllRows(buildQuery,pageSize=500){
   return {data:rows,error:null};
 }
 async function loadAll(silent=false){
-  accServerSnapshotRefreshing=true;
   const mId=state.merchant?.id; if(!mId)return;
   if(navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return;
+  accServerSnapshotRefreshing=true;
   // Local-first: render immediately even when connectivity is poor.
   const hadLocal=await sheriLoadLocalSnapshot(mId);
   if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render();
