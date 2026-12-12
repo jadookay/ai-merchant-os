@@ -219,7 +219,7 @@ test('expanded completeness audit records the full localization backlog without 
   assert.equal(releaseCompletenessAudit.documentOutputs.activeMerchantVisibleSurfaces, 6);
   assert.equal(releaseCompletenessAudit.edgeFunctions.functions.length, 4);
   assert.equal(releaseCompletenessAudit.localePackStatus.length, 3);
-  assert.ok(releaseCompletenessAudit.localePackStatus.every(locale => locale.canonicalMissing === 0 && locale.unpromotedDynamicCandidateMissing === 251));
+  assert.ok(releaseCompletenessAudit.localePackStatus.every(locale => locale.canonicalMissing === 0 && locale.unpromotedDynamicCandidateCoverage === 102 && locale.unpromotedDynamicCandidateMissing === 149));
   assert.equal(releaseCompletenessAudit.runtimeLanguageGate.releaseDecision.includes('Keep rw/fr/sw disabled'), true);
   assert.equal(releaseCompletenessAudit.sourceSnapshot.sourceBlobSha.length, 40);
 });
