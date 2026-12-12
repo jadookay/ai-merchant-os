@@ -281,6 +281,19 @@ window.ensurePdfJs=async function(){
 #authScreen .auth-card>.brand .aibosx-brand-logo,#onboardingScreen .onboard-card>.brand .aibosx-brand-logo{width:190px;height:112px}
 @media(max-width:650px){#appRoot .side>.brand{min-height:82px;margin-bottom:8px!important}#appRoot .side>.brand .aibosx-brand-logo{height:78px;width:140px}}
 </style>
+<style id="financial-statement-launcher-v1">
+.statement-launcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.statement-tile{display:flex;align-items:center;gap:14px;min-height:92px;padding:18px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.04);width:100%;font:inherit}
+.statement-tile:hover,.statement-tile:focus-visible{border-color:var(--accent);box-shadow:0 5px 16px rgba(15,23,42,.09);outline:none}
+.statement-tile-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:12px;background:#eef2ff;color:#172554;font-size:25px}
+.statement-tile b{display:block;font-size:15px}.statement-tile small{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.statement-tile-arrow{margin-left:auto;font-size:25px;color:var(--muted)}
+.statement-detail-bar{display:flex;align-items:center;gap:18px;margin:18px 0 12px}.statement-detail-bar h2{margin:0;font-size:21px}
+.statement-grid.statement-single{display:block!important}.statement-grid.statement-single>.statement-card{display:none}.statement-grid.statement-single>.statement-card.statement-active{display:block!important;width:100%;max-width:none}
+#reports.statement-open #statementLauncher,#reports.statement-open #reportMetrics,#reports.statement-open #accReconcileButton{display:none!important}
+#reports.statement-open .statement-grid:not(.statement-single),#reports.statement-open #accGL,#reports.statement-open #accAudit,#reports.statement-open #teamAuditTrail{display:none!important}
+@media(max-width:650px){.statement-launcher{grid-template-columns:1fr;gap:10px}.statement-tile{min-height:78px;padding:14px}.statement-detail-bar{align-items:flex-start;flex-direction:column;gap:10px}}
+</style>
 </head>
 <body>
 <div id="aibos-preview-environment-banner" role="status" style="position:sticky;top:0;z-index:10000;background:#7f1d1d;color:#fff;text-align:center;padding:9px 12px;font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.02em">ISOLATED AIBOSX PREVIEW · TEST DATA ONLY · NOT PRODUCTION</div>
@@ -810,8 +823,15 @@ window.ensurePdfJs=async function(){
 <section id="reports" class="view">
   <div class="top"><div><h1>Reports</h1><div class="sub">Accounting reports are generated from the double-entry ledger.</div></div><button class="btn" onclick="accValidateLedger()">✓ Check ledger integrity</button></div>
   <div class="card section"><h2>Report period</h2><div class="formgrid"><div><label>View by</label><select id="reportPeriod" onchange="sheriApplyReportRange()"><option value="all">All time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="custom">Selected dates</option></select></div><div><label>From</label><input id="reportStartDate" type="date"></div><div><label>To</label><input id="reportEndDate" type="date"></div><div style="align-self:end"><button class="btn" onclick="sheriApplyReportRange()">Apply dates</button></div></div><div id="reportRangeLabel" class="sub" style="margin-top:8px">All recorded dates</div></div><div class="metrics" id="reportMetrics"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button id="accReconcileButton" class="btn small secondary" style="display:none" onclick="accReconcileOperationalLedger()">Review and repair ledger</button></div>
-  <div class="grid2 section"><div class="card"><div class="report-head"><h2>Profit & Loss</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Profit & Loss" title="Download Profit & Loss" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accPL','Profit & Loss','pdf')">PDF</button><button onclick="exportStatement('accPL','Profit & Loss','doc')">MS Word</button><button onclick="exportStatement('accPL','Profit & Loss','xlsx')">Excel</button></div></div></div><div id="accPL"></div></div><div class="card"><div class="report-head"><h2>Balance Sheet</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Balance Sheet" title="Download Balance Sheet" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accBS','Balance Sheet','pdf')">PDF</button><button onclick="exportStatement('accBS','Balance Sheet','doc')">MS Word</button><button onclick="exportStatement('accBS','Balance Sheet','xlsx')">Excel</button></div></div></div><div id="accBS"></div></div></div>
-  <div class="grid2 section"><div class="card"><div class="report-head"><h2>Cash Flow</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Cash Flow" title="Download Cash Flow" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accCF','Cash Flow','pdf')">PDF</button><button onclick="exportStatement('accCF','Cash Flow','doc')">MS Word</button><button onclick="exportStatement('accCF','Cash Flow','xlsx')">Excel</button></div></div></div><div id="accCF"></div></div><div class="card"><div class="report-head"><h2>Trial Balance</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Trial Balance" title="Download Trial Balance" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accTB','Trial Balance','pdf')">PDF</button><button onclick="exportStatement('accTB','Trial Balance','doc')">MS Word</button><button onclick="exportStatement('accTB','Trial Balance','xlsx')">Excel</button></div></div></div><div id="accTB"></div></div></div>
+  <div id="statementLauncher" class="statement-launcher section">
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accPL','Profit & Loss')"><span class="statement-tile-icon">▥</span><span><b>Profit &amp; Loss</b><small>Income, costs and net profit</small></span><span class="statement-tile-arrow">›</span></button>
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accBS','Balance Sheet')"><span class="statement-tile-icon">⚖</span><span><b>Balance Sheet</b><small>Assets, liabilities and equity</small></span><span class="statement-tile-arrow">›</span></button>
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accCF','Cash Flow')"><span class="statement-tile-icon">⇄</span><span><b>Cash Flow</b><small>Operating, investing and financing</small></span><span class="statement-tile-arrow">›</span></button>
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accTB','Trial Balance')"><span class="statement-tile-icon">☷</span><span><b>Trial Balance</b><small>Debit and credit balances</small></span><span class="statement-tile-arrow">›</span></button>
+</div>
+<div id="statementDetailBar" class="statement-detail-bar" style="display:none"><button type="button" class="btn secondary" onclick="sheriCloseStatement()">← All financial statements</button><h2 id="statementDetailTitle">Financial statement</h2></div>
+  <div class="grid2 section statement-grid"><div class="card statement-card"><div class="report-head"><h2>Profit & Loss</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Profit & Loss" title="Download Profit & Loss" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accPL','Profit & Loss','pdf')">PDF</button><button onclick="exportStatement('accPL','Profit & Loss','doc')">MS Word</button><button onclick="exportStatement('accPL','Profit & Loss','xlsx')">Excel</button></div></div></div><div id="accPL"></div></div><div class="card statement-card"><div class="report-head"><h2>Balance Sheet</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Balance Sheet" title="Download Balance Sheet" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accBS','Balance Sheet','pdf')">PDF</button><button onclick="exportStatement('accBS','Balance Sheet','doc')">MS Word</button><button onclick="exportStatement('accBS','Balance Sheet','xlsx')">Excel</button></div></div></div><div id="accBS"></div></div></div>
+  <div class="grid2 section statement-grid"><div class="card statement-card"><div class="report-head"><h2>Cash Flow</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Cash Flow" title="Download Cash Flow" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accCF','Cash Flow','pdf')">PDF</button><button onclick="exportStatement('accCF','Cash Flow','doc')">MS Word</button><button onclick="exportStatement('accCF','Cash Flow','xlsx')">Excel</button></div></div></div><div id="accCF"></div></div><div class="card statement-card"><div class="report-head"><h2>Trial Balance</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Trial Balance" title="Download Trial Balance" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accTB','Trial Balance','pdf')">PDF</button><button onclick="exportStatement('accTB','Trial Balance','doc')">MS Word</button><button onclick="exportStatement('accTB','Trial Balance','xlsx')">Excel</button></div></div></div><div id="accTB"></div></div></div>
   <div class="card section"><h2>General Ledger</h2><div id="accGL"></div></div>
   <div class="card section"><h2>Audit trail</h2><div id="accAudit"></div></div><div class="card section"><div id="teamAuditTrail" style="overflow-x:auto"></div></div>
 </section>
@@ -6966,6 +6986,27 @@ function sheriHideInternalAccountingUi(){
   document.querySelectorAll('#reports .card.section').forEach(card=>{
     if(card.querySelector('#accGL'))card.style.display='none';
   });
+}
+function sheriOpenStatement(id,title){
+ const root=document.getElementById('reports'),target=document.getElementById(id),grid=target?.closest('.statement-grid');
+ if(!root||!target||!grid)return;
+ root.classList.add('statement-open');
+ document.getElementById('statementLauncher').style.display='none';
+ document.getElementById('statementDetailBar').style.display='flex';
+ document.getElementById('statementDetailTitle').textContent=title;
+ document.querySelectorAll('#reports .statement-grid').forEach(g=>g.classList.toggle('statement-single',g===grid));
+ document.querySelectorAll('#reports .statement-card').forEach(c=>c.classList.toggle('statement-active',c===target.closest('.statement-card')));
+ grid.style.display='block';
+ target.closest('.statement-card').style.display='block';
+ document.getElementById('statementDetailBar').scrollIntoView({behavior:'auto',block:'start'});
+}
+function sheriCloseStatement(){
+ const root=document.getElementById('reports');if(!root)return;
+ root.classList.remove('statement-open');
+ document.getElementById('statementLauncher').style.display='grid';
+ document.getElementById('statementDetailBar').style.display='none';
+ document.querySelectorAll('#reports .statement-grid').forEach(g=>{g.classList.remove('statement-single');g.style.display='';});
+ document.querySelectorAll('#reports .statement-card').forEach(c=>{c.classList.remove('statement-active');c.style.display='';});
 }
 function toggleExportMenu(btn){document.querySelectorAll('.export-wrap.open').forEach(x=>x.classList.remove('open'));btn.parentElement.classList.toggle('open')}
 document.addEventListener('click',e=>{if(!e.target.closest('.export-wrap'))document.querySelectorAll('.export-wrap.open').forEach(x=>x.classList.remove('open'))});
