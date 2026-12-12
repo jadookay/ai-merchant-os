@@ -4771,7 +4771,7 @@ async function startShericeriLoop(){
     sheriDiagSet('Mic settings',(micSettings.sampleRate||'?')+' Hz, '+(micSettings.channelCount||'?')+' channel(s)');
   }catch(err){
     sheriDiagSet('Microphone','FAILED: '+(err?.name||err?.message||err));
-    setSheriStatus('Could not access the microphone. Check mic permission for this site.');
+    setSheriStatus(sheriDocumentText('Could not access the microphone. Check microphone permission for this site.','Impossible d’accéder au microphone. Vérifiez son autorisation pour ce site.','Ntibyashobotse gukoresha mikoro. Reba uruhushya rw’iyi site.','Imeshindwa kufikia maikrofoni. Kagua ruhusa ya tovuti hii.'));
     hideSheriHero();
     return;
   }
@@ -5770,7 +5770,7 @@ function sheriDrainSpeakQueue(){
       },startTimeoutMs);
     }catch(e){
       if(turnId!==sheriTurnId)return;
-      if(typeof sheriDiagSet==='function')sheriDiagSet('TTS','ERROR: '+(e.message||String(e)));
+      if(typeof sheriDiagSet==='function')sheriDiagSet('TTS',sheriDocumentText('Voice output is unavailable in Kinyarwanda on this device. Text responses remain available.','La sortie vocale en kinyarwanda n’est pas disponible sur cet appareil. Les réponses textuelles restent disponibles.','Ijwi risohoka mu Kinyarwanda ntiriboneka kuri iki gikoresho. Ibisubizo by’inyandiko biracyaboneka.','Matokeo ya sauti kwa Kinyarwanda hayapatikani kwenye kifaa hiki. Majibu ya maandishi bado yanapatikana.'));
       sheriIsSpeaking=false;
       sheriTurnFailed=false;
       sheriSpeakQueue=sheriSpeakQueue.filter(x=>x.turnId!==turnId);
@@ -7045,7 +7045,7 @@ deleteExpense=async function(id){
     await sheriQueue({type:'expense_delete',id,merchant_id:state.merchant.id,reason:reason.trim(),deleted_at:expense.deleted_at,deleted_by:expense.deleted_by});
     await accAudit('delete','expense',id,{reason:reason.trim(),description:expense.description,amount:expense.amount,reversal_date:reversalDate});
     if(navigator.onLine)await sheriSyncOutbox();render();
-  }catch(err){console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(err?.message||'Expense deletion failed; no source record was removed.','error');}
+  }catch(err){console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Expense deletion failed; no source record was removed.','La suppression de la dépense a échoué; aucune donnée source n’a été supprimée.','Gusiba amafaranga yakoreshejwe byanze; nta makuru y’inkomoko yasibwe.','Kufuta gharama kumeshindwa; hakuna rekodi ya chanzo iliyofutwa.'),'error');}
 };
 deleteOSCash=async function(id){
   if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete cash movements.','error');
@@ -7065,7 +7065,7 @@ deleteOSCash=async function(id){
     state.cashEntries=state.cashEntries.filter(x=>x.id!==id);await sheriSaveSnapshot();
     await sheriQueue({type:'cash_delete',id});await accAudit('delete','cash_entry',id,{reason:reason.trim(),amount:cash.amount,kind:cash.kind,reversal_date:reversalDate});
     if(navigator.onLine)await sheriSyncOutbox();render();
-  }catch(err){console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(err?.message||'Cash deletion failed; no source record was removed.','error');}
+  }catch(err){console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Cash deletion failed; no source record was removed.','La suppression du mouvement de trésorerie a échoué; aucune donnée source n’a été supprimée.','Gusiba igikorwa cy’amafaranga byanze; nta makuru y’inkomoko yasibwe.','Kufuta muamala wa fedha kumeshindwa; hakuna rekodi ya chanzo iliyofutwa.'),'error');}
 };
 function sheriHideInternalAccountingUi(){
   const hideSelectors=['#money .top .btn[onclick="accRebuildFromOperations()"]','#accAccountingStatus','#reports .top .btn[onclick="accValidateLedger()"]'];
@@ -7241,7 +7241,7 @@ addOSPurchase=async function(){
       inv=accAccountCode('1200');ap=accAccountCode('2000');
       if(!inv||!ap)throw new Error('Inventory (1200) and Accounts Payable (2000) accounts must be active.');
     }catch(e){
-      sheriToast('Purchase was not recorded because its accounting setup is unavailable: '+(e?.message||String(e)),'error');
+      sheriToast(sheriLocalizedErrorMessage(e,'Purchase was not recorded because its accounting setup is unavailable. No purchase was saved.','L’achat n’a pas été enregistré car la configuration comptable est indisponible. Aucun achat n’a été sauvegardé.','Igurwa ntiryanditswe kuko igenamiterere ry’ibaruramari ritabonetse. Nta gurwa ryabitswe.','Ununuzi haukurekodiwa kwa sababu usanidi wa uhasibu haupatikani. Hakuna ununuzi uliohifadhiwa.'),'error');
       return null;
     }
   }
