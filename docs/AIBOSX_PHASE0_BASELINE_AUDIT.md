@@ -134,3 +134,53 @@ Read-only inspection was performed against the isolated Supabase preview project
 5. Verify journal batch replay after partial line persistence, and ensure exact line multiset comparison remains intact.
 6. Review/deprecate the legacy journal-post RPC only after checking every client, trigger and external call site.
 
+
+
+## Phase 1.3 — two-device concurrency validation preparation (2026-12-12)
+
+### Fresh read-only preview RPC review
+
+The isolated preview database function `shericeri_sync_sale_cart` was re-read. Its current implementation:
+
+1. Validates all sale lines share one merchant, transaction UUID and invoice number, and rejects duplicate line IDs.
+2. Checks for an already complete invoice replay; returns `already_recorded=true` only when the existing line count and submitted line IDs match.
+3. Rejects a partially existing invoice rather than filling it in silently.
+4. Requires exactly one stock-check row per distinct product and verifies requested quantities match the cart lines.
+5. Locks each product row with `FOR UPDATE`, in ascending product UUID order.
+6. Compares the locked current server stock with the client expected stock. If stale, returns a stock conflict before changing stock.
+7. Updates all checked product stocks and inserts all sale lines within the same database function transaction.
+
+The RPC adapter in the preview UI submits the whole cart and its stock checks in one call. A returned stock conflict is written to the local conflict store rather than silently overwritten.
+
+### Important distinction
+
+This is a source-level audit of the current preview database function and frontend adapter. It is not a real two-device concurrency test. No test sales were inserted and no live stock was changed during this review. GitHub static regression tests cannot prove PostgreSQL lock scheduling, transaction rollback under connection loss, or behavior across two authenticated Android sessions.
+
+### Required two-device test protocol
+
+Use a dedicated test merchant and disposable test products only. Do not use real merchant accounts, production records or actual payment rails. Record the starting server stock and preserve screenshots/logs with test IDs.
+
+| Scenario | Device A | Device B | Required result |
+|---|---|---|---|
+| Competing last unit | Queue sale for final unit while offline | Queue sale for same final unit while offline | Exactly one accepted sale; other device receives explicit stock conflict; stock never negative |
+| Competing multi-unit sale | Queue 2 units from stock 3 | Queue 2 units from stock 3 | One accepted; other conflicts; final stock 1 |
+| Overlapping carts | Cart includes products P1 and P2 | Cart includes P2 and P1 in reverse order | No deadlock; one or both commit only when stock preconditions remain valid |
+| Same transaction replay | Submit same invoice/line UUIDs twice | Replay same outbox item after simulated lost response | One invoice only; retry returns already-recorded success |
+| Different transaction IDs | Submit two distinct invoices against same product and stale stock | Submit concurrently | Row lock serializes stock checks; stale caller conflicts; no oversell |
+| Partial/ambiguous response | Interrupt network after server commit | Retry unchanged outbox item | Server recognizes full replay; no duplicate sales or second stock deduction |
+| Journal replay | Re-submit the same source journal batch | Re-submit from second session | One source journal; balanced lines; exact content accepted, mismatch rejected |
+
+### Evidence to capture
+
+- Both devices' outbox item IDs, sale transaction IDs, line IDs and stock-check payloads.
+- Server sales line count grouped by transaction ID.
+- Product stock before and after.
+- Inventory movement count for the transaction source.
+- Journal entry count and debit/credit totals for the sale source.
+- Conflict records and exact user-visible messages.
+- Confirmation that no test transaction reached a real payment provider.
+
+### Release gate
+
+Do not claim multi-device offline reliability or deploy this feature to production until every applicable scenario above passes on the isolated preview environment with two separate authenticated sessions. A failed or ambiguous test is a stop condition; reconcile records before retrying. The next engineering change should be driven by observed failures, not by adding speculative uniqueness constraints that could break legitimate multi-line invoices or partial payments.
+
