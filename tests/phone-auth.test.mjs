@@ -33,9 +33,11 @@ test('owner registration and login use a phone-derived email alias without Twili
   assert.match(html, /Confirm email under Supabase Auth/);
 });
 
-test('owner login accepts phone or email and staff login is phone plus PIN', () => {
+test('owner and staff login accept phone or email identifiers with their existing credentials', () => {
   assert.match(html, /sb\.auth\.signInWithPassword\(credentials\)/);
-  assert.match(html, /function signInWithTeamPin\(\)[\s\S]*?identifier:phone,pin/);
+  assert.match(html, /function signInWithTeamPin\(\)[\s\S]*?rawIdentifier[\s\S]*?identifier,pin/);
+  assert.match(html, /Phone number or email/);
+  assert.match(html, /id="staffIdentifier" type="text" inputmode="text" autocomplete="username"/);
   assert.match(html, /id="teamPhone" type="tel" required/);
   assert.match(edge, /if \(!phone\) return json\(\{ error: "A staff phone number is required/);
   assert.match(edge, /if \(!nextPhone\) return json\(\{ error: "A staff phone number is required/);
