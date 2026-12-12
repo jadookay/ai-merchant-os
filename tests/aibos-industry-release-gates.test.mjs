@@ -53,10 +53,11 @@ test('Kinyarwanda online TTS always releases temporary audio resources, includin
 
 
 test('localization QA exposes aggregate exact-fallback coverage without retaining merchant text', () => {
-  assert.match(app, /const coverageSeen=\\{rw:new Set\\(\\),fr:new Set\\(\\)\\}/);
-  assert.match(app, /const tracked=coverageSeen\\[lang\\]&&key&&\\/\\[a-zA-Z\\]\\/\\.test\\(key\\)/);
-  assert.match(app, /coverageMissing\\[lang\\]\\.add\\(key\\)/);
-  assert.match(app, /getCoverageReport:/);
-  assert.match(app, /exactEnglishFallbacks:coverageMissing\\[lang\\]\\.size/);
-  assert.match(app, /resetCoverageReport:/);
+  assert.ok(app.includes("const coverageSeen={rw:new Set(),fr:new Set()}"));
+  assert.ok(app.includes("const tracked=coverageSeen[lang]&&key&&/[a-zA-Z]/.test(key)"));
+  assert.ok(app.includes("coverageMissing[lang].add(key)"));
+  assert.ok(app.includes("getCoverageReport:"));
+  assert.ok(app.includes("exactEnglishFallbacks:coverageMissing[lang].size"));
+  assert.ok(app.includes("exactCoveragePercent:"));
+  assert.ok(app.includes("resetCoverageReport:"));
 });
