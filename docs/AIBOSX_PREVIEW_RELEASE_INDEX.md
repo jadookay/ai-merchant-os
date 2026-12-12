@@ -15,6 +15,7 @@
 | Current source findings | [Phase 0 Baseline Audit](AIBOSX_PHASE0_BASELINE_AUDIT.md) |
 | Required quality gates | [Industry Release Gates](AIBOSX_INDUSTRY_RELEASE_GATES.md) |
 | Language coverage and enablement evidence | [Atomic Localization Matrix](AIBOSX_ATOMIC_LOCALIZATION_MATRIX.md) |
+| Isolated backend status, migration drift and security findings | [Preview Backend Audit](AIBOSX_PREVIEW_BACKEND_AUDIT.md) |
 | PR consolidation decisions | This document, section 2 |
 | Real-device evidence | To be added under `docs/release-evidence/` |
 | Translation completeness evidence | Required before any locale is marked complete |
@@ -81,6 +82,10 @@ Supported product locales are **English (en), Kinyarwanda (rw), French (fr), and
 - [ ] Perform real-device testing and attach evidence; synthetic device profiles are not physical-device tests.
 - [ ] Confirm the production Supabase project and production deployment are unchanged.
 
-## 6. Current release identity
+## 6. Isolated preview backend status
+
+The standalone Supabase preview project is active and contains 40 public tables (all RLS-enabled), 34 applied migrations and four active Edge Functions. It is not empty. A read-only comparison found migration-name drift between the 34 applied records and 38 SQL files in the release branch. Supabase reported no critical-severity issues, but several security/performance warnings remain, including SECURITY DEFINER grants and disabled leaked-password protection. No DB migration, grant change, Auth setting or Edge Function deployment was made. See [Preview Backend Audit](AIBOSX_PREVIEW_BACKEND_AUDIT.md) before any backend changes.
+
+## 7. Current release identity
 
 The parent application source still identifies itself as V14.4.100 with service-worker release V14.4.101. **Do not relabel the running application as V14.5.0 until the integrated candidate is built, tested, and deployed.** V14.5.0-rc.1 is the name of this integration workstream only.
