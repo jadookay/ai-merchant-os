@@ -284,6 +284,11 @@ window.ensurePdfJs=async function(){
 <style id="financial-statement-six-tile-refinement">
 .statement-shared-tools{margin:14px 0}
 .statement-shared-tools>.card.section{margin-bottom:12px}
+.statement-home-anchor{display:none!important}
+.statement-card>.statement-detail-bar{margin:0 0 14px}
+.statement-card>.statement-shared-tools{margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.statement-card>.statement-shared-tools>.card.section{box-shadow:none}
+.statement-card>.statement-shared-tools .metrics{margin-top:12px}
 .statement-shared-tools .metrics{margin-top:12px}
 #reports .statement-grid.statement-single{display:block!important}
 #reports .statement-grid.statement-single>.statement-card.statement-active{display:block!important;width:100%;max-width:none}
@@ -833,6 +838,7 @@ window.ensurePdfJs=async function(){
 </section>
 <section id="reports" class="view">
   <div class="top"><div><h1>Reports</h1><div class="sub">Choose a report to open it in a dedicated view.</div></div></div>
+  <div id="statementSharedToolsHome" class="statement-home-anchor"></div>
   <div id="statementSharedTools" class="statement-shared-tools">
   <div class="card section"><h2>Report period</h2><div class="formgrid"><div><label>View by</label><select id="reportPeriod" onchange="sheriApplyReportRange()"><option value="all">All time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="custom">Selected dates</option></select></div><div><label>From</label><input id="reportStartDate" type="date"></div><div><label>To</label><input id="reportEndDate" type="date"></div><div style="align-self:end"><button class="btn" onclick="sheriApplyReportRange()">Apply dates</button></div></div><div id="reportRangeLabel" class="sub" style="margin-top:8px">All recorded dates</div><div class="row" style="justify-content:flex-end;margin-top:10px;gap:8px"><button class="btn secondary" onclick="accValidateLedger()">✓ Check ledger integrity</button><button id="accReconcileButton" class="btn small secondary" style="display:none" onclick="accReconcileOperationalLedger()">Review and repair ledger</button></div></div><div class="metrics" id="reportMetrics"></div></div>
   <div id="statementLauncher" class="statement-launcher section">
@@ -843,6 +849,7 @@ window.ensurePdfJs=async function(){
 <button type="button" class="statement-tile" onclick="sheriOpenStatement('accGL','General Ledger')"><span class="statement-tile-icon">▤</span><span><b>General Ledger</b><small>Account activity and balances</small></span><span class="statement-tile-arrow">›</span></button>
 <button type="button" class="statement-tile" onclick="sheriOpenStatement('accAudit','Audit Trail')"><span class="statement-tile-icon">◷</span><span><b>Audit Trail</b><small>Recent activity and change history</small></span><span class="statement-tile-arrow">›</span></button>
 </div>
+<div id="statementDetailBarHome" class="statement-home-anchor"></div>
 <div id="statementDetailBar" class="statement-detail-bar" style="display:none"><button type="button" class="btn secondary" onclick="sheriCloseStatement()">← All financial statements</button><h2 id="statementDetailTitle">Financial statement</h2></div>
   <div class="grid2 section statement-grid"><div class="card statement-card"><div class="report-head"><h2>Profit & Loss</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Profit & Loss" title="Download Profit & Loss" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accPL','Profit & Loss','pdf')">PDF</button><button onclick="exportStatement('accPL','Profit & Loss','doc')">MS Word</button><button onclick="exportStatement('accPL','Profit & Loss','xlsx')">Excel</button></div></div></div><div id="accPL"></div></div><div class="card statement-card"><div class="report-head"><h2>Balance Sheet</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Balance Sheet" title="Download Balance Sheet" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accBS','Balance Sheet','pdf')">PDF</button><button onclick="exportStatement('accBS','Balance Sheet','doc')">MS Word</button><button onclick="exportStatement('accBS','Balance Sheet','xlsx')">Excel</button></div></div></div><div id="accBS"></div></div></div>
   <div class="grid2 section statement-grid"><div class="card statement-card"><div class="report-head"><h2>Cash Flow</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Cash Flow" title="Download Cash Flow" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accCF','Cash Flow','pdf')">PDF</button><button onclick="exportStatement('accCF','Cash Flow','doc')">MS Word</button><button onclick="exportStatement('accCF','Cash Flow','xlsx')">Excel</button></div></div></div><div id="accCF"></div></div><div class="card statement-card"><div class="report-head"><h2>Trial Balance</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Trial Balance" title="Download Trial Balance" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accTB','Trial Balance','pdf')">PDF</button><button onclick="exportStatement('accTB','Trial Balance','doc')">MS Word</button><button onclick="exportStatement('accTB','Trial Balance','xlsx')">Excel</button></div></div></div><div id="accTB"></div></div></div>
@@ -7000,21 +7007,29 @@ function sheriHideInternalAccountingUi(){
   // General Ledger is now a first-class report tile; keep it available to the report launcher.
 }
 function sheriOpenStatement(id,title){
- const root=document.getElementById('reports'),target=document.getElementById(id),grid=target?.closest('.statement-grid');
- if(!root||!target||!grid)return;
+ const root=document.getElementById('reports'),target=document.getElementById(id),grid=target?.closest('.statement-grid'),card=target?.closest('.statement-card');
+ if(!root||!target||!grid||!card)return;
  root.classList.add('statement-open');
- document.getElementById('statementDetailBar').style.display='flex';
+ const detailBar=document.getElementById('statementDetailBar'),sharedTools=document.getElementById('statementSharedTools');
  document.getElementById('statementDetailTitle').textContent=title;
+ card.prepend(sharedTools);
+ card.prepend(detailBar);
+ detailBar.style.display='flex';
+ sharedTools.style.display='block';
  document.querySelectorAll('#reports .statement-grid').forEach(g=>g.classList.toggle('statement-single',g===grid));
- document.querySelectorAll('#reports .statement-card').forEach(c=>c.classList.toggle('statement-active',c===target.closest('.statement-card')));
+ document.querySelectorAll('#reports .statement-card').forEach(c=>c.classList.toggle('statement-active',c===card));
  grid.style.display='block';
- target.closest('.statement-card').style.display='block';
- document.getElementById('statementDetailBar').scrollIntoView({behavior:'auto',block:'start'});
+ card.style.display='block';
+ detailBar.scrollIntoView({behavior:'auto',block:'start'});
 }
 function sheriCloseStatement(){
  const root=document.getElementById('reports');if(!root)return;
+ const detailBar=document.getElementById('statementDetailBar'),sharedTools=document.getElementById('statementSharedTools');
+ document.getElementById('statementDetailBarHome').append(detailBar);
+ document.getElementById('statementSharedToolsHome').append(sharedTools);
  root.classList.remove('statement-open');
- document.getElementById('statementDetailBar').style.display='none';
+ detailBar.style.display='none';
+ sharedTools.style.display='';
  document.querySelectorAll('#reports .statement-grid').forEach(g=>{g.classList.remove('statement-single');g.style.display='';});
  document.querySelectorAll('#reports .statement-card').forEach(c=>{c.classList.remove('statement-active');c.style.display='';});
 }
