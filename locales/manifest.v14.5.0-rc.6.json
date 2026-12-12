@@ -24,7 +24,7 @@
     ],
     "commit": "single-indexeddb-readwrite-transaction",
     "versionedKeys": true,
-    "rollback": "previous approved versioned bundle remains stored; the active pointer changes only in the same IndexedDB transaction that commits every pack and the manifest"
+    "rollback": "previous-manifest pointer is retained transactionally with versioned pack data; if in-memory activation fails, a rollback transaction restores the prior pointer; prior approved pack blobs remain stored"
   },
   "releaseGates": {
     "dynamicTranslationDrafts": 148,
@@ -36,6 +36,6 @@
     "voiceReview": false
   },
   "activationPolicy": "fail-closed; no non-English locale is enabled until manifest and all three packs are complete, approved, version-compatible, key-aligned, and pass both human and voice review",
-  "sourceBlobSha": "641d78c8a767c15ee592e5bc94effb667ddb7414",
-  "exceptionTraceStatus": "static source and catch boundaries mapped; dynamic runtime verification pending"
+  "sourceBlobSha": "e409181a98ca475f8f54a80e5ce76b8f8ee7c714",
+  "exceptionTraceStatus": "106 source exceptions reviewed: 65 statically traced/classified, 41 caller-paths still require manual review; raw merchant-facing message exposure count 0; runtime verification pending"
 }
