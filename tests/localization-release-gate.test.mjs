@@ -7,6 +7,7 @@ const report = runAudit();
 const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const dynamicAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const dynamicTriage = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-triage.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
+const dynamicCallsiteAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-callsite-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 
 test('canonical inventory contains every statically visible interface string', () => {
   assert.equal(report.missingStaticCount, 0, report.missingStatic.join('\\n'));
@@ -23,7 +24,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   }
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
-  assert.ok(report.locales.sw.missingCount > 0);
+  assert.equal(report.locales.sw.translatedKeys, 357);
+  assert.equal(report.locales.sw.missingCount, 734);
   assert.ok(app.includes('rw:{complete:false'));
   assert.ok(app.includes('fr:{complete:false'));
   assert.ok(app.includes('sw:{complete:false'));
@@ -62,7 +64,14 @@ test('dynamic UI sink audit captures user-facing candidates for manual inventory
   assert.equal(dynamicTriage.candidates.length, dynamicAudit.candidates.length);
   assert.equal(dynamicTriage.counts.candidateStrings, dynamicAudit.candidates.length);
   assert.ok(dynamicTriage.candidates.every(candidate => candidate.reviewRequired === true));
-  assert.ok(dynamicTriage.candidates.every(candidate => candidate.callsiteReview === 'pending'));
-  assert.ok(dynamicTriage.candidates.every(candidate => candidate.namespace === 'unassigned'));
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.namespaceAssignment === 'provisional-keyword-and-source-context'));
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.namespace !== 'unassigned'));
   assert.ok(dynamicTriage.candidates.every(candidate => candidate.translationStatus === 'not-started'));
+  assert.equal(dynamicCallsiteAudit.heuristicCandidateCount, 357);
+  assert.equal(dynamicCallsiteAudit.sourceLineMatched, 351);
+  assert.equal(dynamicCallsiteAudit.manualTraceRequired, 6);
+  assert.equal(dynamicCallsiteAudit.fullyHumanReviewed, 0);
+  assert.ok(dynamicCallsiteAudit.candidates.every(candidate => candidate.namespace && candidate.namespace !== 'unassigned'));
+  assert.ok(dynamicCallsiteAudit.candidates.every(candidate => candidate.sourceLocations.every(line => line > 0 && line <= dynamicCallsiteAudit.sourceLineCount)));
+  assert.ok(dynamicCallsiteAudit.candidates.every(candidate => ['source-line-match-found', 'manual-source-trace-required'].includes(candidate.callsiteReview)));
 });
