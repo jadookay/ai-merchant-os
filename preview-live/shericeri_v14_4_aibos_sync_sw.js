@@ -1,6 +1,7 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
 const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v98';
 const APP='./index.html';
+const BRAND_LOGO='./assets/aibosx-logo.webp';
 const RELEASE='V14.4.98';
 
 async function patchAppResponse(response){
@@ -46,6 +47,8 @@ self.addEventListener('install',event=>{
           const patched=await patchAppResponse(response);
           if(patched&&patched.ok)await cache.put(APP,patched);
         }catch(_){}
+        // Pre-cache the official AIBOSX logo so the app remains branded offline.
+        try{const logo=await fetch(BRAND_LOGO,{cache:'reload'});if(logo&&logo.ok)await cache.put(BRAND_LOGO,logo.clone());}catch(_){}
         // The application boot requires supabase-js even when the merchant is
         // working offline. Pre-cache the exact CDN entry points used by index.html.
         // Opaque no-cors script responses are cacheable by the service worker.
