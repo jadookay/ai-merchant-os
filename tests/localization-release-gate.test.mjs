@@ -163,3 +163,13 @@ test('expanded document and error candidates remain gated pending human review',
   assert.equal(surfaceExpansion.review.runtimeChanges, false);
   assert.equal(surfaceExpansion.review.languageEnablement, false);
 });
+
+
+test('database error call/catch propagation review records merchant exposure without runtime changes', () => {
+  assert.equal(surfaceExpansion.propagationReview.length, 5);
+  assert.ok(surfaceExpansion.propagationReview.every(item => item.flow && item.risk && item.next));
+  assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'outbox RPC family' && item.flow.includes('connectivity/degraded status')));
+  assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'shericeri_record_customer_receipt' && item.next.includes('payment_id')));
+  assert.match(surfaceExpansion.review.callCatchPropagation, /source-line trace completed/);
+  assert.equal(surfaceExpansion.review.runtimeChanges, false);
+});
