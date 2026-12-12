@@ -32,7 +32,10 @@ export function auditLocale(pack, inventory) {
   const required = inventory.keys.map(entry => entry.key);
   const translations = pack?.translations && typeof pack.translations === 'object' ? pack.translations : {};
   const missing = required.filter(key => typeof translations[key] !== 'string' || !translations[key].trim());
-  const extra = Object.keys(translations).filter(key => !required.includes(normalizeKey(key)));
+  const requiredSet = new Set(required);
+  // Inventory keys are already normalized. Preserve exact source punctuation
+  // (notably the single-character ellipsis) when checking pack extras.
+  const extra = Object.keys(translations).filter(key => !requiredSet.has(key));
   const placeholderPattern = /\{([a-zA-Z][a-zA-Z0-9_]*)\}/g;
   const placeholderMismatches = [];
   for (const key of required) {
