@@ -257,7 +257,8 @@ test('missing dynamic user-facing candidates are tracked and translated in bound
   assert.equal(dynamicTranslationDraft.pendingContextualTranslationCount, 119);
   assert.equal(dynamicTranslationDraft.records.filter(record => record.status === 'draft-machine-assisted-native-review-required').length, 30);
   assert.equal(dynamicTranslationDraft.records.filter(record => record.status === 'awaiting-contextual-translation').length, 119);
-  assert.ok(dynamicTranslationDraft.records.every(record => record.key && record.namespace && Array.isArray(record.sourceLocations)));\n  assert.equal(dynamicTranslationDraft.records.filter(record => record.sourceLocations.length === 0).length, 4);
+  assert.ok(dynamicTranslationDraft.records.every(record => record.key && record.namespace && Array.isArray(record.sourceLocations)));
+  assert.equal(dynamicTranslationDraft.records.filter(record => record.sourceLocations.length === 0).length, 4);
   assert.ok(dynamicTranslationDraft.records.filter(record => record.status.startsWith('draft')).every(record => record.fr && record.rw && record.sw));
   assert.equal(dynamicTranslationDraft.status, 'draft-not-runtime-enabled');
 });
