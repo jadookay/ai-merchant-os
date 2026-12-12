@@ -110,4 +110,6 @@ test('preview Edge Function localization gaps remain inventoried and blocked', (
   assert.deepEqual(tts.language.supportedExplicitly, ['rw']);
   assert.equal(team.language.fallback, 'English response payloads');
   assert.ok(edgeFunctionAudit.functions.every(fn => fn.messageCandidateLines.length === fn.merchantResponseOrThrowCandidateLineCount));
+  assert.ok(edgeFunctionAudit.functions.every(fn => fn.candidateEvidence.length === fn.messageCandidateLines.length));
+  assert.ok(edgeFunctionAudit.functions.every(fn => fn.candidateEvidence.every(e => e.line > 0 && e.excerpt.length > 0)));
 });
