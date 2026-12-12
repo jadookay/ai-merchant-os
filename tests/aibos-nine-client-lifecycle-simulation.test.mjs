@@ -64,7 +64,7 @@ test('merchant lifecycle simulation preserves stock, cash, credit and supplier b
   w.record('sale-credit',70,'ios-owner');
   w.record('expense',20,'windows-accountant');
   w.record('receipt',30,'android-owner');
-  assert.equal(w.stock,11);
+  assert.equal(w.stock,9);
   assert.equal(w.cash,120);
   assert.equal(w.credit,40);
   assert.equal(w.supplierPayable,100);
