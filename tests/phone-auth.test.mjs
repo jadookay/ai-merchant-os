@@ -70,7 +70,10 @@ test('online cached-workspace access is gated by current membership and device a
   assert.ok(ownerBranch.includes('if(!navigator.onLine)return true'));
   assert.ok(ownerBranch.includes('await sheriRegisterDeviceSession(merchantId);return true'));
   assert.ok(ownerBranch.includes('await sheriClearMerchantLocalData(merchantId)'));
+  assert.ok(ownerBranch.includes('if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e)))'));
   assert.ok(ownerBranch.includes('return false'));
+  assert.ok(helper.includes('A missing or suspended membership is an explicit authorization denial.'));
+  assert.ok(helper.includes('if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e)))'));
   const authStart = html.indexOf('async function onAuthed(sess)');
   const authEnd = html.indexOf('function showSignIn()', authStart);
   const onAuthed = html.slice(authStart, authEnd);
