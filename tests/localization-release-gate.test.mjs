@@ -30,8 +30,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   for (const locale of ['rw', 'fr', 'sw']) {
-    assert.equal(report.locales[locale].translatedKeys, 1264);
-    assert.equal(report.locales[locale].coveredKeys, 1264);
+    assert.equal(report.locales[locale].translatedKeys, 1265);
+    assert.equal(report.locales[locale].coveredKeys, 1265);
     assert.equal(report.locales[locale].extraCount, 0);
   }
   assert.equal(report.locales.sw.missingCount, 0);
@@ -237,7 +237,8 @@ test('expanded completeness audit records the full localization backlog without 
 test('document/report translation draft covers every active audited output label but remains unapproved', () => {
   assert.equal(documentTranslationDraft.status, 'draft-not-runtime-enabled');
   assert.equal(documentTranslationDraft.surfaceCount, 6);
-  assert.equal(documentTranslationDraft.entryCount, 74);
+  assert.equal(documentTranslationDraft.entryCount, 75);
+  assert.equal(documentTranslationDraft.uniqueSourceStrings, 67);
   assert.equal(documentTranslationDraft.missingTranslationKeys.length, 0);
   assert.equal(documentTranslationDraft.runtimeChanged, false);
   assert.equal(documentTranslationDraft.localeEnabled, false);
@@ -286,9 +287,9 @@ const gitBlobSha = value => crypto.createHash('sha1')
   .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
   .digest('hex');
 
-test('rc.6 locale packs have one identical 1264-key inventory and remain draft-only', () => {
+test('rc.6 locale packs have one identical 1265-key inventory and remain draft-only', () => {
   const keys = Object.keys(rc6Packs.rw.translations).sort();
-  assert.equal(keys.length, 1264);
+  assert.equal(keys.length, 1265);
   for (const locale of ['rw','fr','sw']) {
     const pack = rc6Packs[locale];
     assert.equal(pack.locale, locale);
@@ -301,7 +302,7 @@ test('rc.6 locale packs have one identical 1264-key inventory and remain draft-o
   }
   assert.equal(rc6Manifest.status, 'draft');
   assert.equal(rc6Manifest.complete, false);
-  assert.equal(rc6Manifest.requiredKeyCount, 1264);
+  assert.equal(rc6Manifest.requiredKeyCount, 1265);
 });
 
 test('148 newly drafted dynamic strings have all three translations and verified callsites', () => {
