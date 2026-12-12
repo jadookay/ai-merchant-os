@@ -6,11 +6,10 @@
   "sourceAudit": {
     "sourcePath": "preview-live/index.html",
     "sourceRef": "feature/atomic-localization-release-2026-12-12",
-    "sourceBlobSha": "a980661236adb1565ff4ec6cd0dc5130448b175e",
-    "sourceLineCount": 11118,
-    "baselineAuditSourceBlobSha": "74cfe3535558990b5107e40a57ef39a858f3ed14",
+    "sourceBlobSha": "0ca076f513fd8e8a7d8438d8b97d37d362e95e92",
+    "sourceLineCount": 11168,
     "verifiedAt": "2026-12-12",
-    "method": "Current source blob reconciliation; dynamic prompts matched using their stable opening phrase."
+    "method": "Current source blob reconciliation; newline-normalized confirmation prompts located through their stable literal opening phrases."
   },
   "purpose": "Translation worklist for the 149 user-facing dynamic strings absent from all three current draft packs. Source context is retained for review. This file is not loaded at runtime.",
   "candidateCount": 148,
@@ -305,8 +304,7 @@
         "Verify terminology and exact runtime callsite before promotion."
       ],
       "sourceCallsiteLines": [
-        2757,
-        11020
+        2757
       ]
     },
     {
@@ -596,6 +594,14 @@
         {
           "line": 9187,
           "excerpt": "    'cancel this ordered purchase? reason:','delete this budget? reason:',"
+        },
+        {
+          "line": 6154,
+          "excerpt": "async function deleteOSPurchase(id){if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('Only a Manager, Admin or Owner with inventory access can cancel purchases.','error');const x=state.purchases.find(p=>p.id===id);if(!x)return;if(x.status!=='ordered')return sheriToast('Received purchases can"
+        },
+        {
+          "line": 9213,
+          "excerpt": "    'cancel this ordered purchase? reason:','delete this budget? reason:',"
         }
       ],
       "fr": "Annuler cet achat commandé ?\nMotif :",
@@ -603,7 +609,9 @@
       "sw": "Ghairi ununuzi huu ulioagizwa?\nSababu:",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
-      "sourceCallsiteLines": []
+      "sourceCallsiteLines": [
+        6154
+      ]
     },
     {
       "key": "cart quantity exceeds available stock for",
@@ -735,9 +743,7 @@
       "reviewNotes": [
         "Verify terminology and exact runtime callsite before promotion."
       ],
-      "sourceCallsiteLines": [
-        11020
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "choose a due date that is today or later.",
@@ -759,9 +765,7 @@
       "reviewNotes": [
         "Verify terminology and exact runtime callsite before promotion."
       ],
-      "sourceCallsiteLines": [
-        11024
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "choose a product and enter a whole-number quantity for a stock adjustment.",
@@ -1178,9 +1182,7 @@
       "sw": "Mauzo ya mkopo yanahitaji jina la mteja, nambari ya simu na tarehe ya mwisho ya malipo.",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
-      "sourceCallsiteLines": [
-        11023
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "customer name:",
@@ -1222,9 +1224,7 @@
       "sw": "Malipo ya mteja yanahitaji muunganisho wa intaneti.",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
-      "sourceCallsiteLines": [
-        11075
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "deactivate",
@@ -1278,6 +1278,22 @@
         {
           "line": 9187,
           "excerpt": "    'cancel this ordered purchase? reason:','delete this budget? reason:',"
+        },
+        {
+          "line": 6183,
+          "excerpt": "async function deleteOSBudget(id){if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete budgets.','error');const x=state.budgets.find(x=>x.id===id);if(!x)return;const reason=prompt('Reason for deleting this budget (required):');if(!reas"
+        },
+        {
+          "line": 8657,
+          "excerpt": "    ['Delete this budget?\\nReason: ','Siba iyi ngengo y’imari?\\\\nImpamvu: '],"
+        },
+        {
+          "line": 8674,
+          "excerpt": "    ['Delete this budget?\\\\nReason: ','Supprimer ce budget ?\\\\nMotif : '],"
+        },
+        {
+          "line": 9213,
+          "excerpt": "    'cancel this ordered purchase? reason:','delete this budget? reason:',"
         }
       ],
       "fr": "Supprimer ce budget ?\nMotif :",
@@ -1285,7 +1301,11 @@
       "sw": "Futa bajeti hii?\nSababu:",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
-      "sourceCallsiteLines": []
+      "sourceCallsiteLines": [
+        6183,
+        8657,
+        8674
+      ]
     },
     {
       "key": "delete this cash movement? reason:",
@@ -1298,6 +1318,26 @@
         {
           "line": 9188,
           "excerpt": "    'delete this cash movement? reason:','delete this expense? reason:','deactivate',"
+        },
+        {
+          "line": 6177,
+          "excerpt": "async function deleteOSCash(id){if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete cash movements.','error');const x=state.cashEntries.find(x=>x.id===id);if(!x)return;const reason=prompt('Reason for deleting this cash movement (requi"
+        },
+        {
+          "line": 7054,
+          "excerpt": "  if(!confirm('Delete this cash movement?\\nReason: '+reason.trim()))return;"
+        },
+        {
+          "line": 8656,
+          "excerpt": "    ['Delete this cash movement?\\\\nReason: ','Siba iki gikorwa cy’amafaranga?\\\\nImpamvu: '],"
+        },
+        {
+          "line": 8673,
+          "excerpt": "    ['Delete this cash movement?\\\\nReason: ','Supprimer ce mouvement de trésorerie ?\\\\nMotif : '],"
+        },
+        {
+          "line": 9214,
+          "excerpt": "    'delete this cash movement? reason:','delete this expense? reason:','deactivate',"
         }
       ],
       "fr": "Supprimer ce mouvement de trésorerie ?\nMotif :",
@@ -1305,7 +1345,12 @@
       "sw": "Futa muamala huu wa fedha?\nSababu:",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
-      "sourceCallsiteLines": []
+      "sourceCallsiteLines": [
+        6177,
+        7054,
+        8656,
+        8673
+      ]
     },
     {
       "key": "delete this expense? reason:",
@@ -1318,6 +1363,26 @@
         {
           "line": 9188,
           "excerpt": "    'delete this cash movement? reason:','delete this expense? reason:','deactivate',"
+        },
+        {
+          "line": 3467,
+          "excerpt": "  if(!confirm('Delete this expense?\\nReason: '+reason.trim()))return;"
+        },
+        {
+          "line": 7035,
+          "excerpt": "  if(!confirm('Delete this expense?\\nReason: '+reason.trim()))return;"
+        },
+        {
+          "line": 8654,
+          "excerpt": "    ['Delete this expense?\\\\nReason: ','Siba aya mafaranga yakoreshejwe?\\\\nImpamvu: '],"
+        },
+        {
+          "line": 8671,
+          "excerpt": "    ['Delete this expense?\\\\nReason: ','Supprimer cette dépense ?\\\\nMotif : '],"
+        },
+        {
+          "line": 9214,
+          "excerpt": "    'delete this cash movement? reason:','delete this expense? reason:','deactivate',"
         }
       ],
       "fr": "Supprimer cette dépense ?\nMotif :",
@@ -1325,7 +1390,12 @@
       "sw": "Futa gharama hii?\nSababu:",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
-      "sourceCallsiteLines": []
+      "sourceCallsiteLines": [
+        3467,
+        7035,
+        8654,
+        8671
+      ]
     },
     {
       "key": "email:",
@@ -1406,9 +1476,7 @@
       "sw": "Weka kiasi halali kisichozidi salio linalodaiwa.",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
-      "sourceCallsiteLines": [
-        11073
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "enter a valid non-negative credit limit.",
@@ -1904,8 +1972,7 @@
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
       "sourceCallsiteLines": [
-        2757,
-        11020
+        2757
       ]
     },
     {
@@ -2016,8 +2083,7 @@
         6582,
         6583,
         6585,
-        6586,
-        11072
+        6586
       ]
     },
     {
@@ -2219,9 +2285,7 @@
       "sw": "Njia ya malipo lazima iwe pesa taslimu au MoMo.",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
-      "sourceCallsiteLines": [
-        11074
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "payment method: cash or momo",
@@ -2241,9 +2305,7 @@
       "sw": "Njia ya malipo: pesa taslimu au MoMo",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
-      "sourceCallsiteLines": [
-        11074
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "payment recorded. accounts receivable reduced.",
@@ -2263,9 +2325,7 @@
       "sw": "Malipo yamerekodiwa. Salio la fedha zinazodaiwa na wateja limepungua.",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
-      "sourceCallsiteLines": [
-        11096
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "payment terms:",
@@ -2459,11 +2519,7 @@
         4160,
         4163,
         4165,
-        6105,
-        11029,
-        11041,
-        11049,
-        11061
+        6105
       ]
     },
     {
@@ -2556,9 +2612,7 @@
       "sw": "Chapisha risiti hii ya mauzo sasa?",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
-      "sourceCallsiteLines": [
-        11030
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "purchase saved and stock updated, but its accounting journal needs attention:",
@@ -3446,9 +3500,7 @@
         5744,
         5746,
         5947,
-        5949,
-        11081,
-        11097
+        5949
       ]
     },
     {
@@ -3498,8 +3550,7 @@
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
       "sourceCallsiteLines": [
-        2762,
-        11030
+        2762
       ]
     },
     {
@@ -3525,8 +3576,7 @@
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
       "sourceCallsiteLines": [
-        2834,
-        11046
+        2834
       ]
     },
     {
@@ -4227,9 +4277,7 @@
       "sw": "Salio hili tayari limelipwa.",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
-      "sourceCallsiteLines": [
-        11071
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "this credit invoice has customer payments recorded. refund or reverse those receipts before voiding the sale.",
@@ -4249,9 +4297,7 @@
       "sw": "Malipo ya mteja yamerekodiwa kwenye ankara hii ya mkopo. Rejesha au geuza risiti hizo kabla ya kubatilisha mauzo.",
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
-      "sourceCallsiteLines": [
-        11056
-      ]
+      "sourceCallsiteLines": []
     },
     {
       "key": "this invoice will exceed the customer credit limit of",
@@ -4687,8 +4733,7 @@
       "status": "draft-machine-assisted-native-review-required",
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
       "sourceCallsiteLines": [
-        2755,
-        11018
+        2755
       ]
     }
   ],
