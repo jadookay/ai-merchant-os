@@ -21,20 +21,47 @@ test('release gates keep unverified live controls blocked rather than treating s
   assert.match(gates, /Any unresolved P0 issue blocks production release/);
 });
 
-test('Kiswahili cannot be counted as supported merely because a simulation has a Swahili fixture', () => {
-  assert.match(app, /const supported=\['en','rw','fr'\]/);
-  assert.doesNotMatch(app, /<option value="sw-KE">Kiswahili<\/option>/);
+test('incomplete locale bundles are visible but cannot be activated in the product', () => {
+  assert.match(app, /const localeBundleStatus=\{en:\{complete:true/);
+  assert.match(app, /rw:\{complete:false/);
+  assert.match(app, /fr:\{complete:false/);
+  assert.match(app, /sw:\{complete:false/);
+  assert.match(app, /const supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\)/);
+  for (const option of [
+    /<option value="rw" disabled>/,
+    /<option value="fr" disabled>/,
+    /<option value="sw" disabled>/,
+    /<option value="fr-FR" disabled>/,
+    /<option value="rw-RW" disabled>/,
+    /<option value="sw-KE" disabled>/
+  ]) assert.match(app, option);
   assert.match(gates, /Kiswahili is not implemented as a product locale/);
   assert.match(gates, /A fixture in a simulation, a language picker option, or a machine-generated translation is not proof of support/);
 });
 
-test('current silent English translation fallback remains a release blocker until real coverage is implemented', () => {
+test('locale activation is atomic and rejects an incomplete pack without changing the active language', () => {
+  const start = app.indexOf('function applyLanguage(lang)');
+  assert.notEqual(start, -1);
+  const end = app.indexOf('function init()', start);
+  assert.ok(end > start);
+  const activation = app.slice(start, end);
+  assert.match(activation, /if\(!supported\.includes\(requested\)\)/);
+  assert.match(activation, /picker\.value=current/);
+  assert.match(activation, /return false/);
+  assert.match(activation, /current=requested/);
+  assert.match(activation, /return true/);
+  assert.match(app, /if\(!applyLanguage\(saved\)\)/);
+});
+
+test('translation lookup never silently falls back to English for an incomplete or missing locale key', () => {
   const start = app.indexOf('function translateString(original,lang)');
   assert.notEqual(start, -1);
   const end = app.indexOf('function translateNode(node)', start);
   assert.ok(end > start);
   const translator = app.slice(start, end);
-  assert.match(translator, /return leading\+String\(original\)\.trim\(\)\+trailing/);
+  assert.match(translator, /if\(!localeBundleStatus\[lang\]\?\.complete\)throw new Error/);
+  assert.match(translator, /throw new Error\('Missing required translation key/);
+  assert.doesNotMatch(translator, /return leading\+String\(original\)\.trim\(\)\+trailing/);
   assert.match(gates, /no silent English fallback/);
 });
 
@@ -53,7 +80,7 @@ test('Kinyarwanda online TTS always releases temporary audio resources, includin
 
 
 test('localization QA exposes aggregate exact-fallback coverage without retaining merchant text', () => {
-  assert.ok(app.includes("const coverageSeen={rw:new Set(),fr:new Set()}"));
+  assert.ok(app.includes("const coverageSeen={rw:new Set(),fr:new Set(),sw:new Set()}"));
   assert.ok(app.includes("const tracked=coverageSeen[lang]&&key&&/[a-zA-Z]/.test(key)"));
   assert.ok(app.includes("coverageMissing[lang].add(key)"));
   assert.ok(app.includes("getCoverageReport:"));
