@@ -68,6 +68,9 @@ Deno.serve(async (req: Request) => {
       const fullName = "AIBOSX Test Staff";
       const pin = String(body?.pin || "");
       if (!/^[0-9]{6,8}$/.test(pin)) return json({ error: "Use a 6–8 digit test PIN." }, 400);
+      if (ownerId !== authData.user.id) {
+        return json({ error: "Sign in as the synthetic test owner before creating its staff account." }, 403);
+      }
       const { data: fixtureOwner, error: fixtureOwnerError } = await admin.auth.admin.getUserById(ownerId);
       if (fixtureOwnerError || !fixtureOwner.user || fixtureOwner.user.user_metadata?.[TEST_MARKER] !== true || fixtureOwner.user.user_metadata?.fixture_type !== "owner" || fixtureOwner.user.email?.split("@")[1] !== TEST_DOMAIN) {
         return json({ error: "The supplied owner is not a registered synthetic fixture." }, 403);
@@ -127,6 +130,7 @@ Deno.serve(async (req: Request) => {
       if (deleteError) throw deleteError;
       const { data: stillThere, error: verifyError } = await admin.auth.admin.getUserById(ownerId);
       if (!verifyError && stillThere?.user) return json({ error: "Cleanup verification failed: owner still exists." }, 500);
+      if (verifyError && Number((verifyError as { status?: number }).status) !== 404) throw verifyError;
       return json({ ok: true, cleaned: true, owner_user_id: ownerId, merchant_removed: !!merchant });
     }
 
