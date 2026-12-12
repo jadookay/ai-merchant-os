@@ -218,6 +218,7 @@ test('merchant-facing database errors use stable safe localized messages', () =>
 
 const releaseCompletenessAudit = JSON.parse(readFileSync(new URL('../locales/release-completeness-audit.v14.5.0-rc.4.json', import.meta.url), 'utf8'));
 const documentTranslationDraft = JSON.parse(readFileSync(new URL('../locales/document-output-translation-draft.v14.5.0-rc.4.json', import.meta.url), 'utf8'));
+const documentImplementationAudit = JSON.parse(readFileSync(new URL('../locales/document-output-implementation-audit.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 
 test('expanded completeness audit records the full localization backlog without enabling languages', () => {
   assert.equal(releaseCompletenessAudit.canonicalInventory.requiredKeys, 1088);
@@ -249,6 +250,23 @@ test('document/report translation draft covers every active audited output label
       assert.equal(entry.status, 'draft-machine-assisted-native-review-required');
     }
   }
+});
+
+test('all six active document outputs use locale-aware labels and formatting while render review remains blocked', () => {
+  assert.equal(documentImplementationAudit.status, 'source-localized-awaiting-render-validation');
+  assert.equal(documentImplementationAudit.sourceSnapshot.blobSha, gitBlobSha(app));
+  assert.equal(documentImplementationAudit.documentCoverage.activeSurfaces, 6);
+  assert.equal(documentImplementationAudit.documentCoverage.labelOccurrences, 75);
+  assert.equal(documentImplementationAudit.documentCoverage.uniqueNormalizedKeys, 66);
+  assert.equal(documentImplementationAudit.documentCoverage.additionalCanonicalKeys, 29);
+  assert.equal(documentImplementationAudit.documentCoverage.allThreeDraftLocalesCovered, true);
+  assert.ok(documentImplementationAudit.surfaces.every(surface => surface.active && surface.status === 'source-localized'));
+  assert.equal(documentImplementationAudit.validation.renderedPdfValidation, 'not-run');
+  assert.equal(documentImplementationAudit.validation.thermalPrinterValidation, 'not-run');
+  assert.equal(documentImplementationAudit.releaseGate.languageEnablement, false);
+  assert.equal(documentImplementationAudit.releaseGate.productionMerge, false);
+  assert.equal(documentImplementationAudit.safety.transactionRecordingChanged, false);
+  assert.equal(documentImplementationAudit.safety.journalPostingChanged, false);
 });
 
 test('runtime language gate stays English-only until all language bundles pass', () => {
