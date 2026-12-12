@@ -2337,8 +2337,14 @@ async function onAuthed(sess){
     complete=await ensureMerchant();
   }catch(e){
     console.warn('[Shericeri auth] merchant lookup failed',e);
-    // Keep the authenticated user in the app. Existing local business data
-    // can still be used, while the server profile is retried later.
+    // A server lookup failure while online must never expose a cached workspace.
+    // Keep local-first fallback strictly for offline sessions.
+    if(navigator.onLine){
+      try{await sb.auth.signOut({scope:'local'})}catch(_){}
+      session=null;showSignIn();
+      setAuthStatus('We could not verify your access with the server. Reconnect and sign in again.',true);
+      return;
+    }
     if(state.merchant&&merchantProfileComplete(state.merchant)){
       document.getElementById('onboardingScreen').style.display='none';
       document.getElementById('appRoot').style.display='';
