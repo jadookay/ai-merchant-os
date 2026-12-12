@@ -204,3 +204,45 @@ test('merchant-facing database errors use stable safe localized messages', () =>
   assert.ok(app.includes("console.error('[Purchase void]',e)"));
   assert.ok(app.includes("Payment recorded. Accounts Receivable reduced."));
 });
+
+
+const releaseCompletenessAudit = JSON.parse(readFileSync(new URL('../locales/release-completeness-audit.v14.5.0-rc.4.json', import.meta.url), 'utf8'));
+const documentTranslationDraft = JSON.parse(readFileSync(new URL('../locales/document-output-translation-draft.v14.5.0-rc.4.json', import.meta.url), 'utf8'));
+
+test('expanded completeness audit records the full localization backlog without enabling languages', () => {
+  assert.equal(releaseCompletenessAudit.canonicalInventory.requiredKeys, 1088);
+  assert.equal(releaseCompletenessAudit.dynamicSurfaceAudit.candidateCount, 357);
+  assert.equal(releaseCompletenessAudit.dynamicSurfaceAudit.userFacingReviewRequired, 251);
+  assert.equal(releaseCompletenessAudit.dynamicSurfaceAudit.errorPropagationReviewRequired, 106);
+  assert.equal(releaseCompletenessAudit.dynamicSurfaceAudit.unpromotedUserFacingCandidates.length, 251);
+  assert.equal(releaseCompletenessAudit.dynamicSurfaceAudit.exceptionPropagationCandidates.length, 106);
+  assert.equal(releaseCompletenessAudit.documentOutputs.activeMerchantVisibleSurfaces, 6);
+  assert.equal(releaseCompletenessAudit.edgeFunctions.functions.length, 4);
+  assert.equal(releaseCompletenessAudit.localePackStatus.length, 3);
+  assert.ok(releaseCompletenessAudit.localePackStatus.every(locale => locale.canonicalMissing === 0 && locale.unpromotedDynamicCandidateMissing === 251));
+  assert.equal(releaseCompletenessAudit.runtimeLanguageGate.releaseDecision.includes('Keep rw/fr/sw disabled'), true);
+  assert.equal(releaseCompletenessAudit.sourceSnapshot.sourceBlobSha.length, 40);
+});
+
+test('document/report translation draft covers every active audited output label but remains unapproved', () => {
+  assert.equal(documentTranslationDraft.status, 'draft-not-runtime-enabled');
+  assert.equal(documentTranslationDraft.surfaceCount, 6);
+  assert.equal(documentTranslationDraft.entryCount, 74);
+  assert.equal(documentTranslationDraft.missingTranslationKeys.length, 0);
+  assert.equal(documentTranslationDraft.runtimeChanged, false);
+  assert.equal(documentTranslationDraft.localeEnabled, false);
+  for (const surface of documentTranslationDraft.surfaces) {
+    assert.ok(surface.entries.length > 0);
+    for (const entry of surface.entries) {
+      assert.ok(entry.fr && entry.rw && entry.sw, surface.surface + ': ' + entry.source);
+      assert.equal(entry.status, 'draft-machine-assisted-native-review-required');
+    }
+  }
+});
+
+test('runtime language gate stays English-only until all language bundles pass', () => {
+  assert.match(app, /rw:\{complete:false/);
+  assert.match(app, /fr:\{complete:false/);
+  assert.match(app, /sw:\{complete:false/);
+  assert.doesNotMatch(app, /Object\.assign\(dictionaries\.sw/);
+});
