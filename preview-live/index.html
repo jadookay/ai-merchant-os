@@ -3725,8 +3725,8 @@ function exportData(){
 function importData(input){
   // P0 safety hold: the legacy importer can replace source records outside
   // audited transaction/stock workflows and detach accounting history.
-  // Keep export available; restore stays disabled until a server-side atomic
-  // restore preserves IDs, references, journals, stock, payments, audit data
+  // Keep export available; restore stays disabled until a server-side atomic restore workflow
+  // preserves IDs, references, journals, stock, payments, audit data
   // and pending outbox/idempotency operations.
   const lang=window.AIBOS_I18N?.getLanguage?.()||'en';
   const messages={
