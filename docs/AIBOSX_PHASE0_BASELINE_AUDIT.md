@@ -1,0 +1,86 @@
+# AIBOSX Phase 0 — Source Baseline Audit
+
+**Date:** 12 December 2026  
+**Audited ref:** `reconcile/isolated-preview-v14-4-93` (isolated preview line)  
+**Working branch:** `roadmap/rwanda-competitive-build-2026-12-12`  
+**Scope:** read-only source inspection. No production database, secrets, deployment, Edge Function or transaction data changed.
+
+## Confirmed source observations
+
+### 1. Offline storage and queue
+
+The preview's main application contains:
+- IndexedDB database `shericeri_offline_v13`, schema version 14.
+- Stores for merchants, products, sales, expenses, customers, suppliers, purchases, cash entries, budgets, accounts, journals, invoices, bills, payments, audit records, outbox, conflicts and Shericeri memory.
+- A pending-activity panel, manual "Sync now" control and offline diagnostics.
+- A durable outbox path with retry count, last error/status, last failure timestamp, next retry time and blocked state.
+- Queue ordering and dependency checks for products, suppliers, customers, stock changes, purchases and sales.
+- A service-worker background-sync wake-up message that asks an open application client to process the outbox.
+- Online, offline, focus and visibility listeners that trigger synchronization/refresh.
+
+### 2. Offline risks to validate before changing the queue
+
+- When IndexedDB is unavailable or blocked, the application can fall back to an in-memory store. That fallback is not durable across a reload and must be clearly reported rather than described as safely persisted offline work.
+- The sync processor uses a single-client busy guard. Multi-tab and multi-device coordination still need explicit tests.
+- Dependency ordering and retry behaviour exist, but source inspection alone does not prove idempotency across every server RPC, trigger and operation type.
+- Authentication/sign-in still requires network access in the inspected sign-in path. Existing authenticated sessions and offline operational use need separate device tests.
+- Service-worker background sync wakes an open client; it is not evidence that the worker itself can safely post business transactions in the background.
+- A repeated queue-count refresh appears in the successful sync path. This is a small cleanup candidate only after tests confirm it is harmless; do not change it as part of an unrelated rewrite.
+
+### 3. Inventory and expiry
+
+- The product form has one optional `expiry_date` field.
+- This represents a product-level date, not separate expiry dates for multiple batches of the same product.
+- Product save currently requires whole-number stock and reorder quantities.
+- Existing opening-stock and stock-adjustment flows are connected to audited inventory/accounting paths. Batch tracking must extend those paths rather than directly changing aggregate stock or creating a second stock ledger.
+
+### 4. Shericeri intelligence and memory
+
+- The preview has a dedicated Shericeri experience and a long-form AI Business Insight request path.
+- The client requests a complete business review using a `business_insight` mode and includes a prepared business context.
+- The client has a local transcript/memory path and queues memory records for synchronization.
+- Earlier development work describes a permission-scoped business context and multilingual local fallback. Those claims must be checked against the exact deployed Edge Function before relying on them.
+- The current memory helper can retain summaries of prior business questions and answers. Structured business preferences, owner review/correction/deletion, retention controls and source attribution need a deliberate design.
+
+### 5. Kinyarwanda voice
+
+- The app contains a cross-platform `SHERICERI_VOICE_BRIDGE` contract for local STT/TTS.
+- Online Kinyarwanda transcription routes to the authenticated `advisor` Edge Function using the `kinya_transcribe` mode.
+- The inspected advisor function calls Pindo's Kinyarwanda STT endpoint.
+- Offline Kinyarwanda input attempts to use the local bridge. If the native local STT engine is absent or fails, the user receives an unavailable message.
+- The advisor function also exposes a Kinyarwanda TTS mode. This is an online provider path, not proof of a natural, low-latency offline voice on target Android devices.
+- A real Kinyarwanda speech test corpus and physical-device evaluation are required before claiming accuracy or offline availability.
+
+### 6. Payments
+
+- The isolated preview includes POS controls for cash, MoMo and on-credit transactions.
+- Provider statement import, transaction matching, duplicate statement detection, fee/reversal handling and settlement reconciliation are not established by the inspected code. Treat these as a new workstream.
+- Direct MTN MoMo and Airtel Money API integration requires official credentials, provider terms and technical access.
+
+## First implementation decisions
+
+1. Do not replace the existing outbox or rewrite the sync worker wholesale.
+2. Add tests around the current queue first: durable persistence, reload recovery, retry idempotency, dependency ordering, blocked operations, expired sessions, multi-tab and two-device conflicts.
+3. Make the application explicitly distinguish durable IndexedDB persistence from memory-only fallback. Do not silently tell a merchant that an in-memory operation is safely queued.
+4. Add a capability/health view for local storage and synchronization, with actionable recovery instructions.
+5. For batch expiry, design a batch/lot ledger linked to the existing product and inventory movement model; confirm the actual database schema and migration history before writing migrations.
+6. For payment reconciliation, begin with statement import and a review/matching ledger; never auto-create a sale from an unmatched provider row.
+7. For Shericeri, establish a deterministic permission-scoped metrics layer before adding more generative features.
+8. For Kinyarwanda voice, measure STT, intent extraction and TTS independently; never execute sensitive commands from an unconfirmed transcript.
+
+## Verification still outstanding
+
+This was a source-level audit only. It did not establish:
+- Real airplane-mode / reconnect behaviour on Android.
+- Persistence across browser process termination or device restart.
+- Multi-tab or multi-device consistency.
+- Database/RPC/trigger idempotency under repeated requests.
+- Batch/expiry data integrity.
+- Live MoMo/Airtel statement matching.
+- Live Shericeri answer correctness against merchant records.
+- Pindo STT/TTS quality, latency or current commercial terms.
+- Offline local Kinyarwanda STT/TTS availability on the user's target device.
+
+## Next task
+
+Implement Phase 1 in small preview-only increments, starting with automated tests and durable-storage health reporting. Preserve the existing sale, payment, inventory, journal and audit paths.
