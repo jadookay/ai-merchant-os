@@ -196,6 +196,13 @@
       ],
       "exposure": "raw database err.message persisted in last_error and first issue can appear in connectivity/degraded status",
       "classification": "localized-safe-summary-with-technical-diagnostic-retained"
+    },
+    {
+      "surface": "Pending sync activity panel",
+      "namespace": "offline",
+      "sourceLine": 949,
+      "exposure": "last_error is rendered as merchant-facing reason text in the pending activity panel",
+      "classification": "localized-safe-summary-with-technical-diagnostic-retained"
     }
   ],
   "handlingPolicy": {
@@ -215,7 +222,7 @@
     "renderedPdfAndPrinterValidation": "not-run",
     "nativeLanguageReview": "not-started",
     "callCatchPropagation": "source-line trace completed for five identified raw-error paths; browser runtime visibility and role testing remain pending",
-    "runtimeChangeScope": "Client-only merchant error presentation: stable-code/SQLSTATE safe localized summaries in four identified RPC surfaces and sync connectivity status. Raw diagnostics remain in console/outbox diagnostics. No database, RPC payload, SQLSTATE, retry, outbox transition, idempotency, accounting or transaction behavior changed.",
+    "runtimeChangeScope": "Client-only merchant error presentation: stable-code/SQLSTATE safe localized summaries in four identified RPC surfaces and sync connectivity status. Raw diagnostics remain in console/outbox diagnostics. No database, RPC payload, SQLSTATE, retry, outbox transition, idempotency, accounting or transaction behavior changed. The pending-sync drawer now displays localized neutral failure summaries instead of raw last_error or storage exception text.",
     "errorMapper": "implemented-client-only; native language review pending"
   },
   "exclusions": [
@@ -274,6 +281,16 @@
       "flow": "sheriSyncErrorInfo stores raw message/status and classifies retryability; durable outbox stores raw last_error; connectivity/degraded status exposes firstFailure.info.message. Queue continues processing other operations.",
       "risk": "internal integrity messages and server-specific text appear in merchant connectivity UI; retry/permanent classification is message/status-sensitive.",
       "next": "Keep internal error detail in durable diagnostics, show localized generic/actionable summary, preserve status/permanent classification and retry scheduling unchanged."
+    },
+    {
+      "rpc": "pending outbox activity panel",
+      "sourceLines": [
+        949,
+        952
+      ],
+      "flow": "The pending-sync drawer rendered item.last_error directly and also displayed raw local read errors in its catch block. This is a confirmed merchant-visible path independent of the degraded connectivity banner.",
+      "risk": "Database/constraint internals and browser storage errors can be exposed in a merchant-facing panel.",
+      "next": "Render a localized neutral retry/review summary; keep raw last_error only in diagnostic storage and console logs."
     }
   ]
 }
