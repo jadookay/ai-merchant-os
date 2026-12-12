@@ -12,12 +12,16 @@ test('canonical inventory contains every statically visible interface string', (
   assert.ok(report.inventoryKeyCount >= report.staticKeyCount);
 });
 
-test('all four locale packs are versioned and non-English packs remain blocked until complete', () => {
+test('locale packs are versioned and remain blocked until complete', () => {
   for (const locale of ['rw', 'fr', 'sw']) {
     assert.equal(report.locales[locale].versionMatches, true);
     assert.equal(report.locales[locale].complete, false);
-    assert.ok(report.locales[locale].missingCount > 0);
+    assert.equal(report.locales[locale].humanApproved, false);
+    assert.equal(report.locales[locale].voiceApproved, false);
   }
+  assert.equal(report.locales.rw.missingCount, 0);
+  assert.equal(report.locales.fr.missingCount, 0);
+  assert.ok(report.locales.sw.missingCount > 0);
   assert.match(app, /rw:\\{complete:false/);
   assert.match(app, /fr:\\{complete:false/);
   assert.match(app, /sw:\\{complete:false/);
