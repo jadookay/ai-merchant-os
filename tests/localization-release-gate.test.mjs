@@ -197,7 +197,8 @@ test('merchant-facing database errors use stable safe localized messages', () =>
   assert.equal(mapper({ message: 'secret SQL detail' }, 'Safe fallback'), 'Safe fallback');
   assert.equal(app.includes('String(correctionError.message||correctionError)'), false);
   assert.equal(app.includes('First issue: ${firstFailure.info.message}'), false);
-  assert.equal(app.includes('Sync service unavailable — local changes remain safe: ${msg}'), false);\n  assert.equal(app.includes('const reason=item.last_error||'), false);
+  assert.equal(app.includes('Sync service unavailable — local changes remain safe: ${msg}'), false);
+  assert.equal(app.includes('const reason=item.last_error||'), false);
   assert.ok(app.includes('const reason=item.last_error?sheriLocalized('));
   assert.ok(app.includes("console.warn('[Device session revocation]',e)"));
   assert.ok(app.includes("console.error('[Purchase void]',e)"));
