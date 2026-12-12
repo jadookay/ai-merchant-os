@@ -26,6 +26,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   assert.equal(report.locales.sw.translatedKeys, 611);
+  assert.equal(report.locales.sw.coveredKeys, 608);
+  assert.equal(report.locales.sw.extraCount, 3);
   assert.equal(report.locales.sw.missingCount, 480);
   assert.ok(app.includes('rw:{complete:false'));
   assert.ok(app.includes('fr:{complete:false'));
@@ -46,8 +48,16 @@ test('locale release gate requires zero missing keys, placeholder parity and hum
     translations: { 'hello {name}': 'Bonjour {name}' }
   };
   assert.equal(auditLocale(approved, inventory).complete, true);
+  approved.translations['untracked key'] = 'Extra';
+  assert.equal(auditLocale(approved, inventory).extraCount, 1);
+  assert.equal(auditLocale(approved, inventory).complete, false);
+  delete approved.translations['untracked key'];
   approved.translations['hello {name}'] = 'Bonjour';
   assert.equal(auditLocale(approved, inventory).placeholderMismatchCount, 1);
+  assert.equal(auditLocale(approved, inventory).complete, false);
+  approved.translations['hello {name}'] = { text: 'Bonjour {name}' };
+  assert.equal(auditLocale(approved, inventory).invalidTranslationCount, 1);
+  assert.equal(auditLocale(approved, inventory).missingCount, 1);
   assert.equal(auditLocale(approved, inventory).complete, false);
 });
 
