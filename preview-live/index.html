@@ -1794,13 +1794,13 @@ async function sheriSyncOutboxUnlocked(){
       const blockedCount=(await sheriGetAll('outbox')).filter(x=>x.blocked).length;
       const suffix=failedCount>1?` (${failedCount} failed this pass)`:''; 
       const attention=blockedCount?` ${blockedCount} need attention.`:'';
-      sheriSetConnectivity('degraded',`${sheriSyncQueued} pending — sync continues${suffix}.${attention} First issue: ${firstFailure.info.message}`);
+      sheriSetConnectivity('degraded',`${sheriSyncQueued} pending — sync continues${suffix}.${attention} ${sheriLocalized('Some items need attention. Open sync details or contact support.','Certains éléments nécessitent votre attention. Consultez les détails de synchronisation ou contactez le support.','Hari ibintu bikeneye kwitabwaho. Reba ibisobanuro by’iyoherezamakuru cyangwa ubaze ubufasha.')}`);
     }else{
       sheriSetConnectivity('online',sheriSyncQueued?`${sheriSyncQueued} pending local change(s) — continuing automatically`:'All local changes synced');
     }
   }catch(e){
-    const msg=String(e?.message||e||'Connection failed').slice(0,180);
-    sheriSetConnectivity('degraded',`Sync service unavailable — local changes remain safe: ${msg}`);
+    console.warn('[Shericeri sync service]',e);
+    sheriSetConnectivity('degraded',sheriLocalized('Sync service unavailable. Local changes remain saved on this device; check the connection and retry.','Service de synchronisation indisponible. Les modifications restent enregistrées sur cet appareil ; vérifiez la connexion et réessayez.','Serivisi yo kohereza amakuru ntibonetse. Impinduka ziracyabitswe kuri iki gikoresho; genzura internet wongere ugerageze.'));
   }finally{sheriSyncBusy=false; sheriScheduleSyncRetry();}
 }
 
@@ -3042,7 +3042,7 @@ async function saveProduct(){
         p_merchant_id:state.merchant.id,p_product_id:p.id,p_expected_cost:previousCost,p_new_cost:cost,
         p_reason:editReason.trim(),p_source_id:correctionSourceId,p_entry_date:now.slice(0,10)
       });
-      if(correctionError)return sheriToast(sheriLocalized('The cost correction was not completed: ','La correction du coût n’a pas été effectuée : ','Gukosora ikiguzi ntibyakozwe: ')+String(correctionError.message||correctionError),'error');
+      if(correctionError){console.warn('[Product cost correction]',correctionError);return sheriToast(sheriSafeErrorMessage(correctionError,'The cost correction could not be completed. No product or ledger values were changed.','La correction du coût n’a pas pu être effectuée. Aucune valeur du produit ou du grand livre n’a été modifiée.','Gukosora ikiguzi ntibyashobotse. Nta gaciro k’igicuruzwa cyangwa mu bitabo k 변경we.','Marekebisho ya gharama hayakuweza kukamilika. Hakuna thamani ya bidhaa au leja iliyobadilishwa.'),'error');}
       if(correction?.ok!==true)return sheriToast(sheriLocalized('The cost correction was not confirmed by the server. The product was not updated.','Le serveur n’a pas confirmé la correction du coût. Le produit n’a pas été modifié.','Seriveri ntiyemeje ihinduka ry’ikiguzi. Igicuruzwa nticyahinduwe.'),'error');
       productCostCorrection={old_cost:previousCost,new_cost:cost,stock:previousStock,inventory_delta:Number(correction.inventory_delta||0),journal_entry_id:correction.journal_entry_id||null};
     }
@@ -3597,8 +3597,8 @@ async function revokeTeamDeviceSession(sessionId){
   const {data,error}=await sb.rpc('shericeri_revoke_device_session',{p_merchant_id:state.merchant.id,p_session_id:sessionId});
   if(error||!data?.ok)throw error||new Error('The device session could not be revoked.');
   await loadTeamDevices();
-  const status=document.getElementById('teamStatus');if(status)status.textContent='Device session revoked. Its next server request will be denied.';
- }catch(e){const status=document.getElementById('teamStatus');if(status)status.textContent=e?.message||'Could not revoke device session.';}
+  const status=document.getElementById('teamStatus');if(status)status.textContent=sheriLocalized('Device session revoked. Its next server request will be denied.','La session de cet appareil a été révoquée. Sa prochaine requête au serveur sera refusée.','Isesheni y’iki gikoresho yahagaritswe. Ubutumwa bukurikira bwoherezwa kuri seriveri buzakwa.');
+ }catch(e){console.warn('[Device session revocation]',e);const status=document.getElementById('teamStatus');if(status)status.textContent=sheriSafeErrorMessage(e,'The device session could not be revoked.','La session de cet appareil n’a pas pu être révoquée.','Isesheni y’iki gikoresho ntiyahagaritswe.','Kikao cha kifaa hakikuweza kufutwa.');}
 }
 async function sheriTeamFunctionError(error,data,fallback='The team request could not be completed.'){
  let message=data?.error||'';
@@ -4562,6 +4562,53 @@ function heroShericeriTalk(){
 function sheriLangCode(){ return currentShericeriLang().slice(0,2).toLowerCase(); }
 function sheriIsKinyarwanda(){ return sheriLangCode()==='rw'; }
 function sheriLocalized(en,fr,rw){ const c=sheriLangCode(); return c==='rw'?rw:(c==='fr'?fr:en); }
+function sheriSafeErrorMessage(error,fallbackEn,fallbackFr,fallbackRw,fallbackSw){
+  // Only stable application error identifiers or PostgreSQL SQLSTATE classes
+  // are interpreted. Raw server messages are never returned to merchant UI.
+  const raw=String(error?.error_code||error?.code||'').trim();
+  const code=raw.toUpperCase();
+  let category='';
+  if(['PERMISSION_DENIED','AIBOS_PERMISSION_DENIED','42501'].includes(code))category='permission';
+  else if(['CONFLICT','AIBOS_CONFLICT','40001','40P01','23505'].includes(code))category='conflict';
+  else if(['VALIDATION_FAILED','AIBOS_VALIDATION_FAILED'].includes(code))category='validation';
+  else if(['INTEGRITY_ERROR','AIBOS_INTEGRITY_ERROR'].includes(code)||/^23[A-Z0-9]{3}$/.test(code))category='integrity';
+  else if(['SERVICE_UNAVAILABLE','AIBOS_SERVICE_UNAVAILABLE'].includes(code)||/^08[A-Z0-9]{3}$/.test(code))category='connection';
+  const messages={
+    permission:[
+      'You do not have permission to complete this action.',
+      'Vous n’avez pas l’autorisation d’effectuer cette action.',
+      'Nta burenganzira ufite bwo gukora iki gikorwa.',
+      'Huna ruhusa ya kutekeleza kitendo hiki.'
+    ],
+    conflict:[
+      'This record changed or conflicts with another operation. Refresh and review it before trying again.',
+      'Cet enregistrement a changé ou entre en conflit avec une autre opération. Actualisez-le et vérifiez-le avant de réessayer.',
+      'Aya makuru yahindutse cyangwa abangamiwe n’ikindi gikorwa. Ongera uyavugurure uyasuzume mbere yo kongera kugerageza.',
+      'Rekodi hii imebadilika au inakinzana na shughuli nyingine. Onyesha upya na uikague kabla ya kujaribu tena.'
+    ],
+    validation:[
+      'Some information needs to be checked. Review the entries and try again.',
+      'Certaines informations doivent être vérifiées. Contrôlez les données puis réessayez.',
+      'Hari amakuru agomba kugenzurwa. Yagenzure wongere ugerageze.',
+      'Baadhi ya taarifa zinahitaji kukaguliwa. Kagua maingizo kisha ujaribu tena.'
+    ],
+    integrity:[
+      'The system could not safely complete this action. No further attempt was made; contact support if it continues.',
+      'Le système n’a pas pu effectuer cette action en toute sécurité. Aucune autre tentative n’a été faite ; contactez le support si le problème persiste.',
+      'Sisitemu ntiyashoboye kurangiza iki gikorwa mu mutekano. Nta yindi gerageza yakozwe; hamagara ubufasha nibikomeza.',
+      'Mfumo haukuweza kukamilisha kitendo hiki kwa usalama. Hakuna jaribio jingine lililofanywa; wasiliana na usaidizi tatizo likiendelea.'
+    ],
+    connection:[
+      'The service is temporarily unavailable. Your saved work has not been reported as completed; check the connection and retry.',
+      'Le service est temporairement indisponible. Votre travail enregistré n’est pas confirmé comme terminé ; vérifiez la connexion puis réessayez.',
+      'Serivisi ntibonetse by’igihe gito. Ntabwo byemejwe ko ibyo wakoze birangiye; genzura internet wongere ugerageze.',
+      'Huduma haipatikani kwa muda. Kazi yako haijathibitishwa kuwa imekamilika; angalia muunganisho kisha ujaribu tena.'
+    ]
+  };
+  if(category)return messages[category][({en:0,fr:1,rw:2,sw:3})[sheriLangCode()]??0];
+  const fallbacks=[fallbackEn,fallbackFr,fallbackRw,fallbackSw];
+  return fallbacks[({en:0,fr:1,rw:2,sw:3})[sheriLangCode()]??0]||fallbackEn||'The action could not be completed.';
+}
 function sheriSyncLangSelectors(source){
   const page=document.getElementById('shericeriLang'), hero=document.getElementById('sheriHeroLang');
   const value=source?.value||currentShericeriLang();
@@ -6083,7 +6130,7 @@ async function voidOSPurchase(id){
     if(data?.ok!==true)throw new Error('The server did not confirm the purchase void.');
     await loadAll(true);render();
     sheriToast(sheriLocalized('Purchase voided. Stock, supplier liability and accounting entries were reconciled.','Achat annulé. Le stock, la dette fournisseur et les écritures comptables ont été rapprochés.','Ibyaguzwe byahagaritswe. Ububiko, umwenda w’umugemura n’inyandiko z’ibaruramari byahujwe.'),'success');
-  }catch(e){console.error('[Purchase void]',e);sheriToast(sheriLocalized('Purchase was not voided: ','L’achat n’a pas été annulé : ','Ibyaguzwe ntibyahagaritswe: ')+(e.message||'Unknown error'),'error')}
+  }catch(e){console.error('[Purchase void]',e);sheriToast(sheriSafeErrorMessage(e,'The purchase could not be voided. No changes were confirmed.','L’achat n’a pas pu être annulé. Aucune modification n’a été confirmée.','Ibyaguzwe ntibyashoboye guhagarikwa. Nta gihindutse cyemejwe.','Ununuzi haukuweza kubatilishwa. Hakuna mabadiliko yaliyothibitishwa.'),'error')}
 }
 
 async function addOSCashEntry(){
@@ -10807,11 +10854,11 @@ window.aibosCollectCredit=async function(id){
     p_reference:null,p_notes:'Customer credit repayment'
   });
   if(error)throw error;
-  if(data?.ok!==true)throw new Error(data?.message||'Payment was not confirmed.');
+  if(data?.ok!==true)throw Object.assign(new Error('Payment was not confirmed.'),{error_code:data?.error_code||data?.code});
   await sheriDelete('meta',pendingKey);
   await sheriLoadAccountingSnapshot(merchantId);render();
-  sheriToast('Payment recorded. Accounts Receivable reduced.');
-}catch(e){sheriToast(e?.message||'Payment could not be recorded.','error');}
+  sheriToast(sheriLocalized('Payment recorded. Accounts Receivable reduced.','Paiement enregistré. Les créances clients ont été réduites.','Ubwishyu bwanditswe. Umwenda w’abakiriya wagabanutse.'));
+}catch(e){console.warn('[Customer receipt]',e);sheriToast(sheriSafeErrorMessage(e,'The payment could not be confirmed. Retry using the same pending payment details.','Le paiement n’a pas pu être confirmé. Réessayez avec les mêmes détails de paiement en attente.','Ubwishyu ntibwemejwe. Ongera ugerageze ukoresheje amakuru amwe y’ubwishyu butegereje.','Malipo hayakuweza kuthibitishwa. Jaribu tena kwa kutumia maelezo yale yale ya malipo yanayosubiri.'),'error');}
 };
 document.addEventListener('input',e=>{if(['saleQty','salePrice'].includes(e.target?.id))updateAmount();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addControls);else addControls();
