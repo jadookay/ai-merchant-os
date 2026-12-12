@@ -204,3 +204,8 @@ Kiswahili batch 7 now covers 878/1,088 canonical keys (881 total entries, 3 extr
 ### Kiswahili baseline coverage reached (12 Dec 2026)
 
 Kiswahili draft batch 9 plus the final exact-key correction now covers all 1,088 keys in the current v1 canonical inventory. The pack contains 1,091 entries total, including 3 non-canonical extras; canonical missing-key count is zero. This is inventory coverage only: the pack remains `status: draft`, `complete: false`, and has no human terminology or voice approval. The 1,088-key inventory itself is still a baseline and is not exhaustive: active POS receipt, PDF, report-output, backend error and other dynamic surfaces are separately inventoried and must be incorporated after contextual review.
+
+
+### Preview database exception inventory (12 Dec 2026)
+
+A read-only catalog scan of the isolated preview database found 59 functions containing `RAISE EXCEPTION` (38 public, 21 private) and 304 occurrences (221 public, 83 private). The client directly invokes 16 unique database RPC functions. The sync error helper preserves raw `err.message` and the outbox connectivity summary can display it; four immediate error paths also append raw database messages to toasts/status text. This means both actionable validation and internal integrity/reconciliation messages are potential localization surfaces. The new `locales/database-message-audit.v14.5.0-rc.2.json` records the catalog counts, RPC callsites, propagation sinks and representative categories. Internal integrity exceptions must remain diagnostic and must not be blindly translated or exposed as user instructions. No database or application runtime code was changed.
