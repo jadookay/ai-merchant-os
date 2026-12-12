@@ -75,8 +75,9 @@ test('online cached-workspace access is gated by current membership and device a
   const authEnd = html.indexOf('function showSignIn()', authStart);
   const onAuthed = html.slice(authStart, authEnd);
   const gate = onAuthed.indexOf('if(complete&&navigator.onLine)');
-  const expose = onAuthed.indexOf("document.getElementById('appRoot').style.display=''");
+  const expose = onAuthed.indexOf("document.getElementById('appRoot').style.display=''", gate);
   assert.ok(gate >= 0 && expose > gate, 'online authorization must complete before the workspace is displayed');
+  assert.ok(onAuthed.includes("if(navigator.onLine){") && onAuthed.includes("session=null;showSignIn();"), 'online profile lookup errors must fail closed instead of showing cached business data');
   assert.ok(onAuthed.slice(gate, expose).includes('await sheriVerifyActiveStaffMembership'));
   assert.ok(onAuthed.slice(gate, expose).includes('showSignIn()'));
 });
