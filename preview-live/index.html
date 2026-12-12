@@ -11128,7 +11128,7 @@ printLastReceipt=function(){
  if(!w)return sheriToast(sheriDocumentText('Allow pop-ups to print the receipt.','Autorisez les fenêtres contextuelles pour imprimer le reçu.','Emera pop-up kugira ngo ucapishe inyemezabuguzi.','Ruhusu madirisha ibukizi ili kuchapisha risiti.'),'warning');
  const locale=sheriDocumentLocale(),tr=(en,fr,rw,sw)=>esc(sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)));
  const rows=r.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td style="text-align:right">'+x.qty+'</td><td style="text-align:right">'+sheriDocumentMoney(x.price)+'</td><td style="text-align:right">'+sheriDocumentMoney(x.qty*x.price)+'</td></tr>').join('');
- const dt=esc(sheriDocumentDateTime(r.createdAt)),method=esc(sheriDocumentAutoText(r.method||'Cash'));
+ const dt=esc(sheriDocumentReceiptDateTime(r.createdAt)),method=esc(sheriDocumentAutoText(r.method||'Cash'));
  const phoneLine=r.shopPhone?'<p>'+tr('Tel','Tél.','Telefone','Simu')+': '+esc(r.shopPhone)+'</p>':'';
  const customerLine=r.customerName?'<p>'+tr('Customer','Client','Umukiriya','Mteja')+': '+esc(r.customerName)+'</p>':'';
  const customerPhoneLine=r.customerPhone?'<p>'+tr('Phone','Téléphone','Telefone','Simu')+': '+esc(r.customerPhone)+'</p>':'';
