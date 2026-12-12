@@ -261,6 +261,12 @@ test('all six active document outputs use locale-aware labels and formatting whi
   assert.equal(documentImplementationAudit.documentCoverage.additionalCanonicalKeys, 29);
   assert.equal(documentImplementationAudit.documentCoverage.allThreeDraftLocalesCovered, true);
   assert.ok(documentImplementationAudit.surfaces.every(surface => surface.active && surface.status === 'source-localized'));
+  const documentEntries=documentTranslationDraft.surfaces.flatMap(surface=>surface.entries);
+  const normalizeDocumentKey=value=>String(value).replace(/\s+/g,' ').trim().normalize('NFKC').toLowerCase();
+  for (const entry of documentEntries) {
+    const key=normalizeDocumentKey(entry.source);
+    for (const locale of ['rw','fr','sw']) assert.ok(rc6Packs[locale].translations[key], locale+': '+entry.source);
+  }
   assert.equal(documentImplementationAudit.validation.renderedPdfValidation, 'not-run');
   assert.equal(documentImplementationAudit.validation.thermalPrinterValidation, 'not-run');
   assert.equal(documentImplementationAudit.releaseGate.languageEnablement, false);
@@ -328,6 +334,9 @@ test('148 newly drafted dynamic strings have all three translations and verified
   assert.equal(rc6Dynamic.translatedDraftCount, 148);
   assert.equal(rc6Dynamic.pendingContextualTranslationCount, 0);
   assert.ok(rc6Dynamic.records.every(record => record.fr && record.rw && record.sw));
+  for (const locale of ['rw','fr','sw']) {
+    assert.ok(rc6Dynamic.records.every(record => rc6Packs[locale].translations[record.key] === record[locale]));
+  }
   assert.ok(rc6Dynamic.records.every(record => record.sourceLocations.length > 0));
   assert.ok(rc6Dynamic.records.every(record => record.sourceCallsiteLines.length > 0));
   assert.ok(rc6Dynamic.excludedCandidates.some(item => item.key === 'product qty unit price total'));
@@ -356,6 +365,16 @@ test('106 exception candidates are traced and unhandled async rejections receive
   assert.doesNotMatch(safeErrorHelper,/sheriUiLangCode\(\)==='en'\)return raw/);
   assert.match(app,/warning=' '\+sheriLocalizedErrorMessage\(err/);
   assert.doesNotMatch(app,/alert\(error\?\.message\|\|'Could not create the invoice PDF/);
+});
+
+test('unknown exception details are replaced by safe localized operation fallbacks', () => {
+  const match=app.match(/function sheriLocalizedErrorMessage\([\s\S]*?\n}/);
+  assert.ok(match,'localized error helper must exist');
+  const makeHelper=new Function('sheriUiLangCode','sheriSafeErrorMessage','window',match[0]+'\nreturn sheriLocalizedErrorMessage;');
+  const english=makeHelper(()=> 'en',(error,en)=>en,{});
+  assert.equal(english(new Error('secret database or storage detail'),'Safe operation fallback'),'Safe operation fallback');
+  const french=makeHelper(()=> 'fr',(error,en,fr)=>fr,{AIBOS_I18N:{translate:value=>value}});
+  assert.equal(french(new Error('secret database or storage detail'),'English fallback','Résumé sécurisé'),'Résumé sécurisé');
 });
 
 test('locale packs are fetched and cached atomically, and language changes preflight before mutation', () => {
