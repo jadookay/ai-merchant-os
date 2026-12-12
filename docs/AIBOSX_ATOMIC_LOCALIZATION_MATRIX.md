@@ -182,3 +182,10 @@ The locale release validator now distinguishes total pack entries from canonical
 ### Preview Edge Function source audit (12 Dec 2026)
 
 A read-only source snapshot of the four active preview Supabase Edge Functions (`advisor`, `kinya-tts`, `team-access`, `quick-service`) is now recorded in `locales/edge-function-localization-audit.v14.5.0-rc.2.json`. It captures deployed function versions, source hashes, candidate response/error line references and explicit language-control gaps. The current `advisor` and `quick-service` routes have explicit Kinyarwanda/French instructions but fall back to English for Kiswahili; `kinya-tts` is Kinyarwanda-only; `team-access` returns English server-authored validation/access messages. Candidate lines remain review-required until their client propagation is traced. No Edge Function code or database object was changed.
+
+
+### Merchant-facing server message propagation and Kiswahili batch 6 (12 Dec 2026)
+
+The preview Edge Function audit now includes client callsite evidence from `preview-live/index.html`. Confirmed merchant-visible paths include product-photo extraction (`quick-service` returns `data.error` directly into status text), AI Advisor/Shericeri generated responses, business insight reports, and team-access server errors (the client surfaces returned `data.error`/response-body error text). Kinyarwanda TTS provider details are written to Shericeri diagnostics in the inspected path, not the ordinary user-facing status. Generic English client failure messages also remain in barcode/import paths. A database RPC error for device-session revocation is another user-visible server-originated message path. Runtime and all catch-path validation remain pending.
+
+Kiswahili draft batch 6 added 141 canonical translations. The pack now contains 752 entries total, covers 749/1,088 canonical keys, has 3 non-canonical extras and 339 missing required keys. The pack remains draft; no locale was enabled.
