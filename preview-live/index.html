@@ -1081,8 +1081,16 @@ async function sheriRegisterDeviceSession(merchantId){
 async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
   if(!merchantId||!session?.user?.id)return true;
   if(state.merchant?.user_id===session.user.id){
-    try{await sheriRegisterDeviceSession(merchantId)}catch(e){console.warn('[Shericeri device] owner session registration failed',e)}
-    return true;
+    // Online owner access is granted only after the server confirms this device
+    // session. Offline use remains available from the previously saved workspace.
+    if(!navigator.onLine)return true;
+    try{await sheriRegisterDeviceSession(merchantId);return true}
+    catch(e){
+      console.warn('[Shericeri device] owner session rejected',e);
+      await sheriClearMerchantLocalData(merchantId);
+      try{await sb.auth.signOut({scope:'local'})}catch(_){}
+      return false;
+    }
   }
   const {data,error}=await sb.from('merchant_members').select('id,merchant_id,user_id,full_name,role,permissions,responsibility,status').eq('merchant_id',merchantId).eq('user_id',session.user.id).maybeSingle();
   if(error)throw error;
@@ -2343,6 +2351,20 @@ async function onAuthed(sess){
     document.getElementById('onboardingScreen').style.display='flex';
     initProfileSelectors();
     return;
+  }
+  // Do not reveal a cached workspace until online membership and device
+  // authorization have been revalidated. Offline-first access is preserved.
+  if(complete&&navigator.onLine){
+    try{
+      const authorized=await sheriVerifyActiveStaffMembership(state.merchant?.id);
+      if(!authorized){session=null;showSignIn();setAuthStatus('This account or device is no longer authorized. Sign in again.',true);return;}
+    }catch(e){
+      console.warn('[Shericeri auth] online authorization check failed',e);
+      try{await sb.auth.signOut({scope:'local'})}catch(_){}
+      session=null;showSignIn();
+      setAuthStatus('We could not verify your access with the server. Reconnect and sign in again.',true);
+      return;
+    }
   }
   if(complete&&merchantProfileComplete(state.merchant)){
     document.getElementById('authScreen').style.display='none';
