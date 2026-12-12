@@ -748,3 +748,22 @@ test("sync has a per-tab busy guard; cross-tab serialization remains a required 
   assert.match(previewHtml,/sheriSyncBusy=true/);
   assert.match(previewHtml,/finally\{sheriSyncBusy=false; sheriScheduleSyncRetry\(\);\}/);
 });
+
+test("AIBOSX official logo and product name are applied to the preview app", () => {
+  assert.match(previewHtml, /<title>AIBOSX — AI Business Operating System<\/title>/);
+  assert.match(previewHtml, /ISOLATED AIBOSX PREVIEW/);
+  assert.equal((previewHtml.match(/src="assets\/aibosx-logo\.webp"/g)||[]).length,3);
+  assert.match(previewHtml, /aibosx-official-branding-v1/);
+  assert.match(previewHtml, /Do not record transactions offline; changes may be lost/);
+});
+
+test("AIBOSX logo is pre-cached by the service worker for offline branding", () => {
+  assert.match(worker, /const BRAND_LOGO='\.\/assets\/aibosx-logo\.webp'/);
+  assert.match(worker, /cache\.put\(BRAND_LOGO,logo\.clone\(\)\)/);
+});
+
+test("installable preview manifest uses AIBOSX branding", () => {
+  const manifest=readFileSync(new URL("../preview/manifest.webmanifest",import.meta.url),"utf8");
+  assert.match(manifest, /"name": "AIBOSX Feature Preview"/);
+  assert.match(manifest, /"short_name": "AIBOSX Preview"/);
+});
