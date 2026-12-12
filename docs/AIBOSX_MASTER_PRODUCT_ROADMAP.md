@@ -1,5 +1,10 @@
 # AIBOSX Master Product Roadmap — Rwanda First
 
+![AIBOSX — Boss Your Business](../preview-live/assets/aibosx-logo.webp)
+
+**Official brand:** AIBOSX  ·  **Campaign line:** Boss Your Business  ·  **Product promise:** Smarter Business. Greater Impact.
+
+
 **Product:** AIBOSX Ltd. — AI-powered Business Operating System  
 **Intelligence companion:** Shericeri  
 **Roadmap date:** 12 December 2026  
