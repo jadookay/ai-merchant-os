@@ -400,7 +400,7 @@ window.ensurePdfJs=async function(){
         status('Signed in. Loading your business…');
         setTimeout(()=>location.reload(),50);
       }else status('Authentication completed. Please wait…');
-    }catch(e){status(String(e?.message||e||'Authentication failed.'),true)}
+    }catch(e){status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.','Uthibitishaji umeshindwa. Kagua taarifa zako na muunganisho kisha ujaribu tena.'),true)}
     finally{if(btn){btn.disabled=false;btn.textContent='Sign in'}}
   }
   async function googleLogin(){
@@ -419,7 +419,7 @@ window.ensurePdfJs=async function(){
       // browser/webview returns the OAuth URL instead, explicitly navigate to it.
       if(oauth?.data?.url)location.assign(oauth.data.url);
     }catch(e){
-      status(String(e?.message||e||'Google sign-in could not be started.'),true);
+      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu tena.'),true);
       buttons.forEach(b=>{b.disabled=false;b.textContent='G  Google'});
     }
   }
@@ -2153,7 +2153,7 @@ async function resendOwnerPhoneOtp(){
     const {error}=await sb.auth.resend({type:'signup',phone,options:{captchaToken}});
     if(error)throw error;
     setAuthStatus('A new verification code was sent to '+phone+'.');
-  }catch(e){setAuthStatus(friendlyAuthError(e),true)}
+  }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}
   finally{sheriTurnstileBusy=false;sheriTurnstileReset()}
 }
 async function verifyOwnerPhoneOtp(){
@@ -2168,7 +2168,7 @@ async function verifyOwnerPhoneOtp(){
     if(error)throw error;
     if(!data?.session)throw new Error('Phone verification succeeded but no sign-in session was returned. Please sign in with your phone number and password.');
     sheriPendingSignupPhone='';setAuthStatus('Phone verified. Loading your business…');await onAuthed(data.session);
-  }catch(e){setAuthStatus(friendlyAuthError(e),true)}
+  }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}
   finally{sheriTurnstileBusy=false;sheriTurnstileReset()}
 }
 
@@ -2203,18 +2203,18 @@ async function handleSignIn(){
     if(error)return setAuthStatus(friendlyAuthError(error),true);
     if(data?.session){setAuthStatus('Signed in. Loading your business…');await onAuthed(data.session);}
     else setAuthStatus('Authentication completed. Loading your business…');
-  }catch(e){setAuthStatus(friendlyAuthError(e),true)}
+  }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}
   finally{sheriTurnstileBusy=false;sheriTurnstileReset()}
 }
 async function probeAuthProviders(){return null}
 async function signInOAuth(provider){
   const signupPanel=document.getElementById('signupPanel');
   if(signupPanel?.classList.contains('active'))return setAuthStatus('New owner accounts must use email registration so the full legal name can be recorded. Google/Apple sign-in remains available for existing accounts.',true);
-  if(!sb)await sheriInitSupabase();
   if(!navigator.onLine)return setAuthStatus('Social sign-in requires internet.',true);
   if(provider!=='google'&&provider!=='apple')return setAuthStatus('Unsupported social sign-in provider.',true);
   setAuthStatus(`Opening ${provider==='apple'?'Apple':'Google'} sign-in…`);
   try{
+    if(!sb)await sheriInitSupabase();
     // Let supabase-js create and handle the OAuth flow, including its PKCE
     // state and callback/session processing. Do not hand-build /authorize URLs.
     const {error}=await sb.auth.signInWithOAuth({
@@ -2225,14 +2225,14 @@ async function signInOAuth(provider){
       }
     });
     if(error)setAuthStatus(friendlyAuthError(error),true);
-  }catch(e){setAuthStatus(friendlyAuthError(e),true)}
+  }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}
 }
 async function sendPasswordReset(){if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);
   const email=normalizeAuthEmail(document.getElementById('resetEmail').value); document.getElementById('resetEmail').value=email;
   if(!email)return setAuthStatus('Enter the email on your account.',true); if(!navigator.onLine)return setAuthStatus('Password recovery requires internet.',true);
   try{ sheriTurnstileBusy=true; setAuthStatus('Complete the security check…'); const captchaToken=await sheriGetCaptchaToken(); setAuthStatus('Sending recovery link…');
     const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:SHERI_AUTH_REDIRECT,captchaToken}); if(error)return setAuthStatus(friendlyAuthError(error),true); setAuthStatus('Recovery link sent if an account uses that email. Open the newest email only; older recovery links can expire after a new request.');
-  }catch(e){setAuthStatus(friendlyAuthError(e),true)}finally{sheriTurnstileBusy=false;sheriTurnstileReset()}
+  }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}finally{sheriTurnstileBusy=false;sheriTurnstileReset()}
 }
 async function updateRecoveredPassword(){const p=document.getElementById('newPassword').value,c=document.getElementById('newPasswordConfirm').value;if(p.length<8)return setAuthStatus('Use a password with at least 8 characters.',true);if(p!==c)return setAuthStatus('Passwords do not match.',true);const {error}=await sb.auth.updateUser({password:p});if(error)return setAuthStatus(friendlyAuthError(error),true);setAuthStatus('Password updated. Signing you in…');const {data:{session:recovered}}=await sb.auth.getSession();if(recovered)await onAuthed(recovered)}
 function initRecoveryForm(){const c=document.getElementById('recoveryCountry');if(c){populateCountrySelect('recoveryCountry',c.value||'RW')}}
@@ -2508,7 +2508,7 @@ async function loadAll(silent=false){
     sheriSetConnectivity('online',sheriAccountingRefreshError?'Business data refreshed; financial statements need a fresh ledger check':'Server data synced');
   }catch(err){
     sheriSetConnectivity('degraded','Using cached data — server refresh failed');
-    if(!hadLocal&&!silent)alert('Could not load your data and no local copy is available yet: '+(err.message||err));
+    if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données et aucune copie locale n’est disponible. Vérifiez votre connexion et réessayez.','Ntibyashobotse gupakira amakuru kandi nta kopi yabitswe kuri iki gikoresho iraboneka. Reba internet wongere ugerageze.','Imeshindwa kupakia data na hakuna nakala ya ndani inayopatikana. Kagua muunganisho kisha ujaribu tena.'));
   }
 }
 function product(id){return state.products.find(p=>p.id===id)}
@@ -3836,7 +3836,7 @@ async function handleAdvisorFile(input){
   const file=input.files[0];if(!file)return;
   const status=document.getElementById('advisorFilePreview');
   const name=file.name||'Attached file';
-  if(file.size>8*1024*1024){alert('Please choose a file smaller than 8 MB.');input.value='';return}
+  if(file.size>8*1024*1024){alert(sheriDocumentText('Please choose a file smaller than 8 MB.','Veuillez choisir un fichier de moins de 8 Mo.','Hitamo dosiye itarengeje MB 8.','Tafadhali chagua faili lenye ukubwa wa chini ya MB 8.'));input.value='';return}
   if(status){status.style.display='block';status.textContent='Reading '+name+'…'}
   try{
     const ext=name.split('.').pop().toLowerCase();
@@ -4025,7 +4025,7 @@ async function sheriStartFormVoice(statusId,onTranscript,hint){
     sheriFormVoiceChunks=[];try{sheriFormVoiceRecorder=new MediaRecorder(sheriFormVoiceStream,mime?{mimeType:mime}:undefined)}catch(_){sheriFormVoiceRecorder=new MediaRecorder(sheriFormVoiceStream)}
     const recorder=sheriFormVoiceRecorder,stream=sheriFormVoiceStream;
     recorder.ondataavailable=e=>{if(e.data&&e.data.size)sheriFormVoiceChunks.push(e.data)};
-    recorder.onerror=e=>{status.textContent='Microphone recording failed: '+(e.error?.message||'unknown recording error');stream.getTracks().forEach(t=>t.stop());};
+    recorder.onerror=e=>{status.textContent=sheriLocalizedErrorMessage(e.error,'Microphone recording failed. Check microphone permission and try again.','L’enregistrement du microphone a échoué. Vérifiez l’autorisation et réessayez.','Gufata amajwi byanze. Reba uruhushya rwa mikoro wongere ugerageze.','Kurekodi kwa maikrofoni kumeshindwa. Kagua ruhusa kisha ujaribu tena.');stream.getTracks().forEach(t=>t.stop());};
     recorder.onstop=async()=>{
       stream.getTracks().forEach(t=>t.stop());sheriFormVoiceStream=null;sheriFormVoiceRecorder=null;
       const blob=new Blob(sheriFormVoiceChunks,{type:recorder.mimeType||'audio/webm'});sheriFormVoiceChunks=[];
@@ -4036,7 +4036,7 @@ async function sheriStartFormVoice(statusId,onTranscript,hint){
     };
     recorder.start(250);status.innerHTML='🔴 Recording… '+esc(hint||'Speak now')+' <button class="btn small" onclick="sheriStopFormVoice()">Done recording</button>';
     sheriFormVoiceTimer=setTimeout(()=>{if(recorder.state==='recording'){status.textContent='Recording time limit reached. Processing…';sheriStopFormVoice();}},12000);
-  }catch(err){if(sheriFormVoiceStream){sheriFormVoiceStream.getTracks().forEach(t=>t.stop());sheriFormVoiceStream=null;}status.textContent=(err?.name==='NotAllowedError'?'Microphone permission was denied. Allow microphone access for this site in Chrome settings. ':err?.message||String(err))+' You can still type the details.';}
+  }catch(err){if(sheriFormVoiceStream){sheriFormVoiceStream.getTracks().forEach(t=>t.stop());sheriFormVoiceStream=null;}status.textContent=sheriLocalizedErrorMessage(err,'Voice input could not be completed. Check microphone permission or type the details instead.','La saisie vocale n’a pas abouti. Vérifiez l’autorisation du microphone ou saisissez les informations.','Kwinjiza amakuru ukoresheje ijwi ntibyashobotse. Reba uruhushya rwa mikoro cyangwa wandike amakuru.','Uingizaji wa sauti haujakamilika. Kagua ruhusa ya maikrofoni au andika maelezo badala yake.')}
 }
 function startVoice(){sheriStartFormVoice('voiceStatus',parseVoiceSale,'Say quantity, product name and optional price, for example: 3 Vaseline at 2500.');}
 
