@@ -1,7 +1,7 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v96';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v97';
 const APP='./index.html';
-const RELEASE='V14.4.96';
+const RELEASE='V14.4.97';
 
 async function patchAppResponse(response){
   if(!response||!response.ok)return response;
@@ -46,6 +46,19 @@ self.addEventListener('install',event=>{
           const patched=await patchAppResponse(response);
           if(patched&&patched.ok)await cache.put(APP,patched);
         }catch(_){}
+        // The application boot requires supabase-js even when the merchant is
+        // working offline. Pre-cache the exact CDN entry points used by index.html.
+        // Opaque no-cors script responses are cacheable by the service worker.
+        for(const url of [
+          'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+          'https://unpkg.com/@supabase/supabase-js@2'
+        ]){
+          try{
+            const request=new Request(url,{mode:'no-cors',cache:'reload'});
+            const response=await fetch(request);
+            if(response&&(response.ok||response.type==='opaque'))await cache.put(request,response.clone());
+          }catch(_){}
+        }
       })
       .then(()=>self.skipWaiting())
   );
@@ -83,6 +96,18 @@ self.addEventListener('fetch',event=>{
     return;
   }
   const url=new URL(request.url);
+  const isSupabaseRuntime=(url.hostname==='cdn.jsdelivr.net'&&url.pathname.startsWith('/npm/@supabase/supabase-js@2'))||
+    (url.hostname==='unpkg.com'&&url.pathname.startsWith('/@supabase/supabase-js@2'));
+  if(isSupabaseRuntime){
+    event.respondWith(caches.open(CACHE_NAME).then(async cache=>{
+      const cached=await cache.match(request);
+      if(cached)return cached;
+      const response=await fetch(request);
+      if(response&&(response.ok||response.type==='opaque'))await cache.put(request,response.clone());
+      return response;
+    }));
+    return;
+  }
   if(url.origin===location.origin){
     event.respondWith(fetch(request,{cache:'no-store'}).then(response=>{
       if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy)).catch(()=>{});}
