@@ -184,3 +184,22 @@ Use a dedicated test merchant and disposable test products only. Do not use real
 
 Do not claim multi-device offline reliability or deploy this feature to production until every applicable scenario above passes on the isolated preview environment with two separate authenticated sessions. A failed or ambiguous test is a stop condition; reconcile records before retrying. The next engineering change should be driven by observed failures, not by adding speculative uniqueness constraints that could break legitimate multi-line invoices or partial payments.
 
+
+
+## Phase 1.4 — simulated two-device concurrency run (2026-12-12)
+
+Because two physical Android devices were not available, a deterministic in-memory concurrency simulator was added at `tests/two-device-sale-simulation.test.mjs`. It models the documented sale RPC contract: per-product locks acquired in sorted order, expected-stock checks under lock, atomic cart application, stable transaction/line identity for replay, and rejection of mismatched replays. It does not call Supabase and does not mutate any database records.
+
+### Simulation results
+
+- Competing last-unit sales: exactly one simulated commit; the other receives a stock conflict; stock remains zero, never negative.
+- Competing multi-unit sales (two units each from stock three): exactly one simulated commit; the other conflicts; stock remains one.
+- Reverse-order overlapping carts: deterministic lock order avoids lock-order inversion; one cart commits and the stale cart conflicts.
+- Lost-response retry with same transaction and line IDs: retry returns already-recorded success; stock is deducted only once.
+- Partial/mismatched replay: rejected without further stock deduction.
+
+GitHub Actions run [48999734277](https://github.com/jadookay/ai-merchant-os/actions/runs/48999734277) passed **153 tests, 0 failures**, including the five new simulation scenarios.
+
+### What this proves — and does not prove
+
+This proves the simulator behaves consistently with the intended concurrency contract and that the source-level adapter checks still pass. It does **not** prove PostgreSQL row-lock scheduling, RLS/auth behavior, real network interruption timing, browser IndexedDB durability across two actual devices, or end-to-end Android behavior. A real preview database concurrency test remains a release gate. No live test sale, stock mutation, schema change or production deployment was performed.
