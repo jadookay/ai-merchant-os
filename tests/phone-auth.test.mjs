@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const html = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const edge = await readFile(new URL('../supabase/functions/team-access/index.ts', import.meta.url), 'utf8');
 
 test('phone normalization accepts Rwanda local and international formats', () => {
