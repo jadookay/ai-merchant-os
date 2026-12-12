@@ -20,6 +20,7 @@ The preview's main application contains:
 
 ### 2. Offline risks to validate before changing the queue
 ### 2A. Offline application boot dependency (Phase 1 finding)
+- Phase 1 increment V14.4.98 also changes the central local write primitives (`sheriPut` and `sheriBulkPut`) to fail closed if IndexedDB is unavailable. The former in-memory fallback could make a business change appear saved even though it would disappear on reload. The new localized error pauses local business writes rather than silently accepting non-durable changes. This is a safety stop-gap, not a replacement for making IndexedDB reliably available on supported devices.
 
 - The main application boot currently loads `@supabase/supabase-js` from jsDelivr with an unpkg fallback. The service worker previously cached same-origin application resources only, so a cold/offline launch could fail before the merchant reached the local IndexedDB-backed workspace if that runtime library was not already available.
 - Phase 1 increment V14.4.97 adds service-worker pre-caching for both exact Supabase CDN entry URLs during installation and cache-first handling for those runtime requests. Opaque no-cors script responses are accepted because they are valid cache entries for script loading.
