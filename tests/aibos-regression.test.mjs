@@ -812,8 +812,8 @@ test("two-device sale sync submits stable invoice-line IDs and server stock expe
 test("same transaction replay is delegated to the atomic server RPC, not split into client-side line writes", () => {
   const start=previewHtml.indexOf("async function sheriSyncSaleCartOperation(op){");
   const end=previewHtml.indexOf("\nasync function sheriEnsureProductBeforeStockChange",start);
-  const block=previewHtml.slice(start,end);
-  assert.equal((block.match(/sb\\.rpc\\('shericeri_sync_sale_cart'/g)||[]).length,1);
-  assert.ok(!block.includes(".from('sales').insert"));
-  assert.ok(!block.includes(".from('products').update"));
+  const rpc=previewHtml.slice(start,end);
+  assert.equal(rpc.split("sb.rpc('shericeri_sync_sale_cart'").length-1,1);
+  assert.ok(!rpc.includes(".from('sales').insert"));
+  assert.ok(!rpc.includes(".from('products').update"));
 });
