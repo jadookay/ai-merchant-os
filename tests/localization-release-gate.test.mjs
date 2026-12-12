@@ -9,6 +9,7 @@ const dynamicAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-surface
 const dynamicTriage = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-triage.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const dynamicCallsiteAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-callsite-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const exceptionPropagationAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-exception-propagation-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
+const edgeFunctionAudit = JSON.parse(readFileSync(new URL('../locales/edge-function-localization-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 
 test('canonical inventory contains every statically visible interface string', () => {
   assert.equal(report.missingStaticCount, 0, report.missingStatic.join('\\n'));
@@ -90,4 +91,23 @@ test('dynamic UI sink audit captures user-facing candidates for manual inventory
   assert.equal(exceptionPropagationAudit.matchedSourceLineCount, 106);
   assert.equal(exceptionPropagationAudit.propagationStatus, 'not-verified');
   assert.ok(exceptionPropagationAudit.candidates.every(candidate => candidate.propagationStatus === 'unverified'));
+});
+
+test('preview Edge Function localization gaps remain inventoried and blocked', () => {
+  assert.equal(edgeFunctionAudit.scope.functionsInspected, 4);
+  assert.equal(edgeFunctionAudit.functions.length, 4);
+  assert.equal(edgeFunctionAudit.status, 'review-required');
+  assert.equal(edgeFunctionAudit.humanReview, 'not-started');
+  assert.equal(edgeFunctionAudit.propagationReview, 'not-verified');
+  assert.equal(edgeFunctionAudit.translationsCreated, false);
+  assert.equal(edgeFunctionAudit.runtimeChanged, false);
+  const advisor = edgeFunctionAudit.functions.find(fn => fn.slug === 'advisor');
+  const quick = edgeFunctionAudit.functions.find(fn => fn.slug === 'quick-service');
+  const tts = edgeFunctionAudit.functions.find(fn => fn.slug === 'kinya-tts');
+  const team = edgeFunctionAudit.functions.find(fn => fn.slug === 'team-access');
+  assert.deepEqual(advisor.language.supportedExplicitly, ['rw', 'fr']);
+  assert.deepEqual(quick.language.supportedExplicitly, ['rw', 'fr']);
+  assert.deepEqual(tts.language.supportedExplicitly, ['rw']);
+  assert.equal(team.language.fallback, 'English response payloads');
+  assert.ok(edgeFunctionAudit.functions.every(fn => fn.messageCandidateLines.length === fn.merchantResponseOrThrowCandidateLineCount));
 });
