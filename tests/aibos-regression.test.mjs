@@ -782,3 +782,33 @@ test("customer receipt retries reuse a durable payment ID until the server confi
   assert.match(previewHtml,/await sheriDelete\('meta',pendingKey\)/);
   assert.match(previewHtml,/A previous receipt attempt for this invoice is still awaiting confirmation/);
 });
+
+
+test("two-device sale sync submits stable invoice-line IDs and server stock expectations as one atomic cart", () => {
+  const rpcStart=previewHtml.indexOf("async function sheriSyncSaleCartOperation(op){");
+  const rpcEnd=previewHtml.indexOf("\\nasync function sheriEnsureProductBeforeStockChange",rpcStart);
+  assert.ok(rpcStart>=0&&rpcEnd>rpcStart,"Atomic cart RPC adapter exists");
+  const rpc=previewHtml.slice(rpcStart,rpcEnd);
+  assert.match(rpc,/p_sales:\\(op\\.records\\|\\|\\[\\]\\)\\.map\\(sheriServerRecord\\)/);
+  assert.match(rpc,/p_stock_checks:op\\.stockChecks\\|\\|\\[\\]/);
+  assert.match(rpc,/if\\(data\\?\\.stock_conflict\\)/);
+  assert.match(rpc,/await sheriRecordConflict\\(/);
+  assert.match(rpc,/if\\(data\\?\\.ok!==true\\)throw new Error/);
+
+  const checkout=previewHtml.indexOf("const stockChecks=[...new Map(checked.map");
+  const queue=previewHtml.indexOf("await sheriQueue({type:'sale_cart_upsert',records:rows,stockChecks})",checkout);
+  assert.ok(checkout>=0&&queue>checkout,"Checkout persists the cart and its stock preconditions together");
+  const checkoutBlock=previewHtml.slice(checkout,queue);
+  assert.match(checkoutBlock,/expected_server_stock:Number\\(p\\.stock\\|\\|0\\)\\+qty/);
+  assert.match(checkoutBlock,/local_stock:Number\\(p\\.stock\\|\\|0\\)/);
+  assert.match(checkoutBlock,/product_id:p\\.id/);
+});
+
+test("same transaction replay is delegated to the atomic server RPC, not split into client-side line writes", () => {
+  const start=previewHtml.indexOf("async function sheriSyncSaleCartOperation(op){");
+  const end=previewHtml.indexOf("\\nasync function sheriEnsureProductBeforeStockChange",start);
+  const block=previewHtml.slice(start,end);
+  assert.equal((block.match(/sb\\.rpc\\('shericeri_sync_sale_cart'/g)||[]).length,1);
+  assert.ok(!block.includes(".from('sales').insert"));
+  assert.ok(!block.includes(".from('products').update"));
+});
