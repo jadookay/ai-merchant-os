@@ -76,7 +76,7 @@ export function runAudit() {
   const missingStatic = staticKeys.filter(key => !inventoryKeys.has(key));
   const reports = {};
   for (const locale of locales) {
-    const packPath = resolve(root, \`locales/\${locale}.v14.5.0-rc.2.json\`);
+    const packPath = resolve(root, 'locales/' + locale + '.v14.5.0-rc.2.json');
     reports[locale] = auditLocale(JSON.parse(readFileSync(packPath, 'utf8')), inventory);
   }
   return {
