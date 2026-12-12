@@ -17,11 +17,12 @@ class PreviewSaleSimulator {
       const prior = this.locks.get(id) || Promise.resolve();
       let release;
       const next = new Promise(resolve => { release = resolve; });
-      this.locks.set(id, prior.then(() => next));
+      const queued = prior.then(() => next);
+      this.locks.set(id, queued);
       await prior;
       releases.push(() => {
         release();
-        if (this.locks.get(id) === next) this.locks.delete(id);
+        if (this.locks.get(id) === queued) this.locks.delete(id);
       });
     }
     try { return await fn(); }
