@@ -112,4 +112,8 @@ test('preview Edge Function localization gaps remain inventoried and blocked', (
   assert.ok(edgeFunctionAudit.functions.every(fn => fn.messageCandidateLines.length === fn.merchantResponseOrThrowCandidateLineCount));
   assert.ok(edgeFunctionAudit.functions.every(fn => fn.candidateEvidence.length === fn.messageCandidateLines.length));
   assert.ok(edgeFunctionAudit.functions.every(fn => fn.candidateEvidence.every(e => e.line > 0 && e.excerpt.length > 0)));
+  assert.ok(edgeFunctionAudit.clientPropagationAudit.routes.some(route => route.function === 'quick-service' && route.classification === 'confirmed-merchant-visible-generated-content'));
+  assert.ok(edgeFunctionAudit.clientPropagationAudit.routes.some(route => route.function === 'team-access' && route.classification === 'confirmed-merchant-visible-server-error'));
+  assert.ok(edgeFunctionAudit.clientPropagationAudit.routes.some(route => route.function === 'kinya-tts' && route.classification === 'diagnostic-only-in-inspected-path'));
+  assert.equal(edgeFunctionAudit.clientPropagationAudit.translationsAdded, false);
 });
