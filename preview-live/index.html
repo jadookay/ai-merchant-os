@@ -2105,7 +2105,6 @@ function sheriNormalizeFullLegalName(value){
 
 function markSignupExistingEmail(message){const el=document.getElementById('signupPhone');if(el)el.setAttribute('aria-invalid','true');setAuthStatus(message,true)}
 async function handleSignUp(){
-  if(!sb)await sheriInitSupabase();
   if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);
   const full_name=sheriNormalizeFullLegalName(document.getElementById('signupFullName')?.value);
   const phone=sheriNormalizeAuthPhone(document.getElementById('signupPhone')?.value);
@@ -2123,6 +2122,7 @@ async function handleSignUp(){
   if(password!==confirm)return setAuthStatus('Passwords do not match.',true);
   if(!navigator.onLine)return setAuthStatus('Creating an account requires internet. After first sign-in, your business workspace can continue offline.',true);
   try{
+    if(!sb)await sheriInitSupabase();
     sheriTurnstileBusy=true;setAuthStatus('Creating account…');
     const loginEmail=sheriPhoneLoginEmail(phone);
     const options={data:{full_name,contact_phone:phone,contact_email:email||null,auth_method:'phone_password_test'}};
@@ -2139,7 +2139,7 @@ async function handleSignUp(){
     if(returnedUser&&identities.length===0&&!data?.session)return markSignupExistingEmail('This phone number already has a testing account. Sign in with your phone number and password.');
     if(data.session){setAuthStatus('Account created. Let’s set up your business…');await onAuthed(data.session);}
     else setAuthStatus('Supabase created the account but did not return a session. For this no-SMS testing mode, turn OFF Confirm email under Supabase Auth → Providers → Email, then retry with a new phone number.');
-  }catch(e){setAuthStatus(friendlyAuthError(e),true)}
+  }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}
   finally{sheriTurnstileBusy=false;sheriTurnstileReset()}
 }
 async function resendOwnerPhoneOtp(){
@@ -2173,7 +2173,6 @@ async function verifyOwnerPhoneOtp(){
 }
 
 async function handleSignIn(){
-  if(!sb)await sheriInitSupabase();
   if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);
   const identifier=String(document.getElementById('authEmail').value||'').trim();
   const password=document.getElementById('authPassword').value;
@@ -2184,6 +2183,7 @@ async function handleSignIn(){
   if(isPhone&&!phone)return setAuthStatus('Enter a valid phone number in international format, such as +25078… .',true);
   if(!navigator.onLine)return setAuthStatus('You are offline. Reconnect to sign in, or use an already active saved session.',true);
   try{
+    if(!sb)await sheriInitSupabase();
     sheriTurnstileBusy=true;
     setAuthStatus('Signing in…');
     const credentials=isPhone?{email:sheriPhoneLoginEmail(phone),password}:{email,password};
@@ -3263,7 +3263,7 @@ async function exportExcel(){
     const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,ws,sheriDocumentAutoText('Inventory').slice(0,31));
     XLSX.writeFile(wb,'inventory-'+new Date().toISOString().slice(0,10)+'.xlsx');
-  }catch(error){console.error('[AIBOS export] Excel failed',error);alert(sheriDocumentAutoText(error?.message||'Excel export failed. Please try again.'))}
+  }catch(error){console.error('[AIBOS export] Excel failed',error);alert(sheriLocalizedErrorMessage(error,'Excel export failed. Please try again.','L’exportation Excel a échoué. Veuillez réessayer.','Kohereza muri Excel ntibyashobotse. Ongera ugerageze.','Uhamishaji wa Excel umeshindwa. Tafadhali jaribu tena.'))}
 }
 function exportWord(){
   const rows=exportRows(),headers=sheriInventoryExportHeaders(),locale=sheriDocumentLocale(),title=sheriDocumentAutoText('Inventory');
@@ -3280,7 +3280,7 @@ async function exportPDF(){
     doc.text(String(state.merchant.name)+' — '+title,14,15);
     doc.autoTable({startY:22,head:[sheriInventoryExportHeaders()],body:exportRows(),styles:{fontSize:8}});
     doc.save('inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
-  }catch(error){console.error('[AIBOS export] PDF failed',error);alert(sheriDocumentAutoText(error?.message||'PDF export failed. Please try again.'))}
+  }catch(error){console.error('[AIBOS export] PDF failed',error);alert(sheriLocalizedErrorMessage(error,'PDF export failed. Please try again.','L’exportation PDF a échoué. Veuillez réessayer.','Kohereza muri PDF ntibyashobotse. Ongera ugerageze.','Uhamishaji wa PDF umeshindwa. Tafadhali jaribu tena.'))}
 }
 // ── Import ───────────────────────────────────────────────────────────────
 async function handleImportFile(input){
@@ -3695,7 +3695,7 @@ async function toggleTeamMemberStatus(id){
   const statusEl=document.getElementById('teamStatus');if(statusEl)statusEl.textContent=m.full_name+' is now '+status+'.';
  }catch(e){const statusEl=document.getElementById('teamStatus');if(statusEl)statusEl.textContent=e?.message||'Could not update staff status.';}
 }
-async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUsername').value.trim(),email=document.getElementById('teamEmail').value.trim(),phone=sheriNormalizeAuthPhone(document.getElementById('teamPhone').value),pin=document.getElementById('teamPin').value.trim(),role=document.getElementById('teamRole').value,responsibility=document.getElementById('teamResponsibility').value.trim();if(!full_name)throw new Error('Enter the staff member’s full legal name as shown on official identification (at least two name parts).');if(!phone)throw new Error('A valid staff phone number is required. Use +250… or an international number.');if(!/^\d{6,8}$/.test(pin))throw new Error('Enter a 6–8 digit staff PIN.');const sales=document.getElementById('teamSales').checked,inventory=document.getElementById('teamInventory').checked,expenses=document.getElementById('teamExpenses').checked,reports=document.getElementById('teamReports').checked,finance=document.getElementById('teamFinance').checked,customers=document.getElementById('teamCustomers').checked,suppliers=document.getElementById('teamSuppliers').checked,audit=document.getElementById('teamAudit').checked;const permissions={view_sales:sales,create_sale:sales,manage_sales:role==='manager'||document.getElementById('teamSalesManage').checked,view_inventory:sales||inventory,manage_inventory:inventory,view_inventory_costs:document.getElementById('teamInventoryCosts').checked,view_expenses:expenses,manage_expenses:expenses,view_financial_reports:reports,manage_finance:finance,view_customers:customers,manage_customers:customers,view_suppliers:suppliers,manage_suppliers:suppliers,view_audit_log:role==='manager'||audit,manage_team:role==='manager'||document.getElementById('teamManage').checked};status.textContent='Creating secure team login…';const {data,error}=await sb.functions.invoke('team-access',{body:{action:'create_member',merchant_id:state.merchant.id,full_name,username,email,phone,pin,role,permissions,responsibility}});if(error||!data?.ok)throw await sheriTeamFunctionError(error,data,'Could not create member.');status.textContent=data.reused_existing_auth_user?'Existing account linked to this business. The employee can use their existing phone number and the new staff PIN.':'Team member created. They can sign in using their phone number and PIN.';['teamFullName','teamUsername','teamEmail','teamPhone','teamPin','teamResponsibility'].forEach(id=>document.getElementById(id).value='');await loadTeamMembers(true)}catch(e){status.textContent=e?.message||'Could not create team member.'}}async function signInWithTeamPin(){try{if(!sb)await sheriInitSupabase();const merchant_code=document.getElementById('staffMerchantCode').value.trim(),phone=sheriNormalizeAuthPhone(document.getElementById('staffIdentifier').value),pin=document.getElementById('staffPin').value.trim();if(!/^\d{1,6}$/.test(merchant_code)||!phone||pin.length<6||pin.length>8||!/^[0-9]+$/.test(pin))return setAuthStatus('Enter your business ID, valid phone number and 6–8 digit PIN.',true);setAuthStatus('Verifying team access…');const {data,error}=await sb.functions.invoke('team-access',{body:{action:'login_with_pin',merchant_code,identifier:phone,pin}});if(error||!data?.token_hash)throw error||new Error(data?.error||'Sign-in failed');const credentials={token_hash:data.token_hash,type:'email'};const {data:authData,error:authError}=await sb.auth.verifyOtp(credentials);if(authError)throw authError;if(!authData?.session)throw new Error('Secure session could not be established.');window.__teamLoginMerchantId=data.merchant_id;setAuthStatus('Signed in. Loading your workspace…');await onAuthed(authData.session)}catch(e){setAuthStatus(e?.message||'Team sign-in failed.',true)}}
+async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUsername').value.trim(),email=document.getElementById('teamEmail').value.trim(),phone=sheriNormalizeAuthPhone(document.getElementById('teamPhone').value),pin=document.getElementById('teamPin').value.trim(),role=document.getElementById('teamRole').value,responsibility=document.getElementById('teamResponsibility').value.trim();if(!full_name)throw new Error('Enter the staff member’s full legal name as shown on official identification (at least two name parts).');if(!phone)throw new Error('A valid staff phone number is required. Use +250… or an international number.');if(!/^\d{6,8}$/.test(pin))throw new Error('Enter a 6–8 digit staff PIN.');const sales=document.getElementById('teamSales').checked,inventory=document.getElementById('teamInventory').checked,expenses=document.getElementById('teamExpenses').checked,reports=document.getElementById('teamReports').checked,finance=document.getElementById('teamFinance').checked,customers=document.getElementById('teamCustomers').checked,suppliers=document.getElementById('teamSuppliers').checked,audit=document.getElementById('teamAudit').checked;const permissions={view_sales:sales,create_sale:sales,manage_sales:role==='manager'||document.getElementById('teamSalesManage').checked,view_inventory:sales||inventory,manage_inventory:inventory,view_inventory_costs:document.getElementById('teamInventoryCosts').checked,view_expenses:expenses,manage_expenses:expenses,view_financial_reports:reports,manage_finance:finance,view_customers:customers,manage_customers:customers,view_suppliers:suppliers,manage_suppliers:suppliers,view_audit_log:role==='manager'||audit,manage_team:role==='manager'||document.getElementById('teamManage').checked};status.textContent='Creating secure team login…';const {data,error}=await sb.functions.invoke('team-access',{body:{action:'create_member',merchant_id:state.merchant.id,full_name,username,email,phone,pin,role,permissions,responsibility}});if(error||!data?.ok)throw await sheriTeamFunctionError(error,data,'Could not create member.');status.textContent=data.reused_existing_auth_user?'Existing account linked to this business. The employee can use their existing phone number and the new staff PIN.':'Team member created. They can sign in using their phone number and PIN.';['teamFullName','teamUsername','teamEmail','teamPhone','teamPin','teamResponsibility'].forEach(id=>document.getElementById(id).value='');await loadTeamMembers(true)}catch(e){status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','Imeshindwa kuunda mfanyakazi. Kagua maelezo kisha ujaribu tena.')}}async function signInWithTeamPin(){try{if(!sb)await sheriInitSupabase();const merchant_code=document.getElementById('staffMerchantCode').value.trim(),phone=sheriNormalizeAuthPhone(document.getElementById('staffIdentifier').value),pin=document.getElementById('staffPin').value.trim();if(!/^\d{1,6}$/.test(merchant_code)||!phone||pin.length<6||pin.length>8||!/^[0-9]+$/.test(pin))return setAuthStatus('Enter your business ID, valid phone number and 6–8 digit PIN.',true);setAuthStatus('Verifying team access…');const {data,error}=await sb.functions.invoke('team-access',{body:{action:'login_with_pin',merchant_code,identifier:phone,pin}});if(error||!data?.token_hash)throw error||new Error(data?.error||'Sign-in failed');const credentials={token_hash:data.token_hash,type:'email'};const {data:authData,error:authError}=await sb.auth.verifyOtp(credentials);if(authError)throw authError;if(!authData?.session)throw new Error('Secure session could not be established.');window.__teamLoginMerchantId=data.merchant_id;setAuthStatus('Signed in. Loading your workspace…');await onAuthed(authData.session)}catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,'Team sign-in could not be completed. Check the business ID, identifier and PIN, then try again.','La connexion du membre de l’équipe n’a pas abouti. Vérifiez l’identifiant de l’entreprise, le téléphone ou l’e-mail et le code PIN.','Kwinjira k’umukozi ntibyashobotse. Reba nimero y’ubucuruzi, telefone cyangwa imeri na PIN wongere ugerageze.','Kuingia kwa mfanyakazi hakukuwezekana. Kagua kitambulisho cha biashara, simu au barua pepe na PIN kisha ujaribu tena.'),true)}}
 async function saveSettings(){const name=document.getElementById('setName').value.trim()||'Merchant',category=document.getElementById('setCat').value,tin=document.getElementById('setTin').value.trim()||null,fiscalYear=document.getElementById('setFiscalYear').value||null,country=document.getElementById('setCountry').value,currency=document.getElementById('setCurrency').value;if(!country||!currency)return alert('Country and currency are required.');const oldCurrency=state.merchant.currency||'RWF';Object.assign(state.merchant,{name,category,tin,fiscal_year:fiscalYear?Number(fiscalYear):null,country,currency,updated_at:sheriNow()});await sheriSaveSnapshot();await sheriQueue({type:'merchant_upsert',record:{...state.merchant}});if(navigator.onLine)await sheriSyncOutbox();render();alert(oldCurrency!==currency?'Settings saved. Existing numeric amounts were not converted; the new currency is now used for display and new transactions.':(navigator.onLine?'Settings saved.':'Settings saved offline — they will sync automatically.'));}
 async function seedDemoData(){
   if(!confirm('Add sample products so you can test the app? This will not remove existing data.'))return;
@@ -3870,7 +3870,7 @@ async function handleAdvisorFile(input){
     attachedAdvisorFile={name,text:textContent};
     if(status){status.style.display='block';status.innerHTML='<span class="advisor-file-name">'+esc(name)+'</span> attached · '+textContent.length.toLocaleString()+' characters <button class="btn small danger" onclick="clearAdvisorFile()">Remove file</button>'}
   }catch(error){
-    if(status){status.style.display='block';status.textContent=error?.message||'Could not read this file.'}
+    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. Reba ubwoko bwayo wongere ugerageze.','Faili iliyochaguliwa haikuweza kusomwa. Kagua muundo wake kisha ujaribu tena.')}
   }finally{
     input.value='';
     document.getElementById('advisorUploadWrap')?.classList.remove('open');
@@ -4032,7 +4032,7 @@ async function sheriStartFormVoice(statusId,onTranscript,hint){
       if(blob.size<800){status.textContent='The recording was too short or silent. Tap Voice and try again.';return;}
       status.textContent='Recognizing your speech…';
       try{const transcript=await sheriTranscribeFormAudio(blob);window.__sheriPendingVoice={transcript,onTranscript,statusId};status.innerHTML='Heard: “'+esc(transcript)+'” <div class="actions" style="margin-top:7px"><button class="btn small" onclick="sheriConfirmVoiceEntry()">Use this recording</button><button class="btn small secondary" onclick="sheriDiscardVoiceEntry()">Discard</button></div>';}
-      catch(err){status.textContent=(err?.message||String(err))+' You can type the details instead.';}
+      catch(err){status.textContent=sheriLocalizedErrorMessage(err,'Voice input could not be completed. You can type the details instead.','La saisie vocale n’a pas abouti. Vous pouvez saisir les informations au clavier.','Kwinjiza amakuru ukoresheje ijwi ntibyashobotse. Ushobora kuyandika.','Uingizaji wa sauti haujakamilika. Unaweza kuandika maelezo badala yake.')}
     };
     recorder.start(250);status.innerHTML='🔴 Recording… '+esc(hint||'Speak now')+' <button class="btn small" onclick="sheriStopFormVoice()">Done recording</button>';
     sheriFormVoiceTimer=setTimeout(()=>{if(recorder.state==='recording'){status.textContent='Recording time limit reached. Processing…';sheriStopFormVoice();}},12000);
@@ -4623,6 +4623,28 @@ function sheriSafeErrorMessage(error,fallbackEn,fallbackFr,fallbackRw,fallbackSw
   const fallbacks=[fallbackEn,fallbackFr,fallbackRw,fallbackSw];
   return fallbacks[({en:0,fr:1,rw:2,sw:3})[sheriUiLangCode()]??0]||fallbackEn||'The action could not be completed.';
 }
+function sheriLocalizedErrorMessage(error,fallbackEn,fallbackFr,fallbackRw,fallbackSw){
+  const raw=String(error?.message||error||'').trim();
+  if(sheriUiLangCode()==='en')return raw||fallbackEn||'This action could not be completed. Please try again.';
+  if(raw){try{const translated=window.AIBOS_I18N?.translate?.(raw);if(translated&&translated!==raw)return translated}catch(_){}}
+  return sheriSafeErrorMessage(error,
+    fallbackEn||'This action could not be completed. Your saved data has been preserved. Please try again.',
+    fallbackFr||'Cette action n’a pas pu être effectuée. Vos données enregistrées ont été conservées. Veuillez réessayer.',
+    fallbackRw||'Iki gikorwa nticyashoboye kurangira. Amakuru wabikije yararinzwe. Ongera ugerageze.',
+    fallbackSw||'Kitendo hiki hakikuweza kukamilika. Data uliyohifadhi imehifadhiwa. Tafadhali jaribu tena.');
+}
+window.addEventListener('unhandledrejection',event=>{
+  const reason=event.reason;
+  console.error('[AIBOS unhandled async action]',reason);
+  const message=sheriLocalizedErrorMessage(reason,
+    'This action could not be completed. Your saved data has been preserved. Please try again.',
+    'Cette action n’a pas pu être effectuée. Vos données enregistrées ont été conservées. Veuillez réessayer.',
+    'Iki gikorwa nticyashoboye kurangira. Amakuru wabikije yararinzwe. Ongera ugerageze.',
+    'Kitendo hiki hakikuweza kukamilika. Data uliyohifadhi imehifadhiwa. Tafadhali jaribu tena.');
+  if(typeof sheriToast==='function')sheriToast(message,'error');
+  event.preventDefault();
+});
+
 function sheriSyncLangSelectors(source){
   const page=document.getElementById('shericeriLang'), hero=document.getElementById('sheriHeroLang');
   const value=source?.value||currentShericeriLang();
@@ -7087,7 +7109,7 @@ async function exportStatement(id,title,kind){
       d.autoTable({startY:22,head:[[sheriDocumentAutoText('Item'),sheriDocumentAutoText('Amount')]],body:body.length?body:[['',sheriDocumentAutoText('No data')]],styles:{fontSize:9}});
       d.save(filename+'.pdf');return;
     }
-  }catch(error){console.error('[AIBOS export] Statement export failed',error);alert(sheriDocumentAutoText(error?.message||'Could not export this statement. Please try again.'));}
+  }catch(error){console.error('[AIBOS export] Statement export failed',error);alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuhamisha taarifa hii. Tafadhali jaribu tena.'));}
 }
 function accCashFlowForPeriod(startDate,endDate){
   const cashIds=new Set((state.accounts||[]).filter(a=>['1000','1010','1020'].includes(String(a.code))||(state.bankAccounts||[]).some(b=>b.account_id===a.id)).map(a=>a.id));
