@@ -41,3 +41,7 @@ Record independent timestamps for microphone-ready, first user speech, recording
 ## Release decision
 
 A gate can be marked **passed** only with a reproducible test result or review artifact linked to the exact commit and environment. **Not tested**, **simulated**, **partial**, and **blocked** are not passes. Any unresolved P0 issue blocks production release. This release-gate document does not authorize merging, production deployment, migrations or production data changes.
+
+
+## QA instrumentation note — localization fallback measurement
+The preview localization runtime exposes `window.AIBOS_I18N.getCoverageReport()` for QA. It reports, per currently implemented non-English locale, the number of unique source strings observed, exact untranslated English fallbacks, and an exact-match coverage percentage. `resetCoverageReport()` resets the counters for a controlled QA pass. The diagnostic stores aggregate counts only and does not retain merchant text. This is a measurement aid, not a declaration of complete translation coverage: phrase-fragment substitutions may still leave mixed-language strings and must be reviewed separately.
