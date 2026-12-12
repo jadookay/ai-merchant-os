@@ -13,7 +13,8 @@
 |---|---|
 | Product direction and scope | [AIBOSX Master Product Roadmap](AIBOSX_MASTER_PRODUCT_ROADMAP.md) |
 | Current source findings | [Phase 0 Baseline Audit](AIBOSX_PHASE0_BASELINE_AUDIT.md) |
-| Required quality gates | [Industry Release Gates](AIBOSX_INDUSTRY_RELEASE_GATES.md) |\n| Language coverage and enablement evidence | [Atomic Localization Matrix](AIBOSX_ATOMIC_LOCALIZATION_MATRIX.md) |
+| Required quality gates | [Industry Release Gates](AIBOSX_INDUSTRY_RELEASE_GATES.md) |
+| Language coverage and enablement evidence | [Atomic Localization Matrix](AIBOSX_ATOMIC_LOCALIZATION_MATRIX.md) |
 | PR consolidation decisions | This document, section 2 |
 | Real-device evidence | To be added under `docs/release-evidence/` |
 | Translation completeness evidence | Required before any locale is marked complete |
@@ -63,7 +64,9 @@ Supported product locales are **English (en), Kinyarwanda (rw), French (fr), and
 - Add runtime coverage counters for missing keys and fallback attempts, but do not treat counters alone as proof of natural, correct translation.
 - Require human language review by fluent Kinyarwanda, French, and Kiswahili reviewers for business, accounting, legal, and voice terminology.
 
-**Current known gap:** the current app localization/Shericeri paths are not yet atomic and Kiswahili is not fully wired. Existing locale simulations and exact-fallback counters do not satisfy this gate. This remains a release blocker.\n\n**Current preview safeguard (V2):** English is the only enabled locale. French, Kinyarwanda and Kiswahili are visible but disabled until their complete packs pass validation. The runtime rejects incomplete locale activation, retains the previous active language, and throws on missing non-English keys rather than silently displaying English. This prevents mixed-language activation; it does not complete translation. See the Atomic Localization Matrix for exact status and evidence gates.
+**Current known gap:** the current app localization/Shericeri paths are not yet atomic and Kiswahili is not fully wired. Existing locale simulations and exact-fallback counters do not satisfy this gate. This remains a release blocker.
+
+**Current preview safeguard (V2):** English is the only enabled locale. French, Kinyarwanda and Kiswahili are visible but disabled until their complete packs pass validation. The runtime rejects incomplete locale activation, retains the previous active language, and throws on missing non-English keys rather than silently displaying English. This prevents mixed-language activation; it does not complete translation. See the Atomic Localization Matrix for exact status and evidence gates.
 
 ## 5. Release gates before device testing
 
