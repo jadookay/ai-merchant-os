@@ -192,3 +192,10 @@ Kiswahili draft batch 6 added 141 canonical translations. The pack now contains 
 
 
 Kiswahili draft batch 7 added a further 129 canonical entries. Current pack count is 881 total entries, with 878/1,088 canonical keys covered, 3 extra keys and 210 missing. This is draft-only progress and is not human- or voice-approved.
+
+
+### Print, receipt and generated-document audit (12 Dec 2026)
+
+Added `locales/document-output-audit.v14.5.0-rc.2.json` after inspecting the active POS thermal receipt, invoice PDF, payment receipt PDF, supplier bill PDF, financial statement exports and inventory movement report. The active 58/80 mm receipt template has hard-coded English labels; invoice/payment PDFs also use hard-coded English; supplier bill PDF uses an English/French/Kinyarwanda helper with no Kiswahili branch; report exports and inventory movement output contain additional hard-coded labels. A legacy receipt implementation is separately marked overridden so it is not mistaken for the active template. Rendered output and printer/device validation remain pending.
+
+Kiswahili batch 7 now covers 878/1,088 canonical keys (881 total entries, 3 extras, 210 missing). It remains draft and unapproved.
