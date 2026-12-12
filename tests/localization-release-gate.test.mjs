@@ -11,6 +11,7 @@ const dynamicCallsiteAudit = JSON.parse(readFileSync(new URL('../locales/dynamic
 const exceptionPropagationAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-exception-propagation-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const edgeFunctionAudit = JSON.parse(readFileSync(new URL('../locales/edge-function-localization-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const documentOutputAudit = JSON.parse(readFileSync(new URL('../locales/document-output-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
+const databaseMessageAudit = JSON.parse(readFileSync(new URL('../locales/database-message-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 
 test('canonical inventory contains every statically visible interface string', () => {
   assert.equal(report.missingStaticCount, 0, report.missingStatic.join('\\n'));
@@ -132,4 +133,15 @@ test('print and generated document localization gaps remain inventoried', () => 
   assert.ok(paymentReceipt.requiredLabels.includes('PAYMENT RECEIPT'));
   assert.match(bill.languageHandling, /no Kiswahili/i);
   assert.equal(documentOutputAudit.review.renderedOutputValidation, 'not-run');
+});
+
+test('preview database exception and client propagation audit remains guarded', () => {
+  assert.equal(databaseMessageAudit.status, 'review-required');
+  assert.equal(databaseMessageAudit.databaseCatalog.functionsWithRaiseException.total, 59);
+  assert.equal(databaseMessageAudit.databaseCatalog.raiseExceptionOccurrences.total, 304);
+  assert.equal(databaseMessageAudit.clientRpcCallsites.uniqueRpcFunctions, 16);
+  assert.ok(databaseMessageAudit.errorExposure.outboxStatus.behavior.includes('connectivity/degraded status'));
+  assert.ok(databaseMessageAudit.errorExposure.immediateUserSurfaces.some(surface => surface.functionName === 'void_received_purchase'));
+  assert.equal(databaseMessageAudit.translationsAdded, false);
+  assert.equal(databaseMessageAudit.runtimeChanged, false);
 });
