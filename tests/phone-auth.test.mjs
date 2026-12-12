@@ -58,3 +58,30 @@ test('generated staff Auth passwords stay within Supabase 72-character limit', (
   assert.ok(password.length <= 72);
   assert.match(password, /^[0-9a-f]{64}$/);
 });
+
+test('online cached-workspace access is gated by current membership and device authorization', () => {
+  const match = html.match(/async function sheriVerifyActiveStaffMembership\\([\\s\\S]*?\\n}\\nasync function sheriSaveSnapshot/);
+  assert.ok(match, 'server authorization helper must exist');
+  const ownerBranch = match[0].slice(match[0].indexOf("if(state.merchant?.user_id===session.user.id)"), match[0].indexOf("  const {data,error}=sb.from"));
+  assert.match(ownerBranch, /if\\(!navigator\\.onLine\\)return true/);
+  assert.match(ownerBranch, /await sheriRegisterDeviceSession\\(merchantId\\);return true/);
+  assert.match(ownerBranch, /await sheriClearMerchantLocalData\\(merchantId\\)/);
+  assert.match(ownerBranch, /return false/);
+  const authStart = html.indexOf('async function onAuthed(sess)');
+  const authEnd = html.indexOf('function showSignIn()', authStart);
+  const onAuthed = html.slice(authStart, authEnd);
+  const gate = onAuthed.indexOf('if(complete&&navigator.onLine)');
+  const expose = onAuthed.indexOf("document.getElementById('appRoot').style.display=''");
+  assert.ok(gate >= 0 && expose > gate, 'online authorization must complete before the workspace is displayed');
+  assert.match(onAuthed.slice(gate, expose), /await sheriVerifyActiveStaffMembership/);
+  assert.match(onAuthed.slice(gate, expose), /showSignIn\(\)/);
+});
+
+test('offline-first cached workspace is not blocked by an unavailable network authorization check', () => {
+  const authStart = html.indexOf('async function onAuthed(sess)');
+  const authEnd = html.indexOf('function showSignIn()', authStart);
+  const onAuthed = html.slice(authStart, authEnd);
+  assert.match(onAuthed, /if\\(complete&&navigator\\.onLine\\)[\\s\\S]*?await sheriVerifyActiveStaffMembership/);
+  assert.match(onAuthed, /if\\(complete&&merchantProfileComplete\\(state\\.merchant\\)\\)/);
+  assert.match(html, /if\\(!navigator\\.onLine\\)return true/);
+});
