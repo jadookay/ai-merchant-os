@@ -3174,22 +3174,33 @@ function renderInventoryMovementReport(report){
   const summary=document.getElementById('inventoryMovementSummary');
   const details=document.getElementById('inventoryMovementDetails');
   if(!summary||!details)return;
+  const tr=(en,fr,rw,sw)=>esc(sheriDocumentText(en,fr,rw,sw));
   const allItems=Array.isArray(report.items)?report.items:[];
   const selectedProduct=document.getElementById('inventoryMovementFilterProduct')?.value||'';
   const direction=document.getElementById('inventoryMovementFilterDirection')?.value||'all';
   const items=selectedProduct?allItems.filter(p=>p.product_id===selectedProduct):allItems;
   const costs=report.can_view_costs===true;
-  if(!items.length){summary.innerHTML='<div class="empty">No inventory movement data for this product and period.</div>';details.innerHTML='';return;}
-  const headers=['Product','Opening','Stock in','Stock out','Closing','Receipts','Sales','Returns','Void reversals','Adjustments','Write-offs'];
-  if(costs)headers.push('Unit cost','Stock value','COGS');
+  if(!items.length){
+    summary.innerHTML='<div class="empty">'+tr('No inventory movement data for this product and period.','Aucun mouvement de stock pour ce produit et cette période.','Nta ihinduka ry’ububiko ryabonetse kuri iki gicuruzwa no muri iki gihe.','Hakuna mabadiliko ya bidhaa hii katika kipindi hiki.')+'</div>';
+    details.innerHTML='';return;
+  }
+  const headers=[
+    tr('Product','Produit','Igicuruzwa','Bidhaa'),tr('Opening','Solde initial','Umubare watangiyeho','Salio la mwanzo'),
+    tr('Stock in','Entrées','Ibyinjiye','Vilivyoingia'),tr('Stock out','Sorties','Ibyasohotse','Vilivyotoka'),
+    tr('Closing','Solde final','Umubare usigaye','Salio la mwisho'),tr('Receipts','Réceptions','Ibicuruzwa byakiriwe','Vilivyopokelewa'),
+    tr('Sales','Ventes','Ibyagurishijwe','Mauzo'),tr('Returns','Retours','Ibicuruzwa byagaruwe','Vilivyorudishwa'),
+    tr('Void reversals','Contrepassations d’annulations','Ibyahinduwe nyuma yo gutesha agaciro','Marekebisho ya miamala iliyobatilishwa'),
+    tr('Adjustments','Ajustements','Ibyahinduwe','Marekebisho'),tr('Write-offs','Sorties pour pertes','Ibicuruzwa byanditswe nk’ibyangiritse cyangwa byatakaye','Bidhaa zilizoondolewa kama hasara')
+  ];
+  if(costs)headers.push(tr('Unit cost','Coût unitaire','Ikiguzi cya kimwe','Gharama ya kipande'),tr('Stock value','Valeur du stock','Agaciro k’ububiko','Thamani ya bidhaa zilizopo'),tr('COGS','Coût des marchandises vendues','Ikiguzi cy’ibicuruzwa byagurishijwe','Gharama ya bidhaa zilizouzwa'));
   summary.innerHTML='<table class="table" style="min-width:1050px"><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+
     items.map(p=>'<tr><td>'+esc(p.product_name||'Product')+'</td><td>'+(p.opening_history_complete===false?'—':Number(p.opening_quantity||0))+'</td><td>'+Number(p.stock_in||0)+'</td><td>'+Number(p.stock_out||0)+'</td><td><b>'+(p.history_complete===false?'—':Number(p.closing_quantity||0))+'</b></td><td>'+Number(p.receipts||0)+'</td><td>'+Number(p.sales||0)+'</td><td>'+Number(p.returns||0)+'</td><td>'+Number(p.void_reversals||0)+'</td><td>'+Number(p.adjustments||0)+'</td><td>'+Number(p.writeoffs||0)+'</td>'+
-    (costs?'<td>'+(p.history_complete===false?'—':money(p.unit_cost||0))+'</td><td>'+(p.history_complete===false?'—':money(p.stock_value||0))+'</td><td>'+money(p.cogs||0)+'</td>':'')+'</tr>').join('')+'</table>';
+    (costs?'<td>'+(p.history_complete===false?'—':sheriDocumentMoney(p.unit_cost||0))+'</td><td>'+(p.history_complete===false?'—':sheriDocumentMoney(p.stock_value||0))+'</td><td>'+sheriDocumentMoney(p.cogs||0)+'</td>':'')+'</tr>').join('')+'</table>';
   const moves=items.flatMap(p=>(p.movements||[]).map(m=>({...m,product_name:p.product_name})))
     .filter(m=>direction==='in'?Number(m.quantity_delta)>0:direction==='out'?Number(m.quantity_delta)<0:true)
     .sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
-  details.innerHTML='<h3>Movement details</h3>'+(moves.length?'<table class="table" style="min-width:1100px"><tr><th>Date</th><th>Product</th><th>Movement</th><th>Change</th><th>Before</th><th>After</th><th>Source</th><th>Reason</th><th>User</th>'+(costs?'<th>Unit cost</th>':'')+'</tr>'+
-    moves.map(m=>'<tr><td>'+esc(m.created_at?new Date(m.created_at).toLocaleString():'—')+'</td><td>'+esc(m.product_name||'')+'</td><td>'+esc(m.movement_type||'')+'</td><td>'+Number(m.quantity_delta||0)+'</td><td>'+Number(m.quantity_before||0)+'</td><td>'+Number(m.quantity_after||0)+'</td><td>'+esc(m.source_type||'')+'</td><td>'+esc(m.reason||'')+'</td><td>'+esc(m.actor_name||sheriActorNameForId(m.actor_user_id))+'</td>'+(costs?'<td>'+money(m.unit_cost||0)+'</td>':'')+'</tr>').join('')+'</table>':'<div class="empty">No movements match the selected direction in this period.</div>');
+  details.innerHTML='<h3>'+tr('Movement details','Détails des mouvements','Ibisobanuro by’ihinduka ry’ububiko','Maelezo ya mabadiliko ya bidhaa')+'</h3>'+(moves.length?'<table class="table" style="min-width:1100px"><tr><th>'+tr('Date','Date','Itariki','Tarehe')+'</th><th>'+tr('Product','Produit','Igicuruzwa','Bidhaa')+'</th><th>'+tr('Movement','Mouvement','Ihinduka','Mabadiliko')+'</th><th>'+tr('Change','Variation','Ihinduka','Mabadiliko')+'</th><th>'+tr('Before','Avant','Mbere','Kabla')+'</th><th>'+tr('After','Après','Nyuma','Baada')+'</th><th>'+tr('Source','Source','Inkomoko','Chanzo')+'</th><th>'+tr('Reason','Motif','Impamvu','Sababu')+'</th><th>'+tr('User','Utilisateur','Uwakoresheje','Mtumiaji')+'</th>'+(costs?'<th>'+tr('Unit cost','Coût unitaire','Ikiguzi cya kimwe','Gharama ya kipande')+'</th>':'')+'</tr>'+
+    moves.map(m=>'<tr><td>'+esc(m.created_at?sheriDocumentDateTime(m.created_at):'—')+'</td><td>'+esc(m.product_name||'')+'</td><td>'+esc(sheriDocumentAutoText(m.movement_type||''))+'</td><td>'+Number(m.quantity_delta||0)+'</td><td>'+Number(m.quantity_before||0)+'</td><td>'+Number(m.quantity_after||0)+'</td><td>'+esc(sheriDocumentAutoText(m.source_type||''))+'</td><td>'+esc(m.reason||'')+'</td><td>'+esc(m.actor_name||sheriActorNameForId(m.actor_user_id))+'</td>'+(costs?'<td>'+sheriDocumentMoney(m.unit_cost||0)+'</td>':'')+'</tr>').join('')+'</table>':'<div class="empty">'+tr('No movements match the selected direction in this period.','Aucun mouvement ne correspond au sens sélectionné pour cette période.','Nta ihinduka rihuye n’icyerekezo cyatoranyijwe muri iki gihe.','Hakuna mabadiliko yanayolingana na mwelekeo uliochaguliwa katika kipindi hiki.')+'</div>');
 }
 function renderInventory(){
   const list=(state.products||[]).slice();renderInventoryMovementEntry();const search=document.getElementById('inventorySearchHost');if(search)search.innerHTML=sheriSearchControl('inventory','inventoryTable','Search products by name, category, barcode or user',list.flatMap(p=>[p.name,p.cat,p.barcode,sheriRecordActor(p)]));
@@ -8930,20 +8941,47 @@ addOSPurchase=async function(){
   }
   async function readCachedLocaleBundle(){
     const db=await openLocaleCacheDb(),tx=db.transaction(['packs','meta'],'readonly'),done=idbTransactionDone(tx);
-    const meta=tx.objectStore('meta'),manifest=await idbRequestResult(meta.get('active-manifest'));
-    if(!manifest){await done;db.close();return null;}
-    const store=tx.objectStore('packs'),packs={};
-    for(const locale of AIBOS_LOCALE_CODES)packs[locale]=await idbRequestResult(store.get(locale+'@'+manifest.version));
-    await done;db.close();
-    if(AIBOS_LOCALE_CODES.some(locale=>!packs[locale]))return null;
-    return{manifest,packs};
+    try{
+      const meta=tx.objectStore('meta'),manifest=await idbRequestResult(meta.get('active-manifest'));
+      if(!manifest){await done;return null;}
+      const store=tx.objectStore('packs');
+      const requests=AIBOS_LOCALE_CODES.map(locale=>idbRequestResult(store.get(locale+'@'+manifest.version)));
+      const values=await Promise.all(requests),packs={};
+      AIBOS_LOCALE_CODES.forEach((locale,index)=>{packs[locale]=values[index]});
+      await done;
+      if(AIBOS_LOCALE_CODES.some(locale=>!packs[locale]))return null;
+      return{manifest,packs};
+    }finally{db.close();}
   }
   async function writeLocaleBundleAtomic(manifest,packs){
     const db=await openLocaleCacheDb();
     try{
-      const tx=db.transaction(['packs','meta'],'readwrite'),done=idbTransactionDone(tx),store=tx.objectStore('packs');
-      for(const locale of AIBOS_LOCALE_CODES)store.put(packs[locale],locale+'@'+manifest.version);
-      tx.objectStore('meta').put(manifest,'active-manifest');
+      const tx=db.transaction(['packs','meta'],'readwrite'),done=idbTransactionDone(tx);
+      const meta=tx.objectStore('meta'),store=tx.objectStore('packs');
+      // Preserve the previous active manifest pointer in the same transaction.
+      // If any pack write or pointer update fails, IndexedDB aborts the entire set.
+      const priorRequest=meta.get('active-manifest');
+      priorRequest.onsuccess=()=>{
+        if(priorRequest.result)meta.put(priorRequest.result,'previous-manifest');
+        else meta.delete('previous-manifest');
+        for(const locale of AIBOS_LOCALE_CODES)store.put(packs[locale],locale+'@'+manifest.version);
+        meta.put(manifest,'active-manifest');
+      };
+      priorRequest.onerror=()=>{try{tx.abort()}catch(_){}};
+      await done;
+    }finally{db.close();}
+  }
+  async function rollbackLocaleBundleAtomic(){
+    const db=await openLocaleCacheDb();
+    try{
+      const tx=db.transaction(['meta'],'readwrite'),done=idbTransactionDone(tx),meta=tx.objectStore('meta');
+      const prior=meta.get('previous-manifest');
+      prior.onsuccess=()=>{
+        if(prior.result)meta.put(prior.result,'active-manifest');
+        else meta.delete('active-manifest');
+        meta.delete('previous-manifest');
+      };
+      prior.onerror=()=>{try{tx.abort()}catch(_){}};
       await done;
     }finally{db.close();}
   }
@@ -8976,7 +9014,8 @@ addOSPurchase=async function(){
       const packs={};for(const [locale,pack] of loaded)packs[locale]=pack;
       validateLocalePackSet(manifest,packs);
       await writeLocaleBundleAtomic(manifest,packs);
-      return activateLocaleBundle(manifest,packs);
+      try{return activateLocaleBundle(manifest,packs);}
+      catch(activationError){await rollbackLocaleBundleAtomic();throw activationError;}
     }catch(networkError){
       try{
         const cached=await readCachedLocaleBundle();
