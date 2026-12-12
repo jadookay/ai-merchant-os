@@ -213,10 +213,65 @@
     "runtimeChanges": false,
     "languageEnablement": false,
     "renderedPdfAndPrinterValidation": "not-run",
-    "nativeLanguageReview": "not-started"
+    "nativeLanguageReview": "not-started",
+    "callCatchPropagation": "source-line trace completed for five identified raw-error paths; browser runtime visibility and role testing remain pending"
   },
   "exclusions": [
     "Legacy standard receipt implementation at lines 2741–2746 is overridden and excluded from active candidates.",
     "This register is additive evidence only; it does not assert complete dynamic-string coverage or release readiness."
+  ],
+  "propagationReview": [
+    {
+      "rpc": "shericeri_correct_product_cost",
+      "sourceLines": [
+        3041,
+        3045
+      ],
+      "flow": "RPC error is returned directly as a localized-language prefix plus raw error.message in a toast; this is a confirmed direct exposure, not an outbox path.",
+      "risk": "internal SQL/integrity details may leak to merchant and English may leak in all locales.",
+      "next": "Replace raw detail with stable safe code mapping; keep full error in restricted diagnostics."
+    },
+    {
+      "rpc": "shericeri_revoke_device_session",
+      "sourceLines": [
+        3597,
+        3601
+      ],
+      "flow": "RPC failure is thrown into catch and raw e.message is assigned to team status text; data.ok false without error becomes generic English fallback.",
+      "risk": "raw server text and English fallback.",
+      "next": "Use stable response code and localized team status."
+    },
+    {
+      "rpc": "void_received_purchase",
+      "sourceLines": [
+        6081,
+        6086
+      ],
+      "flow": "RPC error is thrown into catch; console receives technical detail and merchant toast concatenates raw e.message after localized prefix.",
+      "risk": "raw database detail exposed in toast.",
+      "next": "Keep console/technical diagnostics restricted; display localized safe message."
+    },
+    {
+      "rpc": "shericeri_record_customer_receipt",
+      "sourceLines": [
+        10804,
+        10818
+      ],
+      "flow": "RPC error is thrown; catch displays raw e.message in toast. Successful confirmation message is hard-coded English.",
+      "risk": "raw error and success-message English leakage.",
+      "next": "Map error identifiers and localize confirmed success text without changing stable payment_id retry semantics."
+    },
+    {
+      "rpc": "outbox RPC family",
+      "sourceLines": [
+        1338,
+        1345,
+        1778,
+        1804
+      ],
+      "flow": "sheriSyncErrorInfo stores raw message/status and classifies retryability; durable outbox stores raw last_error; connectivity/degraded status exposes firstFailure.info.message. Queue continues processing other operations.",
+      "risk": "internal integrity messages and server-specific text appear in merchant connectivity UI; retry/permanent classification is message/status-sensitive.",
+      "next": "Keep internal error detail in durable diagnostics, show localized generic/actionable summary, preserve status/permanent classification and retry scheduling unchanged."
+    }
   ]
 }
