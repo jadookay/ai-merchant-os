@@ -1,7 +1,7 @@
 # AIBOSX Preview Release Index — V14.5.0-rc.1
 
 **Release line:** `release/aibosx-preview-v14-5-0-rc1`  
-**Parent:** PR #96 head `3b0ddb9eb84570caa92f3cc153d5c780f330413f`  
+**Parent:** PR #96 isolated preview line, with PR #97 release index integrated  
 **Environment:** isolated preview only; no production merge, deployment, database migration, or secret change.  
 **Purpose:** one navigation point for integration status, release evidence, and remaining work.
 
