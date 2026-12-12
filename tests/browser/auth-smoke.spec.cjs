@@ -35,7 +35,7 @@ test('phone sign-in attempts the phone-derived alias then native phone password 
   await page.locator('#authEmail').fill('0788 123 456');
   await page.locator('#authPassword').fill('synthetic-test-password');
   await page.locator('#authSignInBtn').click();
-  await expect(page.locator('#authStatus')).toContainText(/invalid login|not recognized|sign-in/i);
+  await expect(page.locator('#authStatus')).toContainText(/incorrect email or password/i);
   const calls = await page.evaluate(() => window.__AUTH_TEST_CALLS);
   expect(calls.length).toBe(2);
   expect(calls[0].email).toBe('p250788123456@phone-login.shericeri.test');
