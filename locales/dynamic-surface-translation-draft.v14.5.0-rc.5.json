@@ -6,17 +6,17 @@
   "sourceAudit": "locales/dynamic-surface-triage.v14.5.0-rc.2.json",
   "purpose": "Translation worklist for the 149 user-facing dynamic strings absent from all three current draft packs. Source context is retained for review. This file is not loaded at runtime.",
   "candidateCount": 149,
-  "translatedDraftCount": 73,
-  "pendingContextualTranslationCount": 76,
+  "translatedDraftCount": 147,
+  "pendingContextualTranslationCount": 2,
   "localeStatus": {
     "fr": "draft",
     "rw": "draft",
     "sw": "draft"
   },
   "translationBatch": {
-    "batch": 2,
-    "scope": "contextual validation, offline, accounting, POS, inventory and authentication strings",
-    "count": 43,
+    "batch": 3,
+    "scope": "remaining contextual UI, POS, offline, finance, accounting and permission messages",
+    "count": 74,
     "method": "Context-aware model-assisted draft; native/professional review required."
   },
   "records": [
@@ -1817,13 +1817,11 @@
           "excerpt": "['Payment exceeds the outstanding balance of ','Le paiement dépasse le solde restant dû de '],"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le paiement dépasse le solde restant dû de",
+      "rw": "Ubwishyu burenze amafaranga yari asigaye kwishyurwa:",
+      "sw": "Malipo yanazidi salio linalodaiwa la",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "payment exceeds the outstanding expense balance of",
@@ -1838,13 +1836,11 @@
           "excerpt": "const outstanding=accExpenseOutstanding(expense);if(amount>outstanding+0.005)return alert('Payment exceeds the outstanding expense balance of '+money(outstanding)+'.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le paiement dépasse le solde restant dû de cette dépense :",
+      "rw": "Ubwishyu burenze amafaranga yari asigaye kuri iri koreshwa:",
+      "sw": "Malipo yanazidi salio la gharama hii linalodaiwa:",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "payment exceeds the outstanding supplier balance of",
@@ -1859,13 +1855,11 @@
           "excerpt": "const outstanding=sourceKind==='purchase'?accPurchaseOutstanding(doc):Math.max(0,Number(doc.total||0)-accBillPaid(doc));if(amount>outstanding+0.005)return alert('Payment exceeds the outstanding supplier balance of '+mone"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le paiement dépasse le solde restant dû au fournisseur de",
+      "rw": "Ubwishyu burenze amafaranga asigaye kwishyurwa utanga ibicuruzwa:",
+      "sw": "Malipo yanazidi salio linalodaiwa la msambazaji la",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "payment method must be cash or momo.",
@@ -1880,13 +1874,11 @@
           "excerpt": "const method=String(prompt('Payment method: cash or momo','cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast('Payment method must be cash or momo.','error');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le mode de paiement doit être en espèces ou par MoMo.",
+      "rw": "Uburyo bwo kwishyura bugomba kuba amafaranga mu ntoki cyangwa MoMo.",
+      "sw": "Njia ya malipo lazima iwe pesa taslimu au MoMo.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "payment method: cash or momo",
@@ -1901,13 +1893,11 @@
           "excerpt": "const method=String(prompt('Payment method: cash or momo','cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast('Payment method must be cash or momo.','error');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Mode de paiement : espèces ou MoMo",
+      "rw": "Uburyo bwo kwishyura: amafaranga mu ntoki cyangwa MoMo",
+      "sw": "Njia ya malipo: pesa taslimu au MoMo",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "payment recorded. accounts receivable reduced.",
@@ -1922,13 +1912,11 @@
           "excerpt": "sheriToast('Payment recorded. Accounts Receivable reduced.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Paiement enregistré. Le solde des créances clients a été réduit.",
+      "rw": "Ubwishyu bwanditswe. Umwenda umukiriya yari afitiye ubucuruzi wagabanutse.",
+      "sw": "Malipo yamerekodiwa. Salio la fedha zinazodaiwa na wateja limepungua.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "payment terms:",
@@ -1943,13 +1931,11 @@
           "excerpt": "async function editOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to edit suppliers.','error');const x=(state.suppliers||[]).find(s=>s.id===id);if("
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Conditions de paiement :",
+      "rw": "Amabwiriza yo kwishyura:",
+      "sw": "Masharti ya malipo:",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "phone verification requires internet.",
@@ -1964,13 +1950,11 @@
           "excerpt": "if(!navigator.onLine)return setAuthStatus('Phone verification requires internet.',true);"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La vérification du téléphone nécessite une connexion Internet.",
+      "rw": "Kwemeza nimero ya telefoni bisaba murandasi.",
+      "sw": "Uthibitishaji wa simu unahitaji intaneti.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "phone verified. loading your business…",
@@ -1985,13 +1969,11 @@
           "excerpt": "sheriPendingSignupPhone='';setAuthStatus('Phone verified. Loading your business…');await onAuthed(data.session);"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Numéro de téléphone vérifié. Chargement de votre entreprise…",
+      "rw": "Nimero ya telefoni yemejwe. Turimo gufungura ubucuruzi bwawe…",
+      "sw": "Simu imethibitishwa. Tunafungua biashara yako…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "phone:",
@@ -2001,13 +1983,11 @@
       ],
       "occurrences": 2,
       "sourceLocations": [],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Téléphone :",
+      "rw": "Telefoni:",
+      "sw": "Simu:",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "please choose a file smaller than 8 mb.",
@@ -2022,13 +2002,11 @@
           "excerpt": "if(file.size>8*1024*1024){alert('Please choose a file smaller than 8 MB.');input.value='';return}"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Veuillez choisir un fichier de moins de 8 Mo.",
+      "rw": "Hitamo dosiye itarengeje MB 8.",
+      "sw": "Tafadhali chagua faili lenye ukubwa chini ya MB 8.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "please wait for the current security check to finish.",
@@ -2067,13 +2045,11 @@
           "excerpt": "\"please wait for the current security check to finish.\":\"Veuillez attendre la fin de la vérification de sécurité.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Veuillez attendre la fin de la vérification de sécurité en cours.",
+      "rw": "Tegereza igenzura ry’umutekano ririmo gukorwa rirangire.",
+      "sw": "Tafadhali subiri ukaguzi wa usalama unaoendelea ukamilike.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "print this pos receipt now?",
@@ -2088,13 +2064,11 @@
           "excerpt": "if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');if(confirm('Print this POS receipt now?'))printLastReceipt();"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Imprimer ce reçu de vente maintenant ?",
+      "rw": "Ushaka gucapa inyemezabuguzi y’igurisha ubu?",
+      "sw": "Chapisha risiti hii ya mauzo sasa?",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "product qty unit price total",
@@ -2104,13 +2078,11 @@
       ],
       "occurrences": 1,
       "sourceLocations": [],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Produit | Qté | Prix unitaire | Total",
+      "rw": "Igicuruzwa | Umubare | Igiciro kuri kimwe | Igiteranyo",
+      "sw": "Bidhaa | Idadi | Bei ya kipande | Jumla",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "purchase saved and stock updated, but its accounting journal needs attention:",
@@ -2125,13 +2097,11 @@
           "excerpt": "sheriToast('Purchase saved and stock updated, but its accounting journal needs attention: '+(e?.message||String(e)),'error');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Achat enregistré et stock mis à jour, mais l’écriture comptable nécessite une vérification :",
+      "rw": "Igurwa ryarabitswe n’ububiko buravugururwa, ariko inyandiko y’ibaruramari ikeneye kwitabwaho:",
+      "sw": "Ununuzi umehifadhiwa na bidhaa zimesasishwa, lakini ingizo la jarida la uhasibu linahitaji kushughulikiwa:",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "purchase saved and stock updated. its accounting journal is queued or awaiting server confirmation; do not rely on the statements yet.",
@@ -2146,13 +2116,11 @@
           "excerpt": "else sheriToast('Purchase saved and stock updated. Its accounting journal is queued or awaiting server confirmation; do not rely on the statements yet.','warning');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Achat enregistré et stock mis à jour. L’écriture comptable est en attente dans la file ou de confirmation du serveur ; ne vous fiez pas encore aux états financiers.",
+      "rw": "Igurwa ryarabitswe n’ububiko buravugururwa. Inyandiko y’ibaruramari iri mu murongo utegereje koherezwa cyangwa yemezwa na seriveri; ntukishingikirize kuri raporo z’imari kugeza byemejwe.",
+      "sw": "Ununuzi umehifadhiwa na bidhaa zimesasishwa. Ingizo la jarida la uhasibu liko kwenye foleni au linasubiri uthibitisho wa seva; usitegemee taarifa za fedha bado.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "purchase saved; inventory and accounts payable journal confirmed on the server.",
@@ -2167,13 +2135,11 @@
           "excerpt": "if(serverConfirmed)sheriToast('Purchase saved; inventory and Accounts Payable journal confirmed on the server.','success');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Achat enregistré ; le stock et l’écriture des comptes fournisseurs ont été confirmés par le serveur.",
+      "rw": "Igurwa ryarabitswe; ububiko n’inyandiko y’imyenda igomba kwishyurwa byemejwe na seriveri.",
+      "sw": "Ununuzi umehifadhiwa; bidhaa na ingizo la madeni ya kulipa vimethibitishwa na seva.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "purchase was not recorded because its accounting setup is unavailable:",
@@ -2188,13 +2154,11 @@
           "excerpt": "sheriToast('Purchase was not recorded because its accounting setup is unavailable: '+(e?.message||String(e)),'error');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "L’achat n’a pas été enregistré car la configuration comptable est indisponible :",
+      "rw": "Igurwa ntiryanditswe kuko igenamiterere ry’ibaruramari ritabonetse:",
+      "sw": "Ununuzi haukurekodiwa kwa sababu mipangilio ya uhasibu haipatikani:",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "reason for cancelling this ordered purchase (required):",
@@ -2209,13 +2173,11 @@
           "excerpt": "async function deleteOSPurchase(id){if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('Only a Manager, Admin or Owner with inventory access can cancel purchases.','error');const x=state.purchas"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Motif de l’annulation de cet achat commandé (obligatoire) :",
+      "rw": "Impamvu yo guhagarika iri gurwa ryatumijwe (ni ngombwa):",
+      "sw": "Sababu ya kughairi ununuzi huu ulioagizwa (inahitajika):",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "reason for editing this customer (required):",
@@ -2230,13 +2192,11 @@
           "excerpt": "async function editCustomer(id){if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to edit customers.','error');const c=customer(id);if(!c)return;const reason=prompt("
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Motif de la modification de ce client (obligatoire) :",
+      "rw": "Impamvu yo guhindura amakuru y’uyu mukiriya (ni ngombwa):",
+      "sw": "Sababu ya kuhariri mteja huyu (inahitajika):",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "reason for editing this supplier (required):",
@@ -2251,13 +2211,11 @@
           "excerpt": "async function editOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to edit suppliers.','error');const x=(state.suppliers||[]).find(s=>s.id===id);if("
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Motif de la modification de ce fournisseur (obligatoire) :",
+      "rw": "Impamvu yo guhindura amakuru y’utanga ibicuruzwa (ni ngombwa):",
+      "sw": "Sababu ya kuhariri msambazaji huyu (inahitajika):",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "reason to",
@@ -2284,13 +2242,11 @@
           "excerpt": "// Silence before the user begins is not a reason to end the conversation."
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Motif pour",
+      "rw": "Impamvu yo",
+      "sw": "Sababu ya",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "received purchases cannot be cancelled here because they affect stock and accounting. use the audited void workflow for received purchases.",
@@ -2305,13 +2261,11 @@
           "excerpt": "async function deleteOSPurchase(id){if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('Only a Manager, Admin or Owner with inventory access can cancel purchases.','error');const x=state.purchas"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Les achats réceptionnés ne peuvent pas être annulés ici, car ils affectent le stock et la comptabilité. Utilisez le processus d’annulation audité pour les achats réceptionnés.",
+      "rw": "Amagurwa yakiriwe ntashobora guhagarikwa aha kuko agira ingaruka ku bubiko no ku ibaruramari. Koresha uburyo bugenzurwa bwo gutesha agaciro amagurwa yakiriwe.",
+      "sw": "Manunuzi yaliyopokelewa hayawezi kughairiwa hapa kwa kuwa yanaathiri bidhaa na uhasibu. Tumia utaratibu uliokaguliwa wa kubatilisha manunuzi yaliyopokelewa.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "record this",
@@ -2350,13 +2304,11 @@
           "excerpt": "\"record this expense?\":\"Confirmer l’enregistrement de cette dépense ?\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Enregistrer ce/cette",
+      "rw": "Andika ibi",
+      "sw": "Rekodi hii",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "recovery link sent if an account uses that email. open the newest email only; older recovery links can expire after a new request.",
@@ -2379,13 +2331,11 @@
           "excerpt": "\"recovery link sent if an account uses that email. open the newest email only; older recovery links can expire after a new request.\":\"Un lien a été envoyé si cette adresse est associée à un compte. Ouvrez uniquement le d"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le lien de récupération a été envoyé si un compte utilise cette adresse e-mail. Ouvrez uniquement le courriel le plus récent ; les anciens liens peuvent expirer après une nouvelle demande.",
+      "rw": "Umurongo wo kugarura konti woherejwe niba hari konti ikoresha iyi imeyili. Fungura imeyili nshya kurusha izindi gusa; imirongo ishaje ishobora kurangira nyuma yo kohereza ubundi busabe.",
+      "sw": "Kiungo cha kurejesha kimetumwa ikiwa akaunti inatumia barua pepe hiyo. Fungua barua pepe mpya zaidi pekee; viungo vya zamani vinaweza kuisha muda baada ya ombi jipya.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "recovery request submitted. support can verify your business details and contact you using the contact information you provided. shericeri will not reveal the stored account email in the browser.",
@@ -2408,13 +2358,11 @@
           "excerpt": "\"recovery request submitted. support can verify your business details and contact you using the contact information you provided. shericeri will not reveal the stored account email in the browser.\":\"Demande de récupérati"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Demande de récupération envoyée. L’assistance peut vérifier les informations de votre entreprise et vous contacter aux coordonnées fournies. Shericeri ne révélera pas l’adresse e-mail enregistrée dans le navigateur.",
+      "rw": "Ubusabe bwo kugarura konti bwoherejwe. Abashinzwe ubufasha bashobora kugenzura amakuru y’ubucuruzi bwawe bakaguhamagara bakoresheje amakuru watanze. Shericeri ntizerekana imeyili iri kuri konti muri browser.",
+      "sw": "Ombi la kurejesha akaunti limetumwa. Usaidizi unaweza kuthibitisha taarifa za biashara yako na kuwasiliana nawe kupitia mawasiliano uliyotoa. Shericeri haitaonyesha barua pepe ya akaunti iliyohifadhiwa kwenye kivinjari.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "recovery requests require internet.",
@@ -2437,13 +2385,11 @@
           "excerpt": "\"recovery requests require internet.\":\"Les demandes de récupération nécessitent Internet.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Les demandes de récupération nécessitent une connexion Internet.",
+      "rw": "Kohereza ubusabe bwo kugarura konti bisaba murandasi.",
+      "sw": "Maombi ya kurejesha akaunti yanahitaji intaneti.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "resending the sms code requires internet.",
@@ -2458,13 +2404,11 @@
           "excerpt": "if(!navigator.onLine)return setAuthStatus('Resending the SMS code requires internet.',true);"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le renvoi du code SMS nécessite une connexion Internet.",
+      "rw": "Kongera kohereza kode ya SMS bisaba murandasi.",
+      "sw": "Kutuma tena msimbo wa SMS kunahitaji intaneti.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "retry",
@@ -2474,13 +2418,11 @@
       ],
       "occurrences": 1,
       "sourceLocations": [],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Réessayer",
+      "rw": "Ongera ugerageze",
+      "sw": "Jaribu tena",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "sale captured. saving securely…",
@@ -2523,13 +2465,11 @@
           "excerpt": "if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');if(confirm('Print this POS receipt now?'))printLastReceipt();"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vente enregistrée. Enregistrement sécurisé…",
+      "rw": "Igurisha ryafashwe. Turibika mu buryo bwizewe…",
+      "sw": "Mauzo yamerekodiwa. Yanahifadhiwa kwa usalama…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "sale receipt not found.",
@@ -2548,13 +2488,11 @@
           "excerpt": "if(!rows.length)return sheriToast('Sale receipt not found.','warning');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Reçu de vente introuvable.",
+      "rw": "Inyemezabuguzi y’igurisha ntiyabonetse.",
+      "sw": "Risiti ya mauzo haikupatikana.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "security check could not be completed. refresh and try again.",
@@ -2577,13 +2515,11 @@
           "excerpt": "\"security check could not be completed. refresh and try again.\":\"La vérification de sécurité n’a pas abouti. Actualisez la page et réessayez.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La vérification de sécurité n’a pas pu être terminée. Actualisez la page et réessayez.",
+      "rw": "Igenzura ry’umutekano ntiryashoboye kurangira. Ongera ufungure paji ugerageze nanone.",
+      "sw": "Ukaguzi wa usalama haukuweza kukamilika. Onyesha upya ukurasa kisha ujaribu tena.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "security check could not be loaded. please check your connection and try again.",
@@ -2606,13 +2542,11 @@
           "excerpt": "\"security check could not be loaded. please check your connection and try again.\":\"La vérification de sécurité n’a pas pu être chargée. Vérifiez votre connexion et réessayez.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La vérification de sécurité n’a pas pu être chargée. Vérifiez votre connexion et réessayez.",
+      "rw": "Igenzura ry’umutekano ntiryafungutse. Reba umurongo wa murandasi wongere ugerageze.",
+      "sw": "Ukaguzi wa usalama haukuweza kupakiwa. Angalia muunganisho wako kisha ujaribu tena.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "security check could not be loaded. please refresh and try again.",
@@ -2635,13 +2569,11 @@
           "excerpt": "\"security check could not be loaded. please refresh and try again.\":\"La vérification de sécurité n’a pas pu être chargée. Actualisez la page et réessayez.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La vérification de sécurité n’a pas pu être chargée. Actualisez la page et réessayez.",
+      "rw": "Igenzura ry’umutekano ntiryafungutse. Ongera ufungure paji wongere ugerageze.",
+      "sw": "Ukaguzi wa usalama haukuweza kupakiwa. Onyesha upya ukurasa kisha ujaribu tena.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "security check is unavailable right now. please try again.",
@@ -2664,13 +2596,11 @@
           "excerpt": "\"security check is unavailable right now. please try again.\":\"La vérification de sécurité est momentanément indisponible. Réessayez.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La vérification de sécurité est momentanément indisponible. Veuillez réessayer.",
+      "rw": "Igenzura ry’umutekano ntiriboneka ubu. Ongera ugerageze.",
+      "sw": "Ukaguzi wa usalama haupatikani kwa sasa. Tafadhali jaribu tena.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "security check timed out. please try again.",
@@ -2693,13 +2623,11 @@
           "excerpt": "\"security check timed out. please try again.\":\"La vérification de sécurité a expiré. Réessayez.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La vérification de sécurité a expiré. Veuillez réessayer.",
+      "rw": "Igenzura ry’umutekano ryarengeje igihe. Ongera ugerageze.",
+      "sw": "Muda wa ukaguzi wa usalama umeisha. Tafadhali jaribu tena.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "security verification required…",
@@ -2726,13 +2654,11 @@
           "excerpt": "\"security verification required…\":\"Vérification de sécurité requise…\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vérification de sécurité requise…",
+      "rw": "Igenzura ry’umutekano rirakenewe…",
+      "sw": "Uthibitishaji wa usalama unahitajika…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "select country",
@@ -2747,13 +2673,11 @@
           "excerpt": "function populateCountrySelect(id,value){const el=document.getElementById(id);if(!el)return;el.innerHTML='<option value=\"\">Select country</option>'+SHERI_COUNTRY_CODES.map(c=>`<option value=\"${c}\">${esc(displayName('regi"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Sélectionner un pays",
+      "rw": "Hitamo igihugu",
+      "sw": "Chagua nchi",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "select currency",
@@ -2768,13 +2692,11 @@
           "excerpt": "function populateCurrencySelect(id,value){const el=document.getElementById(id);if(!el)return;el.innerHTML='<option value=\"\">Select currency</option>'+SHERI_CURRENCY_CODES.map(c=>`<option value=\"${c}\">${esc(displayName('c"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Sélectionner une devise",
+      "rw": "Hitamo ifaranga",
+      "sw": "Chagua sarafu",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "select the expense this payment is settling.",
@@ -2789,13 +2711,11 @@
           "excerpt": "if(!sourceId)return alert('Select the expense this payment is settling.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Sélectionnez la dépense réglée par ce paiement.",
+      "rw": "Hitamo amafaranga yakoreshejwe ubu bwishyu bugiye kwishyura.",
+      "sw": "Chagua gharama ambayo malipo haya yanalipia.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "select the supplier for this bill.",
@@ -2810,13 +2730,11 @@
           "excerpt": "if(!supplierId)return alert('Select the supplier for this bill.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Sélectionnez le fournisseur de cette facture.",
+      "rw": "Hitamo utanga ibicuruzwa kuri iyi fagitire.",
+      "sw": "Chagua msambazaji wa bili hii.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "sending recovery link…",
@@ -2839,13 +2757,11 @@
           "excerpt": "\"sending recovery link…\":\"Envoi du lien de récupération…\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Envoi du lien de récupération…",
+      "rw": "Turimo kohereza umurongo wo kugarura konti…",
+      "sw": "Inatuma kiungo cha kurejesha…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "set a new 6–8 digit pin for",
@@ -2860,13 +2776,11 @@
           "excerpt": "const pin=prompt('Set a new 6–8 digit PIN for '+m.full_name+':');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Définir un nouveau code PIN de 6 à 8 chiffres pour",
+      "rw": "Shyiraho PIN nshya y’imibare 6–8 ya",
+      "sw": "Weka PIN mpya ya tarakimu 6–8 kwa",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "signed in. loading your business…",
@@ -2893,13 +2807,11 @@
           "excerpt": "\"signing in…\":\"Connexion en cours…\",\"signed in. loading your business…\":\"Connexion réussie. Chargement de votre commerce…\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Connexion réussie. Chargement de votre entreprise…",
+      "rw": "Winjiye neza. Turimo gufungura ubucuruzi bwawe…",
+      "sw": "Umeingia. Tunafungua biashara yako…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "signed in. loading your workspace…",
@@ -2922,13 +2834,11 @@
           "excerpt": "\"signed in. loading your workspace…\":\"Connexion réussie. Chargement de votre espace…\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Connexion réussie. Chargement de votre espace de travail…",
+      "rw": "Winjiye neza. Turimo gufungura aho ukorera…",
+      "sw": "Umeingia. Tunafungua eneo lako la kazi…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "signing in…",
@@ -2959,13 +2869,11 @@
           "excerpt": "\"signing in…\":\"Connexion en cours…\",\"signed in. loading your business…\":\"Connexion réussie. Chargement de votre commerce…\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Connexion en cours…",
+      "rw": "Turimo kukwinjiza…",
+      "sw": "Inaingia…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "social sign-in requires internet.",
@@ -2992,13 +2900,11 @@
           "excerpt": "\"social sign-in requires internet.\":\"La connexion via un autre compte nécessite Internet.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La connexion via un compte externe nécessite Internet.",
+      "rw": "Kwinjira ukoresheje indi konti bisaba murandasi.",
+      "sw": "Kuingia kupitia akaunti ya nje kunahitaji intaneti.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "submitting recovery request…",
@@ -3021,13 +2927,11 @@
           "excerpt": "\"submitting recovery request…\":\"Envoi de la demande de récupération…\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Envoi de la demande de récupération…",
+      "rw": "Turimo kohereza ubusabe bwo kugarura konti…",
+      "sw": "Inatuma ombi la kurejesha…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "supplier name:",
@@ -3042,13 +2946,11 @@
           "excerpt": "async function editOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to edit suppliers.','error');const x=(state.suppliers||[]).find(s=>s.id===id);if("
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Nom du fournisseur :",
+      "rw": "Izina ry’utanga ibicuruzwa:",
+      "sw": "Jina la msambazaji:",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "that file does not look like a valid aibosx backup, or the database migration is not installed yet.",
@@ -3063,13 +2965,11 @@
           "excerpt": "}catch(err){alert('That file does not look like a valid AIBOSX backup, or the database migration is not installed yet.');}"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Ce fichier ne semble pas être une sauvegarde AIBOSX valide, ou la migration de la base de données n’est pas encore installée.",
+      "rw": "Iyi dosiye isa n’itabitswe mu buryo bwemewe bwa AIBOSX, cyangwa ivugurura rya database ntirashyirwaho.",
+      "sw": "Faili hili halionekani kuwa nakala halali ya AIBOSX, au uhamishaji wa hifadhidata bado haujasakinishwa.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "the accounts payable or input tax account is missing. refresh the chart of accounts.",
@@ -3084,13 +2984,11 @@
           "excerpt": "const ap=accAccountCode('2000'),taxInput=accAccountCode('2110');if(!ap||!taxInput)return alert('The accounts payable or input tax account is missing. Refresh the chart of accounts.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le compte fournisseurs ou le compte de taxe déductible est manquant. Actualisez le plan comptable.",
+      "rw": "Konti y’imyenda igomba kwishyurwa cyangwa konti y’umusoro winjira ntiboneka. Ongera uvugurure urutonde rwa konti z’ibaruramari.",
+      "sw": "Akaunti ya madeni ya kulipa au akaunti ya kodi ya pembejeo haipo. Onyesha upya orodha ya akaunti za uhasibu.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "the bill total must be positive.",
@@ -3105,13 +3003,11 @@
           "excerpt": "if(!Number.isFinite(total)||total<=0)return alert('The bill total must be positive.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le total de la facture doit être supérieur à zéro.",
+      "rw": "Igiteranyo cya fagitire kigomba kuba kirenze zeru.",
+      "sw": "Jumla ya bili lazima iwe kubwa kuliko sifuri.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "the current accounting period is locked. no deletion was made.",
@@ -3130,13 +3026,11 @@
           "excerpt": "const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast('The current accounting period is locked. No deletion was made.','error');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La période comptable en cours est verrouillée. Aucune suppression n’a été effectuée.",
+      "rw": "Igihe cy’ibaruramari kirafunze. Nta kintu cyasibwe.",
+      "sw": "Kipindi cha sasa cha uhasibu kimefungwa. Hakuna kilichofutwa.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "the required accounting account is missing. refresh the chart of accounts.",
@@ -3151,13 +3045,11 @@
           "excerpt": "if(!debitId||!creditId)return alert('The required accounting account is missing. Refresh the chart of accounts.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le compte comptable requis est manquant. Actualisez le plan comptable.",
+      "rw": "Konti y’ibaruramari ikenewe ntiboneka. Ongera uvugurure urutonde rwa konti.",
+      "sw": "Akaunti ya uhasibu inayohitajika haipo. Onyesha upya orodha ya akaunti.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "the selected expense could not be found.",
@@ -3172,13 +3064,11 @@
           "excerpt": "const expense=state.expenses.find(x=>x.id===sourceId&&!x.deleted);if(!expense)return alert('The selected expense could not be found.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La dépense sélectionnée est introuvable.",
+      "rw": "Amafaranga yakoreshejwe wahisemo ntiyabonetse.",
+      "sw": "Gharama iliyochaguliwa haikupatikana.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "the selected supplier document could not be found.",
@@ -3193,13 +3083,11 @@
           "excerpt": "const doc=sourceKind==='purchase'?(state.purchases||[]).find(x=>x.id===sourceId):(state.bills||[]).find(x=>x.id===sourceId);if(!doc)return alert('The selected supplier document could not be found.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Le document du fournisseur sélectionné est introuvable.",
+      "rw": "Dosiye y’utanga ibicuruzwa wahisemo ntiyabonetse.",
+      "sw": "Hati ya msambazaji iliyochaguliwa haikupatikana.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "this balance is already settled.",
@@ -3214,13 +3102,11 @@
           "excerpt": "const x=creditRows().find(v=>v.id===id);if(!x)return sheriToast('This balance is already settled.','warning');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Ce solde est déjà réglé.",
+      "rw": "Aya mafaranga yamaze kwishyurwa.",
+      "sw": "Salio hili tayari limelipwa.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "this credit invoice has customer payments recorded. refund or reverse those receipts before voiding the sale.",
@@ -3235,13 +3121,11 @@
           "excerpt": "if(receipts.length)return sheriToast('This credit invoice has customer payments recorded. Refund or reverse those receipts before voiding the sale.','error');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Des paiements du client sont enregistrés sur cette facture à crédit. Remboursez ou contre-passez ces reçus avant d’annuler la vente.",
+      "rw": "Kuri iyi fagitire y’ideni hari ubwishyu bw’umukiriya bwanditswe. Banza usubize amafaranga cyangwa uhindure ibyemezo by’ubwishyu mbere yo gutesha agaciro igurisha.",
+      "sw": "Malipo ya mteja yamerekodiwa kwenye ankara hii ya mkopo. Rejesha au geuza risiti hizo kabla ya kubatilisha mauzo.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "this invoice will exceed the customer credit limit of",
@@ -3264,13 +3148,11 @@
           "excerpt": "['This invoice will exceed the customer credit limit of ','Cette facture dépassera la limite de crédit du client de '],"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Cette facture dépassera la limite de crédit du client de",
+      "rw": "Iyi fagitire izarenga umubare ntarengwa w’umwenda w’umukiriya wa",
+      "sw": "Ankara hii itazidi kikomo cha mkopo cha mteja cha",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "this product is inactive. reactivate it before adding it to a sale.",
@@ -3285,13 +3167,11 @@
           "excerpt": "if(p?.deleted){sheriToast('This product is inactive. Reactivate it before adding it to a sale.','error');return}"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Ce produit est inactif. Réactivez-le avant de l’ajouter à une vente.",
+      "rw": "Iki gicuruzwa ntigikora. Ongera ugikoreshe mbere yo kukongerera mu igurisha.",
+      "sw": "Bidhaa hii haifanyi kazi. Iwashe tena kabla ya kuiongeza kwenye mauzo.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "this sale is linked to an accounting invoice. void or credit the invoice and process any payment refund first.",
@@ -3322,13 +3202,11 @@
           "excerpt": "\"this sale is linked to an accounting invoice. void or credit the invoice and process any payment refund first.\":\"Cette vente est liée à une facture comptable. Annulez ou établissez un avoir sur la facture et traitez d’a"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Cette vente est liée à une facture comptable. Annulez la facture ou établissez un avoir et traitez d’abord tout remboursement.",
+      "rw": "Iri gurisha rifitanye isano na fagitire yo mu ibaruramari. Banza uyihagarike cyangwa ukore fagitire y’ihindura, unakore n’igisubizo cy’ubwishyu niba gihari.",
+      "sw": "Mauzo haya yanahusishwa na ankara ya uhasibu. Batilisha au toa hati ya mkopo kwa ankara hiyo na ushughulikie marejesho ya malipo kwanza.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "today is inside a locked accounting period. unlock the period before recording this expense.",
@@ -3343,13 +3221,11 @@
           "excerpt": "if(accPeriodLocked(accToday()))return alert('Today is inside a locked accounting period. Unlock the period before recording this expense.');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "La date du jour se situe dans une période comptable verrouillée. Déverrouillez la période avant d’enregistrer cette dépense.",
+      "rw": "Uyu munsi uri mu gihe cy’ibaruramari gifunze. Banza ufungure icyo gihe mbere yo kwandika aya mafaranga yakoreshejwe.",
+      "sw": "Leo iko ndani ya kipindi cha uhasibu kilichofungwa. Fungua kipindi hicho kabla ya kurekodi gharama hii.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "unsupported social sign-in provider.",
@@ -3372,13 +3248,11 @@
           "excerpt": "\"unsupported social sign-in provider.\":\"Ce fournisseur de connexion externe n’est pas pris en charge.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Fournisseur de connexion externe non pris en charge.",
+      "rw": "Uburyo bwo kwinjira ukoresheje indi konti ntibushyigikiwe.",
+      "sw": "Mtoa huduma wa kuingia kwa akaunti ya nje hatumikiwi.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "use a password with at least 8 characters.",
@@ -3405,13 +3279,11 @@
           "excerpt": "\"use a password with at least 8 characters.\":\"Utilisez un mot de passe d’au moins 8 caractères.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Utilisez un mot de passe d’au moins 8 caractères.",
+      "rw": "Koresha ijambo ry’ibanga rifite nibura inyuguti cyangwa imibare 8.",
+      "sw": "Tumia nenosiri lenye angalau herufi au tarakimu 8.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "verifying team access…",
@@ -3434,13 +3306,11 @@
           "excerpt": "\"verifying team access…\":\"Vérification des accès du personnel…\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vérification des accès du personnel…",
+      "rw": "Turimo kugenzura uburenganzira bw’umukozi…",
+      "sw": "Inathibitisha ruhusa za mfanyakazi…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "verifying your phone number…",
@@ -3455,13 +3325,11 @@
           "excerpt": "sheriTurnstileBusy=true;setAuthStatus('Verifying your phone number…');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vérification de votre numéro de téléphone…",
+      "rw": "Turimo kugenzura nimero ya telefoni yawe…",
+      "sw": "Inathibitisha nambari yako ya simu…",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "you are offline. reconnect to sign in, or use an already active saved session.",
@@ -3484,13 +3352,11 @@
           "excerpt": "\"you are offline. reconnect to sign in, or use an already active saved session.\":\"Vous êtes hors ligne. Reconnectez-vous à Internet pour vous connecter, ou utilisez une session déjà active sur cet appareil.\","
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vous êtes hors ligne. Reconnectez-vous pour vous connecter, ou utilisez une session déjà active sur cet appareil.",
+      "rw": "Nta murandasi ufite. Ongera uhuze na murandasi kugira ngo winjire, cyangwa ukoreshe isesiyo igikora kuri iki gikoresho.",
+      "sw": "Huna intaneti. Unganisha tena ili uingie, au tumia kipindi cha akaunti ambacho bado kinafanya kazi kwenye kifaa hiki.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "you do not have permission to change customer status.",
@@ -3505,13 +3371,11 @@
           "excerpt": "if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to change customer status.','error');const c=customer(id);if(!c)return;const action=c.deleted?'activate':'cancel',r"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vous n’avez pas l’autorisation de modifier le statut du client.",
+      "rw": "Ntabwo wemerewe guhindura uko umukiriya ahagaze.",
+      "sw": "Huna ruhusa ya kubadilisha hali ya mteja.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "you do not have permission to change product status.",
@@ -3526,13 +3390,11 @@
           "excerpt": "if(!sheriCan('manage_team')||!sheriCan('manage_inventory'))return sheriToast('You do not have permission to change product status.','error');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vous n’avez pas l’autorisation de modifier le statut du produit.",
+      "rw": "Ntabwo wemerewe guhindura uko igicuruzwa gihagaze.",
+      "sw": "Huna ruhusa ya kubadilisha hali ya bidhaa.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "you do not have permission to change supplier status.",
@@ -3547,13 +3409,11 @@
           "excerpt": "async function toggleOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to change supplier status.','error');const x=(state.suppliers||[]).find(s=>s.id"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vous n’avez pas l’autorisation de modifier le statut du fournisseur.",
+      "rw": "Ntabwo wemerewe guhindura uko utanga ibicuruzwa ahagaze.",
+      "sw": "Huna ruhusa ya kubadilisha hali ya msambazaji.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "you do not have permission to edit customers.",
@@ -3568,13 +3428,11 @@
           "excerpt": "async function editCustomer(id){if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to edit customers.','error');const c=customer(id);if(!c)return;const reason=prompt("
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vous n’avez pas l’autorisation de modifier les clients.",
+      "rw": "Ntabwo wemerewe guhindura amakuru y’abakiriya.",
+      "sw": "Huna ruhusa ya kuhariri wateja.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "you do not have permission to edit suppliers.",
@@ -3589,13 +3447,11 @@
           "excerpt": "async function editOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('You do not have permission to edit suppliers.','error');const x=(state.suppliers||[]).find(s=>s.id===id);if("
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vous n’avez pas l’autorisation de modifier les fournisseurs.",
+      "rw": "Ntabwo wemerewe guhindura amakuru y’abatanga ibicuruzwa.",
+      "sw": "Huna ruhusa ya kuhariri wasambazaji.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "you do not have permission to manage team access.",
@@ -3610,13 +3466,11 @@
           "excerpt": "if(!sheriCan('manage_team'))return sheriToast('You do not have permission to manage team access.','error');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vous n’avez pas l’autorisation de gérer les accès de l’équipe.",
+      "rw": "Ntabwo wemerewe gucunga uburenganzira bw’abakozi.",
+      "sw": "Huna ruhusa ya kusimamia ufikiaji wa timu.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     },
     {
       "key": "you do not have permission to record sales.",
@@ -3651,13 +3505,11 @@
           "excerpt": "if(!sheriCan('create_sale'))return sheriToast('You do not have permission to record sales.','error');"
         }
       ],
-      "fr": null,
-      "rw": null,
-      "sw": null,
-      "status": "awaiting-contextual-translation",
-      "reviewNotes": [
-        "Inspect full source and placeholder concatenation before translating; retain variable order and punctuation."
-      ]
+      "fr": "Vous n’avez pas l’autorisation d’enregistrer des ventes.",
+      "rw": "Ntabwo wemerewe kwandika ibyagurishijwe.",
+      "sw": "Huna ruhusa ya kurekodi mauzo.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required."
     }
   ],
   "releaseRules": [
