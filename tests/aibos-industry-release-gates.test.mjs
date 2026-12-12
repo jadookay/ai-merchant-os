@@ -26,7 +26,7 @@ test('incomplete locale bundles are visible but cannot be activated in the produ
   assert.match(app, /rw:\{complete:false/);
   assert.match(app, /fr:\{complete:false/);
   assert.match(app, /sw:\{complete:false/);
-  assert.match(app, /const supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\)/);
+  assert.match(app, /let supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\)/);
   for (const option of [
     /<option value="rw" disabled>/,
     /<option value="fr" disabled>/,
