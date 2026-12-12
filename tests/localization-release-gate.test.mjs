@@ -160,12 +160,12 @@ test('expanded document and error candidates remain gated pending human review',
   assert.ok(surfaceExpansion.errorSurfaces.some(item => item.rpc === 'void_received_purchase'));
   assert.ok(surfaceExpansion.errorSurfaces.some(item => item.surface === 'Durable outbox failure status'));
   assert.equal(surfaceExpansion.review.canonicalInventoryPromotion, 'not-approved');
-  assert.equal(surfaceExpansion.review.runtimeChanges, false);
+  assert.equal(surfaceExpansion.review.runtimeChanges, true);
   assert.equal(surfaceExpansion.review.languageEnablement, false);
 });
 
 
-test('database error call/catch propagation review records merchant exposure without runtime changes', () => {
+test('database error call/catch propagation review records merchant exposure and safe display implementation', () => {
   assert.equal(surfaceExpansion.propagationReview.length, 5);
   assert.ok(surfaceExpansion.propagationReview.every(item => item.flow && item.risk && item.next));
   assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'outbox RPC family' && item.flow.includes('connectivity/degraded status')));
