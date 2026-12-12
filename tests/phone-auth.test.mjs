@@ -93,3 +93,16 @@ test('offline-first cached workspace is not blocked by an unavailable network au
   assert.ok(onAuthed.includes('if(complete&&merchantProfileComplete(state.merchant))'));
   assert.ok(html.includes('if(!navigator.onLine)return true'));
 });
+
+test('unlinked optional contact email is not falsely presented as an active login identifier', () => {
+  assert.match(html, /contact_email:email\|\|null/);
+  assert.match(html, /Email sign-in was not accepted\. If this is the optional contact email on a phone-first account, use the registered phone number instead/);
+  assert.match(html, /const credentials=isPhone\?\{email:sheriPhoneLoginEmail\(phone\),password\}:\{email,password\}/);
+  assert.match(html, /Legacy phone sign-in request timed out/);
+});
+
+test('legacy phone-only staff PIN failure gives a safe existing-account fallback', () => {
+  assert.match(edge, /This legacy phone-only account cannot use PIN-only staff sign-in yet/);
+  assert.match(edge, /registered phone number and password/);
+  assert.match(html, /function signInWithTeamPin\(\)[\s\S]*?if\(error\|\|!data\?\.token_hash\)throw error/);
+});
