@@ -25,8 +25,8 @@ test("isolated preview is versioned V14.4.100 and retains every preview-only ext
  assert.ok(html.includes('name="app-version" content="V14.4.100 durable offline writes"'));
  assert.ok(html.includes("hicvgrkltwkqhnioakcg.supabase.co"));
  assert.ok(!html.includes("bhtodxjhgucgwarpaqzy"));
- assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v100"));
- assert.ok(worker.includes("const RELEASE='V14.4.100'"));
+ assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v101"));
+ assert.ok(worker.includes("const RELEASE='V14.4.101'"));
  for(const path of ['src="payroll.js?v=1"','src="contractors.js?v=1"','src="pos-payment-summary.js?v=1"'])
   assert.ok(html.includes(path), "Missing preview module "+path);
 });
