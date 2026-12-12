@@ -8725,6 +8725,9 @@ addOSPurchase=async function(){
   });
   const supported=['en','rw','fr'];
   let current='en';
+  // QA-only aggregate coverage counters; retain counts, never merchant text.
+  const coverageSeen={rw:new Set(),fr:new Set()};
+  const coverageMissing={rw:new Set(),fr:new Set()};
   Object.assign(dictionaries.rw,{
     'pending activities on this device':'Ibikorwa bitegereje koherezwa kuri iki gikoresho',
     'waiting to sync':'Birategereje koherezwa','waiting for retry':'Birategereje kongera kugeragezwa',
@@ -8945,9 +8948,12 @@ addOSPurchase=async function(){
     if(lang==='en')return original;
     const dict=dictionaries[lang]||{};
     const key=normalize(original);
+    const tracked=coverageSeen[lang]&&key&&/[a-zA-Z]/.test(key);
+    if(tracked)coverageSeen[lang].add(key);
     if(dict[key])return dict[key];
     let phrase=String(original);for(const pair of (phraseFragments[lang]||[]))phrase=phrase.split(pair[0]).join(pair[1]);
     if(phrase!==String(original))return phrase;
+    if(tracked)coverageMissing[lang].add(key);
     const leading=(String(original).match(/^\s*/)||[''])[0],trailing=(String(original).match(/\s*$/)||[''])[0];
     return leading+String(original).trim()+trailing;
   }
@@ -9023,7 +9029,7 @@ addOSPurchase=async function(){
       }
     });
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
-    window.AIBOS_I18N={version:'1',getLanguage:()=>current,setLanguage:applyLanguage,translate:(s,lang)=>translateString(s,lang||current)};
+    window.AIBOS_I18N={version:'1',getLanguage:()=>current,setLanguage:applyLanguage,translate:(s,lang)=>translateString(s,lang||current),getCoverageReport:()=>Object.keys(coverageSeen).map(lang=>({language:lang,uniqueStrings:coverageSeen[lang].size,exactEnglishFallbacks:coverageMissing[lang].size,exactCoveragePercent:coverageSeen[lang].size?Math.round((1-coverageMissing[lang].size/coverageSeen[lang].size)*10000)/100:100})),resetCoverageReport:()=>{Object.values(coverageSeen).forEach(set=>set.clear());Object.values(coverageMissing).forEach(set=>set.clear());}};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
