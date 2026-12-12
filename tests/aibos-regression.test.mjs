@@ -902,3 +902,34 @@ test("classified cash flow is present and fully labelled in English, French and 
     for (const label of requiredLabels) assert.ok(app.includes(label), "Missing cash-flow translation: " + label);
   }
 });
+
+test("preview income statement separates sales from other income and inventory write-offs without double-counting profit", () => {
+  assert.ok(previewHtml.includes("const salesIncomeAccounts=accounts.filter(a=>['4000','4050'].includes(String(a.code)))"));
+  assert.ok(previewHtml.includes("const otherIncomeAccounts=accounts.filter(a=>a.type==='income'&&!['4000','4050'].includes(String(a.code)))"));
+  assert.ok(previewHtml.includes("const inventoryWriteOffs=sourceAccountTotal('inventory_adjustment','6000',start,end)"));
+  assert.ok(previewHtml.includes("const operatingExpenses=totalRows(operatingAccounts,period,'debit')-inventoryWriteOffs"));
+  assert.ok(previewHtml.includes("section('Other income',otherIncomeRows,'Total other income',otherIncome)"));
+  assert.ok(previewHtml.includes("moneyRow('Inventory write-offs / stock losses',inventoryWriteOffs)"));
+});
+
+test("preview inventory write-off reporting preserves as-of-date reversal treatment", () => {
+  const start=previewHtml.indexOf("function sourceAccountTotal(");
+  const end=previewHtml.indexOf("\n  const wrapped=function()",start);
+  assert.ok(start>=0&&end>start,"sourceAccountTotal must exist in preview");
+  const source=previewHtml.slice(start,end).trim();
+  const calculate=new Script("("+source+")").runInNewContext({
+    state:{
+      accounts:[{id:"expense",code:"6000"}],
+      journalEntries:[
+        {id:"writeoff",entry_date:"2026-11-05",source_type:"inventory_adjustment",source_id:"adj-1",voided:true},
+        {id:"reversal",entry_date:"2026-11-10",source_type:"accounting_correction",source_id:"adj-1",voided:false}
+      ],
+      journalLines:[
+        {journal_entry_id:"writeoff",account_id:"expense",debit:574200,credit:0},
+        {journal_entry_id:"reversal",account_id:"expense",debit:0,credit:574200}
+      ]
+    }
+  });
+  assert.equal(calculate("inventory_adjustment","6000","2026-11-01","2026-11-07"),574200);
+  assert.equal(calculate("inventory_adjustment","6000","2026-11-01","2026-11-12"),0);
+});
