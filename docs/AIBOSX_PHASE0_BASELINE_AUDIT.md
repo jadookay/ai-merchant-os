@@ -1,5 +1,8 @@
 # AIBOSX Phase 0 — Source Baseline Audit
 
+![AIBOSX — Boss Your Business](../preview-live/assets/aibosx-logo.webp)
+
+
 **Date:** 12 December 2026  
 **Audited ref:** `reconcile/isolated-preview-v14-4-93` (isolated preview line)  
 **Working branch:** `roadmap/rwanda-competitive-build-2026-12-12`  
