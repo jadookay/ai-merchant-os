@@ -66,7 +66,7 @@ test("cancelled expense deletion does not post an accounting reversal", () => {
   assert.ok(wrapper.includes("if(!state.expenses.find(x=>x.id===id)?.deleted)return;"),
     "cancelled or rejected deletion must stop before posting a reversal");
   assert.ok(wrapper.includes("sourceType:'expense_delete'"), "confirmed deletion must post a traceable reversal");
-  assert.match(html,/if\(!confirm\('Delete this expense\?\\nReason: '\+reason\.trim\(\)\)\)return;/);
+  assert.match(html,/if\(!confirm\('Delete this expense\?\\nReason: '\+reason\.trim\(\)\)\)return;/,
     "cancelled confirmation must leave the expense untouched");
 });
 
