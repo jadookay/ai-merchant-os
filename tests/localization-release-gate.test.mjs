@@ -29,9 +29,11 @@ test('locale packs are versioned and remain blocked until complete', () => {
   }
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
-  assert.equal(report.locales.sw.translatedKeys, 1091);
-  assert.equal(report.locales.sw.coveredKeys, 1088);
-  assert.equal(report.locales.sw.extraCount, 3);
+  for (const locale of ['rw', 'fr', 'sw']) {
+    assert.equal(report.locales[locale].translatedKeys, 1236);
+    assert.equal(report.locales[locale].coveredKeys, 1236);
+    assert.equal(report.locales[locale].extraCount, 0);
+  }
   assert.equal(report.locales.sw.missingCount, 0);
   assert.ok(app.includes('rw:{complete:false'));
   assert.ok(app.includes('fr:{complete:false'));
@@ -180,7 +182,7 @@ test('database error call/catch propagation review records merchant exposure and
 test('merchant-facing database errors use stable safe localized messages', () => {
   const match = app.match(/function sheriSafeErrorMessage\([\s\S]*?\n}\n/);
   assert.ok(match, 'safe error mapper must exist');
-  const makeMapper = new Function('sheriLangCode', match[0] + '\nreturn sheriSafeErrorMessage;');
+  const makeMapper = new Function('sheriUiLangCode', match[0] + '\nreturn sheriSafeErrorMessage;');
   const cases = [
     ['en', 'You do not have permission'],
     ['fr', 'Vous n’avez pas l’autorisation'],
@@ -261,4 +263,105 @@ test('missing dynamic user-facing candidates are tracked and translated in bound
   assert.equal(dynamicTranslationDraft.records.filter(record => record.sourceLocations.length === 0).length, 4);
   assert.ok(dynamicTranslationDraft.records.filter(record => record.status.startsWith('draft')).every(record => record.fr && record.rw && record.sw));
   assert.equal(dynamicTranslationDraft.status, 'draft-not-runtime-enabled');
+});
+
+
+import crypto from 'node:crypto';
+const rc6Manifest = JSON.parse(readFileSync(new URL('../locales/manifest.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+const rc6Packs = Object.fromEntries(['rw','fr','sw'].map(locale => [locale,
+  JSON.parse(readFileSync(new URL('../locales/' + locale + '.v14.5.0-rc.6.json', import.meta.url), 'utf8'))
+]));
+const rc6Dynamic = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-translation-draft.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+const existingCallsites = JSON.parse(readFileSync(new URL('../locales/existing-translation-callsite-verification.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+const exceptionTrace = JSON.parse(readFileSync(new URL('../locales/exception-path-trace.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+const gitBlobSha = value => crypto.createHash('sha1')
+  .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
+  .digest('hex');
+
+test('rc.6 locale packs have one identical 1236-key inventory and remain draft-only', () => {
+  const keys = Object.keys(rc6Packs.rw.translations).sort();
+  assert.equal(keys.length, 1236);
+  for (const locale of ['rw','fr','sw']) {
+    const pack = rc6Packs[locale];
+    assert.equal(pack.locale, locale);
+    assert.equal(pack.version, rc6Manifest.version);
+    assert.equal(pack.inventoryVersion, rc6Manifest.inventoryVersion);
+    assert.equal(pack.status, 'draft');
+    assert.equal(pack.complete, false);
+    assert.deepEqual(Object.keys(pack.translations).sort(), keys);
+    assert.ok(Object.values(pack.translations).every(value => typeof value === 'string' && value.trim()));
+  }
+  assert.equal(rc6Manifest.status, 'draft');
+  assert.equal(rc6Manifest.complete, false);
+  assert.equal(rc6Manifest.requiredKeyCount, 1236);
+});
+
+test('148 newly drafted dynamic strings have all three translations and verified callsites', () => {
+  assert.equal(rc6Dynamic.records.length, 148);
+  assert.equal(rc6Dynamic.translatedDraftCount, 148);
+  assert.equal(rc6Dynamic.pendingContextualTranslationCount, 0);
+  assert.ok(rc6Dynamic.records.every(record => record.fr && record.rw && record.sw));
+  assert.ok(rc6Dynamic.records.every(record => record.sourceLocations.length > 0));
+  assert.ok(rc6Dynamic.records.every(record => record.sourceCallsiteLines.length > 0));
+  assert.ok(rc6Dynamic.excludedCandidates.some(item => item.key === 'product qty unit price total'));
+});
+
+test('102 pre-existing translations are checked against their original source callsites', () => {
+  assert.equal(existingCallsites.candidateCount, 102);
+  assert.equal(existingCallsites.sourceCallsiteFound, 101);
+  assert.equal(existingCallsites.contextualOnly, 1);
+  assert.deepEqual(existingCallsites.placeholderMismatches, []);
+  assert.equal(existingCallsites.candidates.filter(item => !item.sourceCallsiteLines.length).length, 1);
+});
+
+test('106 exception candidates are traced and unhandled async rejections receive a safe localized fallback', () => {
+  assert.equal(exceptionTrace.candidateCount, 106);
+  assert.equal(exceptionTrace.candidates.length, 106);
+  assert.match(app, /window\.addEventListener\('unhandledrejection'/);
+  assert.match(app, /function sheriLocalizedErrorMessage/);
+  assert.match(app, /sheriLocalizedErrorMessage\(reason/);
+});
+
+test('locale packs are fetched and cached atomically, and language changes preflight before mutation', () => {
+  assert.match(app, /db\.transaction\(\['packs','meta'\],'readwrite'\)/);
+  assert.match(app, /for\(const locale of AIBOS_LOCALE_CODES\)store\.put\(packs\[locale\]/);
+  assert.match(app, /tx\.objectStore\('meta'\)\.put\(manifest,'active-manifest'\)/);
+  const applyStart = app.indexOf('function applyLanguage(lang){');
+  const preflight = app.indexOf('preflightLanguage(document.body,requested)', applyStart);
+  const mutation = app.indexOf('current=requested;document.documentElement.lang=current;walk(document.body)', applyStart);
+  assert.ok(applyStart >= 0 && preflight > applyStart && mutation > preflight);
+  assert.match(app, /restoreLanguageSnapshot\(snapshot\);current=previous/);
+});
+
+test('UI locale, Shericeri speech locale and generated document locale are independently handled', () => {
+  assert.match(app, /function sheriUiLangCode\(\)/);
+  assert.match(app, /function sheriDocumentLocale\(\)/);
+  assert.match(app, /function sheriDocumentDate\(/);
+  assert.match(app, /function sheriDocumentMoney\(/);
+  assert.match(app, /App display language is independent from Shericeri speech language/);
+  const syncStart = app.indexOf('function sheriSyncLangSelectors');
+  const syncEnd = app.indexOf('\nfunction ', syncStart + 10);
+  assert.ok(syncStart >= 0 && syncEnd > syncStart);
+  assert.doesNotMatch(app.slice(syncStart, syncEnd), /AIBOS_I18N.*setLanguage/);
+});
+
+test('receipt, invoice, supplier bill, statement and inventory output use localized labels and formatting', () => {
+  for (const marker of [
+    'printLastReceipt=function(){','async function accInvoicePdf(id){','async function accReceiptPdf(id){',
+    'async function accBillPdf(id){','function exportCSV(){','async function exportExcel(){',
+    'function exportWord(){','async function exportPDF(){','async function exportStatement(id,title,kind){'
+  ]) assert.ok(app.includes(marker), 'missing document output: ' + marker);
+  assert.match(app, /new Intl\.DateTimeFormat\(sheriDocumentLocale\(\)/);
+  assert.match(app, /maximumFractionDigits:20/);
+  assert.match(app, /d\.setLanguage\(sheriDocumentLocale\(\)\)/);
+  assert.match(app, /<html lang=/);
+});
+
+test('all release audit artifacts refer to the exact current preview source blob', () => {
+  const sha = gitBlobSha(app);
+  assert.equal(rc6Manifest.sourceBlobSha, sha);
+  assert.equal(rc6Dynamic.sourceAudit.sourceBlobSha, sha);
+  assert.equal(existingCallsites.sourceSnapshot.blobSha, sha);
+  assert.equal(exceptionTrace.sourceSnapshot.blobSha, sha);
+  for (const locale of ['rw','fr','sw']) assert.equal(rc6Packs[locale].draftCoverage.sourceBlobSha, sha);
 });
