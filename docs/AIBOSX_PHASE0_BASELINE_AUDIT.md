@@ -266,3 +266,47 @@ These are logical test clients/profiles, not four real browser/device instances.
 ### Current coverage boundary
 
 The 253 passing tests are not an end-to-end browser/device certification. They combine static source assertions, JavaScript syntax checks and in-memory simulations. The app has not yet been launched in four browser instances, and no full daily merchant lifecycle has been committed to Supabase. The next safe increment is to add deterministic cross-role lifecycle simulations and identify any untested source contracts before attempting live preview database tests.
+
+
+## Phase 2.2 — Shericeri multilingual voice and latency audit (2026-12-12)
+
+### Source-confirmed existing strengths
+- Microphone permission/startup, first detected speech, first audible response, TTS queue delay, provider first-audio readiness and per-language latency summaries already have diagnostic instrumentation.
+- Microphone startup warms browser speech synthesis asynchronously rather than waiting for voice enumeration before requesting the microphone.
+- Android microphone enumeration is diagnostic/non-blocking; desktop input selection attempts to avoid loopback/virtual devices and verifies the returned input where possible.
+- Common greetings, acknowledgements, explicit farewells and common merchant questions use deterministic local fast lanes and can skip an AI round trip.
+- Streaming answers use a sentence/audio queue; stale chunks from older conversation turns are rejected.
+- Kinyarwanda online TTS uses a dedicated `kinya-tts` function with provider fallback (Pindo public → IjwiLab → authenticated Pindo), and captures first audio readiness and playback start.
+- Kinyarwanda speech transcription has a dedicated `kinya_transcribe` mode. English and French use the generic transcription route.
+- Kinyarwanda offline TTS requires an installed native voice bridge; the code deliberately does not silently fall back to a mismatched browser voice.
+
+### Confirmed gaps and release blockers
+- Shericeri's current language key maps only French, Kinyarwanda and English. Kiswahili is not recognized as a distinct language and is currently treated as English.
+- The Shericeri language selector has English, French and Kinyarwanda only; there is no Kiswahili option.
+- Greetings, acknowledgements, farewells, deterministic business responses and offline local answers contain explicit English/French/Kinyarwanda branches. Kiswahili coverage is absent.
+- The voice STT path routes only Kinyarwanda to the dedicated recognizer; French and English share the generic route. Kiswahili recognition/locale behavior is not implemented or verified.
+- Kinyarwanda TTS has a dedicated online provider route; English/French rely on browser speech synthesis. This is not proof of a consistent high-quality female voice across platforms. Voice availability, gender, naturalness and pronunciation vary by device.
+- Kinyarwanda offline TTS requires a native bridge. The code reports unavailable when it is absent. Offline STT also depends on a bridge and is not guaranteed on standard browser installs.
+- The current TTS speaker queue, local TTS fallback, voice selection and diagnostics need runtime failure-injection coverage for autoplay denial, unavailable language voices, delayed voice lists, provider timeout, malformed/empty audio, playback rejection, interrupted turns, duplicate chunks, and session sleep/resume.
+- Current latency metrics are diagnostic instrumentation, not an observed performance result. The historical user-reported measurements (November 2026) included microphone startup around 1.4 s, first speech around 65 s, and response audio around 57.5 s; those reports are not a current benchmark and must not be represented as current measurements.
+- The app must separately measure microphone-ready → first speech, recording stop → transcript, transcript → first response text, first text → first audible audio, and total turn → first audible audio. Avoid collapsing all of these into one latency figure.
+- Shericeri business insights have complete-looking English/French/Kinyarwanda offline report templates, but missing data labels and some fallback strings are not consistently localized. Kiswahili report generation/fallback is absent.
+- Shericeri voice diagnostic labels/status strings are largely English; this is acceptable only if diagnostics are explicitly developer-only, not if shown to merchants.
+
+### Added automated simulation
+- Added `tests/shericeri-multiclient-latency-simulation.test.mjs`.
+- Exercises 9 logical client profiles × 4 language configurations (36 simulated combinations), distinct first-text and first-audio timing milestones, provider playback failure detection, stale-turn queue rejection, and source contracts for fast lanes, streaming, language routing and existing latency instrumentation.
+- The simulation uses synthetic event timings. It does **not** measure real provider latency, microphone capture, speech recognition quality, audio playback, or platform-specific TTS.
+- It is a regression harness and coverage map, not evidence of real-device performance or translation quality.
+
+### Shericeri acceptance requirements before release
+1. All four locales (English, Kinyarwanda, French, Kiswahili) must be explicit end-to-end voice locales: selector, recognition request, transcript language, fast-lane patterns, AI prompt, memory, response language, TTS provider/voice, offline behavior, farewell detection and diagnostics.
+2. If a requested language voice/recognizer is unavailable, report the exact capability gap; never speak a different language while implying success.
+3. Keep one stable pleasant female voice per language/platform where a supported voice exists; do not promise gender where the platform/provider cannot guarantee it. Preserve the user's requirement for a warm, natural, professional voice and remove spoken UI punctuation/markup without damaging natural sentence pauses.
+4. Measure p50/p95 for microphone startup, first speech, STT, first text, first audio and complete turn, separately by language, OS/browser, provider and network condition. Set product SLOs only after a reproducible baseline.
+5. Verify first response is immediate for greetings/acknowledgements and common merchant questions; complex analysis may take longer but must provide a quick acknowledgement/first streamed sentence.
+6. Preserve the existing voice bridge, Whisper, VAD, session, AI reasoning, memory, merchant data and business workflows. Voice changes must not alter sales, inventory, accounting, journal posting or formulas.
+7. Run automated failure injection and real browser/device acceptance on separate profiles before calling the experience reliable.
+
+### Current status
+Shericeri latency instrumentation and some optimization mechanisms exist, but there is no current real-device latency benchmark. The 36-combination simulation validates event ordering and failure handling in a model only. Four-language Shericeri is not complete, and no voice quality, recognition accuracy, first-response SLA or cross-platform playback certification is claimed.
