@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "auditId": "V14.5.0-rc.2-preview-edge-functions",
+  "capturedAt": "2026-12-12",
+  "scope": {
+    "environment": "isolated preview Supabase project",
+    "projectRef": "hicvgrkltwkqhnioakcg",
+    "readOnly": true,
+    "functionsInspected": 4,
+    "limitation": "This is a source-snapshot audit of the four active Edge Functions returned by the preview Supabase project. Candidate line counts are lexical discovery aids, not proof that every candidate reaches a merchant. Trace each response through client handling before promoting it to the canonical user-facing inventory."
+  },
+  "functions": [
+    {
+      "slug": "advisor",
+      "version": 5,
+      "sourceSha256": "6a827d1be9f032757f048fddb67c998a760d5db21b681e7e79bc5d05bfc341f1",
+      "sourceLineCount": 17,
+      "merchantResponseOrThrowCandidateLineCount": 7,
+      "messageCandidateLines": [
+        6,
+        7,
+        8,
+        9,
+        13,
+        15,
+        17
+      ],
+      "language": {
+        "sourceLines": [
+          16
+        ],
+        "supportedExplicitly": [
+          "rw",
+          "fr"
+        ],
+        "fallback": "English",
+        "gap": "Any language other than Kinyarwanda or French is instructed to answer in English; Kiswahili is not explicitly supported."
+      },
+      "reviewStatus": "source-snapshot-only; client propagation not traced"
+    },
+    {
+      "slug": "kinya-tts",
+      "version": 5,
+      "sourceSha256": "7fb07d81d284fbb892d20ccf83a2d63f48355b8b5b8d3cbce2204a7ccfeb3f63",
+      "sourceLineCount": 167,
+      "merchantResponseOrThrowCandidateLineCount": 21,
+      "messageCandidateLines": [
+        34,
+        38,
+        50,
+        53,
+        62,
+        67,
+        70,
+        84,
+        86,
+        92,
+        102,
+        104,
+        108,
+        111,
+        113,
+        115,
+        121,
+        126,
+        127,
+        128,
+        164
+      ],
+      "language": {
+        "sourceLines": [
+          128
+        ],
+        "supportedExplicitly": [
+          "rw"
+        ],
+        "fallback": "HTTP 400 rejection",
+        "gap": "Endpoint is Kinyarwanda-only; no French or Kiswahili TTS route is present in this function."
+      },
+      "reviewStatus": "source-snapshot-only; provider failures and client fallback propagation not traced"
+    },
+    {
+      "slug": "team-access",
+      "version": 6,
+      "sourceSha256": "4bf2369141834aa763ec30f620aeff922c3a7498f509b6b4009b30f5280e561e",
+      "sourceLineCount": 445,
+      "merchantResponseOrThrowCandidateLineCount": 47,
+      "messageCandidateLines": [
+        70,
+        75,
+        87,
+        92,
+        100,
+        107,
+        114,
+        128,
+        135,
+        147,
+        149,
+        151,
+        153,
+        158,
+        161,
+        163,
+        166,
+        181,
+        193,
+        198,
+        202,
+        204,
+        311,
+        317,
+        330,
+        331,
+        333,
+        334,
+        335,
+        336,
+        339,
+        342,
+        346,
+        357,
+        364,
+        368,
+        373,
+        375,
+        376,
+        377,
+        378,
+        379,
+        383,
+        386,
+        423,
+        426,
+        442
+      ],
+      "language": {
+        "sourceLines": [],
+        "supportedExplicitly": [],
+        "fallback": "English response payloads",
+        "gap": "No locale selection or localized response catalog was found in this function; server validation and access errors are authored in English."
+      },
+      "reviewStatus": "source-snapshot-only; client error rendering not traced"
+    },
+    {
+      "slug": "quick-service",
+      "version": 6,
+      "sourceSha256": "1c0a9e61659430f6f36eb62cc3a6f987dbdb41a2deae004b82f78523ae530c83",
+      "sourceLineCount": 1097,
+      "merchantResponseOrThrowCandidateLineCount": 28,
+      "messageCandidateLines": [
+        169,
+        272,
+        384,
+        394,
+        498,
+        501,
+        535,
+        553,
+        556,
+        589,
+        605,
+        610,
+        617,
+        642,
+        658,
+        663,
+        695,
+        699,
+        706,
+        724,
+        752,
+        810,
+        819,
+        935,
+        1035,
+        1058,
+        1087,
+        1093
+      ],
+      "language": {
+        "sourceLines": [
+          385,
+          386,
+          387,
+          388,
+          389,
+          390,
+          977
+        ],
+        "supportedExplicitly": [
+          "rw",
+          "fr"
+        ],
+        "fallback": "English language instruction",
+        "gap": "selectedLanguage accepts the two-letter code, but the prompt instruction has only rw and fr branches; sw and other locales receive the English instruction."
+      },
+      "reviewStatus": "source-snapshot-only; response-path and client propagation not fully traced"
+    }
+  ],
+  "releaseImplications": [
+    "Expand the canonical localization inventory beyond preview-live/index.html to include server response payloads and errors from all four Edge Functions.",
+    "Trace each candidate response through the browser client to classify merchant-visible text versus internal-only diagnostics before translation.",
+    "Add explicit Kiswahili language instructions and parity tests for quick-service and advisor routes before claiming Kiswahili AI response support.",
+    "Decide and implement French and Kiswahili TTS routes, or clearly label their voice capabilities as unavailable; do not imply parity with the Kinyarwanda-only TTS endpoint.",
+    "Preserve provider diagnostics internally while returning stable, localized, non-sensitive error codes/messages to clients."
+  ],
+  "status": "review-required",
+  "humanReview": "not-started",
+  "propagationReview": "not-verified",
+  "translationsCreated": false,
+  "runtimeChanged": false
+}
