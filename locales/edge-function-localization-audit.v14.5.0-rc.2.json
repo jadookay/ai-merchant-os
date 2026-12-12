@@ -36,7 +36,37 @@
         "fallback": "English",
         "gap": "Any language other than Kinyarwanda or French is instructed to answer in English; Kiswahili is not explicitly supported."
       },
-      "reviewStatus": "source-snapshot-only; client propagation not traced"
+      "reviewStatus": "source-snapshot-only; client propagation not traced",
+      "candidateEvidence": [
+        {
+          "line": 6,
+          "excerpt": "async function groq(api:string,body:any){const r=await fetch(`${GROQ}/chat/completions`,{method:\"POST\",headers:{\"Content-Type\":\"application/json\",Authorization:`Bearer ${api}`},body:JSON.stringify(body)});if(!r.ok)throw new Error(`Groq ${r.status}: ${await r.text()}`);return r.json();}"
+        },
+        {
+          "line": 7,
+          "excerpt": "async function transcribeGroq(api:string,bytes:Uint8Array,mime:string,language?:string){const b=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);const f=new FormData();f.append(\"file\",new Blob([b],{type:mime}),mime.includes(\"ogg\")?\"shericeri.ogg\":mime.includes(\"wav\")?\"shericeri.wav\":\"shericeri.webm\");f.append(\"model\",WHISPER);f.append(\"response_format\",\"json\");f.append(\"temperature\",\"0\");if(language===\"rw\"){f.append(\"prompt\",\"Ikinyarwanda cyo mu Rwanda. Shakisha amagambo y’Ikinyarwanda, amazina y’abantu, amafaranga mu mafaranga y’u Rwanda (RWF), n’amagambo ajyanye n’ubucuruzi. Ntuhindure imvugo y’Ikinyarwanda ngo ibe Igiporutugali, Icyesipanyolo cyangwa urundi rurimi.\")"
+        },
+        {
+          "line": 8,
+          "excerpt": "async function kinyaStt(_api:string,bytes:Uint8Array,mime:string){const m=mime.toLowerCase();const ext=m.includes(\"ogg\")?\".ogg\":m.includes(\"wav\")?\".wav\":m.includes(\"mp4\")?\".m4a\":\".webm\";const uploadMime=ext===\".ogg\"?\"audio/ogg\":ext===\".wav\"?\"audio/wav\":ext===\".m4a\"?\"audio/mp4\":\"audio/webm\";const f=new FormData();f.append(\"audio\",new Blob([bytes],{type:uploadMime}),\"shericeri-rw\"+ext);const r=await fetch(\"https://api.pindo.io/ai/stt/rw/public\",{method:\"POST\",body:f});const raw=await r.text();let x:any=null;try{x=raw?JSON.parse(raw):null}catch{}if(!r.ok)throw new Error(`Pindo Kinyarwanda STT HTTP ${r.status}: ${raw.slice(0,1200)} (upload ${uploadMime}, ${bytes.length} bytes)`);const t=String(x"
+        },
+        {
+          "line": 9,
+          "excerpt": "async function tts(text:string){const r=await fetch(\"https://api.pindo.io/ai/tts/rw/public\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({text,lang:\"rw\",speech_rate:1})});const raw=await r.text();let x:any=null;try{x=raw?JSON.parse(raw):null}catch{}if(!r.ok)throw new Error(`Pindo TTS ${r.status}: ${raw}`);return String(x?.data?.generated_audio_url||x?.generated_audio_url||\"\");}"
+        },
+        {
+          "line": 13,
+          "excerpt": "if(mode===\"kinya_tts\"){if(typeof text!==\"string\"||!text.trim())return J({error:\"Missing TTS text.\"},400);const u=await tts(text);if(!u)return J({error:\"Pindo returned no generated audio URL.\"},502);const url=new URL(u,\"https://api.pindo.io/\").toString();const r=await fetch(url);if(!r.ok)return J({error:`Generated audio HTTP ${r.status}`},502);const b=new Uint8Array(await r.arrayBuffer());let s=\"\";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return J({provider:\"Pindo VoiceAI\",language:\"rw\",mime_type:r.headers.get(\"content-type\")||\"audio/wav\",audio_base64:btoa(s)});}"
+        },
+        {
+          "line": 15,
+          "excerpt": "if(!question||typeof question!==\"string\")return J({error:\"Missing question.\"},400);"
+        },
+        {
+          "line": 17,
+          "excerpt": "}catch(e){return J({error:String(e)},500)}});"
+        }
+      ]
     },
     {
       "slug": "kinya-tts",
@@ -77,7 +107,93 @@
         "fallback": "HTTP 400 rejection",
         "gap": "Endpoint is Kinyarwanda-only; no French or Kiswahili TTS route is present in this function."
       },
-      "reviewStatus": "source-snapshot-only; provider failures and client fallback propagation not traced"
+      "reviewStatus": "source-snapshot-only; provider failures and client fallback propagation not traced",
+      "candidateEvidence": [
+        {
+          "line": 34,
+          "excerpt": "    throw new Error(\"Pindo returned an invalid audio URL.\");"
+        },
+        {
+          "line": 38,
+          "excerpt": "    throw new Error(\"Pindo audio URL host is not allowlisted: \" + url.hostname);"
+        },
+        {
+          "line": 50,
+          "excerpt": "      if (!location || hop === 2) throw new Error(\"Pindo audio redirect was missing or exceeded the safe redirect limit.\");"
+        },
+        {
+          "line": 53,
+          "excerpt": "        throw new Error(\"Pindo audio redirect host is not allowlisted: \" + nextUrl.hostname);"
+        },
+        {
+          "line": 62,
+          "excerpt": "    throw new Error(\"Generated audio download failed: HTTP \" + (response?.status ?? \"unknown\"));"
+        },
+        {
+          "line": 67,
+          "excerpt": "    throw new Error(\"Pindo returned a non-audio response (\" + mime + \").\");"
+        },
+        {
+          "line": 70,
+          "excerpt": "  if (!bytes.length || bytes.length > 12000000) throw new Error(\"Generated speech audio was empty or too large.\");"
+        },
+        {
+          "line": 84,
+          "excerpt": "  if (!response.ok) throw new Error(\"Pindo public TTS HTTP \" + response.status + \": \" + raw.slice(0, 220));"
+        },
+        {
+          "line": 86,
+          "excerpt": "  if (typeof audioPath !== \"string\" || !audioPath.trim()) throw new Error(\"Pindo did not return an audio URL.\");"
+        },
+        {
+          "line": 92,
+          "excerpt": "  if (!key) throw new Error(\"IjwiLab API key is not configured; its free Studio is not an API endpoint.\");"
+        },
+        {
+          "line": 102,
+          "excerpt": "  if (!response.ok) throw new Error(\"IjwiLab TTS HTTP \" + response.status + \": \" + raw.slice(0, 220));"
+        },
+        {
+          "line": 104,
+          "excerpt": "  if (typeof outputUrl !== \"string\" || !outputUrl.trim()) throw new Error(\"IjwiLab did not return an output URL.\");"
+        },
+        {
+          "line": 108,
+          "excerpt": "    throw new Error(\"IjwiLab audio URL host is not allowlisted: \" + url.hostname);"
+        },
+        {
+          "line": 111,
+          "excerpt": "  if (!audioResponse.ok) throw new Error(\"IjwiLab audio download failed: HTTP \" + audioResponse.status);"
+        },
+        {
+          "line": 113,
+          "excerpt": "  if (!(mime.startsWith(\"audio/\") || mime === \"application/octet-stream\")) throw new Error(\"IjwiLab returned a non-audio response.\");"
+        },
+        {
+          "line": 115,
+          "excerpt": "  if (!bytes.length || bytes.length > 12000000) throw new Error(\"Generated speech audio was empty or too large.\");"
+        },
+        {
+          "line": 121,
+          "excerpt": "  if (req.method !== \"POST\") return json({ error: \"Method not allowed.\" }, 405);"
+        },
+        {
+          "line": 126,
+          "excerpt": "    if (!text) return json({ error: \"Missing TTS text.\" }, 400);"
+        },
+        {
+          "line": 127,
+          "excerpt": "    if (text.length > 1200) return json({ error: \"Speech text is too long.\" }, 413);"
+        },
+        {
+          "line": 128,
+          "excerpt": "    if (lang !== \"rw\") return json({ error: \"This endpoint supports Kinyarwanda (rw) only.\" }, 400);"
+        },
+        {
+          "line": 164,
+          "excerpt": "    return json({ error: \"Kinyarwanda speech generation failed. The written reply is still available.\" }, 502);"
+        }
+      ]
     },
     {
       "slug": "team-access",
@@ -140,7 +256,197 @@
         "fallback": "English response payloads",
         "gap": "No locale selection or localized response catalog was found in this function; server validation and access errors are authored in English."
       },
-      "reviewStatus": "source-snapshot-only; client error rendering not traced"
+      "reviewStatus": "source-snapshot-only; client error rendering not traced",
+      "candidateEvidence": [
+        {
+          "line": 70,
+          "excerpt": "  if (req.method !== \"POST\") return json({ error: \"Method not allowed\" }, 405);"
+        },
+        {
+          "line": 75,
+          "excerpt": "  if (!url || !anonKey || !serviceKey) return json({ error: \"Server configuration is incomplete\" }, 500);"
+        },
+        {
+          "line": 87,
+          "excerpt": "      if (!identifier || !/^\\d{1,6}$/.test(merchantCode) || pin.length < 6 || pin.length > 8 || !/^[0-9]+$/.test(pin)) return json({ error: \"Enter your 1–6 digit business ID, name, phone or email, and a 6–8 digit PIN.\" }, 400);"
+        },
+        {
+          "line": 92,
+          "excerpt": "      if (merchantError || !merchant) return json({ error: \"Business account ID was not recognized.\" }, 404);"
+        },
+        {
+          "line": 100,
+          "excerpt": "      if (!verified?.ok) return json({ error: verified?.rate_limited ? \"Too many attempts. Try again in 15 minutes.\" : \"The sign-in details were not recognized.\" }, 401);"
+        },
+        {
+          "line": 107,
+          "excerpt": "      if (!loginEmail) return json({ error: \"This staff account needs an email-based Auth identity.\" }, 409);"
+        },
+        {
+          "line": 114,
+          "excerpt": "      if (!tokenHash) throw new Error(\"Secure sign-in token could not be created.\");"
+        },
+        {
+          "line": 128,
+          "excerpt": "      if (!bearer) return json({ error: \"Manager sign-in required.\" }, 401);"
+        },
+        {
+          "line": 135,
+          "excerpt": "      if (callerError || !callerData?.user) return json({ error: \"Manager session is invalid.\" }, 401);"
+        },
+        {
+          "line": 147,
+          "excerpt": "        return json({ error: \"Provide a business, full legal name with at least two name parts, and a 6–8 digit PIN.\" }, 400);"
+        },
+        {
+          "line": 149,
+          "excerpt": "      if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: \"Enter a valid email address.\" }, 400);"
+        },
+        {
+          "line": 151,
+          "excerpt": "      if (username && !/^[a-z0-9._-]{3,40}$/.test(username)) return json({ error: \"Username must be 3 to 40 letters, numbers, dots, underscores or hyphens.\" }, 400);"
+        },
+        {
+          "line": 153,
+          "excerpt": "        return json({ error: \"Invalid team role.\" }, 400);"
+        },
+        {
+          "line": 158,
+          "excerpt": "      if (merchantError || !merchant) return json({ error: \"Business account not found.\" }, 404);"
+        },
+        {
+          "line": 161,
+          "excerpt": "        if (!phone) return json({ error: \"Enter a valid international phone number. For Rwanda, you may enter 078… or +25078… .\" }, 400);"
+        },
+        {
+          "line": 163,
+          "excerpt": "      if (!phone) return json({ error: \"A staff phone number is required. Enter a valid international phone number.\" }, 400);"
+        },
+        {
+          "line": 166,
+          "excerpt": "        return json({ error: \"This device session is no longer authorized. Sign in again.\" }, 403);"
+        },
+        {
+          "line": 181,
+          "excerpt": "      if (!canManage) return json({ error: \"You do not have permission to manage this team.\" }, 403);"
+        },
+        {
+          "line": 193,
+          "excerpt": "          return json({ error: \"The requested permission is not recognized.\" }, 400);"
+        },
+        {
+          "line": 198,
+          "excerpt": "          return json({ error: \"You cannot grant a permission you do not have.\" }, 403);"
+        },
+        {
+          "line": 202,
+          "excerpt": "      if ((permissions.manage_team === true || permissions.manage_sales === true) && role !== \"manager\" && role !== \"admin\") return json({ error: \"Manager-level controls can only be assigned to a manager or administrator role.\" }, 400);"
+        },
+        {
+          "line": 204,
+          "excerpt": "        return json({ error: \"Only the business owner or an administrator can create another administrator.\" }, 403);"
+        },
+        {
+          "line": 311,
+          "excerpt": "      if (!bearer) return json({ error: \"Manager sign-in required.\" }, 401);"
+        },
+        {
+          "line": 317,
+          "excerpt": "      if (callerError || !callerData?.user) return json({ error: \"Manager session is invalid.\" }, 401);"
+        },
+        {
+          "line": 330,
+          "excerpt": "      if (!merchantId || !memberId || !fullName) return json({ error: \"Business, member and full legal name are required.\" }, 400);"
+        },
+        {
+          "line": 331,
+          "excerpt": "      if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: \"Enter a valid email address.\" }, 400);"
+        },
+        {
+          "line": 333,
+          "excerpt": "      if (username && !/^[a-z0-9._-]{3,40}$/.test(username)) return json({ error: \"Username must be 3 to 40 letters, numbers, dots, underscores or hyphens.\" }, 400);"
+        },
+        {
+          "line": 334,
+          "excerpt": "      if (![\"admin\", \"manager\", \"cashier\", \"inventory\", \"accountant\", \"custom\"].includes(role)) return json({ error: \"Invalid team role.\" }, 400);"
+        },
+        {
+          "line": 335,
+          "excerpt": "      if (![\"active\", \"suspended\"].includes(status)) return json({ error: \"Invalid team status.\" }, 400);"
+        },
+        {
+          "line": 336,
+          "excerpt": "      if (pin && !/^\\d{6,8}$/.test(pin)) return json({ error: \"A new PIN must contain 6 to 8 digits.\" }, 400);"
+        },
+        {
+          "line": 339,
+          "excerpt": "      if (merchantError || !merchant) return json({ error: \"Business account not found.\" }, 404);"
+        },
+        {
+          "line": 342,
+          "excerpt": "        if (!phone) return json({ error: \"Enter a valid international phone number. For Rwanda, you may enter 078… or +25078… .\" }, 400);"
+        },
+        {
+          "line": 346,
+          "excerpt": "        return json({ error: \"This device session is no longer authorized. Sign in again.\" }, 403);"
+        },
+        {
+          "line": 357,
+          "excerpt": "          return json({ error: \"You do not have permission to manage this team.\" }, 403);"
+        },
+        {
+          "line": 364,
+          "excerpt": "      if (!target) return json({ error: \"Team member not found.\" }, 404);"
+        },
+        {
+          "line": 368,
+          "excerpt": "        return json({ error: \"The staff member’s full legal name must contain at least two name parts (3–120 characters).\" }, 400);"
+        },
+        {
+          "line": 373,
+          "excerpt": "      if (!nextPhone) return json({ error: \"A staff phone number is required. Add a valid phone number before saving this team member.\" }, 400);"
+        },
+        {
+          "line": 375,
+          "excerpt": "      if (!nextEmail && !nextPhone && !nextUsername) return json({ error: \"Keep at least one staff login identifier: email, phone or username.\" }, 400);"
+        },
+        {
+          "line": 376,
+          "excerpt": "      if (target.user_id === callerData.user.id) return json({ error: \"Use the owner account to change another administrator's access; self-edits are disabled here.\" }, 403);"
+        },
+        {
+          "line": 377,
+          "excerpt": "      if (target.role === \"admin\" && !privileged) return json({ error: \"Only the owner or an administrator can change an administrator account.\" }, 403);"
+        },
+        {
+          "line": 378,
+          "excerpt": "      if ((permissions.manage_team === true || permissions.manage_sales === true) && role !== \"manager\" && role !== \"admin\") return json({ error: \"Manager-level controls can only be assigned to a manager or administrator role.\" }, 400);"
+        },
+        {
+          "line": 379,
+          "excerpt": "      if (role === \"admin\" && !privileged) return json({ error: \"Only the owner or an administrator can assign administrator access.\" }, 403);"
+        },
+        {
+          "line": 383,
+          "excerpt": "        if (!grantable.has(permission) && enabled === true) return json({ error: \"The requested permission is not recognized.\" }, 400);"
+        },
+        {
+          "line": 386,
+          "excerpt": "          return json({ error: \"You cannot grant a permission you do not have.\" }, 403);"
+        },
+        {
+          "line": 423,
+          "excerpt": "      return json({ error: \"Team accounts are suspended, not deleted, to preserve transaction and audit history. Use update_member with status=suspended.\" }, 409);"
+        },
+        {
+          "line": 426,
+          "excerpt": "    return json({ error: \"Unsupported action.\" }, 400);"
+        },
+        {
+          "line": 442,
+          "excerpt": "    return json({ ok: false, error: \"The team access request failed on the server. Check the details and try again.\" }, 500);"
+        }
+      ]
     },
     {
       "slug": "quick-service",
@@ -195,7 +501,121 @@
         "fallback": "English language instruction",
         "gap": "selectedLanguage accepts the two-letter code, but the prompt instruction has only rw and fr branches; sw and other locales receive the English instruction."
       },
-      "reviewStatus": "source-snapshot-only; response-path and client propagation not fully traced"
+      "reviewStatus": "source-snapshot-only; response-path and client propagation not fully traced",
+      "candidateEvidence": [
+        {
+          "line": 169,
+          "excerpt": "    throw new Error(`Groq request failed (model=${body.model}): ${errText}`);"
+        },
+        {
+          "line": 272,
+          "excerpt": "  throw new Error(lastError);"
+        },
+        {
+          "line": 384,
+          "excerpt": "    if (!apiKey) return json({ error: \"GROQ_API_KEY is not configured on the server.\" }, 500);"
+        },
+        {
+          "line": 394,
+          "excerpt": "      if (!barcode || typeof barcode !== \"string\") return json({ error: \"Missing barcode.\" }, 400);"
+        },
+        {
+          "line": 498,
+          "excerpt": "        return json({ error: \"Missing photo for extraction.\" }, 400);"
+        },
+        {
+          "line": 501,
+          "excerpt": "        return json({ error: \"That photo is too large. Try a smaller image.\" }, 413);"
+        },
+        {
+          "line": 535,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 553,
+          "excerpt": "        return json({ error: \"Missing photo for extraction.\" }, 400);"
+        },
+        {
+          "line": 556,
+          "excerpt": "        return json({ error: \"That photo is too large. Try a smaller image.\" }, 413);"
+        },
+        {
+          "line": 589,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 605,
+          "excerpt": "      return json({ error: \"Could not read a product list from that photo. Try a clearer, well-lit shot.\" }, 422);"
+        },
+        {
+          "line": 610,
+          "excerpt": "      if (!Array.isArray(rows) || rows.length === 0) return json({ error: \"No rows to organize.\" }, 400);"
+        },
+        {
+          "line": 617,
+          "excerpt": "        return json({ error: \"That spreadsheet is too large to organize in one go — try a smaller file or fewer rows.\" }, 413);"
+        },
+        {
+          "line": 642,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 658,
+          "excerpt": "      return json({ error: \"Could not interpret that spreadsheet's columns.\" }, 422);"
+        },
+        {
+          "line": 663,
+          "excerpt": "        return json({ error: \"Business data context is required for a complete review.\" }, 400);"
+        },
+        {
+          "line": 695,
+          "excerpt": "        return json({ error: \"The complete business review could not be generated. Please try again.\", detail: String(err) }, 502);"
+        },
+        {
+          "line": 699,
+          "excerpt": "      if (!answer) return json({ error: \"The business review model returned an empty report.\" }, 502);"
+        },
+        {
+          "line": 706,
+          "excerpt": "      if (!question || typeof question !== \"string\") return json({ error: \"Missing question.\" }, 400);"
+        },
+        {
+          "line": 724,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 752,
+          "excerpt": "        return json({ error: \"Base64 decode failed: \" + String(err) }, 400);"
+        },
+        {
+          "line": 810,
+          "excerpt": "        return json({ error: \"Could not decode audio data.\" }, 400);"
+        },
+        {
+          "line": 819,
+          "excerpt": "        return json({ error: \"That recording is too long.\" }, 413);"
+        },
+        {
+          "line": 935,
+          "excerpt": "      if (!question || typeof question !== \"string\") return json({ error: \"Missing question.\" }, 400);"
+        },
+        {
+          "line": 1035,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 1058,
+          "excerpt": "    if (!question || typeof question !== \"string\") return json({ error: \"Missing question.\" }, 400);"
+        },
+        {
+          "line": 1087,
+          "excerpt": "      return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 1093,
+          "excerpt": "    return json({ error: String(err) }, 500);"
+        }
+      ]
     }
   ],
   "releaseImplications": [
