@@ -4628,7 +4628,7 @@ function sheriSyncLangSelectors(source){
   const value=source?.value||currentShericeriLang();
   if(page&&page.value!==value)page.value=value;
   if(hero&&hero.value!==value)hero.value=value;
-  try{const appLang=value.slice(0,2).toLowerCase();if(window.AIBOS_I18N?.getLanguage?.()!==appLang)window.AIBOS_I18N?.setLanguage?.(appLang);}catch(_){}
+  /* App display language is independent from Shericeri speech language. */
   if(typeof sheriDiagSet==='function')sheriDiagSet('Selected language',value);
   try{ ensureVoicesLoaded().then(()=>{
     const v=pickVoice(value);
@@ -8860,7 +8860,7 @@ addOSPurchase=async function(){
     'inventory':'Stock','operating expense':'Charge d’exploitation','service':'Service','other purchase':'Autre achat',
     'bill number':'Numéro de facture','issue date':'Date de facture','due date':'Date d’échéance','unit cost':'Coût unitaire','discount':'Remise','line total':'Total de ligne','subtotal':'Sous-total','tax':'Taxe','payment summary':'Résumé du paiement','outstanding':'Solde dû','notes':'Notes','supplier bill':'Facture fournisseur'
   });
-  const localeBundleStatus={en:{complete:true,version:'1'},rw:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},fr:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},sw:{complete:false,reason:'Kiswahili product translation is not implemented'}};
+  const localeBundleStatus={en:{complete:true,version:'1'},rw:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},fr:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},sw:{complete:false,reason:'Kiswahili application and voice release gates are pending'}};
   let supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete);
   let current='en';
   // QA-only aggregate coverage counters; retain counts, never merchant text.
