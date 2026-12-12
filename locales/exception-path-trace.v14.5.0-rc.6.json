@@ -5,8 +5,8 @@
   "sourceSnapshot": {
     "path": "preview-live/index.html",
     "ref": "feature/atomic-localization-release-2026-12-12",
-    "blobSha": "0ca076f513fd8e8a7d8438d8b97d37d362e95e92",
-    "lineCount": 11168
+    "blobSha": "239420934bed14b41a1d6890e480ea15e0f8abc0",
+    "lineCount": 11176
   },
   "candidateCount": 106,
   "traceCounts": {
@@ -15,7 +15,7 @@
     "mixed-caller-paths-require-review": 28,
     "caller-catch-traced": 11,
     "caller-chain-requires-review": 13,
-    "source-or-function-boundary-unresolved": 1
+    "retired-source-candidate": 1
   },
   "globalUnhandledRejectionFallback": {
     "installed": true,
@@ -23,14 +23,27 @@
     "display": "sheriLocalizedErrorMessage",
     "scope": "unhandled asynchronous rejections; does not replace direct synchronous callsite tracing"
   },
-  "rawMessageExposureCount": 9,
-  "method": "Static source scan to named function and catch boundaries; six anonymous/IIFE/object-method paths manually traced using current callers. Dynamic device/browser tests remain pending.",
+  "dynamicDomRollback": {
+    "installed": true,
+    "handler": "MutationObserver catch",
+    "action": "applyLanguage('en') restores the complete DOM to English if a newly inserted required UI string is missing"
+  },
+  "implementationGeneratedExceptionPaths": [
+    {
+      "key": "Required translation key is missing for",
+      "sourceFunction": "translateString",
+      "trace": "applyLanguage preflight catch and MutationObserver whole-page English rollback",
+      "status": "traced"
+    }
+  ],
+  "rawMessageExposureCount": 2,
+  "method": "Static source scan to named function and catch boundaries; six anonymous/IIFE/object-method paths manually traced; one superseded translator candidate marked retired. Dynamic device/browser tests remain pending.",
   "candidates": [
     {
       "key": "a previous receipt attempt for this invoice is still awaiting confirmation. retry it using the same amount and method before recording another receipt.",
       "namespace": "shericeri",
       "sourceLocation": {
-        "line": 11131,
+        "line": 11139,
         "excerpt": "    throw new Error('A previous receipt attempt for this invoice is still awaiting confirmation. Retry it using the same amount and method before recording another receipt.');"
       },
       "sourceFunction": "window.aibosCollectCredit (anonymous async function)",
@@ -38,7 +51,6 @@
       "directCallers": [
         {
           "function": "POS credit repayment action",
-          "line": 11081,
           "catch": "safe-localized",
           "rawMessageDisplayed": false
         }
@@ -55,9 +67,9 @@
         "excerpt": "    if(cash.kind!=='transfer'&&originals.length!==1)throw new Error('A single active cash-movement journal was not found. The cash record was not deleted; review the ledger first.');"
       },
       "sourceFunction": "sheriPrepareSpeechText",
-      "sameFunctionCatch": "merchant-ui",
-      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(err?.message||'Cash deletion failed; no source record was removed.','error');",
-      "rawMessageDisplayedBySameFunctionCatch": true,
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Cash deletion failed; no source record was removed.','La suppression du mouvement de trésorerie a échoué; aucune donnée source n’a été supprimée.','Gusiba igikorwa cy’amafarang",
+      "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
       "additionalCallerPathsTraced": 0,
@@ -72,9 +84,9 @@
         "excerpt": "    if(originals.length!==1)throw new Error('A single active source expense journal was not found. The expense was not deleted; review the ledger first.');"
       },
       "sourceFunction": "sheriPrepareSpeechText",
-      "sameFunctionCatch": "merchant-ui",
-      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(err?.message||'Expense deletion failed; no source record was removed.','error');",
-      "rawMessageDisplayedBySameFunctionCatch": true,
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Expense deletion failed; no source record was removed.','La suppression de la dépense a échoué; aucune donnée source n’a été supprimée.','Gusiba amafaranga yakoreshejwe byan",
+      "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
       "additionalCallerPathsTraced": 0,
@@ -122,7 +134,7 @@
       },
       "sourceFunction": "createTeamMember",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','Imeshindwa kuunda mfa",
+      "sameFunctionCatchExcerpt": "status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','I",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -168,7 +180,7 @@
           "line": 6595,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accRecordExpensePayment",
@@ -242,7 +254,7 @@
           "line": 6595,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accRecordExpensePayment",
@@ -295,7 +307,7 @@
           "line": 1729,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -327,7 +339,7 @@
           "line": 1731,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -359,35 +371,35 @@
           "line": 383,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.','Uthibitishaji umes"
+          "catchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.'"
         },
         {
           "function": "googleLogin",
           "line": 412,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu tena.'),true);\n    "
+          "catchExcerpt": "\n      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu"
         },
         {
           "function": "sheriPrepareSpeechText",
           "line": 8359,
           "catch": "generic-or-swallowed",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n        }\n      }catch(cach"
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
         },
         {
           "function": "sheriPrepareSpeechText",
           "line": 8515,
           "catch": "generic-or-swallowed",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n        }\n      }catch(cach"
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
         },
         {
           "function": "sheriPrepareSpeechText",
           "line": 8734,
           "catch": "generic-or-swallowed",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n        }\n      }catch(cach"
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
         }
       ],
       "traceStatus": "caller-catch-traced",
@@ -412,35 +424,35 @@
           "line": 383,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.','Uthibitishaji umes"
+          "catchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.'"
         },
         {
           "function": "googleLogin",
           "line": 412,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu tena.'),true);\n    "
+          "catchExcerpt": "\n      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu"
         },
         {
           "function": "sheriPrepareSpeechText",
           "line": 8359,
           "catch": "generic-or-swallowed",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n        }\n      }catch(cach"
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
         },
         {
           "function": "sheriPrepareSpeechText",
           "line": 8515,
           "catch": "generic-or-swallowed",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n        }\n      }catch(cach"
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
         },
         {
           "function": "sheriPrepareSpeechText",
           "line": 8734,
           "catch": "generic-or-swallowed",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n        }\n      }catch(cach"
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
         }
       ],
       "traceStatus": "caller-catch-traced",
@@ -474,7 +486,7 @@
       },
       "sourceFunction": "startShericeriLoop",
       "sameFunctionCatch": "merchant-ui",
-      "sameFunctionCatchExcerpt": "\n    sheriDiagSet('Microphone','FAILED: '+(err?.name||err?.message||err));\n    setSheriStatus('Could not access the microphone. Check mic permission for this site.');\n    hideSheriHero();\n    return;\n  ",
+      "sameFunctionCatchExcerpt": "\n    sheriDiagSet('Microphone','FAILED: '+(err?.name||err?.message||err));\n    setSheriStatus(sheriDocumentText('Could not access the microphone. Check microphone permission for this site.','Impossible d’accéder au microphone. Vérifiez son autorisation pour ce site.','Ntibyashobo",
       "rawMessageDisplayedBySameFunctionCatch": true,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -491,7 +503,7 @@
       },
       "sourceFunction": "startShericeriLoop",
       "sameFunctionCatch": "merchant-ui",
-      "sameFunctionCatchExcerpt": "\n    sheriDiagSet('Microphone','FAILED: '+(err?.name||err?.message||err));\n    setSheriStatus('Could not access the microphone. Check mic permission for this site.');\n    hideSheriHero();\n    return;\n  ",
+      "sameFunctionCatchExcerpt": "\n    sheriDiagSet('Microphone','FAILED: '+(err?.name||err?.message||err));\n    setSheriStatus(sheriDocumentText('Could not access the microphone. Check microphone permission for this site.','Impossible d’accéder au microphone. Vérifiez son autorisation pour ce site.','Ntibyashobo",
       "rawMessageDisplayedBySameFunctionCatch": true,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -537,7 +549,7 @@
           "line": 6595,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accRecordExpensePayment",
@@ -590,7 +602,7 @@
           "line": 1725,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -656,28 +668,28 @@
           "line": 2133,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
         },
         {
           "function": "resendOwnerPhoneOtp",
           "line": 2152,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
         },
         {
           "function": "handleSignIn",
           "line": 2199,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
         },
         {
           "function": "sendPasswordReset",
           "line": 2233,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
         }
       ],
       "traceStatus": "caller-catch-traced",
@@ -734,7 +746,7 @@
           "line": 3861,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. Reba ubwoko bwayo won"
+          "catchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. R"
         }
       ],
       "traceStatus": "caller-catch-traced",
@@ -759,7 +771,7 @@
           "line": 3275,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "console.error('[AIBOS export] PDF failed',error);alert(sheriLocalizedErrorMessage(error,'PDF export failed. Please try again.','L’exportation PDF a échoué. Veuillez réessayer.','Kohereza muri PDF ntibyashobotse. Ongera ugerageze.','Uhamishaji wa PDF umeshindwa. Tafadhali jaribu tena.'))"
+          "catchExcerpt": "console.error('[AIBOS export] PDF failed',error);alert(sheriLocalizedErrorMessage(error,'PDF export failed. Please try again.','L’exportation PDF a échoué. Veuillez réessayer.','Kohereza muri PDF ntibyashobotse. Ongera ugerageze.','Uhamishaji wa PDF umeshindwa. Tafadhali jaribu t"
         },
         {
           "function": "accInvoicePdf",
@@ -787,7 +799,7 @@
           "line": 7105,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "console.error('[AIBOS export] Statement export failed',error);alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuhamisha taarifa hii. T"
+          "catchExcerpt": "console.error('[AIBOS export] Statement export failed',error);alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuha"
         }
       ],
       "traceStatus": "mixed-caller-paths-require-review",
@@ -804,7 +816,7 @@
       },
       "sourceFunction": "sheriSyncOutboxUnlocked",
       "sameFunctionCatch": "rethrow",
-      "sameFunctionCatchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin",
+      "sameFunctionCatchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [
         {
@@ -812,7 +824,7 @@
           "line": 1824,
           "catch": "localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n    const message=String(error?.message||error||'Lock unavailable').slice(0,120);\n    sheriSetConnectivity('degraded',sheriLocalized(\n      'Safe synchronization could not obtain its device lock. Your saved changes remain queued: '+message,\n      'La synchronisation sécurisée n’a pas obtenu le verr"
+          "catchExcerpt": "\n    const message=String(error?.message||error||'Lock unavailable').slice(0,120);\n    sheriSetConnectivity('degraded',sheriLocalized(\n      'Safe synchronization could not obtain its device lock. Your saved changes remain queued: '+message,\n      'La synchronisation sécurisée n’"
         }
       ],
       "traceStatus": "caller-catch-traced",
@@ -828,9 +840,9 @@
         "excerpt": "    if(originals.length>1)throw new Error('Duplicate active cash journals exist. The cash record was not deleted.');"
       },
       "sourceFunction": "sheriPrepareSpeechText",
-      "sameFunctionCatch": "merchant-ui",
-      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(err?.message||'Cash deletion failed; no source record was removed.','error');",
-      "rawMessageDisplayedBySameFunctionCatch": true,
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Cash deletion failed; no source record was removed.','La suppression du mouvement de trésorerie a échoué; aucune donnée source n’a été supprimée.','Gusiba igikorwa cy’amafarang",
+      "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
       "additionalCallerPathsTraced": 0,
@@ -846,7 +858,7 @@
       },
       "sourceFunction": "createTeamMember",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','Imeshindwa kuunda mfa",
+      "sameFunctionCatchExcerpt": "status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','I",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -871,14 +883,14 @@
           "line": 2127,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
         },
         {
           "function": "handleSignIn",
           "line": 2189,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
         }
       ],
       "traceStatus": "caller-catch-traced",
@@ -895,7 +907,7 @@
       },
       "sourceFunction": "createTeamMember",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','Imeshindwa kuunda mfa",
+      "sameFunctionCatchExcerpt": "status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','I",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -941,7 +953,7 @@
           "line": 6595,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accRecordExpensePayment",
@@ -1015,7 +1027,7 @@
           "line": 6595,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accRecordExpensePayment",
@@ -1141,7 +1153,7 @@
       },
       "sourceFunction": "googleLogin",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "\n      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu tena.'),true);\n    ",
+      "sameFunctionCatchExcerpt": "\n      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -1204,7 +1216,7 @@
           "line": 6595,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accRecordExpensePayment",
@@ -1248,9 +1260,9 @@
         "excerpt": "      if(!inv||!ap)throw new Error('Inventory (1200) and Accounts Payable (2000) accounts must be active.');"
       },
       "sourceFunction": "sheriPrepareSpeechText",
-      "sameFunctionCatch": "merchant-ui",
-      "sameFunctionCatchExcerpt": "\n      sheriToast('Purchase was not recorded because its accounting setup is unavailable: '+(e?.message||String(e)),'error');\n      return null;\n    ",
-      "rawMessageDisplayedBySameFunctionCatch": true,
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "\n      sheriToast(sheriLocalizedErrorMessage(e,'Purchase was not recorded because its accounting setup is unavailable. No purchase was saved.','L’achat n’a pas été enregistré car la configuration comptable est indisponible. Aucun achat n’a été sauvegardé.','Igurwa ntiryanditswe k",
+      "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
       "additionalCallerPathsTraced": 0,
@@ -1299,7 +1311,7 @@
           "line": 1709,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -1340,8 +1352,8 @@
       },
       "sourceFunction": "sheriDrainSpeakQueue",
       "sameFunctionCatch": "merchant-ui",
-      "sameFunctionCatchExcerpt": "\n      if(turnId!==sheriTurnId)return;\n      if(typeof sheriDiagSet==='function')sheriDiagSet('TTS','ERROR: '+(e.message||String(e)));\n      sheriIsSpeaking=false;\n      sheriTurnFailed=false;\n      sheriSpeakQueue=sheriSpeakQueue.filter(x=>x.turnId!==turnId);\n      sheriStreamActive=false;\n      se",
-      "rawMessageDisplayedBySameFunctionCatch": true,
+      "sameFunctionCatchExcerpt": "\n      if(turnId!==sheriTurnId)return;\n      if(typeof sheriDiagSet==='function')sheriDiagSet('TTS',sheriDocumentText('Voice output is unavailable in Kinyarwanda on this device. Text responses remain available.','La sortie vocale en kinyarwanda n’est pas disponible sur cet appare",
+      "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
       "additionalCallerPathsTraced": 0,
@@ -1386,7 +1398,7 @@
           "line": 6595,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accRecordExpensePayment",
@@ -1609,11 +1621,13 @@
       "key": "missing required translation key for",
       "namespace": "core",
       "sourceLocation": null,
-      "sourceFunction": null,
-      "sameFunctionCatch": "unresolved",
+      "sourceFunction": "previous translator implementation",
+      "sameFunctionCatch": "replaced",
       "directCallers": [],
-      "traceStatus": "source-or-function-boundary-unresolved",
-      "globalAsyncFallbackAvailable": true
+      "traceStatus": "retired-source-candidate",
+      "globalAsyncFallbackAvailable": true,
+      "currentEquivalent": "Required translation key is missing for",
+      "manualTrace": "The exact candidate wording is no longer emitted. The rc.6 translator now throws the equivalent Required translation key is missing for error, which is caught by applyLanguage preflight and by the MutationObserver rollback handler; the whole page is restored to English if a newly inserted required UI string is missing."
     },
     {
       "key": "more than one supplier matches this purchase. select the correct supplier before retrying.",
@@ -1657,7 +1671,7 @@
           "line": 4034,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "status.textContent=sheriLocalizedErrorMessage(err,'Voice input could not be completed. You can type the details instead.','La saisie vocale n’a pas abouti. Vous pouvez saisir les informations au clavier.','Kwinjiza amakuru ukoresheje ijwi ntibyashobotse. Ushobora kuyandika.','Uingizaji wa sauti hauj"
+          "catchExcerpt": "status.textContent=sheriLocalizedErrorMessage(err,'Voice input could not be completed. You can type the details instead.','La saisie vocale n’a pas abouti. Vous pouvez saisir les informations au clavier.','Kwinjiza amakuru ukoresheje ijwi ntibyashobotse. Ushobora kuyandika.','Uin"
         }
       ],
       "traceStatus": "caller-catch-traced",
@@ -1712,13 +1726,13 @@
         },
         {
           "function": "sheriDrainSpeakQueue",
-          "catch": "fallback-to-browser-speech",
+          "catch": "localized-diagnostic-and-queue-clear",
           "rawMessageDisplayed": false
         }
       ],
       "traceStatus": "manual-catch-path-traced",
       "globalAsyncFallbackAvailable": true,
-      "manualTrace": "Bridge failure is contained by the local TTS adapter; speech queue falls back to browser speech where available and does not display the bridge exception."
+      "manualTrace": "Bridge failure is contained by the local TTS adapter; the speech queue records a localized diagnostic and clears the failed utterance without exposing the raw bridge message."
     },
     {
       "key": "no readable text was found in this file.",
@@ -1729,7 +1743,7 @@
       },
       "sourceFunction": "handleAdvisorFile",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. Reba ubwoko bwayo won",
+      "sameFunctionCatchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. R",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -1826,7 +1840,7 @@
       },
       "sourceFunction": "verifyOwnerPhoneOtp",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)",
+      "sameFunctionCatchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -1943,7 +1957,7 @@
           "line": 1731,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -1975,7 +1989,7 @@
           "line": 1718,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -2007,7 +2021,7 @@
           "line": 1718,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -2039,7 +2053,7 @@
           "line": 1718,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -2071,7 +2085,7 @@
           "line": 1731,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -2129,7 +2143,7 @@
       },
       "sourceFunction": "signInWithTeamPin",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,'Team sign-in could not be completed. Check the business ID, identifier and PIN, then try again.','La connexion du membre de l’équipe n’a pas abouti. Vérifiez l’identifiant de l’entreprise, le téléphone ou l’e-mail et le code PIN.','Kwinjira k’umukozi ntiby",
+      "sameFunctionCatchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,'Team sign-in could not be completed. Check the business ID, identifier and PIN, then try again.','La connexion du membre de l’équipe n’a pas abouti. Vérifiez l’identifiant de l’entreprise, le téléphone ou l’e-mail et le code PIN.','Kwin",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -2307,7 +2321,7 @@
       },
       "sourceFunction": "passwordLogin",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.','Uthibitishaji umes",
+      "sameFunctionCatchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.'",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -2374,28 +2388,28 @@
           "line": 2125,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
         },
         {
           "function": "handleSignIn",
           "line": 2186,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
         },
         {
           "function": "signInOAuth",
           "line": 2217,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
         },
         {
           "function": "signInWithTeamPin",
           "line": 3698,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,'Team sign-in could not be completed. Check the business ID, identifier and PIN, then try again.','La connexion du membre de l’équipe n’a pas abouti. Vérifiez l’identifiant de l’entreprise, le téléphone ou l’e-mail et le code PIN.','Kwinjira k’umukozi ntiby"
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,'Team sign-in could not be completed. Check the business ID, identifier and PIN, then try again.','La connexion du membre de l’équipe n’a pas abouti. Vérifiez l’identifiant de l’entreprise, le téléphone ou l’e-mail et le code PIN.','Kwin"
         },
         {
           "function": "boot",
@@ -2469,7 +2483,7 @@
       },
       "sourceFunction": "handleAdvisorFile",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. Reba ubwoko bwayo won",
+      "sameFunctionCatchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. R",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -2494,7 +2508,7 @@
           "line": 1729,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -2518,7 +2532,7 @@
       },
       "sourceFunction": "generateOSInsight",
       "sameFunctionCatch": "diagnostic",
-      "sameFunctionCatchExcerpt": "\n    console.error('[AI Business Insight]',err);osRenderInsight(title,osLocalBusinessReview(context,language));\n    const note=language==='rw'?'Isesengura rya AI ryo kuri internet ntiryabonetse. Ibyavuzwe bishingiye ku makuru abitswe.':language==='fr'?'L’analyse IA en ligne est indisponible. Le rapp",
+      "sameFunctionCatchExcerpt": "\n    console.error('[AI Business Insight]',err);osRenderInsight(title,osLocalBusinessReview(context,language));\n    const note=language==='rw'?'Isesengura rya AI ryo kuri internet ntiryabonetse. Ibyavuzwe bishingiye ku makuru abitswe.':language==='fr'?'L’analyse IA en ligne est i",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -2550,7 +2564,7 @@
           "line": 2507,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n    sheriSetConnectivity('degraded','Using cached data — server refresh failed');\n    if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données et aucune copie loc"
+          "catchExcerpt": "\n    sheriSetConnectivity('degraded','Using cached data — server refresh failed');\n    if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données"
         },
         {
           "function": "render",
@@ -2585,7 +2599,7 @@
           "line": 6576,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accCreatePayment",
@@ -2617,7 +2631,7 @@
           "line": 1710,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -2641,7 +2655,7 @@
       },
       "sourceFunction": "revokeTeamDeviceSession",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "console.warn('[Device session revocation]',e);const status=document.getElementById('teamStatus');if(status)status.textContent=sheriSafeErrorMessage(e,'The device session could not be revoked.','La session de cet appareil n’a pas pu être révoquée.','Isesheni y’iki gikoresho ntiyahagaritswe.','Kikao c",
+      "sameFunctionCatchExcerpt": "console.warn('[Device session revocation]',e);const status=document.getElementById('teamStatus');if(status)status.textContent=sheriSafeErrorMessage(e,'The device session could not be revoked.','La session de cet appareil n’a pas pu être révoquée.','Isesheni y’iki gikoresho ntiyah",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -2666,7 +2680,7 @@
           "line": 3861,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. Reba ubwoko bwayo won"
+          "catchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. R"
         }
       ],
       "traceStatus": "caller-catch-traced",
@@ -2699,9 +2713,9 @@
         "excerpt": "      if(lines.length<2)throw new Error('The original cash journal is incomplete. The cash record was not deleted.');"
       },
       "sourceFunction": "sheriPrepareSpeechText",
-      "sameFunctionCatch": "merchant-ui",
-      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(err?.message||'Cash deletion failed; no source record was removed.','error');",
-      "rawMessageDisplayedBySameFunctionCatch": true,
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Cash deletion failed; no source record was removed.','La suppression du mouvement de trésorerie a échoué; aucune donnée source n’a été supprimée.','Gusiba igikorwa cy’amafarang",
+      "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
       "additionalCallerPathsTraced": 0,
@@ -2716,9 +2730,9 @@
         "excerpt": "    if(lines.length<2)throw new Error('The original expense journal is incomplete. The expense was not deleted.');"
       },
       "sourceFunction": "sheriPrepareSpeechText",
-      "sameFunctionCatch": "merchant-ui",
-      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(err?.message||'Expense deletion failed; no source record was removed.','error');",
-      "rawMessageDisplayedBySameFunctionCatch": true,
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Expense deletion failed; no source record was removed.','La suppression de la dépense a échoué; aucune donnée source n’a été supprimée.','Gusiba amafaranga yakoreshejwe byan",
+      "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
       "additionalCallerPathsTraced": 0,
@@ -2874,7 +2888,7 @@
           "line": 2507,
           "catch": "safe-localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n    sheriSetConnectivity('degraded','Using cached data — server refresh failed');\n    if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données et aucune copie loc"
+          "catchExcerpt": "\n    sheriSetConnectivity('degraded','Using cached data — server refresh failed');\n    if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données"
         },
         {
           "function": "render",
@@ -2909,7 +2923,7 @@
           "line": 6576,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accCreatePayment",
@@ -2941,7 +2955,7 @@
           "line": 1718,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin"
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
         },
         {
           "function": "sheriSyncOutboxUnlocked",
@@ -2965,7 +2979,7 @@
       },
       "sourceFunction": "voidOSPurchase",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "console.error('[Purchase void]',e);sheriToast(sheriSafeErrorMessage(e,'The purchase could not be voided. No changes were confirmed.','L’achat n’a pas pu être annulé. Aucune modification n’a été confirmée.','Ibyaguzwe ntibyashoboye guhagarikwa. Nta gihindutse cyemejwe.','Ununuzi haukuweza kubatilishw",
+      "sameFunctionCatchExcerpt": "console.error('[Purchase void]',e);sheriToast(sheriSafeErrorMessage(e,'The purchase could not be voided. No changes were confirmed.','L’achat n’a pas pu être annulé. Aucune modification n’a été confirmée.','Ibyaguzwe ntibyashoboye guhagarikwa. Nta gihindutse cyemejwe.','Ununuzi h",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
@@ -3011,7 +3025,7 @@
           "line": 6595,
           "catch": "rethrow",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}console.error('Create Bi"
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
         },
         {
           "function": "accRecordExpensePayment",
@@ -3073,7 +3087,7 @@
       },
       "sourceFunction": "sheriSyncOutboxUnlocked",
       "sameFunctionCatch": "rethrow",
-      "sameFunctionCatchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condition, not a bad busin",
+      "sameFunctionCatchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [
         {
@@ -3081,7 +3095,7 @@
           "line": 1824,
           "catch": "localized",
           "rawMessageDisplayed": false,
-          "catchExcerpt": "\n    const message=String(error?.message||error||'Lock unavailable').slice(0,120);\n    sheriSetConnectivity('degraded',sheriLocalized(\n      'Safe synchronization could not obtain its device lock. Your saved changes remain queued: '+message,\n      'La synchronisation sécurisée n’a pas obtenu le verr"
+          "catchExcerpt": "\n    const message=String(error?.message||error||'Lock unavailable').slice(0,120);\n    sheriSetConnectivity('degraded',sheriLocalized(\n      'Safe synchronization could not obtain its device lock. Your saved changes remain queued: '+message,\n      'La synchronisation sécurisée n’"
         }
       ],
       "traceStatus": "caller-catch-traced",
@@ -3098,7 +3112,7 @@
       },
       "sourceFunction": "passwordLogin",
       "sameFunctionCatch": "safe-localized",
-      "sameFunctionCatchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.','Uthibitishaji umes",
+      "sameFunctionCatchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.'",
       "rawMessageDisplayedBySameFunctionCatch": false,
       "directCallers": [],
       "traceStatus": "same-function-catch-traced",
