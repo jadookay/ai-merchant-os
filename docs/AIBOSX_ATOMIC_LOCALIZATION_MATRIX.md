@@ -177,3 +177,8 @@ Added 98 further Kiswahili draft translations, prioritizing finance/tax, stock a
 ### Coverage accounting hardening (12 Dec 2026)
 
 The locale release validator now distinguishes total pack entries from canonical inventory coverage. `translatedKeys` is the total entry count; `coveredKeys` counts valid string translations for required keys; `extraCount` reports keys outside the canonical inventory. A pack cannot pass the atomic gate with missing keys, extra keys, non-string values, placeholder mismatches or unapproved reviews. This prevents draft entries outside the controlled inventory from inflating apparent coverage.
+
+
+### Preview Edge Function source audit (12 Dec 2026)
+
+A read-only source snapshot of the four active preview Supabase Edge Functions (`advisor`, `kinya-tts`, `team-access`, `quick-service`) is now recorded in `locales/edge-function-localization-audit.v14.5.0-rc.2.json`. It captures deployed function versions, source hashes, candidate response/error line references and explicit language-control gaps. The current `advisor` and `quick-service` routes have explicit Kinyarwanda/French instructions but fall back to English for Kiswahili; `kinya-tts` is Kinyarwanda-only; `team-access` returns English server-authored validation/access messages. Candidate lines remain review-required until their client propagation is traced. No Edge Function code or database object was changed.
