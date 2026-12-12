@@ -203,3 +203,66 @@ GitHub Actions run [48999734277](https://github.com/jadookay/ai-merchant-os/acti
 ### What this proves — and does not prove
 
 This proves the simulator behaves consistently with the intended concurrency contract and that the source-level adapter checks still pass. It does **not** prove PostgreSQL row-lock scheduling, RLS/auth behavior, real network interruption timing, browser IndexedDB durability across two actual devices, or end-to-end Android behavior. A real preview database concurrency test remains a release gate. No live test sale, stock mutation, schema change or production deployment was performed.
+
+
+## Phase 2.0 — full merchant lifecycle and cross-device audit baseline (2026-12-12)
+
+### Test suite expansion
+
+The isolated branch regression workflow previously omitted two existing suites. They are now included:
+- `tests/prelaunch-static.test.mjs`
+- `tests/preview-reconciliation.test.mjs`
+
+The complete configured workflow now runs 11 test files, including baseline integrity, inline JavaScript parsing, payroll, contractors, POS payment summaries, authentication, preview baseline, two-device sale simulation, prelaunch safeguards and transaction reconciliation.
+
+GitHub Actions run [49000849522](https://github.com/jadookay/ai-merchant-os/actions/runs/49000849522) passed **253 tests, 0 failures**.
+
+### Merchant simulation profiles selected
+
+The planned four-client profile set is:
+1. Android owner — business setup, products, cash control, reports and Shericeri.
+2. Android cashier — POS sales, customer credit, receipts, offline queue and reconnection.
+3. Windows manager/accountant — purchases, supplier bills/payments, expenses, payroll/contractors, accounting and audit review.
+4. iOS mobile browser — responsive navigation, forms, read-only review and basic merchant workflows.
+
+These are logical test clients/profiles, not four real browser/device instances. Current automated tests are Node.js source/contract tests plus deterministic in-memory simulations; they do not launch Android Chrome, Windows Chrome/Edge or iOS Safari.
+
+### End-to-end merchant journey coverage map
+
+| Merchant journey | Existing automated evidence | Current conclusion |
+|---|---|---|
+| Owner registration, phone login, legal name | phone-auth and full-legal-name suites | Static contracts pass; real Auth sign-in not exercised |
+| Team setup, role and permission boundaries | prelaunch-static and baseline suites | Static permission safeguards pass; live RLS/session revocation not exercised |
+| Product creation and opening stock | baseline and prelaunch suites | Audited stock path assertions pass |
+| Supplier, purchase order/receipt, bill matching | baseline and reconciliation suites | Source/contract assertions pass; live postings not exercised |
+| POS multi-line sales, Cash/MoMo/Credit, receipts | baseline, POS summary and prelaunch suites | Static workflow checks pass; payment provider settlement not exercised |
+| Offline outbox, retry, dependency ordering, reconnect | baseline and prelaunch suites | Static contracts pass; actual browser storage/network lifecycle not exercised |
+| Two-device competing sales and replay | two-device simulation plus atomic RPC assertions | In-memory simulation passes; PostgreSQL race not exercised |
+| Expenses, payable settlement, deletion/void controls | baseline and reconciliation suites | Static accounting assertions pass |
+| Payroll and contractors | payroll and contractors suites | Static schema/workflow assertions pass; statutory filings/transfers remain external |
+| Reports, ledger, cash flow, audit | baseline and reconciliation suites | Calculation/source-integrity assertions pass; no full live merchant ledger run |
+| Shericeri business insight and voice | prelaunch and preview baseline suites | Source contracts pass; live AI provider, device microphone and speech quality not exercised |
+| PDF receipts, invoices and supplier bills | baseline and reconciliation suites | Source-level loading/guard checks pass; generated documents not rendered in real browsers |
+| Responsive navigation and language switching | baseline and prelaunch suites | Static layout/translation checks pass; real viewport/browser screenshots not captured |
+
+### Cross-platform test matrix (planned profiles)
+
+| Client profile | Browser/runtime assumptions to test | Test status |
+|---|---|---|
+| Android owner | Chrome Android, installed PWA, IndexedDB, service worker, microphone | Not run on physical device |
+| Android cashier | Separate authenticated browser profile, offline/online, pending outbox | Not run on physical device |
+| Windows manager | Chrome/Edge desktop, large tables, PDFs, reports, multi-tab | Not run in a browser automation runtime |
+| iOS reviewer | Safari iOS, PWA limitations, responsive layout, audio fallback | Not run on physical device |
+
+### Data safety rules for the remaining simulation
+
+- Do not create test transactions in a real merchant account.
+- Do not call live MTN MoMo/Airtel Money payment endpoints.
+- Do not submit payroll, PAYE, RSSB, RRA or EBM filings.
+- Do not run schema migrations or change production Supabase.
+- Use synthetic merchant identities and deterministic in-memory records for simulations.
+- Any real preview-database test requires a confirmed disposable test merchant and explicit test data cleanup plan.
+
+### Current coverage boundary
+
+The 253 passing tests are not an end-to-end browser/device certification. They combine static source assertions, JavaScript syntax checks and in-memory simulations. The app has not yet been launched in four browser instances, and no full daily merchant lifecycle has been committed to Supabase. The next safe increment is to add deterministic cross-role lifecycle simulations and identify any untested source contracts before attempting live preview database tests.
