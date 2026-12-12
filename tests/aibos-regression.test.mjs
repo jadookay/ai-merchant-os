@@ -661,3 +661,14 @@ test("credit invoices with collected receipts cannot be voided before refund or 
   assert.ok(guard.includes("aibos_guard_credit_sale_void"));
   assert.ok(guard.includes("before update of voided on public.sales"));
 });
+
+test("isolated preview reports whether offline storage is durable or memory-only", () => {
+  assert.match(previewHtml, /id="sheriStorageLabel"/);
+  assert.match(previewHtml, /function sheriSetStorageHealth\(mode\)/);
+  assert.match(previewHtml, /sheriSetStorageHealth\('durable'\)/);
+  assert.match(previewHtml, /sheriSetStorageHealth\('memory'\)/);
+  assert.match(previewHtml, /mode==='offline'&&sheriMemoryOnly/);
+  assert.match(previewHtml, /offline changes may be lost if this tab closes/i);
+  assert.match(previewHtml, /Ne saisissez pas de transactions hors ligne/);
+  assert.match(previewHtml, /Ntukore ibikorwa udafite interineti/);
+});
