@@ -156,7 +156,7 @@ test('expanded document and error candidates remain gated pending human review',
   assert.ok(surfaceExpansion.documentCandidates.some(item => item.surface === 'POS thermal receipt' && item.labels.includes('SALES RECEIPT')));
   assert.ok(surfaceExpansion.documentCandidates.some(item => item.surface === 'Financial statement export'));
   assert.ok(surfaceExpansion.documentCandidates.some(item => item.surface === 'Inventory movement report'));
-  assert.equal(surfaceExpansion.errorSurfaces.length, 5);
+  assert.equal(surfaceExpansion.errorSurfaces.length, 6);
   assert.ok(surfaceExpansion.errorSurfaces.some(item => item.rpc === 'void_received_purchase'));
   assert.ok(surfaceExpansion.errorSurfaces.some(item => item.surface === 'Durable outbox failure status'));
   assert.equal(surfaceExpansion.review.canonicalInventoryPromotion, 'not-approved');
@@ -166,9 +166,9 @@ test('expanded document and error candidates remain gated pending human review',
 
 
 test('database error call/catch propagation review records merchant exposure and safe display implementation', () => {
-  assert.equal(surfaceExpansion.propagationReview.length, 5);
+  assert.equal(surfaceExpansion.propagationReview.length, 6);
   assert.ok(surfaceExpansion.propagationReview.every(item => item.flow && item.risk && item.next));
-  assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'outbox RPC family' && item.flow.includes('connectivity/degraded status')));
+  assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'outbox RPC family' && item.flow.includes('connectivity/degraded status')));\n  assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'pending outbox activity panel' && item.sourceLines.includes(949)));
   assert.ok(surfaceExpansion.propagationReview.some(item => item.rpc === 'shericeri_record_customer_receipt' && item.next.includes('payment_id')));
   assert.match(surfaceExpansion.review.callCatchPropagation, /source-line trace completed/);
   assert.equal(surfaceExpansion.review.runtimeChanges, true);
@@ -196,7 +196,7 @@ test('merchant-facing database errors use stable safe localized messages', () =>
   assert.equal(mapper({ message: 'secret SQL detail' }, 'Safe fallback'), 'Safe fallback');
   assert.equal(app.includes('String(correctionError.message||correctionError)'), false);
   assert.equal(app.includes('First issue: ${firstFailure.info.message}'), false);
-  assert.equal(app.includes('Sync service unavailable — local changes remain safe: ${msg}'), false);
+  assert.equal(app.includes('Sync service unavailable — local changes remain safe: ${msg}'), false);\n  assert.equal(app.includes('const reason=item.last_error||'), false);\n  assert.ok(app.includes('const reason=item.last_error?sheriLocalized('));
   assert.ok(app.includes("console.warn('[Device session revocation]',e)"));
   assert.ok(app.includes("console.error('[Purchase void]',e)"));
   assert.ok(app.includes("Payment recorded. Accounts Receivable reduced."));
