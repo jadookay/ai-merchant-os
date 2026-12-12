@@ -96,7 +96,7 @@ The first reproducible source inventory and draft locale packs are now committed
 | Existing runtime dictionary inventory | 1,009 distinct rw/fr source keys; combined inventory contains 1,088 required keys | Baseline captured; dynamic JS/server-generated strings still need a full call-site audit |
 | Kinyarwanda draft pack | 1,088 inventory keys represented | Draft coverage complete against this baseline; not human-approved |
 | French draft pack | 1,090 translation entries; covers the 1,088-key baseline | Draft coverage complete against this baseline; not human-approved |
-| Kiswahili draft pack | Two draft batches: 248 translation entries | In progress |
+| Kiswahili draft pack | 357 translated entries against the 1,088-key baseline; 731 remain missing | In progress; draft only |
 | Automated release validator | Node-based inventory parity, missing-key, placeholder parity, namespace and reviewer gates | Implemented; CI integration added |
 | Runtime atomic activation | Existing V2 fail-closed gate remains active | External versioned pack loading and full pre-activation validation still pending |
 | Offline pack lifecycle | No complete version-compatible locale cache/rollback implementation yet | Pending |
@@ -136,3 +136,18 @@ Added `locales/dynamic-surface-triage.v14.5.0-rc.2.json` as a structured compani
 - All 357 remain namespace-unassigned, call-site review pending and translation-not-started. A new regression assertion prevents candidate loss or accidental promotion to reviewed/translated status.
 
 This is an inventory-governance improvement, not a translation-completion claim. The next required step is call-site classification and namespace assignment, followed by translation and human review. Backend/RPC, generated-document and Shericeri source discovery remain separate gaps.
+
+
+### Source call-site audit and Kiswahili batch 3 (12 Dec 2026)
+
+The dynamic candidate set has now been traced against the actual `preview-live/index.html` source (10,835 lines) and assigned provisional namespaces:
+
+- 357/357 candidates have a provisional namespace assignment across the 16 canonical namespaces.
+- 351 candidates have one or more normalized literal source-line matches; 6 still require manual source tracing.
+- The audit records source line references and confidence. These are evidence pointers, not a claim that full call graphs, catch/propagation behaviour or every dynamic construction have been manually reviewed.
+- Exception/error candidates remain propagation-review-required. Internal diagnostics must not be added to merchant-facing packs unless a user-visible path is established.
+- New evidence is stored in `locales/dynamic-callsite-audit.v14.5.0-rc.2.json` and the structured triage file. The test suite now guards candidate accounting, namespace assignment, source-line bounds and the unresolved-review status.
+
+Kiswahili draft batch 3 adds 109 translations, taking the pack from 248 to **357/1,088** baseline keys. The pack remains `status: draft`, `complete: false`; 731 baseline keys remain untranslated and human/voice review has not started. The language remains disabled.
+
+**Still outside this audit:** Supabase/RPC-generated messages, backend error payloads, server-side AI responses, receipt/PDF/print templates, notification providers and Shericeri prompt/voice content require separate source tracing. Provisional namespace assignment is not human approval or translation sign-off.
