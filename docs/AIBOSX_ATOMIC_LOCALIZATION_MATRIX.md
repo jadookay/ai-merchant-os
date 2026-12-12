@@ -189,3 +189,6 @@ A read-only source snapshot of the four active preview Supabase Edge Functions (
 The preview Edge Function audit now includes client callsite evidence from `preview-live/index.html`. Confirmed merchant-visible paths include product-photo extraction (`quick-service` returns `data.error` directly into status text), AI Advisor/Shericeri generated responses, business insight reports, and team-access server errors (the client surfaces returned `data.error`/response-body error text). Kinyarwanda TTS provider details are written to Shericeri diagnostics in the inspected path, not the ordinary user-facing status. Generic English client failure messages also remain in barcode/import paths. A database RPC error for device-session revocation is another user-visible server-originated message path. Runtime and all catch-path validation remain pending.
 
 Kiswahili draft batch 6 added 141 canonical translations. The pack now contains 752 entries total, covers 749/1,088 canonical keys, has 3 non-canonical extras and 339 missing required keys. The pack remains draft; no locale was enabled.
+
+
+Kiswahili draft batch 7 added a further 129 canonical entries. Current pack count is 881 total entries, with 878/1,088 canonical keys covered, 3 extra keys and 210 missing. This is draft-only progress and is not human- or voice-approved.
