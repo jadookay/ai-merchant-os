@@ -19,6 +19,14 @@ The preview's main application contains:
 - Online, offline, focus and visibility listeners that trigger synchronization/refresh.
 
 ### 2. Offline risks to validate before changing the queue
+### 2A. Offline application boot dependency (Phase 1 finding)
+
+- The main application boot currently loads `@supabase/supabase-js` from jsDelivr with an unpkg fallback. The service worker previously cached same-origin application resources only, so a cold/offline launch could fail before the merchant reached the local IndexedDB-backed workspace if that runtime library was not already available.
+- Phase 1 increment V14.4.97 adds service-worker pre-caching for both exact Supabase CDN entry URLs during installation and cache-first handling for those runtime requests. Opaque no-cors script responses are accepted because they are valid cache entries for script loading.
+- This removes the recurring internet dependency for that boot-time library **after the updated service worker has installed and cached it while online**. It does not make first-time installation possible without a connection, nor does it prove that all future third-party dependencies are offline-ready.
+- Verify on Android: install/update while online, confirm both runtime cache entries, force-close the browser/PWA, enable airplane mode, cold-launch, unlock an existing authenticated session and inspect locally cached business data. Then reconnect and verify safe synchronization.
+- Do not claim full offline readiness until that device test and queue/recovery tests pass.
+
 
 - When IndexedDB is unavailable or blocked, the application can fall back to an in-memory store. That fallback is not durable across a reload and must be clearly reported rather than described as safely persisted offline work.
 - The sync processor uses a single-client busy guard. Multi-tab and multi-device coordination still need explicit tests.
