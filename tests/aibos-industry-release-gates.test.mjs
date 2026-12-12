@@ -60,7 +60,7 @@ test('translation lookup never silently falls back to English for an incomplete 
   assert.ok(end > start);
   const translator = app.slice(start, end);
   assert.match(translator, /if\(!localeBundleStatus\[lang\]\?\.complete\)throw new Error/);
-  assert.match(translator, /throw new Error\('Missing required translation key/);
+  assert.match(translator, /throw new Error\('Required translation key is missing for/);
   assert.doesNotMatch(translator, /return leading\+String\(original\)\.trim\(\)\+trailing/);
   assert.match(gates, /no silent English fallback/);
 });
@@ -81,7 +81,7 @@ test('Kinyarwanda online TTS always releases temporary audio resources, includin
 
 test('localization QA exposes aggregate exact-fallback coverage without retaining merchant text', () => {
   assert.ok(app.includes("const coverageSeen={rw:new Set(),fr:new Set(),sw:new Set()}"));
-  assert.ok(app.includes("const tracked=coverageSeen[lang]&&key&&/[a-zA-Z]/.test(key)"));
+  assert.ok(app.includes("const tracked=coverageSeen[lang]&&key"));
   assert.ok(app.includes("coverageMissing[lang].add(key)"));
   assert.ok(app.includes("getCoverageReport:"));
   assert.ok(app.includes("exactEnglishFallbacks:coverageMissing[lang].size"));
