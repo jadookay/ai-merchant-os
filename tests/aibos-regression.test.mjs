@@ -683,3 +683,12 @@ test("service worker pre-caches and serves the Supabase runtime needed for offli
   assert.ok(sw.includes("if(isSupabaseRuntime)"));
   assert.ok(sw.includes("const cached=await cache.match(request)"));
 });
+
+
+test("business writes fail closed when durable IndexedDB storage is unavailable", () => {
+  assert.match(previewHtml, /async function sheriPut\(store,key,value\)[\s\S]*?if\(!db\)throw new Error\(sheriLocalized\(/);
+  assert.match(previewHtml, /async function sheriBulkPut\(store,rows\)[\s\S]*?if\(!db\)throw new Error\(sheriLocalized\(/);
+  assert.ok(previewHtml.includes("Saving is paused because durable local storage is unavailable."));
+  assert.ok(previewHtml.includes("Enregistrement suspendu"));
+  assert.ok(previewHtml.includes("Kubika byahagaritswe"));
+});
