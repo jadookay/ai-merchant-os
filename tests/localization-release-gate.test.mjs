@@ -173,3 +173,30 @@ test('database error call/catch propagation review records merchant exposure wit
   assert.match(surfaceExpansion.review.callCatchPropagation, /source-line trace completed/);
   assert.equal(surfaceExpansion.review.runtimeChanges, false);
 });
+
+
+test('merchant-facing database errors use stable safe localized messages', () => {
+  const match = app.match(/function sheriSafeErrorMessage\\([\\s\\S]*?\\n}\\n/);
+  assert.ok(match, 'safe error mapper must exist');
+  const makeMapper = new Function('sheriLangCode', match[0] + '\\nreturn sheriSafeErrorMessage;');
+  const cases = [
+    ['en', 'You do not have permission', 'permission'],
+    ['fr', 'Vous n’avez pas l’autorisation', 'permission'],
+    ['rw', 'Nta burenganzira', 'permission'],
+    ['sw', 'Huna ruhusa', 'permission']
+  ];
+  for (const [lang, expected, code] of cases) {
+    const mapper = makeMapper(() => lang);
+    assert.ok(mapper({ code: '42501' }, 'fallback').startsWith(expected));
+  }
+  const mapper = makeMapper(() => 'en');
+  assert.match(mapper({ code: '23514' }, 'fallback'), /could not safely complete/i);
+  assert.match(mapper({ code: '40001' }, 'fallback'), /conflicts with another operation/i);
+  assert.equal(mapper({ message: 'secret SQL detail' }, 'Safe fallback'), 'Safe fallback');
+  assert.equal(app.includes('String(correctionError.message||correctionError)'), false);
+  assert.equal(app.includes('First issue: ${firstFailure.info.message}'), false);
+  assert.equal(app.includes('Sync service unavailable — local changes remain safe: ${msg}'), false);
+  assert.ok(app.includes('console.warn(\'[Device session revocation]\',e)'));
+  assert.ok(app.includes('console.error(\'[Purchase void]\',e)'));
+  assert.ok(app.includes('sheriLocalized(\'Payment recorded. Accounts Receivable reduced.\''));
+});
