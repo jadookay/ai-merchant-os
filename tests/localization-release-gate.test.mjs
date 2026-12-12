@@ -326,6 +326,9 @@ test('locale packs are fetched and cached atomically, and language changes prefl
   assert.match(app, /db\.transaction\(\['packs','meta'\],'readwrite'\)/);
   assert.match(app, /for\(const locale of AIBOS_LOCALE_CODES\)store\.put\(packs\[locale\]/);
   assert.match(app, /tx\.objectStore\('meta'\)\.put\(manifest,'active-manifest'\)/);
+  assert.match(app, /meta\.put\(priorRequest\.result,'previous-manifest'\)/);
+  assert.match(app, /async function rollbackLocaleBundleAtomic\(\)/);
+  assert.match(app, /catch\(activationError\)\{await rollbackLocaleBundleAtomic\(\)/);
   const applyStart = app.indexOf('function applyLanguage(lang){');
   const preflight = app.indexOf('preflightLanguage(document.body,requested)', applyStart);
   const mutation = app.indexOf('current=requested;document.documentElement.lang=current;walk(document.body)', applyStart);
@@ -355,6 +358,10 @@ test('receipt, invoice, supplier bill, statement and inventory output use locali
   assert.match(app, /maximumFractionDigits:20/);
   assert.match(app, /d\.setLanguage\(sheriDocumentLocale\(\)\)/);
   assert.match(app, /<html lang=/);
+  assert.match(app, /function renderInventoryMovementReport\(report\)/);
+  assert.match(app, /Movement details','Détails des mouvements','Ibisobanuro by’ihinduka ry’ububiko','Maelezo ya mabadiliko ya bidhaa/);
+  assert.match(app, /No movements match the selected direction in this period\./);
+  assert.match(app, /sheriDocumentDateTime\(m\.created_at\)/);
 });
 
 test('all release audit artifacts refer to the exact current preview source blob', () => {
