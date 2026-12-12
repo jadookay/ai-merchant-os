@@ -151,3 +151,19 @@ The dynamic candidate set has now been traced against the actual `preview-live/i
 Kiswahili draft batch 3 adds 109 translations, taking the pack from 248 to **354/1,088** baseline keys (357 entries total, including 3 entries outside the current inventory). The pack remains `status: draft`, `complete: false`; 731 baseline keys remain untranslated and human/voice review has not started. The language remains disabled.
 
 **Still outside this audit:** Supabase/RPC-generated messages, backend error payloads, server-side AI responses, receipt/PDF/print templates, notification providers and Shericeri prompt/voice content require separate source tracing. Provisional namespace assignment is not human approval or translation sign-off.
+
+
+### Dynamic exception propagation and Kiswahili batch 4 (12 Dec 2026)
+
+The six literal-match gaps were investigated against nearby source context:
+- `confirm`: sale confirmation, import confirmation and blocked-sync retry confirmation contexts.
+- `email:` and `phone:`: customer/supplier edit prompt sequences.
+- `product qty unit price total`: dynamically generated sales-cart table headings.
+- `remove`: cart removal action and customer-removal permission flow.
+- `retry`: blocked-sync confirmation and retry-success feedback.
+
+These fragments now have contextual source evidence, but remain unresolved as standalone translation keys until their exact UI composition is reviewed.
+
+Added `locales/dynamic-exception-propagation-audit.v14.5.0-rc.2.json` for all 106 exception candidates. Each has source-line evidence and an explicit propagation checklist. **Propagation remains unverified**: no thrown exception is assumed merchant-visible merely because it contains readable English. The next pass must trace enclosing functions, callers and catch boundaries, then distinguish merchant-facing errors from internal diagnostics.
+
+Kiswahili batch 4 adds 156 draft translations. The pack now has 513 entries total; **510/1,088 canonical keys are covered**, with 578 missing. Three entries are outside the current inventory and are not counted as coverage. Pack status remains draft/incomplete, with human and voice review not started.
