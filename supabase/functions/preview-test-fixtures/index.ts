@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
       const password = randomPassword();
       const { data: created, error: createError } = await admin.auth.admin.createUser({
         email, password, email_confirm: true,
-        user_metadata: { [TEST_MARKER]: true, fixture_type: "owner", fixture_created_at: new Date().toISOString() },
+        user_metadata: { full_name: "AIBOSX Preview Owner", [TEST_MARKER]: true, fixture_type: "owner", fixture_created_at: new Date().toISOString() },
       });
       if (createError || !created.user) throw createError || new Error("Test owner creation failed.");
       const { data: merchant, error: merchantError } = await admin.from("merchants").insert({
@@ -82,7 +82,7 @@ Deno.serve(async (req: Request) => {
       const password = randomPassword();
       const { data: created, error: createError } = await admin.auth.admin.createUser({
         email, password, email_confirm: true,
-        user_metadata: { [TEST_MARKER]: true, fixture_type: "staff", fixture_owner_id: ownerId },
+        user_metadata: { full_name: "AIBOSX Preview Staff", [TEST_MARKER]: true, fixture_type: "staff", fixture_owner_id: ownerId },
       });
       if (createError || !created.user) throw createError || new Error("Test staff creation failed.");
       const { data: member, error: memberError } = await admin.from("merchant_members").insert({
