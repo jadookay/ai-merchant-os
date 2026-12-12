@@ -9390,10 +9390,18 @@ addOSPurchase=async function(){
       current='en';
     }
     const observer=new MutationObserver(records=>{
-      for(const record of records){
-        if(record.type==='characterData')translateNode(record.target);
-        for(const node of record.addedNodes||[])walk(node);
-        if(record.type==='attributes')translateElement(record.target);
+      try{
+        for(const record of records){
+          if(record.type==='characterData')translateNode(record.target);
+          for(const node of record.addedNodes||[])walk(node);
+          if(record.type==='attributes')translateElement(record.target);
+        }
+      }catch(error){
+        console.error('[AIBOS locale mutation]',error);
+        if(current!=='en'&&supported.includes('en')){
+          applyLanguage('en');
+          if(typeof sheriToast==='function')sheriToast('The display returned to English because a new interface item was missing a required translation.','warning');
+        }
       }
     });
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
