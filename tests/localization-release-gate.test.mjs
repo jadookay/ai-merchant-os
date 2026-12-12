@@ -25,8 +25,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   }
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
-  assert.equal(report.locales.sw.translatedKeys, 513);
-  assert.equal(report.locales.sw.missingCount, 578);
+  assert.equal(report.locales.sw.translatedKeys, 611);
+  assert.equal(report.locales.sw.missingCount, 480);
   assert.ok(app.includes('rw:{complete:false'));
   assert.ok(app.includes('fr:{complete:false'));
   assert.ok(app.includes('sw:{complete:false'));
