@@ -8,6 +8,7 @@ const app = readFileSync(new URL('../preview-live/index.html', import.meta.url),
 const dynamicAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const dynamicTriage = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-triage.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 const dynamicCallsiteAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-callsite-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
+const exceptionPropagationAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-exception-propagation-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 
 test('canonical inventory contains every statically visible interface string', () => {
   assert.equal(report.missingStaticCount, 0, report.missingStatic.join('\\n'));
@@ -24,8 +25,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   }
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
-  assert.equal(report.locales.sw.translatedKeys, 357);
-  assert.equal(report.locales.sw.missingCount, 734);
+  assert.equal(report.locales.sw.translatedKeys, 510);
+  assert.equal(report.locales.sw.missingCount, 578);
   assert.ok(app.includes('rw:{complete:false'));
   assert.ok(app.includes('fr:{complete:false'));
   assert.ok(app.includes('sw:{complete:false'));
@@ -69,9 +70,14 @@ test('dynamic UI sink audit captures user-facing candidates for manual inventory
   assert.ok(dynamicTriage.candidates.every(candidate => candidate.translationStatus === 'not-started'));
   assert.equal(dynamicCallsiteAudit.heuristicCandidateCount, 357);
   assert.equal(dynamicCallsiteAudit.sourceLineMatched, 351);
-  assert.equal(dynamicCallsiteAudit.manualTraceRequired, 6);
+  assert.equal(dynamicCallsiteAudit.manualTraceRequired, 0);
+  assert.equal(dynamicCallsiteAudit.contextTracedLiteralUnresolved, 6);
   assert.equal(dynamicCallsiteAudit.fullyHumanReviewed, 0);
   assert.ok(dynamicCallsiteAudit.candidates.every(candidate => candidate.namespace && candidate.namespace !== 'unassigned'));
   assert.ok(dynamicCallsiteAudit.candidates.every(candidate => candidate.sourceLocations.every(line => line > 0 && line <= dynamicCallsiteAudit.sourceLineCount)));
-  assert.ok(dynamicCallsiteAudit.candidates.every(candidate => ['source-line-match-found', 'manual-source-trace-required'].includes(candidate.callsiteReview)));
+  assert.ok(dynamicCallsiteAudit.candidates.every(candidate => ['source-line-match-found', 'context-traced-but-literal-match-unresolved'].includes(candidate.callsiteReview)));
+  assert.equal(exceptionPropagationAudit.exceptionCandidateCount, 106);
+  assert.equal(exceptionPropagationAudit.matchedSourceLineCount, 106);
+  assert.equal(exceptionPropagationAudit.propagationStatus, 'not-verified');
+  assert.ok(exceptionPropagationAudit.candidates.every(candidate => candidate.propagationStatus === 'unverified'));
 });
