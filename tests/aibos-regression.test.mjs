@@ -758,7 +758,7 @@ test("AIBOSX official logo and product name are applied to the preview app", () 
 });
 
 test("AIBOSX logo is pre-cached by the service worker for offline branding", () => {
-  assert.match(worker, /const BRAND_LOGO='\.\/assets\/aibosx-logo\.webp'/);
+  assert.match(previewServiceWorker, /const BRAND_LOGO='\.\/assets\/aibosx-logo\.webp'/);
   assert.match(worker, /cache\.put\(BRAND_LOGO,logo\.clone\(\)\)/);
 });
 
