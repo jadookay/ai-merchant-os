@@ -31,7 +31,7 @@ export function extractStaticKeys(html) {
 export function auditLocale(pack, inventory) {
   const required = inventory.keys.map(entry => entry.key);
   const translations = pack?.translations && typeof pack.translations === 'object' ? pack.translations : {};
-  const missing = required.filter(key => !Object.hasOwn(translations, key) || !String(translations[key] ?? '').trim());
+  const missing = required.filter(key => typeof translations[key] !== 'string' || !translations[key].trim());
   const extra = Object.keys(translations).filter(key => !required.includes(normalizeKey(key)));
   const placeholderPattern = /\{([a-zA-Z][a-zA-Z0-9_]*)\}/g;
   const placeholderMismatches = [];
@@ -48,17 +48,20 @@ export function auditLocale(pack, inventory) {
   const humanApproved = pack?.humanReview?.status === 'approved' && Boolean(pack?.humanReview?.reviewer) && Boolean(pack?.humanReview?.reviewedAt);
   const voiceApproved = pack?.voiceReview?.status === 'approved' && Boolean(pack?.voiceReview?.reviewer) && Boolean(pack?.voiceReview?.reviewedAt);
   const versionMatches = pack?.inventoryVersion === inventory.releaseLine;
+  const coveredKeys = required.length - missing.length;
   const complete = pack?.complete === true && pack?.status === 'approved' && versionMatches &&
-    missing.length === 0 && placeholderMismatches.length === 0 && emptyNamespaces.length === 0 &&
+    missing.length === 0 && extra.length === 0 && placeholderMismatches.length === 0 && emptyNamespaces.length === 0 &&
     humanApproved && voiceApproved;
   return {
     locale: pack?.locale ?? 'unknown',
     versionMatches,
     requiredKeys: required.length,
     translatedKeys: Object.keys(translations).length,
+    coveredKeys,
     missingCount: missing.length,
     missing: missing.slice(0, 250),
     extraCount: extra.length,
+    invalidTranslationCount: required.filter(key => Object.hasOwn(translations, key) && typeof translations[key] !== 'string').length,
     placeholderMismatchCount: placeholderMismatches.length,
     placeholderMismatches: placeholderMismatches.slice(0, 100),
     emptyNamespaces,
