@@ -21,12 +21,12 @@ function block(start,end){
  return html.slice(a,b);
 }
 
-test("isolated preview is versioned V14.4.94 and retains every preview-only extension",()=>{
- assert.ok(html.includes('name="app-version" content="V14.4.94 isolated full-feature reconciliation"'));
+test("isolated preview is versioned V14.4.98 and retains every preview-only extension",()=>{
+ assert.ok(html.includes('name="app-version" content="V14.4.98 durable offline writes"'));
  assert.ok(html.includes("hicvgrkltwkqhnioakcg.supabase.co"));
  assert.ok(!html.includes("bhtodxjhgucgwarpaqzy"));
- assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v94"));
- assert.ok(worker.includes("const RELEASE='V14.4.94'"));
+ assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v98"));
+ assert.ok(worker.includes("const RELEASE='V14.4.98'"));
  for(const path of ['src="payroll.js?v=1"','src="contractors.js?v=1"','src="pos-payment-summary.js?v=1"'])
   assert.ok(html.includes(path), "Missing preview module "+path);
 });
