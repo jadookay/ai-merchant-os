@@ -325,7 +325,7 @@ test('106 exception candidates are traced and unhandled async rejections receive
 test('locale packs are fetched and cached atomically, and language changes preflight before mutation', () => {
   assert.match(app, /db\.transaction\(\['packs','meta'\],'readwrite'\)/);
   assert.match(app, /for\(const locale of AIBOS_LOCALE_CODES\)store\.put\(packs\[locale\]/);
-  assert.match(app, /tx\.objectStore\('meta'\)\.put\(manifest,'active-manifest'\)/);
+  assert.match(app, /meta\.put\(manifest,'active-manifest'\)/);
   assert.match(app, /meta\.put\(priorRequest\.result,'previous-manifest'\)/);
   assert.match(app, /async function rollbackLocaleBundleAtomic\(\)/);
   assert.match(app, /catch\(activationError\)\{await rollbackLocaleBundleAtomic\(\)/);
