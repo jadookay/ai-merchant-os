@@ -22,9 +22,9 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   assert.ok(report.locales.sw.missingCount > 0);
-  assert.match(app, /rw:\\{complete:false/);
-  assert.match(app, /fr:\\{complete:false/);
-  assert.match(app, /sw:\\{complete:false/);
+  assert.ok(app.includes('rw:{complete:false'));
+  assert.ok(app.includes('fr:{complete:false'));
+  assert.ok(app.includes('sw:{complete:false'));
 });
 
 test('locale release gate requires zero missing keys, placeholder parity and human/voice approval', () => {
