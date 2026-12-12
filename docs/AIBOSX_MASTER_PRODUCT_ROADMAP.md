@@ -98,6 +98,8 @@ A status in this document is not a production-readiness certification.
 **Exit gate:** an evidence-based implementation map and passing baseline regression suite. No production changes.
 
 ### Phase 1 — Offline reliability
+**Non-negotiable offline independence:** core business operations must not require an active internet connection to open the already-installed app, view previously synchronized records, or capture supported sales, payments, expenses and stock operations. Local writes must be durable before the UI reports them as saved. The app must disclose unsupported offline actions and stale data, and must never pretend cloud-only services (live provider confirmations, fiscal submission, cloud AI) are available offline. Initial installation, first authentication and later cloud synchronization still require connectivity.
+
 
 1. Define a canonical operation envelope: operation ID, merchant ID, branch ID, actor, entity/source ID, operation type, payload version, created time, retry count and state.
 2. Audit existing queue formats before changing them; preserve backwards compatibility with pending records.
