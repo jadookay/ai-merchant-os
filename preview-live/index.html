@@ -2799,72 +2799,7 @@ function printLastReceipt(){
   const rows=r.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.qty*x.price)+'</td></tr>').join('');
   w.onload=()=>w.print();
   w.document.write('<!doctype html><html><head><title>Receipt '+esc(r.invoice)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial;padding:18px;color:#111}h2,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:7px 3px;border-bottom:1px solid #ddd;text-align:left;font-size:12px}.total{text-align:right;font-weight:bold;margin-top:16px}</style></head><body><h2>'+esc(r.business)+'</h2><p>Sales receipt</p><p>'+esc(r.invoice)+'</p><p>'+esc(new Date(r.createdAt).toLocaleString())+'</p><table><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>'+rows+'</table><div class="total">Total: '+money(r.total)+'</div><p style="margin-top:24px">Thank you for your business</p>
-<script id="aibosx-preview-fixture-control">
-/* AIBOSX_PREVIEW_FIXTURE_BUTTON_V1: one-shot, preview-host-only fixture creation UI.
-   No polling, retry loop, console interaction, or production exposure. */
-(function(){
-  'use strict';
-  if(location.hostname!=='deploy-preview-98--heartfelt-medovik-3587a8.netlify.app' ||
-     !location.pathname.startsWith('/preview-live')) return;
-  const attemptKey='aibosx_preview_owner_fixture_attempt_v1';
-  let attempted=false;
-  try{attempted=sessionStorage.getItem(attemptKey)==='started';}catch(_){}
-  const panel=document.createElement('section');
-  panel.id='aibosxPreviewFixturePanel';
-  panel.style.cssText='position:fixed;z-index:99999;right:14px;bottom:14px;width:min(390px,calc(100vw - 28px));max-height:75vh;overflow:auto;background:#111827;color:#f9fafb;border:1px solid #D4AF37;border-radius:14px;padding:15px;box-shadow:0 8px 32px #0008;font:13px/1.45 system-ui,sans-serif';
-  panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#D4AF37">AIBOSX Preview Test Setup</strong><button type="button" id="aibosxFixtureClose" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px;cursor:pointer">×</button></div><p style="margin:9px 0">Create one synthetic test owner in the isolated preview environment. This does not create a real customer account.</p><button type="button" id="aibosxFixtureCreate" style="width:100%;padding:10px;border:0;border-radius:8px;background:#D4AF37;color:#111827;font-weight:700;cursor:pointer">Create synthetic test owner</button><div id="aibosxFixtureStatus" role="status" aria-live="polite" style="margin-top:10px;white-space:pre-wrap">Ready. This action runs once and does not retry automatically.</div><div id="aibosxFixtureResult" style="margin-top:10px;display:none"></div>';
-  (document.body||document.documentElement).appendChild(panel);
-  const close=panel.querySelector('#aibosxFixtureClose');
-  const button=panel.querySelector('#aibosxFixtureCreate');
-  const status=panel.querySelector('#aibosxFixtureStatus');
-  const result=panel.querySelector('#aibosxFixtureResult');
-  close.addEventListener('click',()=>panel.remove());
-  const show=(value)=>{status.textContent=value;};
-  if(attempted){
-    button.disabled=true;
-    button.textContent='Attempt already made';
-    show('A fixture request was already attempted in this browser session. Check the preview database before any further attempt.');
-  }
-  button.addEventListener('click',async()=>{
-    if(attempted)return;
-    attempted=true;
-    button.disabled=true;
-    button.textContent='Creating…';
-    show('Checking your signed-in preview session…');
-    try{sessionStorage.setItem(attemptKey,'started');}catch(_){}
-    try{
-      const client=window.__SHERI_EARLY_CLIENT;
-      if(!client?.auth?.getSession || !client?.functions?.invoke) throw new Error('Preview authentication client is not available. Refresh the preview once, then stop if this message persists.');
-      const {data:sessionData,error:sessionError}=await client.auth.getSession();
-      if(sessionError || !sessionData?.session) throw new Error('No valid signed-in preview session. No fixture request was sent.');
-      show('Sending one request to the preview fixture service. Please wait; do not click again.');
-      const {data,error}=await client.functions.invoke('preview-test-fixtures',{body:{action:'create_owner'}});
-      if(error || !data?.ok){
-        const detail=data?.details||data?.error||error?.message||'The preview service returned an error.';
-        throw new Error(String(detail)+'\nNo automatic retry was made. Check the preview database before attempting anything else.');
-      }
-      button.textContent='Owner created';
-      show('Synthetic test owner created successfully. Save the credentials below securely; do not post the password in chat.');
-      result.style.display='block';
-      const rows=[
-        ['Email',data.email],['Temporary password',data.password],
-        ['User ID',data.user_id],['Merchant ID',data.merchant_id],['Business ID',data.business_id]
-      ];
-      for(const [label,value] of rows){
-        const row=document.createElement('div');
-        row.style.cssText='margin-top:8px';
-        const title=document.createElement('div');title.style.cssText='color:#D1D5DB;font-size:11px';title.textContent=label;
-        const field=document.createElement('textarea');field.readOnly=true;field.rows=label==='Temporary password'?2:1;field.value=String(value||'');field.style.cssText='width:100%;margin-top:3px;padding:7px;border-radius:6px;border:1px solid #4B5563;background:#1F2937;color:white;resize:vertical';
-        row.append(title,field);result.appendChild(row);
-      }
-      const warning=document.createElement('p');warning.style.cssText='color:#FDE68A;margin:10px 0 0';warning.textContent='Keep the password private. The next step is to verify the owner and merchant records before creating any staff fixture.';result.appendChild(warning);
-    }catch(error){
-      button.textContent='Request stopped — verify before retrying';
-      show((error?.message||'Unknown error')+'\nThe control is locked to prevent duplicate accounts. Do not retry until the preview database has been checked.');
-    }
-  });
-})();
-</script>
+
 
 </body></html>');
    w.document.close();
@@ -10900,5 +10835,71 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #inventoryTable .table td:nth-child(2),#inventoryTable .table td:nth-child(3){overflow-wrap:anywhere;white-space:normal}
 </style>
 
+<script id="aibosx-preview-fixture-control">
+/* AIBOSX_PREVIEW_FIXTURE_BUTTON_V1: one-shot, preview-host-only fixture creation UI.
+   No polling, retry loop, console interaction, or production exposure. */
+(function(){
+  'use strict';
+  if(location.hostname!=='deploy-preview-98--heartfelt-medovik-3587a8.netlify.app' ||
+     !location.pathname.startsWith('/preview-live')) return;
+  const attemptKey='aibosx_preview_owner_fixture_attempt_v1';
+  let attempted=false;
+  try{attempted=sessionStorage.getItem(attemptKey)==='started';}catch(_){}
+  const panel=document.createElement('section');
+  panel.id='aibosxPreviewFixturePanel';
+  panel.style.cssText='position:fixed;z-index:99999;right:14px;bottom:14px;width:min(390px,calc(100vw - 28px));max-height:75vh;overflow:auto;background:#111827;color:#f9fafb;border:1px solid #D4AF37;border-radius:14px;padding:15px;box-shadow:0 8px 32px #0008;font:13px/1.45 system-ui,sans-serif';
+  panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#D4AF37">AIBOSX Preview Test Setup</strong><button type="button" id="aibosxFixtureClose" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px;cursor:pointer">×</button></div><p style="margin:9px 0">Create one synthetic test owner in the isolated preview environment. This does not create a real customer account.</p><button type="button" id="aibosxFixtureCreate" style="width:100%;padding:10px;border:0;border-radius:8px;background:#D4AF37;color:#111827;font-weight:700;cursor:pointer">Create synthetic test owner</button><div id="aibosxFixtureStatus" role="status" aria-live="polite" style="margin-top:10px;white-space:pre-wrap">Ready. This action runs once and does not retry automatically.</div><div id="aibosxFixtureResult" style="margin-top:10px;display:none"></div>';
+  (document.body||document.documentElement).appendChild(panel);
+  const close=panel.querySelector('#aibosxFixtureClose');
+  const button=panel.querySelector('#aibosxFixtureCreate');
+  const status=panel.querySelector('#aibosxFixtureStatus');
+  const result=panel.querySelector('#aibosxFixtureResult');
+  close.addEventListener('click',()=>panel.remove());
+  const show=(value)=>{status.textContent=value;};
+  if(attempted){
+    button.disabled=true;
+    button.textContent='Attempt already made';
+    show('A fixture request was already attempted in this browser session. Check the preview database before any further attempt.');
+  }
+  button.addEventListener('click',async()=>{
+    if(attempted)return;
+    attempted=true;
+    button.disabled=true;
+    button.textContent='Creating…';
+    show('Checking your signed-in preview session…');
+    try{sessionStorage.setItem(attemptKey,'started');}catch(_){}
+    try{
+      const client=window.__SHERI_EARLY_CLIENT;
+      if(!client?.auth?.getSession || !client?.functions?.invoke) throw new Error('Preview authentication client is not available. Refresh the preview once, then stop if this message persists.');
+      const {data:sessionData,error:sessionError}=await client.auth.getSession();
+      if(sessionError || !sessionData?.session) throw new Error('No valid signed-in preview session. No fixture request was sent.');
+      show('Sending one request to the preview fixture service. Please wait; do not click again.');
+      const {data,error}=await client.functions.invoke('preview-test-fixtures',{body:{action:'create_owner'}});
+      if(error || !data?.ok){
+        const detail=data?.details||data?.error||error?.message||'The preview service returned an error.';
+        throw new Error(String(detail)+'\nNo automatic retry was made. Check the preview database before attempting anything else.');
+      }
+      button.textContent='Owner created';
+      show('Synthetic test owner created successfully. Save the credentials below securely; do not post the password in chat.');
+      result.style.display='block';
+      const rows=[
+        ['Email',data.email],['Temporary password',data.password],
+        ['User ID',data.user_id],['Merchant ID',data.merchant_id],['Business ID',data.business_id]
+      ];
+      for(const [label,value] of rows){
+        const row=document.createElement('div');
+        row.style.cssText='margin-top:8px';
+        const title=document.createElement('div');title.style.cssText='color:#D1D5DB;font-size:11px';title.textContent=label;
+        const field=document.createElement('textarea');field.readOnly=true;field.rows=label==='Temporary password'?2:1;field.value=String(value||'');field.style.cssText='width:100%;margin-top:3px;padding:7px;border-radius:6px;border:1px solid #4B5563;background:#1F2937;color:white;resize:vertical';
+        row.append(title,field);result.appendChild(row);
+      }
+      const warning=document.createElement('p');warning.style.cssText='color:#FDE68A;margin:10px 0 0';warning.textContent='Keep the password private. The next step is to verify the owner and merchant records before creating any staff fixture.';result.appendChild(warning);
+    }catch(error){
+      button.textContent='Request stopped — verify before retrying';
+      show((error?.message||'Unknown error')+'\nThe control is locked to prevent duplicate accounts. Do not retry until the preview database has been checked.');
+    }
+  });
+})();
+</script>
 </body>
 </html>
