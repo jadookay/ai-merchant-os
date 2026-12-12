@@ -6,6 +6,7 @@ import { runAudit, extractStaticKeys, auditLocale } from '../scripts/localizatio
 const report = runAudit();
 const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const dynamicAudit = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-audit.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
+const dynamicTriage = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-triage.v14.5.0-rc.2.json', import.meta.url), 'utf8'));
 
 test('canonical inventory contains every statically visible interface string', () => {
   assert.equal(report.missingStaticCount, 0, report.missingStatic.join('\\n'));
@@ -58,4 +59,10 @@ test('dynamic UI sink audit captures user-facing candidates for manual inventory
   assert.ok(dynamicAudit.candidates.some(candidate => candidate.surfaces.includes('dialog')));
   assert.ok(dynamicAudit.candidates.some(candidate => candidate.surfaces.includes('toast-status')));
   assert.ok(dynamicAudit.candidates.some(candidate => candidate.surfaces.includes('exception-message')));
+  assert.equal(dynamicTriage.candidates.length, dynamicAudit.candidates.length);
+  assert.equal(dynamicTriage.counts.candidateStrings, dynamicAudit.candidates.length);
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.reviewRequired === true));
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.callsiteReview === 'pending'));
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.namespace === 'unassigned'));
+  assert.ok(dynamicTriage.candidates.every(candidate => candidate.translationStatus === 'not-started'));
 });
