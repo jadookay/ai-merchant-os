@@ -96,7 +96,7 @@ The first reproducible source inventory and draft locale packs are now committed
 | Existing runtime dictionary inventory | 1,009 distinct rw/fr source keys; combined inventory contains 1,088 required keys | Baseline captured; dynamic JS/server-generated strings still need a full call-site audit |
 | Kinyarwanda draft pack | 1,088 inventory keys represented | Draft coverage complete against this baseline; not human-approved |
 | French draft pack | 1,090 translation entries; covers the 1,088-key baseline | Draft coverage complete against this baseline; not human-approved |
-| Kiswahili draft pack | First batch: 114 translation entries | In progress |
+| Kiswahili draft pack | Two draft batches: 248 translation entries | In progress |
 | Automated release validator | Node-based inventory parity, missing-key, placeholder parity, namespace and reviewer gates | Implemented; CI integration added |
 | Runtime atomic activation | Existing V2 fail-closed gate remains active | External versioned pack loading and full pre-activation validation still pending |
 | Offline pack lifecycle | No complete version-compatible locale cache/rollback implementation yet | Pending |
@@ -107,7 +107,7 @@ The first reproducible source inventory and draft locale packs are now committed
 ### Work plan 1–6
 
 1. **Canonical inventory:** initial versioned inventory committed. Next audit expands coverage to dynamic JavaScript, Supabase/server responses, generated documents and Shericeri prompts/fast lanes.
-2. **Complete language packs:** Kinyarwanda and French draft coverage completed against the initial inventory; Kiswahili batch one is underway. Translation terminology and missing dynamic surfaces remain.
+2. **Complete language packs:** Kinyarwanda and French draft coverage completed against the initial inventory; Kiswahili draft batch two is complete. Translation terminology and missing dynamic surfaces remain.
 3. **Atomic validator:** deterministic CI validator now checks inventory coverage, missing translations, placeholders, namespace coverage, pack version and separate human/voice approval. Runtime integration is still pending.
 4. **Offline packs:** design and implementation remain pending; must cache only a previously validated pack and reject version mismatch without changing the active language.
 5. **Cross-product testing:** static CI coverage is being added. POS, inventory, accounting, reports, documents, offline recovery, AI Advisor and Shericeri still require per-locale test evidence.
