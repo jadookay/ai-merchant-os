@@ -742,10 +742,14 @@ test("sale cart sync keeps one atomic RPC boundary and records stock conflicts i
   assert.match(block,/if\(data\?\.ok!==true\)throw new Error/);
 });
 
-test("sync has a per-tab busy guard; cross-tab serialization remains a required device test", () => {
+test("sync combines the per-tab guard with an origin-wide merchant-scoped Web Lock", () => {
   assert.match(previewHtml,/let sheriSyncBusy=false/);
   assert.match(previewHtml,/\|\|sheriSyncBusy\|\|/);
   assert.match(previewHtml,/sheriSyncBusy=true/);
+  assert.match(previewHtml,/async function sheriSyncOutboxUnlocked\(\)/);
+  assert.ok(previewHtml.includes("navigator.locks.request(lockName,{mode:'exclusive',ifAvailable:true}"));
+  assert.ok(previewHtml.includes("const lockName='aibosx-sync-'+String(state.merchant.id)"));
+  assert.ok(previewHtml.includes("Safe synchronization is paused because this browser does not support cross-tab locking."));
   assert.match(previewHtml,/finally\{sheriSyncBusy=false; sheriScheduleSyncRetry\(\);\}/);
 });
 
