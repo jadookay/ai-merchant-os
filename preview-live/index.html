@@ -7032,7 +7032,7 @@ deleteExpense=async function(id){
   if(!sheriCan('manage_team')||!sheriCan('manage_expenses'))return sheriToast('Only a Manager, Admin or Owner with expense access can delete expenses.','error');
   const expense=state.expenses.find(x=>x.id===id);if(!expense||expense.deleted)return;
   const reason=prompt('Reason for deleting this expense (required):');if(!reason||!reason.trim())return sheriToast('A reason is required to delete this expense.','error');
-  if(!confirm('Delete this expense?\\nReason: '+reason.trim()))return;
+  if(!confirm('Delete this expense?\nReason: '+reason.trim()))return;
   const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast('The current accounting period is locked. No deletion was made.','error');
   try{
     await accEnsureBase();const originals=(state.journalEntries||[]).filter(e=>e.source_type==='expense'&&e.source_id===expense.id&&!e.voided);
@@ -7051,7 +7051,7 @@ deleteOSCash=async function(id){
   if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete cash movements.','error');
   const cash=state.cashEntries.find(x=>x.id===id);if(!cash)return;
   const reason=prompt('Reason for deleting this cash movement (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');
-  if(!confirm('Delete this cash movement?\\nReason: '+reason.trim()))return;
+  if(!confirm('Delete this cash movement?\nReason: '+reason.trim()))return;
   const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast('The current accounting period is locked. No deletion was made.','error');
   try{
     await accEnsureBase();const originals=(state.journalEntries||[]).filter(e=>e.source_type==='cash_entry'&&e.source_id===cash.id&&!e.voided);
@@ -8654,7 +8654,7 @@ addOSPurchase=async function(){
     ['Delete this expense?\\nReason: ','Siba aya mafaranga yakoreshejwe?\\nImpamvu: '],
     ['Delete this ordered purchase?\\nReason: ','Siba ibyo wari watumije?\\nImpamvu: '],
     ['Delete this cash movement?\\nReason: ','Siba iki gikorwa cy’amafaranga?\\nImpamvu: '],
-    ['Delete this budget?\\nReason: ','Siba iyi ngengo y’imari?\\nImpamvu: '],
+    ['Delete this budget?\nReason: ','Siba iyi ngengo y’imari?\\nImpamvu: '],
     ['Delete "','Siba "'],
     ['"? Past sales stay in your history, but you won\'t be able to sell it again.','"? Ibyagurishijwe mbere bizaguma mu mateka, ariko ntuzongera kugurisha iki gicuruzwa.'],
     ['Live barcode scanning isn\'t supported in this browser. Try Chrome or Edge, or type the barcode number in manually.','Gusikana kode y’ibicuruzwa ukoresheje kamera ntibishoboka muri iyi browser. Gerageza Chrome cyangwa Edge, cyangwa wandike kode y’igicuruzwa.'],
