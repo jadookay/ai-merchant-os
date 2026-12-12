@@ -167,3 +167,8 @@ These fragments now have contextual source evidence, but remain unresolved as st
 Added `locales/dynamic-exception-propagation-audit.v14.5.0-rc.2.json` for all 106 exception candidates. Each has source-line evidence and an explicit propagation checklist. **Propagation remains unverified**: no thrown exception is assumed merchant-visible merely because it contains readable English. The next pass must trace enclosing functions, callers and catch boundaries, then distinguish merchant-facing errors from internal diagnostics.
 
 Kiswahili batch 4 adds 156 draft translations. The pack now has 513 entries total; **510/1,088 canonical keys are covered**, with 578 missing. Three entries are outside the current inventory and are not counted as coverage. Pack status remains draft/incomplete, with human and voice review not started.
+
+
+### Kiswahili batch 5 (12 Dec 2026)
+
+Added 98 further Kiswahili draft translations, prioritizing finance/tax, stock and inventory operations, accounting controls, staff permissions, authentication/recovery, document imports/exports and date/search labels. The pack now contains **611 entries**, covering **608/1,088** canonical baseline keys; **480 remain missing**. Three entries outside the canonical inventory are not counted as coverage. The pack remains draft/incomplete, with native human and voice review not started.
