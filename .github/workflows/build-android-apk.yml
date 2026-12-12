@@ -1,4 +1,4 @@
-name: Build AIBOS Android test APK and Play Store AAB
+name: Build isolated AIBOSX Preview Android test APK
 
 on:
   workflow_dispatch:
@@ -18,12 +18,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      AIBOS_UPLOAD_KEYSTORE_BASE64: ${{ secrets.AIBOS_UPLOAD_KEYSTORE_BASE64 }}
-      AIBOS_UPLOAD_STORE_FILE: ${{ github.workspace }}/android/app/aibos-upload.jks
-      AIBOS_UPLOAD_STORE_PASSWORD: ${{ secrets.AIBOS_UPLOAD_STORE_PASSWORD }}
-      AIBOS_UPLOAD_KEY_ALIAS: ${{ secrets.AIBOS_UPLOAD_KEY_ALIAS }}
-      AIBOS_UPLOAD_KEY_PASSWORD: ${{ secrets.AIBOS_UPLOAD_KEY_PASSWORD }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -51,30 +45,9 @@ jobs:
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOS-Android-API36-Test-APK
+          name: AIBOSX-Preview-Android-API36-Test-APK
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
-      - name: Decode private Play upload keystore
-        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' }}
-        run: |
-          umask 077
-          printf '%s' "$AIBOS_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$AIBOS_UPLOAD_STORE_FILE"
-          test -s "$AIBOS_UPLOAD_STORE_FILE"
-      - name: Build signed Google Play App Bundle
-        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' }}
-        working-directory: android
-        run: gradle --no-daemon :app:bundleRelease
-      - name: Upload signed Google Play AAB
-        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: AIBOS-Google-Play-AAB
-          path: android/app/build/outputs/bundle/release/*.aab
-          if-no-files-found: error
-          retention-days: 30
-      - name: Explain signing prerequisite
-        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 == '' }}
-        run: |
-          echo "::warning::Debug APK built. Play Store AAB skipped because upload-keystore secrets are not configured."
-          echo "Configure AIBOS_UPLOAD_KEYSTORE_BASE64, AIBOS_UPLOAD_STORE_PASSWORD, AIBOS_UPLOAD_KEY_ALIAS and AIBOS_UPLOAD_KEY_PASSWORD as GitHub Actions secrets."
+      - name: Mark artifact as preview-only
+        run: echo 'This APK uses the isolated preview application ID and preview backend. It is not a production or Play Store release.'
