@@ -16,7 +16,9 @@ The fail-closed guard is a safety measure, not completion of localization. It pr
 
 ## Target atomic locale contract (full validator still to be built)
 
-A language pack must be versioned and contain every required namespace. The application validates the complete pack before changing the active locale. If validation fails, the current locale remains active, the attempted locale is not persisted, and the user receives a clear message.\n\n**Implementation limitation:** the current V2 runtime is a hard fail-closed gate driven by explicit incomplete status flags. It does not yet load and validate a full versioned namespace bundle or compare every required key against a canonical inventory. Because rw/fr/sw are all marked incomplete, none can activate. A complete bundle validator, namespace/key inventory and offline bundle-version checks remain engineering work before any non-English locale can be enabled.
+A language pack must be versioned and contain every required namespace. The application validates the complete pack before changing the active locale. If validation fails, the current locale remains active, the attempted locale is not persisted, and the user receives a clear message.
+
+**Implementation limitation:** the current V2 runtime is a hard fail-closed gate driven by explicit incomplete status flags. It does not yet load and validate a full versioned namespace bundle or compare every required key against a canonical inventory. Because rw/fr/sw are all marked incomplete, none can activate. A complete bundle validator, namespace/key inventory and offline bundle-version checks remain engineering work before any non-English locale can be enabled.
 
 A successful locale switch is one coordinated change to:
 - UI text, headings, navigation, labels, buttons, tooltips, placeholders and accessibility labels.
