@@ -583,15 +583,26 @@ BEGIN
       st.transaction_at,
       CASE WHEN st.payment_reference=v_line.external_reference THEN 'exact_reference'
            WHEN st.amount=v_line.amount OR st.amount=v_line.net_amount THEN 'exact_amount'
-           ELSE 'close_amount' END AS match_quality,
+           WHEN nullif(regexp_replace(coalesce(st.customer_phone,''),'[^0-9]','','g'),'') IS NOT NULL
+            AND nullif(regexp_replace(coalesce(v_line.counterparty_phone,''),'[^0-9]','','g'),'') IS NOT NULL
+            AND right(regexp_replace(st.customer_phone,'[^0-9]','','g'),9)=right(regexp_replace(v_line.counterparty_phone,'[^0-9]','','g'),9)
+           THEN 'phone_amount_date' ELSE 'close_amount' END AS match_quality,
       CASE WHEN st.payment_reference=v_line.external_reference THEN 0
-           WHEN st.amount=v_line.amount OR st.amount=v_line.net_amount THEN 1 ELSE 2 END AS rank_order
+           WHEN st.amount=v_line.amount OR st.amount=v_line.net_amount THEN 1
+           WHEN nullif(regexp_replace(coalesce(st.customer_phone,''),'[^0-9]','','g'),'') IS NOT NULL
+            AND nullif(regexp_replace(coalesce(v_line.counterparty_phone,''),'[^0-9]','','g'),'') IS NOT NULL
+            AND right(regexp_replace(st.customer_phone,'[^0-9]','','g'),9)=right(regexp_replace(v_line.counterparty_phone,'[^0-9]','','g'),9)
+           THEN 2 ELSE 3 END AS rank_order
     FROM sales_tx st
     WHERE v_line.direction='in'
       AND (st.payment_provider IS NULL OR st.payment_provider=v_line.provider)
       AND (st.payment_reference=v_line.external_reference
         OR abs(st.amount-v_line.amount)<=greatest(v_line.fee_amount,1)
-        OR abs(st.amount-v_line.net_amount)<=greatest(v_line.fee_amount,1))
+        OR abs(st.amount-v_line.net_amount)<=greatest(v_line.fee_amount,1)
+        OR (nullif(regexp_replace(coalesce(st.customer_phone,''),'[^0-9]','','g'),'') IS NOT NULL
+          AND nullif(regexp_replace(coalesce(v_line.counterparty_phone,''),'[^0-9]','','g'),'') IS NOT NULL
+          AND right(regexp_replace(st.customer_phone,'[^0-9]','','g'),9)=right(regexp_replace(v_line.counterparty_phone,'[^0-9]','','g'),9)
+          AND least(abs(st.amount-v_line.amount),abs(st.amount-v_line.net_amount))<=greatest(v_line.fee_amount,1)))
       AND st.transaction_at::date BETWEEN v_base_date-3 AND v_base_date+3
       AND NOT EXISTS(SELECT 1 FROM public.payment_statement_matches pm
         WHERE pm.merchant_id=p_merchant_id AND pm.match_status='matched'
@@ -638,7 +649,8 @@ AS $function$
 DECLARE
   v_line public.payment_statement_lines%rowtype; v_target_amount numeric;
   v_target_reference text; v_target_provider text; v_target_method text;
-  v_target_direction text; v_target_voided boolean; v_amount numeric;
+  v_target_direction text; v_target_voided boolean; v_target_phone text;
+  v_target_date date; v_base_date date; v_amount numeric;
   v_difference numeric; v_match_method text; v_reason text; v_match_id uuid; v_actor_name text;
 BEGIN
   IF NOT private.user_can_access_merchant(p_merchant_id,'manage_finance') THEN
@@ -657,8 +669,8 @@ BEGIN
 
   IF p_target_type='sale_transaction' THEN
     SELECT sum(s.qty::numeric*s.price),max(s.payment_reference),max(s.payment_provider),
-      max(s.payment_method),bool_or(s.voided)
-    INTO v_target_amount,v_target_reference,v_target_provider,v_target_method,v_target_voided
+      max(s.payment_method),bool_or(s.voided),max(s.customer_phone_snapshot),min(s.created_at)::date
+    INTO v_target_amount,v_target_reference,v_target_provider,v_target_method,v_target_voided,v_target_phone,v_target_date
     FROM public.sales s WHERE s.merchant_id=p_merchant_id AND s.transaction_id=p_target_id;
     IF v_target_amount IS NULL OR v_target_voided OR v_target_method<>'momo' OR v_line.direction<>'in' THEN
       RAISE EXCEPTION 'The selected sale is not an active mobile money receipt';
@@ -667,7 +679,7 @@ BEGIN
       RAISE EXCEPTION 'The selected sale belongs to a different mobile money provider';
     END IF;
   ELSE
-    SELECT p.amount,p.reference,p.direction INTO v_target_amount,v_target_reference,v_target_direction
+    SELECT p.amount,p.reference,p.direction,p.payment_date INTO v_target_amount,v_target_reference,v_target_direction,v_target_date
     FROM public.payments p WHERE p.id=p_target_id AND p.merchant_id=p_merchant_id;
     IF NOT FOUND THEN RAISE EXCEPTION 'The selected payment was not found for this business'; END IF;
     IF v_target_direction<>CASE WHEN v_line.direction='in' THEN 'receipt' ELSE 'payment' END THEN
@@ -680,15 +692,21 @@ BEGIN
     RAISE EXCEPTION 'Matched amount must be positive and cannot exceed either transaction amount';
   END IF;
   v_difference:=v_target_amount-v_line.amount;
+  v_base_date:=coalesce(v_line.transaction_at,v_line.posted_at)::date;
   IF v_target_reference IS NOT NULL AND v_target_reference=v_line.external_reference THEN
     v_match_method:='exact_reference';
-  ELSIF abs(v_difference)<=greatest(v_line.fee_amount,1) THEN
+  ELSIF v_target_phone IS NOT NULL AND v_line.counterparty_phone IS NOT NULL
+    AND right(regexp_replace(v_target_phone,'[^0-9]','','g'),9)=right(regexp_replace(v_line.counterparty_phone,'[^0-9]','','g'),9)
+    AND abs(v_difference)<=greatest(v_line.fee_amount,1) AND abs(v_target_date-v_base_date)<=3 THEN
+    v_match_method:='phone_amount_date';
+  ELSIF abs(v_difference)<=greatest(v_line.fee_amount,1) AND abs(v_target_date-v_base_date)<=3 THEN
     v_match_method:='amount_date';
   ELSE v_match_method:='manual'; END IF;
   v_reason:=nullif(trim(p_reason),'');
-  IF (v_match_method='manual' OR abs(v_difference)>greatest(v_line.fee_amount,1))
+  IF (v_match_method='manual' OR abs(v_difference)>greatest(v_line.fee_amount,1)
+      OR abs(v_target_date-v_base_date)>3)
      AND coalesce(length(v_reason),0)<3 THEN
-    RAISE EXCEPTION 'A reason is required for a manual match or material amount variance';
+    RAISE EXCEPTION 'A reason is required for a manual match or material amount/date variance';
   END IF;
   IF v_reason IS NULL THEN
     v_reason:=CASE WHEN v_match_method='exact_reference'
