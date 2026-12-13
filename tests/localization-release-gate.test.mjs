@@ -30,8 +30,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   for (const locale of ['rw', 'fr', 'sw']) {
-    assert.equal(report.locales[locale].translatedKeys, 1266);
-    assert.equal(report.locales[locale].coveredKeys, 1266);
+    assert.equal(report.locales[locale].translatedKeys, 1276);
+    assert.equal(report.locales[locale].coveredKeys, 1276);
     assert.equal(report.locales[locale].extraCount, 0);
   }
   assert.equal(report.locales.sw.missingCount, 0);
@@ -313,9 +313,9 @@ const gitBlobSha = value => crypto.createHash('sha1')
   .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
   .digest('hex');
 
-test('rc.6 locale packs have one identical 1266-key inventory and remain draft-only', () => {
+test('rc.6 locale packs have one identical 1276-key inventory and remain draft-only', () => {
   const keys = Object.keys(rc6Packs.rw.translations).sort();
-  assert.equal(keys.length, 1266);
+  assert.equal(keys.length, 1276);
   for (const locale of ['rw','fr','sw']) {
     const pack = rc6Packs[locale];
     assert.equal(pack.locale, locale);
@@ -328,7 +328,7 @@ test('rc.6 locale packs have one identical 1266-key inventory and remain draft-o
   }
   assert.equal(rc6Manifest.status, 'draft');
   assert.equal(rc6Manifest.complete, false);
-  assert.equal(rc6Manifest.requiredKeyCount, 1266);
+  assert.equal(rc6Manifest.requiredKeyCount, 1276);
 });
 
 test('148 newly drafted dynamic strings have all three translations and verified callsites', () => {
@@ -443,8 +443,8 @@ test('sale, purchase, budget, cash and expense confirmation prompts have explici
     "sheriLocalized('Cancel this ordered purchase?\\nReason: '",
     "sheriLocalized('Reason for deleting this budget (required):'",
     "sheriLocalized('Delete this budget?\\nReason: '",
-    "sheriLocalized('Reason for deleting this cash movement (required):'",
-    "sheriLocalized('Delete this cash movement?\\nReason: '",
+    "sheriLocalized('Reason for voiding this cash movement (required):'",
+    "sheriLocalized('Void this cash movement? The original record will be retained.\\nReason: '",
     "sheriLocalized('Reason for deleting this expense (required):'",
     "sheriLocalized('Delete this expense?\\nReason: '"
   ];
