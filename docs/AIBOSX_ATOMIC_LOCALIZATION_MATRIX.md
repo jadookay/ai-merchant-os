@@ -212,20 +212,19 @@ Kiswahili draft batch 9 plus the final exact-key correction now covers all 1,088
 A read-only catalog scan of the isolated preview database found 59 functions containing `RAISE EXCEPTION` (38 public, 21 private) and 304 occurrences (221 public, 83 private). The client directly invokes 16 unique database RPC functions. The sync error helper preserves raw `err.message` and the outbox connectivity summary can display it; four immediate error paths also append raw database messages to toasts/status text. This means both actionable validation and internal integrity/reconciliation messages are potential localization surfaces. The new `locales/database-message-audit.v14.5.0-rc.2.json` records the catalog counts, RPC callsites, propagation sinks and representative categories. Internal integrity exceptions must remain diagnostic and must not be blindly translated or exposed as user instructions. No database or application runtime code was changed.
 
 
-## V14.5.0-rc.6 progress reconciliation (13 Dec 2026)
+## V14.5.0-rc.6 unified preview integration update (13 Dec 2026)
 
-This section supersedes earlier RC1–RC4 estimates above where they describe work as still pending.
+This section supersedes the earlier RC6 estimates where they describe work as still pending. It reflects the unified PR #104 source branch.
 
-| Workstream | RC6 evidence | Current status |
+| Workstream | Current RC6 evidence | Current status |
 |---|---|---|
-| Canonical inventory | 1,265 keys across the same three versioned packs; all packs have matching key sets and placeholder parity | Static coverage passes; machine-assisted drafts only |
-| Dynamic strings | 251 user-facing candidates reconciled: 148 newly drafted strings plus 102 pre-existing translations; 250 unique user-facing candidates covered and one non-callsite composite excluded | Zero unresolved user-facing candidates; native semantic review pending |
-| Existing callsites | 102 entries checked against source evidence; 101 exact source-callsite matches and one contextual-only candidate; all three locale values match the packs | Source-presence check complete; contextual/native review pending |
-| Exception paths | 106 candidates traced through same-function/caller catches or safe localized fallbacks; zero raw merchant-facing exception exposures in the static trace | Static trace complete; runtime failure injection pending |
-| Generated documents | Six active output surfaces, 75 label occurrences, 29 additional canonical keys; receipts, invoice/payment/supplier PDFs, statements and inventory movement report localized in source | Rendered PDF, thermal-printer, DOC/XLSX/CSV round-trip and native terminology checks pending |
-| Offline bundle | Versioned manifest/packs, single IndexedDB read/write commit, versioned cache keys and previous-manifest rollback | Static CI contract tests pass; browser offline failure injection and device tests pending |
-| Enablement | English remains the only enabled locale; all three non-English options remain disabled | Correct fail-closed state; do not enable yet |
+| Canonical inventory | 1,276 keys across the English source inventory and matching Kinyarwanda, French and Kiswahili packs; identical key sets and placeholder parity | Source-aligned; packs remain draft |
+| Dynamic strings | 148 new dynamic translation drafts plus 102 existing translation callsites verified; all 1,276 inventory keys present in each pack | Static inventory and key coverage pass; native semantic review pending |
+| Exception paths | 106 exception candidates traced through same-function/caller catches or safe localized fallbacks; zero raw merchant-facing exception exposures in the static trace | Static trace complete; runtime exception propagation validation remains open |
+| Generated documents | Six output surfaces, 75 label occurrences and 29 additional canonical keys; locale-aware receipt, invoice/payment/supplier PDF, statement and inventory movement labels implemented in source | Simulation tests pass; rendered PDF, thermal-printer, DOC/XLSX/CSV round-trip and native terminology checks remain open |
+| Offline bundle | Versioned manifest/packs, single IndexedDB read/write commit, versioned cache keys, previous-manifest rollback and cached compatible-pack fallback | Static and browser atomic-cache/offline failure-injection CI pass; real-device recovery, quota and process-termination tests remain open |
+| Enablement | English is default and production-safe; rw/fr/sw can be selected only on isolated preview hosts with aibos_locale_review=1 | Preview review enabled; productionEnablement=false and all three packs remain draft/incomplete |
 
-CI evidence on the RC6 source commit: 29/29 localization release-gate tests passed and 313/313 repository regression tests passed. The static release audit reports zero missing static strings and zero missing required pack keys, but releaseReady remains false because human language review, voice review and runtime/device validation are not approved.
+CI evidence on the current PR #104 head: regression, localization release, review-workbook, static, browser atomic-cache/offline failure-injection, browser smoke and Windows Chromium checks all passed. The release audit still reports releaseReady=false by design because human language approval, voice approval, rendered-document verification and real-device offline recovery remain outstanding.
 
-Safety boundary: this increment changes localized presentation strings, document labels and release metadata only. Transaction recording, payment allocation, inventory posting, journal posting, accounting formulas and outbox/sync idempotency were not changed.
+Safety boundary: the unified preview preserves transaction recording, payment allocation, inventory posting, journal posting, accounting formulas and offline outbox/sync idempotency. The integrated staff phone/email PIN sign-in preserves the server-side identifier contract. No production merge, production deployment or production database write is part of this release.
