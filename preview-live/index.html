@@ -553,7 +553,7 @@ window.ensurePdfJs=async function(){
       <div><label>Current stock</label><input id="pStock" type="number"></div>
       <div><label>Reorder level</label><input id="pReorder" type="number"></div>
       <div><label>Barcode (optional)</label><input id="pBarcode" placeholder="Scanned automatically, or type manually"></div>
-      <div><label>Expiration date (optional)</label><input id="pExpiry" type="date"></div>
+      <div><label>Opening-stock expiry date (optional)</label><input id="pExpiry" type="date"></div>
     </div>
     <div class="actions" style="margin-top:14px">
       <button id="prodFormBtn" class="btn" onclick="saveProduct()">Save product</button>
@@ -3313,6 +3313,32 @@ async function saveProduct(){
   if(editingProductId){
     const p=product(editingProductId); if(!p)return;
     const previousStock=Number(p.stock||0),previousCost=Number(p.cost||0),stockDelta=(stock||0)-previousStock,costChanged=Math.abs(cost-previousCost)>0.0000001;
+    if(expiry_date!==(p.expiry_date||null)&&previousStock>0){
+      let productBatches=(state.productBatches||[]).filter(b=>b.product_id===p.id);
+      if(!productBatches.length){
+        if(!navigator.onLine)return sheriToast('Batch details are not cached. Reconnect before changing expiry information for stock on hand.','warning');
+        const {data,error}=await sb.rpc('shericeri_list_product_batches',{p_merchant_id:state.merchant.id,p_product_id:p.id});
+        if(error)throw error;
+        if(Array.isArray(data)){
+          state.productBatches=state.productBatches.filter(b=>b.product_id!==p.id).concat(data);
+          productBatches=data;
+          await sheriBulkPut('batches',data.map(b=>({key:b.id,merchant_id:state.merchant.id,record:{...b}})));
+        }
+      }
+      const activeBatches=productBatches.filter(b=>Number(b.quantity_remaining||0)>0);
+      if(activeBatches.length!==1)return sheriToast('This product has multiple active batches. Change expiry dates individually in the Batches panel.','warning');
+      if(!navigator.onLine)return sheriToast('Connect to the internet before changing a batch expiry date.','warning');
+      const batch=activeBatches[0];
+      const {data,error}=await sb.rpc('shericeri_update_product_batch',{
+        p_merchant_id:state.merchant.id,p_batch_id:batch.id,
+        p_batch_number:batch.batch_number,p_expiry_date:expiry_date,
+        p_reason:'Expiry date corrected through product editor'
+      });
+      if(error)throw error;
+      if(data?.ok!==true)throw new Error('The server did not confirm the batch expiry update.');
+      batch.expiry_date=expiry_date;batch._serverConfirmed=true;
+      await sheriPut('batches',batch.id,{merchant_id:state.merchant.id,record:{...batch}});
+    }
     if(costChanged&&previousStock>0){
       if(!sheriCan('manage_finance'))return sheriToast(sheriLocalized('Changing unit cost for stock on hand requires Finance permission so the inventory correction can be journaled.','La modification du coût unitaire du stock disponible nécessite l’autorisation Finance afin de comptabiliser la correction.','Guhindura ikiguzi cy’igicuruzwa kiri mu bubiko bisaba uburenganzira bw’Imari kugira ngo ihinduka ryandikwe mu bitabo.'),'error');
       if(!navigator.onLine)return sheriToast(sheriLocalized('Connect to the internet before correcting unit cost for stock on hand. No cost or ledger value was changed.','Connectez-vous à Internet avant de corriger le coût unitaire du stock disponible. Aucun coût ni solde comptable n’a été modifié.','Huza na interineti mbere yo gukosora ikiguzi cy’ibicuruzwa biri mu bubiko. Nta kiguzi cyangwa agaciro ko mu bitabo byahinduwe.'),'error');
