@@ -461,7 +461,6 @@ test("preview locale runtime exposes an atomic language gate and an isolated dra
   assert.match(previewHtml,/getLocaleStatus:/);
   assert.match(previewHtml,/window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
 });
-});
 
 test("invoice and payment receipt PDFs also load the PDF engine before use", () => {
   assert.match(previewHtml, /async function accInvoicePdf\(id\)[\s\S]*?await sheriEnsurePdf\(\)/);
