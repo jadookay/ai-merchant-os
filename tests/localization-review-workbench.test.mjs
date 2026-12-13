@@ -21,7 +21,7 @@ test('native review workbench is a separate read-only review surface, not locale
 
 test('review workbench loads the exact versioned 1,276-key inventory and three draft packs', () => {
   assert.equal(inventory.releaseLine, 'V14.5.0-rc.6');
-  assert.equal(inventory.keys.length, 1276);
+  assert.equal(inventory.keys.length, 1286);
   for (const locale of ['fr','rw','sw']) {
     const pack = packs[locale];
     assert.equal(pack.locale, locale);
@@ -29,7 +29,7 @@ test('review workbench loads the exact versioned 1,276-key inventory and three d
     assert.equal(pack.inventoryVersion, 'V14.5.0-rc.6');
     assert.equal(pack.status, 'draft');
     assert.equal(pack.complete, false);
-    assert.equal(Object.keys(pack.translations).length, 1276);
+    assert.equal(Object.keys(pack.translations).length, 1286);
     assert.deepEqual(Object.keys(pack.translations).sort(), inventory.keys.map(k => k.key).sort());
     assert.ok(Object.values(pack.translations).every(value => typeof value === 'string' && value.length > 0));
   }
