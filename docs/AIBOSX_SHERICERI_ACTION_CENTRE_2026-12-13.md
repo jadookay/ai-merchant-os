@@ -9,7 +9,7 @@ It prioritizes:
 - Upcoming expiry records.
 - Products at or below their reorder level.
 - A material decline in recorded revenue over the latest 30-day period versus the preceding 30 days.
-- A recorded operating loss.
+- An estimated net loss based on the existing operational figures.
 - Negative net movement in manually recorded cash entries.
 
 ## Safety and accounting boundaries
