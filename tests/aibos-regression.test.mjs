@@ -1054,3 +1054,11 @@ test("purchase quantity extensions use exact decimal multiplication before posti
   assert.equal(exactMultiply(3,0.1,4),"0.3000");
   assert.ok(previewHtml.includes("unit_cost:Number(unitCost).toFixed(4),total:sheriExactQtyAmount(qty,unitCost,4)"));
 });
+
+
+test("legacy owner-wide expense, product, purchase and supplier hard deletes are removed", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213003239_remove_legacy_owner_hard_delete_policies.sql", import.meta.url), "utf8");
+  for (const policy of ['own expenses','own products','purchases_owner_delete','suppliers_owner_delete']) {
+    assert.ok(migration.includes(policy), `Missing legacy owner policy removal: ${policy}`);
+  }
+});
