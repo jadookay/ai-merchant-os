@@ -100,16 +100,6 @@ jobs:
           } > preview-schema-baseline-manifest.txt
           cat preview-schema-baseline-manifest.txt
 
-      - name: Retain verified schema-only baseline artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: aibosx-forward-only-schema-baseline-${{ github.sha }}
-          path: |
-            preview-schema.sql
-            preview-schema-baseline-manifest.txt
-          if-no-files-found: error
-          retention-days: 90
-
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -184,9 +174,19 @@ jobs:
           set -euo pipefail
           psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/preview-schema-catalog-simulation.sql
 
+      - name: Retain verified schema-only baseline artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aibosx-forward-only-schema-baseline-${{ github.sha }}
+          path: |
+            preview-schema.sql
+            preview-schema-baseline-manifest.txt
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Remove schema snapshot
         if: always()
-        run: rm -f preview-schema.sql
+        run: rm -f preview-schema.sql preview-schema-baseline-manifest.txt
 
   application-behavior-simulations:
     runs-on: ubuntu-24.04
