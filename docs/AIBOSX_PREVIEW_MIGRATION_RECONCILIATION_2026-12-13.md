@@ -116,3 +116,12 @@ Before any production migration plan:
 - That workflow imports schema only, not business rows, and targets `PREVIEW_DB_URL`; it is not a safe substitute for transactional merchant-data backup restoration.
 
 Do not run the current schema-restore workflow against the populated preview project. Do not enable app-level restore until a server-side atomic restore design proves preservation of sales, payments, inventory movements, journal entries, and audit history using disposable fixtures.
+
+
+## Historical clean-replay baseline gate (13 December 2026)
+
+The full historical clean migration replay is **blocked** because the repository does not contain the pre-first-migration base schema. The earliest tracked migration, `20261112180000_aibos_sales_favorites_audit.sql`, alters existing `public.sales`, `public.products`, `public.audit_log` and `public.purchases` tables; it does not create them. The first tracked Git commit adding that migration also contains no base schema SQL. The inspected backup repository contains no database schema dump.
+
+The successful current-state schema snapshot restore (Actions run [49125779266](https://github.com/jadookay/ai-merchant-os/actions/runs/49125779266)) does not provide the historical baseline and must not be replayed with all 52 migrations on top. A dedicated fail-closed test now prevents us from claiming a clean replay until an authoritative pre-migration schema is recovered. See [the baseline blocker audit](AIBOSX_CLEAN_MIGRATION_REPLAY_BASELINE_BLOCKER_2026-12-13.md).
+
+Do not reset the populated preview, use production credentials, fabricate a baseline from current schema, or manually edit migration history. If the historical baseline cannot be recovered, establish a clearly labeled forward-only checkpoint from a reviewed preview schema snapshot; this will support future migration replay but will not prove the historical sequence.
