@@ -32,7 +32,7 @@ test('draft locale bundles are selectable only in isolated preview review and re
   assert.match(app, /supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\|\|localeBundleStatus\[code\]\.reviewAvailable\)/);
   assert.match(app, /isIsolatedLocaleReviewPreview\(\)&&AIBOS_LOCALE_CODES\.some\(code=>localeBundleStatus\[code\]\?\.reviewAvailable\)/);
   assert.match(app, /Array\.from\(picker\.options\)\.forEach\(option=>\{option\.disabled=option\.value!=='en'&&!supported\.includes\(option\.value\);\}\)/);
-  assert.match(gates, /Kiswahili is not implemented as a product locale/);
+  assert.match(gates, /Kiswahili is not implemented as a production locale/);
   assert.match(gates, /A fixture in a simulation, a language picker option, or a machine-generated translation is not proof of support/);
 });
 test('locale activation is atomic and rejects an incomplete pack without changing the active language', () => {
