@@ -105,7 +105,7 @@ BEGIN
       'id',v_import_id,'merchant_id',v_merchant_id,'provider','airtel_money',
       'account_label','Airtel Merchant Wallet','period_start','2026-12-01',
       'period_end','2026-12-13','source_file_name','airtel-dec-2026.csv',
-      'source_file_sha256',repeat('a',64),'currency','RWF',
+      'source_file_sha256',repeat('a',64),'currency','RWF','opening_balance',100,'closing_balance',130,
       'imported_by_name','AIBOSX Simulation Owner'
     ),
     jsonb_build_array(jsonb_build_object(
@@ -161,6 +161,13 @@ BEGIN
   v_lines:=public.shericeri_list_payment_statement_lines(v_merchant_id,v_import_id);
   IF jsonb_array_length(v_lines)<>1 OR v_lines->0->>'match_status'<>'matched' THEN
     RAISE EXCEPTION 'Statement line listing did not show the confirmed match: %',v_lines;
+  END IF;
+  v_imports:=public.shericeri_list_payment_statement_imports(v_merchant_id);
+  IF NOT EXISTS(
+    SELECT 1 FROM jsonb_array_elements(v_imports) x
+    WHERE x->>'id'=v_import_id::text AND (x->>'balance_variance')::numeric=0
+  ) THEN
+    RAISE EXCEPTION 'Statement opening/closing balance control did not reconcile: %',v_imports;
   END IF;
 
   v_result:=public.shericeri_unmatch_payment_statement_line(
