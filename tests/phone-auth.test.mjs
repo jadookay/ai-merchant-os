@@ -161,3 +161,12 @@ test('owner RPC access requires the registered, active device session on the ser
   assert.ok(ownerAuthzMigration.includes('TO authenticated'));
   assert.ok(html.includes('if(!navigator.onLine)return true'), 'offline owner workspace access must remain available');
 });
+
+
+test('owner team-management Edge Function actions also require a registered active device session', () => {
+  const guarded = edge.match(/if \(!\(await hasActiveDeviceSession\(admin, merchantId, callerData\.user\.id, bearer\)\)\) \{/g) || [];
+  assert.equal(guarded.length, 2, 'both add-member and update-member paths must check the owner device session');
+  assert.equal((edge.match(/if \(!isOwner && !\(await hasActiveDeviceSession/g) || []).length, 0, 'owner must not bypass device-session validation');
+  assert.ok(edge.includes('const { data: authSessionActive, error: authSessionError } = await admin.rpc'));
+  assert.ok(edge.includes('return authSessionActive === true'));
+});
