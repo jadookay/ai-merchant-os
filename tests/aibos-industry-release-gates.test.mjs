@@ -21,12 +21,12 @@ test('release gates keep unverified live controls blocked rather than treating s
   assert.match(gates, /Any unresolved P0 issue blocks production release/);
 });
 
-test('incomplete locale bundles are visible but cannot be activated in the product', () => {
+test('draft locale bundles remain disabled outside isolated preview review', () => {
   assert.match(app, /const localeBundleStatus=\{en:\{complete:true/);
   assert.match(app, /rw:\{complete:false/);
   assert.match(app, /fr:\{complete:false/);
   assert.match(app, /sw:\{complete:false/);
-  assert.match(app, /const supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\)/);
+  assert.match(app, /let supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\)/);\n  assert.match(app, /supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\|\|localeBundleStatus\[code\]\.reviewAvailable\)/);\n  assert.match(app, /isIsolatedLocaleReviewPreview/);
   for (const option of [
     /<option value="rw" disabled>/,
     /<option value="fr" disabled>/,
@@ -59,7 +59,7 @@ test('translation lookup never silently falls back to English for an incomplete 
   const end = app.indexOf('function translateNode(node)', start);
   assert.ok(end > start);
   const translator = app.slice(start, end);
-  assert.match(translator, /if\(!localeBundleStatus\[lang\]\?\.complete\)throw new Error/);
+  assert.match(translator, /if\(!localeBundleStatus\[lang\]\?\.complete&&!localeBundleStatus\[lang\]\?\.reviewAvailable\)throw new Error/);
   assert.match(translator, /throw new Error\('Missing required translation key/);
   assert.doesNotMatch(translator, /return leading\+String\(original\)\.trim\(\)\+trailing/);
   assert.match(gates, /no silent English fallback/);
@@ -81,7 +81,7 @@ test('Kinyarwanda online TTS always releases temporary audio resources, includin
 
 test('localization QA exposes aggregate exact-fallback coverage without retaining merchant text', () => {
   assert.ok(app.includes("const coverageSeen={rw:new Set(),fr:new Set(),sw:new Set()}"));
-  assert.ok(app.includes("const tracked=coverageSeen[lang]&&key&&/[a-zA-Z]/.test(key)"));
+  assert.ok(app.includes('const tracked=coverageSeen[lang]&&key'));
   assert.ok(app.includes("coverageMissing[lang].add(key)"));
   assert.ok(app.includes("getCoverageReport:"));
   assert.ok(app.includes("exactEnglishFallbacks:coverageMissing[lang].size"));

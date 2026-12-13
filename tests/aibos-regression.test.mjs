@@ -456,7 +456,7 @@ test("preview locale runtime exposes an atomic language gate and only activates 
   assert.match(previewHtml, /<option value="en">English<\/option><option value="rw" disabled>/);
   assert.match(previewHtml, /<option value="fr" disabled>/);
   assert.match(previewHtml, /<option value="sw" disabled>/);
-  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'2',getLanguage:.*?setLanguage:applyLanguage/s);
+  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'3',getLanguage:.*?setLanguage:applyLanguage,loadPacks:loadLocalePacks/s);
   assert.match(previewHtml, /getLocaleStatus:/);
   assert.match(previewHtml, /window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
 });

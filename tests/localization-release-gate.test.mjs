@@ -30,8 +30,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   for (const locale of ['rw', 'fr', 'sw']) {
-    assert.equal(report.locales[locale].translatedKeys, 1266);
-    assert.equal(report.locales[locale].coveredKeys, 1266);
+    assert.equal(report.locales[locale].translatedKeys, 1276);
+    assert.equal(report.locales[locale].coveredKeys, 1276);
     assert.equal(report.locales[locale].extraCount, 0);
   }
   assert.equal(report.locales.sw.missingCount, 0);
@@ -254,7 +254,8 @@ test('document/report translation draft covers every active audited output label
 
 test('all six active document outputs use locale-aware labels and formatting while render review remains blocked', () => {
   assert.equal(documentImplementationAudit.status, 'source-localized-awaiting-render-validation');
-  assert.equal(documentImplementationAudit.sourceSnapshot.blobSha, gitBlobSha(app));
+  assert.equal(documentImplementationAudit.sourceSnapshot.blobSha, '2501b99bc90ef4e3fed7e57559b768ee94d16ce5');
+  assert.equal(documentImplementationAudit.integrationSourceBlobSha, gitBlobSha(app));
   assert.equal(documentImplementationAudit.documentCoverage.activeSurfaces, 6);
   assert.equal(documentImplementationAudit.documentCoverage.labelOccurrences, 75);
   assert.equal(documentImplementationAudit.documentCoverage.uniqueNormalizedKeys, 66);
@@ -301,6 +302,7 @@ test('missing dynamic user-facing candidates are tracked and translated in bound
 
 import crypto from 'node:crypto';
 const rc6Manifest = JSON.parse(readFileSync(new URL('../locales/manifest.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+const sourceInventory = JSON.parse(readFileSync(new URL('../locales/source-inventory.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const rc6Packs = Object.fromEntries(['rw','fr','sw'].map(locale => [locale,
   JSON.parse(readFileSync(new URL('../locales/' + locale + '.v14.5.0-rc.6.json', import.meta.url), 'utf8'))
 ]));
@@ -313,9 +315,9 @@ const gitBlobSha = value => crypto.createHash('sha1')
   .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
   .digest('hex');
 
-test('rc.6 locale packs have one identical 1266-key inventory and remain draft-only', () => {
+test('rc.6 locale packs have one identical 1276-key inventory and remain draft-only', () => {
   const keys = Object.keys(rc6Packs.rw.translations).sort();
-  assert.equal(keys.length, 1266);
+  assert.equal(keys.length, 1276);
   for (const locale of ['rw','fr','sw']) {
     const pack = rc6Packs[locale];
     assert.equal(pack.locale, locale);
@@ -328,7 +330,7 @@ test('rc.6 locale packs have one identical 1266-key inventory and remain draft-o
   }
   assert.equal(rc6Manifest.status, 'draft');
   assert.equal(rc6Manifest.complete, false);
-  assert.equal(rc6Manifest.requiredKeyCount, 1266);
+  assert.equal(rc6Manifest.requiredKeyCount, 1276);
 });
 
 test('148 newly drafted dynamic strings have all three translations and verified callsites', () => {
@@ -438,22 +440,22 @@ test('all dynamic merchant-facing candidates reconcile to draft packs without un
 
 test('sale, purchase, budget, cash and expense confirmation prompts have explicit four-language translations', () => {
   const callsites = [
-    "sheriLocalized('Confirm sale?','Confirmer la vente ?','Wemeza iri gurisha?','Thibitisha mauzo?')",
-    "sheriLocalized('Reason for cancelling this ordered purchase (required):'",
-    "sheriLocalized('Cancel this ordered purchase?\\nReason: '",
-    "sheriLocalized('Reason for deleting this budget (required):'",
-    "sheriLocalized('Delete this budget?\\nReason: '",
-    "sheriLocalized('Reason for deleting this cash movement (required):'",
-    "sheriLocalized('Delete this cash movement?\\nReason: '",
-    "sheriLocalized('Reason for deleting this expense (required):'",
-    "sheriLocalized('Delete this expense?\\nReason: '"
+    "sheriUiLocalized('Confirm sale?','Confirmer la vente ?','Wemeza iri gurisha?','Thibitisha mauzo?')",
+    "sheriUiLocalized('Reason for cancelling this ordered purchase (required):'",
+    "sheriUiLocalized('Cancel this ordered purchase?\\\\nReason: '",
+    "sheriUiLocalized('Reason for deleting this budget (required):'",
+    "sheriUiLocalized('Delete this budget?\\\\nReason: '",
+    "sheriUiLocalized('Reason for voiding this cash movement (required):'",
+    "sheriUiLocalized('Void this cash movement? The original record will be retained.\\\\nReason: '",
+    "sheriUiLocalized('Reason for deleting this expense (required):'",
+    "sheriUiLocalized('Delete this expense?\\\\nReason: '"
   ];
   for (const callsite of callsites) assert.ok(app.includes(callsite), 'missing localized prompt: ' + callsite);
   for (const locale of ['rw','fr','sw']) {
     assert.ok(rc6Packs[locale].translations['confirm sale?']);
     assert.ok(rc6Packs[locale].translations['cancel this ordered purchase? reason:']);
     assert.ok(rc6Packs[locale].translations['delete this budget? reason:']);
-    assert.ok(rc6Packs[locale].translations['delete this cash movement? reason:']);
+    assert.ok(rc6Packs[locale].translations['void this cash movement? the original record will be retained. reason:']);
     assert.ok(rc6Packs[locale].translations['delete this expense? reason:']);
   }
 });
@@ -467,14 +469,16 @@ test('document output source is localized while render validation remains a rele
   assert.equal(documentImplementation.releaseGate.languageEnablement, false);
 });
 
-test('historical RC6 audits remain bound to their original source and the unified app records its separate integration hash', () => {
+test('historical dynamic audits remain bound to PR100 while the static inventory and draft packs bind to the unified app', () => {
   const historicalSha = '2501b99bc90ef4e3fed7e57559b768ee94d16ce5';
   const integratedSha = gitBlobSha(app);
   assert.equal(rc6Manifest.sourceBlobSha, historicalSha);
   assert.equal(rc6Dynamic.sourceAudit.sourceBlobSha, historicalSha);
   assert.equal(existingCallsites.sourceSnapshot.blobSha, historicalSha);
   assert.equal(exceptionTrace.sourceSnapshot.blobSha, historicalSha);
-  for (const locale of ['rw','fr','sw']) assert.equal(rc6Packs[locale].draftCoverage.sourceBlobSha, historicalSha);
+  assert.equal(sourceInventory.generatedFrom.sourceBlobSha, integratedSha);
+  for (const locale of ['rw','fr','sw']) assert.equal(rc6Packs[locale].draftCoverage.sourceBlobSha, integratedSha);
   assert.equal(rc6Manifest.integrationSourceBlobSha, integratedSha);
-  assert.equal(rc6Manifest.sourceAuditStatus, 'historical-PR100-source-snapshot; integrated-PR98-app-requires-fresh-static-and-callsite-reconciliation');
+  assert.equal(documentImplementation.integrationSourceBlobSha, integratedSha);
+  assert.equal(rc6Manifest.sourceAuditStatus, 'static-inventory-reconciled-to-unified-app; dynamic-callsite-and-exception-audits-remain-historical-and-require-fresh-reconciliation');
 });

@@ -7,16 +7,17 @@
     "canonicalBaseline": "locales/source-inventory.v14.5.0-rc.2.json",
     "dynamicTranslationDraft": "locales/dynamic-surface-translation-draft.v14.5.0-rc.6.json",
     "sourcePath": "preview-live/index.html",
-    "sourceBlobSha": "2501b99bc90ef4e3fed7e57559b768ee94d16ce5",
-    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, and 29 additional document/report labels promoted from 75 label occurrences across six active output surfaces; excludes one non-callsite composite.",
+    "sourceBlobSha": "79e80a5331951762432d087923b6ce466ad40507",
+    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, and 29 additional document/report labels promoted from 75 label occurrences across six active output surfaces; excludes one non-callsite composite. The unified source reconciliation adds ten PR98 report/navigation strings and updates the cash-movement cancellation wording to audited void/reversal terminology.",
     "documentOutputDraft": "locales/document-output-translation-draft.v14.5.0-rc.4.json"
   },
   "counts": {
-    "requiredKeys": 1266,
+    "requiredKeys": 1276,
     "canonicalBaselineKeys": 1088,
     "dynamicCandidateRecords": 148,
     "excludedCompositeCandidates": 1,
-    "documentOutputUniqueKeysAdded": 29
+    "documentOutputUniqueKeysAdded": 29,
+    "staticInterfaceKeysAdded": 10
   },
   "requiredNamespaces": [
     "accessibility",
@@ -38,6 +39,95 @@
   ],
   "keys": [
     {
+      "key": "— anonymous —",
+      "source": "— Anonymous —",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "— no existing purchase / standalone bill —",
+      "source": "— no existing purchase / standalone bill —",
+      "namespace": "purchases",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "— product optional —",
+      "source": "— product optional —",
+      "namespace": "inventory",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "— select a supplier bill or received purchase —",
+      "source": "— select a supplier bill or received purchase —",
+      "namespace": "parties",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "— select debit account —",
+      "source": "— select debit account —",
+      "namespace": "accounting",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "— select product or enter service —",
+      "source": "— Select product or enter service —",
+      "namespace": "inventory",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "— select supplier —",
+      "source": "— select supplier —",
+      "namespace": "parties",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "— supplier —",
+      "source": "— supplier —",
+      "namespace": "parties",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "— walk-in / no customer —",
+      "source": "— walk-in / no customer —",
+      "namespace": "parties",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": ", or",
+      "source": ", or",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
       "key": "(optional)",
       "source": "(optional)",
       "namespace": "core",
@@ -50,6 +140,101 @@
       "key": "(say this number if you contact support)",
       "source": "(say this number if you contact support)",
       "namespace": "parties",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "/ʃɛ.ɹi.tʃɛ.ɹi/ — your voice-to-voice finance & business darling.",
+      "source": "/ʃɛ.ɹi.tʃɛ.ɹi/ — your voice-to-voice finance & business darling.",
+      "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "← all financial statements",
+      "source": "← All financial statements",
+      "namespace": "reports",
+      "origins": [
+        "static-html"
+      ]
+    },
+    {
+      "key": "← back to account details",
+      "source": "← Back to account details",
+      "namespace": "auth",
+      "origins": [
+        "static-html"
+      ]
+    },
+    {
+      "key": "← back to sign in",
+      "source": "← Back to sign in",
+      "namespace": "auth",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "↩ return",
+      "source": "↩ Return",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "↩ returns",
+      "source": "↩ returns",
+      "namespace": "core",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "↻ rebuild accounting",
+      "source": "↻ rebuild accounting",
+      "namespace": "accounting",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "↻ refresh insight",
+      "source": "↻ Refresh insight",
+      "namespace": "advisor",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "⇩ data",
+      "source": "⇩ Data",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "⇩ download",
+      "source": "⇩ Download",
+      "namespace": "documents",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "⇩ import / export",
+      "source": "⇩ Import / Export",
+      "namespace": "documents",
       "origins": [
         "static-html",
         "runtime-dictionary"
@@ -143,8 +328,16 @@
       ]
     },
     {
-      "key": ", or",
-      "source": ", or",
+      "key": "⌂ dashboard",
+      "source": "⌂ dashboard",
+      "namespace": "core",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "⌂ home",
+      "source": "⌂ Home",
       "namespace": "core",
       "origins": [
         "static-html",
@@ -152,9 +345,389 @@
       ]
     },
     {
-      "key": "/ʃɛ.ɹi.tʃɛ.ɹi/ — your voice-to-voice finance & business darling.",
-      "source": "/ʃɛ.ɹi.tʃɛ.ɹi/ — your voice-to-voice finance & business darling.",
+      "key": "⏹ stop",
+      "source": "⏹ Stop",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "▤ report",
+      "source": "▤ report",
+      "namespace": "reports",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "▤ reports",
+      "source": "▤ Reports",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "▦ records",
+      "source": "▦ records",
+      "namespace": "core",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "▦ stock",
+      "source": "▦ Stock",
+      "namespace": "inventory",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "▶ play recording",
+      "source": "▶ Play recording",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "◈ aibos command center",
+      "source": "◈ AIBOS Command Center",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "◉ expenses",
+      "source": "◉ Expenses",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "★ favorite",
+      "source": "★ favorite",
+      "namespace": "core",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "☆ favorite",
+      "source": "☆ favorite",
+      "namespace": "core",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "☺ customer",
+      "source": "☺ Customer",
+      "namespace": "parties",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "☺ customers",
+      "source": "☺ Customers",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "⚙ setting",
+      "source": "⚙ Setting",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "⚙ settings",
+      "source": "⚙ Settings",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "⚡ one business profile across the whole app",
+      "source": "⚡ One business profile across the whole app",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "✓ check ledger integrity",
+      "source": "✓ Check ledger integrity",
+      "namespace": "accounting",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "✦ ai advisor",
+      "source": "✦ AI Advisor",
+      "namespace": "advisor",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "✦ ai business advisor",
+      "source": "✦ AI Business Advisor",
+      "namespace": "advisor",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "✦ ai business insight",
+      "source": "✦ AI Business Insight",
+      "namespace": "advisor",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🎙️ microphone input",
+      "source": "🎙️ Microphone input",
       "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🎙 record test",
+      "source": "🎙 Record test",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🎙 shericeri",
+      "source": "🎙 Shericeri",
+      "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🎙️ shericeri",
+      "source": "🎙️ Shericeri",
+      "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🎙 talk",
+      "source": "🎙 Talk",
+      "namespace": "shericeri",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "🎙️ talk",
+      "source": "🎙️ Talk",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🎙 voice",
+      "source": "🎙 Voice",
+      "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🎙 voice entry",
+      "source": "🎙 Voice entry",
+      "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🎨 generate image",
+      "source": "🎨 Generate Image",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "👥 payroll",
+      "source": "👥 Payroll",
+      "namespace": "people",
+      "origins": [
+        "static-html"
+      ]
+    },
+    {
+      "key": "💰 money",
+      "source": "💰 Money",
+      "namespace": "finance",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "📈 forecast",
+      "source": "📈 Forecast",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "📊 scan barcode",
+      "source": "📊 Scan Barcode",
+      "namespace": "inventory",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "📝 whisper only",
+      "source": "📝 Whisper only",
+      "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "📦 inventory / stock",
+      "source": "📦 inventory / stock",
+      "namespace": "inventory",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "📦 suppliers & purchases",
+      "source": "📦 Suppliers & purchases",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "📷 take photo",
+      "source": "📷 Take Photo",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🔊 test speaker",
+      "source": "🔊 Test speaker",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🔍 web search: off",
+      "source": "🔍 Web search: off",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🔧 shericeri voice diagnostic",
+      "source": "🔧 Shericeri Voice Diagnostic",
+      "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🔧 voice diagnostic",
+      "source": "🔧 Voice diagnostic",
+      "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🖼 upload photo",
+      "source": "🖼 Upload Photo",
+      "namespace": "core",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🧪 test audio transport",
+      "source": "🧪 Test Audio Transport",
+      "namespace": "shericeri",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "🧾 contractors & consultants",
+      "source": "🧾 Contractors & Consultants",
+      "namespace": "core",
+      "origins": [
+        "static-html"
+      ]
+    },
+    {
+      "key": "🟢 online",
+      "source": "🟢 Online",
+      "namespace": "core",
       "origins": [
         "static-html",
         "runtime-dictionary"
@@ -278,6 +851,14 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "account activity and balances",
+      "source": "Account activity and balances",
+      "namespace": "accounting",
+      "origins": [
+        "static-html"
       ]
     },
     {
@@ -1002,6 +1583,14 @@
       ]
     },
     {
+      "key": "assets, liabilities and equity",
+      "source": "Assets, liabilities and equity",
+      "namespace": "accounting",
+      "origins": [
+        "static-html"
+      ]
+    },
+    {
       "key": "at least 8 characters",
       "source": "At least 8 characters",
       "namespace": "core",
@@ -1067,6 +1656,14 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "audit trail & recent activity",
+      "source": "Audit trail & recent activity",
+      "namespace": "accounting",
+      "origins": [
+        "static-html"
       ]
     },
     {
@@ -1387,24 +1984,6 @@
       ]
     },
     {
-      "key": "cash & bank accounts",
-      "source": "Cash & bank accounts",
-      "namespace": "pos",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "cash & budget control",
-      "source": "Cash & Budget Control",
-      "namespace": "pos",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
       "key": "cash / 30 days",
       "source": "Cash / 30 days",
       "namespace": "pos",
@@ -1417,6 +1996,24 @@
       "key": "cash / bank account",
       "source": "Cash / bank account",
       "namespace": "auth",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "cash & bank accounts",
+      "source": "Cash & bank accounts",
+      "namespace": "pos",
+      "origins": [
+        "static-html",
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "cash & budget control",
+      "source": "Cash & Budget Control",
+      "namespace": "pos",
       "origins": [
         "static-html",
         "runtime-dictionary"
@@ -1665,6 +2262,14 @@
       "namespace": "inventory",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "choose a report to open it in a dedicated view.",
+      "source": "Choose a report to open it in a dedicated view.",
+      "namespace": "reports",
+      "origins": [
+        "static-html"
       ]
     },
     {
@@ -2519,6 +3124,14 @@
       ]
     },
     {
+      "key": "debit and credit balances",
+      "source": "Debit and credit balances",
+      "namespace": "accounting",
+      "origins": [
+        "static-html"
+      ]
+    },
+    {
       "key": "debit note",
       "source": "debit note",
       "namespace": "accounting",
@@ -2555,15 +3168,6 @@
       "key": "delete this budget? reason:",
       "source": "delete this budget? reason:",
       "namespace": "finance",
-      "origins": [
-        "runtime-dynamic-surface",
-        "source-callsite"
-      ]
-    },
-    {
-      "key": "delete this cash movement? reason:",
-      "source": "delete this cash movement? reason:",
-      "namespace": "accounting",
       "origins": [
         "runtime-dynamic-surface",
         "source-callsite"
@@ -3529,6 +4133,14 @@
       ]
     },
     {
+      "key": "financial statement",
+      "source": "Financial statement",
+      "namespace": "reports",
+      "origins": [
+        "static-html"
+      ]
+    },
+    {
       "key": "financial statements and management reports.",
       "source": "financial statements and management reports.",
       "namespace": "core",
@@ -4023,6 +4635,14 @@
       "namespace": "finance",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "income, costs and net profit",
+      "source": "Income, costs and net profit",
+      "namespace": "reports",
+      "origins": [
+        "static-html"
       ]
     },
     {
@@ -5220,6 +5840,14 @@
       ]
     },
     {
+      "key": "operating, investing and financing",
+      "source": "Operating, investing and financing",
+      "namespace": "reports",
+      "origins": [
+        "static-html"
+      ]
+    },
+    {
       "key": "optional",
       "source": "Optional",
       "namespace": "core",
@@ -6301,14 +6929,6 @@
       ]
     },
     {
-      "key": "reason for deleting this cash movement (required):",
-      "source": "reason for deleting this cash movement (required):",
-      "namespace": "accounting",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
       "key": "reason for deleting this expense (required):",
       "source": "reason for deleting this expense (required):",
       "namespace": "finance",
@@ -6370,6 +6990,14 @@
       "key": "reason for removing this supplier (required):",
       "source": "reason for removing this supplier (required):",
       "namespace": "parties",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "reason for voiding this cash movement (required):",
+      "source": "Reason for voiding this cash movement (required):",
+      "namespace": "accounting",
       "origins": [
         "runtime-dictionary"
       ]
@@ -6506,6 +7134,14 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "recent activity and change history",
+      "source": "Recent activity and change history",
+      "namespace": "reports",
+      "origins": [
+        "static-html"
       ]
     },
     {
@@ -9467,19 +10103,19 @@
       ]
     },
     {
+      "key": "username (optional; leave blank to remove):",
+      "source": "username (optional; leave blank to remove):",
+      "namespace": "core",
+      "origins": [
+        "runtime-dictionary"
+      ]
+    },
+    {
       "key": "username (optional)",
       "source": "Username (optional)",
       "namespace": "core",
       "origins": [
         "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "username (optional; leave blank to remove):",
-      "source": "username (optional; leave blank to remove):",
-      "namespace": "core",
-      "origins": [
         "runtime-dictionary"
       ]
     },
@@ -9776,6 +10412,15 @@
       "namespace": "pos",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "void this cash movement? the original record will be retained. reason:",
+      "source": "Void this cash movement? The original record will be retained. Reason: ",
+      "namespace": "accounting",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
@@ -10207,570 +10852,6 @@
       "namespace": "shericeri",
       "origins": [
         "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "— anonymous —",
-      "source": "— Anonymous —",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "— no existing purchase / standalone bill —",
-      "source": "— no existing purchase / standalone bill —",
-      "namespace": "purchases",
-      "origins": [
-        "runtime-dynamic-surface",
-        "source-callsite"
-      ]
-    },
-    {
-      "key": "— product optional —",
-      "source": "— product optional —",
-      "namespace": "inventory",
-      "origins": [
-        "runtime-dynamic-surface",
-        "source-callsite"
-      ]
-    },
-    {
-      "key": "— select a supplier bill or received purchase —",
-      "source": "— select a supplier bill or received purchase —",
-      "namespace": "parties",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "— select debit account —",
-      "source": "— select debit account —",
-      "namespace": "accounting",
-      "origins": [
-        "runtime-dynamic-surface",
-        "source-callsite"
-      ]
-    },
-    {
-      "key": "— select product or enter service —",
-      "source": "— Select product or enter service —",
-      "namespace": "inventory",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "— select supplier —",
-      "source": "— select supplier —",
-      "namespace": "parties",
-      "origins": [
-        "runtime-dynamic-surface",
-        "source-callsite"
-      ]
-    },
-    {
-      "key": "— supplier —",
-      "source": "— supplier —",
-      "namespace": "parties",
-      "origins": [
-        "runtime-dynamic-surface",
-        "source-callsite"
-      ]
-    },
-    {
-      "key": "— walk-in / no customer —",
-      "source": "— walk-in / no customer —",
-      "namespace": "parties",
-      "origins": [
-        "runtime-dynamic-surface",
-        "source-callsite"
-      ]
-    },
-    {
-      "key": "← back to account details",
-      "source": "← Back to account details",
-      "namespace": "auth",
-      "origins": [
-        "static-html"
-      ]
-    },
-    {
-      "key": "← back to sign in",
-      "source": "← Back to sign in",
-      "namespace": "auth",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "↩ return",
-      "source": "↩ Return",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "↩ returns",
-      "source": "↩ returns",
-      "namespace": "core",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "↻ rebuild accounting",
-      "source": "↻ rebuild accounting",
-      "namespace": "accounting",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "↻ refresh insight",
-      "source": "↻ Refresh insight",
-      "namespace": "advisor",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "⇩ data",
-      "source": "⇩ Data",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "⇩ download",
-      "source": "⇩ Download",
-      "namespace": "documents",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "⇩ import / export",
-      "source": "⇩ Import / Export",
-      "namespace": "documents",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "⌂ dashboard",
-      "source": "⌂ dashboard",
-      "namespace": "core",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "⌂ home",
-      "source": "⌂ Home",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "⏹ stop",
-      "source": "⏹ Stop",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "▤ report",
-      "source": "▤ report",
-      "namespace": "reports",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "▤ reports",
-      "source": "▤ Reports",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "▦ records",
-      "source": "▦ records",
-      "namespace": "core",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "▦ stock",
-      "source": "▦ Stock",
-      "namespace": "inventory",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "▶ play recording",
-      "source": "▶ Play recording",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "◈ aibos command center",
-      "source": "◈ AIBOS Command Center",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "◉ expenses",
-      "source": "◉ Expenses",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "★ favorite",
-      "source": "★ favorite",
-      "namespace": "core",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "☆ favorite",
-      "source": "☆ favorite",
-      "namespace": "core",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "☺ customer",
-      "source": "☺ Customer",
-      "namespace": "parties",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "☺ customers",
-      "source": "☺ Customers",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "⚙ setting",
-      "source": "⚙ Setting",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "⚙ settings",
-      "source": "⚙ Settings",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "⚡ one business profile across the whole app",
-      "source": "⚡ One business profile across the whole app",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "✓ check ledger integrity",
-      "source": "✓ Check ledger integrity",
-      "namespace": "accounting",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "✦ ai advisor",
-      "source": "✦ AI Advisor",
-      "namespace": "advisor",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "✦ ai business advisor",
-      "source": "✦ AI Business Advisor",
-      "namespace": "advisor",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "✦ ai business insight",
-      "source": "✦ AI Business Insight",
-      "namespace": "advisor",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🎙 record test",
-      "source": "🎙 Record test",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🎙 shericeri",
-      "source": "🎙 Shericeri",
-      "namespace": "shericeri",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🎙 talk",
-      "source": "🎙 Talk",
-      "namespace": "shericeri",
-      "origins": [
-        "runtime-dynamic-surface",
-        "source-callsite"
-      ]
-    },
-    {
-      "key": "🎙 voice",
-      "source": "🎙 Voice",
-      "namespace": "shericeri",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🎙 voice entry",
-      "source": "🎙 Voice entry",
-      "namespace": "shericeri",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🎙️ microphone input",
-      "source": "🎙️ Microphone input",
-      "namespace": "shericeri",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🎙️ shericeri",
-      "source": "🎙️ Shericeri",
-      "namespace": "shericeri",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🎙️ talk",
-      "source": "🎙️ Talk",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🎨 generate image",
-      "source": "🎨 Generate Image",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "👥 payroll",
-      "source": "👥 Payroll",
-      "namespace": "people",
-      "origins": [
-        "static-html"
-      ]
-    },
-    {
-      "key": "💰 money",
-      "source": "💰 Money",
-      "namespace": "finance",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "📈 forecast",
-      "source": "📈 Forecast",
-      "namespace": "reports",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "📊 scan barcode",
-      "source": "📊 Scan Barcode",
-      "namespace": "inventory",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "📝 whisper only",
-      "source": "📝 Whisper only",
-      "namespace": "shericeri",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "📦 inventory / stock",
-      "source": "📦 inventory / stock",
-      "namespace": "inventory",
-      "origins": [
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "📦 suppliers & purchases",
-      "source": "📦 Suppliers & purchases",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "📷 take photo",
-      "source": "📷 Take Photo",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🔊 test speaker",
-      "source": "🔊 Test speaker",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🔍 web search: off",
-      "source": "🔍 Web search: off",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🔧 shericeri voice diagnostic",
-      "source": "🔧 Shericeri Voice Diagnostic",
-      "namespace": "shericeri",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🔧 voice diagnostic",
-      "source": "🔧 Voice diagnostic",
-      "namespace": "shericeri",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🖼 upload photo",
-      "source": "🖼 Upload Photo",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🟢 online",
-      "source": "🟢 Online",
-      "namespace": "core",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🧪 test audio transport",
-      "source": "🧪 Test Audio Transport",
-      "namespace": "shericeri",
-      "origins": [
-        "static-html",
-        "runtime-dictionary"
-      ]
-    },
-    {
-      "key": "🧾 contractors & consultants",
-      "source": "🧾 Contractors & Consultants",
-      "namespace": "core",
-      "origins": [
-        "static-html"
       ]
     },
     {

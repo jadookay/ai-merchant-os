@@ -97,7 +97,7 @@ test('preview localization audit confirms current gap instead of claiming comple
   assert.match(localeBlock,/rw:\{complete:false/);
   assert.match(localeBlock,/fr:\{complete:false/);
   assert.match(localeBlock,/sw:\{complete:false/);
-  assert.match(localeBlock,/const supported=Object\.keys\(localeBundleStatus\)\.filter/);
+  assert.match(localeBlock,/let supported=Object\.keys\(localeBundleStatus\)\.filter/);\n  assert.match(localeBlock,/reviewAvailable/);
   assert.match(localeBlock,/if\(!localeBundleStatus\[lang\]\?\.complete\)throw new Error/);
   assert.match(localeBlock,/throw new Error\('Missing required translation key/);
   assert.match(app,/<option value="en">English<\/option><option value="rw" disabled>/);
