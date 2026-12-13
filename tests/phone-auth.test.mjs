@@ -109,3 +109,40 @@ test('legacy phone-only staff PIN failure gives a safe existing-account fallback
   assert.match(edge, /registered phone number and password/);
   assert.match(html, /function signInWithTeamPin\(\)[\s\S]*?if\(error\|\|!data\?\.token_hash\)throw error/);
 });
+
+
+const teamSql = await readFile(new URL('../supabase/migrations/20261112183000_aibos_merchant_team_access.sql', import.meta.url), 'utf8');
+
+test('team-management roles cannot grant permissions they do not hold', () => {
+  assert.ok(edge.includes('membership.role === "admin" || (membership.role === "manager" && callerPermissions.manage_team === true)'));
+  assert.ok(edge.includes('const isPrivilegedGrantor = callerRole === "owner" || callerRole === "admin"'));
+  assert.ok(edge.includes('callerPermissions[permission] !== true'));
+  assert.ok(edge.includes('if (role === "admin" && !isPrivilegedGrantor)'));
+  assert.ok(edge.includes('Only the business owner or an administrator can create another administrator.'));
+});
+
+test('editing an administrator is restricted to the owner or an administrator', () => {
+  assert.ok(edge.includes('if (target.role === "admin" && !privileged)'));
+  assert.ok(edge.includes('if (role === "admin" && !privileged)'));
+  assert.ok(edge.includes('Use the owner account to change another administrator\'s access'));
+});
+
+test('suspending or changing a team member revokes all active device sessions first', () => {
+  const revokeStart = edge.indexOf('// Revoke every registered device before suspending the membership.');
+  const patchStart = edge.indexOf('const memberPatch', revokeStart);
+  assert.ok(revokeStart >= 0 && patchStart > revokeStart);
+  const revokeBlock = edge.slice(revokeStart, patchStart);
+  assert.ok(revokeBlock.includes('.is("revoked_at", null)'));
+  assert.ok(revokeBlock.includes('if (revokeError) throw revokeError'));
+  assert.ok(revokeBlock.includes('revoked_by: callerData.user.id'));
+});
+
+test('device authorization requires an active Auth session and non-revoked device record', () => {
+  assert.ok(edge.includes('async function hasActiveDeviceSession'));
+  assert.ok(edge.includes('if (!sessionId) return false'));
+  assert.ok(edge.includes('shericeri_is_auth_session_active'));
+  assert.ok(teamSql.includes('auth.sessions a'));
+  assert.ok(teamSql.includes('a.id=v_session_id and a.user_id=v_user_id'));
+  assert.ok(teamSql.includes('ds.revoked_at is null'));
+  assert.ok(teamSql.includes("mm.status='active'"));
+});
