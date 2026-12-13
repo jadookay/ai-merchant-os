@@ -2588,6 +2588,21 @@ async function loadAll(silent=false){
     else console.warn('[Sheri suppliers] server refresh failed, using local cache',supErr);
     if(!purErr)state.purchases=mergeKeepLocal(purchases,state.purchases,'purchases');
     else console.warn('[Sheri purchases] server refresh failed, using local cache',purErr);
+    try{
+      const {data:serverBatches,error:batchError}=await sb.rpc('shericeri_list_merchant_product_batches',{p_merchant_id:mId});
+      if(!batchError&&Array.isArray(serverBatches)){
+        const pendingBatchProducts=new Set();
+        for(const item of pendingOutbox){
+          const op=item.op||{};
+          if(op.type==='purchase_upsert'&&op.record?.product_id)pendingBatchProducts.add(op.record.product_id);
+          if(op.type==='inventory_adjustment'&&op.product_id)pendingBatchProducts.add(op.product_id);
+          if(op.type==='sale_cart_upsert')for(const row of (op.records||op.sales||[]))if(row?.product_id)pendingBatchProducts.add(row.product_id);
+        }
+        const batchMap=new Map(serverBatches.filter(b=>!pendingBatchProducts.has(b.product_id)).map(b=>[b.id,{...b,_serverConfirmed:true}]));
+        for(const b of (state.productBatches||[]))if(pendingBatchProducts.has(b.product_id))batchMap.set(b.id,{...b,_serverConfirmed:false});
+        state.productBatches=[...batchMap.values()];
+      }else if(batchError)console.warn('[Sheri batches] server refresh failed; cached batch ledger retained',batchError);
+    }catch(batchLoadError){console.warn('[Sheri batches] batch refresh failed; cached batch ledger retained',batchLoadError)}
     if(!cashErr)state.cashEntries=mergeKeepLocal(cashEntries,state.cashEntries,'cashEntries');
     else console.warn('[Sheri cash] server refresh failed, using local cache',cashErr);
     if(!budErr)state.budgets=mergeKeepLocal(budgets,state.budgets,'budgets');
