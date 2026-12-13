@@ -106,7 +106,8 @@ try {
     // Break the online manifest request and verify the cached approved bundle is reused.
     await pair.page.route('**/locales/manifest.v14.5.0-rc.6.json',route=>route.abort());
     await pair.page.reload({waitUntil:'domcontentloaded'});
-    await pair.page.waitForFunction(()=>window.AIBOS_I18N.getSupportedLanguages().length===4,{timeout:20000});
+    await waitForRuntime(pair.page);
+    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===4,{timeout:20000});
     const cached=await pair.page.evaluate(()=>window.AIBOS_I18N.getLocaleStatus());
     assert.ok(['rw','fr','sw'].every(code=>cached[code].source==='validated-atomic-offline-cache'));
     results.push('PASS: manifest/network failure reuses the previously validated IndexedDB bundle');
