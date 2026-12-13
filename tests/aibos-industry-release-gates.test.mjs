@@ -21,16 +21,16 @@ test('release gates keep unverified live controls blocked rather than treating s
   assert.match(gates, /Any unresolved P0 issue blocks production release/);
 });
 
-test('incomplete locale bundles are visible but cannot be activated in the product', () => {
-  assert.match(app, /const localeBundleStatus=\{en:\{complete:true/);
-  assert.match(app, /rw:\{complete:false/);
-  assert.match(app, /fr:\{complete:false/);
-  assert.match(app, /sw:\{complete:false/);
-  assert.match(app, /let supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\)/);
-  assert.match(app, /function isIsolatedLocaleReviewPreview\\(\\)/);
-  assert.match(app, /aibos_locale_review/);
-  assert.match(app, /option\\.disabled=option\\.value!=='en'&&!supported\\.includes\\(option\\.value\\)/);
-  assert.match(app, /reviewAvailable:reviewOnly/);
+test('draft locale packs are selectable only in the isolated review preview, never as production-approved bundles', () => {
+  assert.ok(app.includes('const localeBundleStatus={en:{complete:true'));
+  assert.ok(app.includes('rw:{complete:false'));
+  assert.ok(app.includes('fr:{complete:false'));
+  assert.ok(app.includes('sw:{complete:false'));
+  assert.ok(app.includes("let supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete)"));
+  assert.ok(app.includes('function isIsolatedLocaleReviewPreview(){'));
+  assert.ok(app.includes("new URLSearchParams(location.search).get('aibos_locale_review')==='1'"));
+  assert.ok(app.includes("option.disabled=option.value!=='en'&&!supported.includes(option.value);"));
+  assert.ok(app.includes('reviewAvailable:reviewOnly'));
   assert.match(gates, /RC6 has aligned 1,266-key draft packs and zero unresolved user-facing dynamic candidates/);
   assert.match(gates, /the three non-English locales remain disabled/i);
   assert.match(gates, /A fixture in a simulation, a language picker option, or a machine-generated translation is not proof of support/);
