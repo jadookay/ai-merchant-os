@@ -8,6 +8,12 @@ on:
     paths:
       - '.github/workflows/preview-schema-snapshot-simulation.yml'
       - 'tests/preview-schema-catalog-simulation.sql'
+  pull_request:
+    branches:
+      - roadmap/rwanda-competitive-build-2026-12-12
+    paths:
+      - '.github/workflows/preview-schema-snapshot-simulation.yml'
+      - 'tests/preview-schema-catalog-simulation.sql'
 
 permissions:
   contents: read
@@ -18,7 +24,7 @@ concurrency:
 
 jobs:
   schema-snapshot-simulation:
-    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13'
+    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'integration/unified-preview-localization-2026-12-13' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -118,6 +124,8 @@ jobs:
           LANGUAGE sql STABLE AS $$
             SELECT nullif(current_setting('request.jwt.claim.role', true), '')
           $$;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
+          GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO anon, authenticated, service_role;
           CREATE TABLE IF NOT EXISTS auth.sessions (
             id uuid PRIMARY KEY,
             user_id uuid,
