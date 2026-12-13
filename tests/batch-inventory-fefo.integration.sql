@@ -263,6 +263,26 @@ BEGIN
     RAISE EXCEPTION 'Batch list RPC did not return the updated batch metadata: %',v_result;
   END IF;
 
+END $$;
+
+RESET ROLE;
+
+-- Read the protected batch ledger as the disposable database owner after all
+-- authenticated RPC behavior has been exercised.
+DO $$
+DECLARE
+  v_stock integer;
+  v_cost numeric;
+  v_batch_count integer;
+  v_batch_total integer;
+  v_expiry date;
+  v_early_remaining integer;
+  v_late_remaining integer;
+  v_expired_remaining integer;
+  v_ordered_remaining integer;
+  v_product_id uuid:='40000000-0000-4000-8000-000000000003';
+  v_merchant_id uuid:='10000000-0000-4000-8000-000000000001';
+BEGIN
   SELECT stock,cost,expiry_date INTO v_stock,v_cost,v_expiry
   FROM public.products WHERE id=v_product_id AND merchant_id=v_merchant_id;
   SELECT count(*)::integer,coalesce(sum(quantity_remaining),0)::integer
