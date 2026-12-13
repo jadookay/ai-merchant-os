@@ -26,7 +26,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 concurrency:
@@ -62,58 +62,6 @@ jobs:
         with:
           ref: integration/unified-preview-localization-2026-12-13
           fetch-depth: 0
-
-      - name: Install Supabase CLI for the batch migration scaffold
-        if: ${{ hashFiles('supabase/migrations/*_batch_inventory_fefo_and_expiry_tracking.sql') == '' || hashFiles('supabase/migrations/*_mobile_money_statement_reconciliation.sql') == '' || hashFiles('supabase/migrations/*_mobile_money_statement_reconciliation_hardening.sql') == '' }}
-        uses: supabase/setup-cli@v1
-
-      - name: Generate and commit the batch migration using Supabase CLI
-        if: ${{ hashFiles('supabase/migrations/*_batch_inventory_fefo_and_expiry_tracking.sql') == '' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          supabase migration new batch_inventory_fefo_and_expiry_tracking
-          migration_file="$(find supabase/migrations -maxdepth 1 -type f -name '*_batch_inventory_fefo_and_expiry_tracking.sql' -print -quit)"
-          test -n "$migration_file"
-          cp supabase/migration-templates/batch_inventory_fefo_and_expiry_tracking.sql "$migration_file"
-          git diff --check
-          git add "$migration_file"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "feat: add batch inventory and FEFO expiry tracking"
-          git push origin HEAD:integration/unified-preview-localization-2026-12-13
-
-      - name: Generate and commit the mobile money reconciliation migration using Supabase CLI
-        if: ${{ hashFiles('supabase/migrations/*_mobile_money_statement_reconciliation.sql') == '' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          supabase migration new mobile_money_statement_reconciliation
-          migration_file="$(find supabase/migrations -maxdepth 1 -type f -name '*_mobile_money_statement_reconciliation.sql' -print -quit)"
-          test -n "$migration_file"
-          cp supabase/migration-templates/mobile_money_statement_reconciliation.sql "$migration_file"
-          git diff --check
-          git add "$migration_file"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "feat: add mobile money statement reconciliation"
-          git push origin HEAD:integration/unified-preview-localization-2026-12-13
-
-      - name: Generate and commit the mobile money reconciliation hardening migration using Supabase CLI
-        if: ${{ hashFiles('supabase/migrations/*_mobile_money_statement_reconciliation_hardening.sql') == '' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          supabase migration new mobile_money_statement_reconciliation_hardening
-          migration_file="$(find supabase/migrations -maxdepth 1 -type f -name '*_mobile_money_statement_reconciliation_hardening.sql' -print -quit)"
-          test -n "$migration_file"
-          cp supabase/migration-templates/mobile_money_statement_reconciliation_hardening.sql "$migration_file"
-          git diff --check
-          git add "$migration_file"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "fix: harden mobile money statement reconciliation"
-          git push origin HEAD:integration/unified-preview-localization-2026-12-13
 
       - name: Download the pinned verified forward-only baseline
         uses: actions/download-artifact@v4
@@ -320,16 +268,11 @@ jobs:
           bash tests/two-device-sale-cart-concurrency.sh
           echo 'PASS: real PostgreSQL sale-cart RPC replay and two-device concurrency simulations.'
 
-      - name: Run application-behaviour simulations
-        run: >-
-          node --test
-          tests/aibos-regression.test.mjs
-          tests/backup-restore-safety.test.mjs
-          tests/two-device-sale-simulation.test.mjs
-          tests/aibos-nine-client-lifecycle-simulation.test.mjs
-          tests/phone-auth.test.mjs
-          tests/preview-reconciliation.test.mjs
-          tests/migration-replay-baseline.test.mjs
+      - name: Run all Node application-behaviour simulations
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tests/*.test.mjs
 
       - name: Publish replay summary
         if: always()
