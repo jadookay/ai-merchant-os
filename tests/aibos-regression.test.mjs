@@ -1085,3 +1085,17 @@ test("merchant RLS uses action-specific policies rather than broad ALL policies"
   assert.ok(migration.includes('DROP POLICY IF EXISTS "merchant_members_manage"'));
   for (const action of ['INSERT','UPDATE','DELETE']) assert.ok(migration.includes(`merchant_members_manage_${action.toLowerCase()}`));
 });
+
+
+test("anonymous clients cannot execute journal-posting RPCs while authenticated access remains", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213141000_revoke_anon_journal_posting_rpc.sql", import.meta.url), "utf8");
+  for (const rpc of [
+    "public.shericeri_post_journal_entry(uuid,date,text,text,uuid,jsonb)",
+    "public.shericeri_post_journal_entry_v2(uuid,uuid,date,text,text,uuid,jsonb)"
+  ]) {
+    assert.ok(migration.includes(`REVOKE ALL ON FUNCTION ${rpc} FROM PUBLIC, anon`), `Missing anonymous revoke: ${rpc}`);
+    assert.ok(migration.includes(`TO authenticated`), "Authenticated RPC execution must remain available");
+  }
+  assert.ok(migration.includes("has_function_privilege('anon'"));
+  assert.ok(migration.includes("has_function_privilege('authenticated'"));
+});
