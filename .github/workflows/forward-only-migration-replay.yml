@@ -21,6 +21,8 @@ on:
       - '.github/workflows/forward-only-migration-replay.yml'
       - 'tests/preview-schema-catalog-simulation.sql'
       - 'tests/batch-inventory-fefo.integration.sql'
+      - 'tests/mobile-money-reconciliation.integration.sql'
+      - 'supabase/migration-templates/**'
   workflow_dispatch:
 
 permissions:
@@ -298,6 +300,7 @@ jobs:
           set -euo pipefail
           psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/two-device-sale-cart.integration.sql
           psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/batch-inventory-fefo.integration.sql
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/mobile-money-reconciliation.integration.sql
           bash tests/two-device-sale-cart-concurrency.sh
           echo 'PASS: real PostgreSQL sale-cart RPC replay and two-device concurrency simulations.'
 
