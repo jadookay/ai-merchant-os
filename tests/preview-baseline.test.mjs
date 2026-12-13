@@ -21,8 +21,8 @@ function block(start,end){
  return html.slice(a,b);
 }
 
-test("isolated preview is versioned V14.4.100 and retains every preview-only extension",()=>{
- assert.ok(html.includes('name="app-version" content="V14.4.100 durable offline writes"'));
+test("isolated preview is versioned V14.5.0-rc.6 and retains every preview-only extension",()=>{
+ assert.ok(html.includes('name="app-version" content="V14.5.0-rc.6 unified localization preview"'));
  assert.ok(html.includes("hicvgrkltwkqhnioakcg.supabase.co"));
  assert.ok(!html.includes("bhtodxjhgucgwarpaqzy"));
  assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v101"));

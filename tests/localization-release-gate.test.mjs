@@ -209,7 +209,7 @@ test('merchant-facing database errors use stable safe localized messages', () =>
   assert.equal(app.includes('First issue: ${firstFailure.info.message}'), false);
   assert.equal(app.includes('Sync service unavailable — local changes remain safe: ${msg}'), false);
   assert.equal(app.includes('const reason=item.last_error||'), false);
-  assert.ok(app.includes('const reason=item.last_error?sheriLocalized('));
+  assert.ok(app.includes('const reason=item.last_error?sheriUiLocalized('));
   assert.ok(app.includes("console.warn('[Device session revocation]',e)"));
   assert.ok(app.includes("console.error('[Purchase void]',e)"));
   assert.ok(app.includes("Payment recorded. Accounts Receivable reduced."));

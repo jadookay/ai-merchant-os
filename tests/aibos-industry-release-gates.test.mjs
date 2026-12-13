@@ -26,7 +26,9 @@ test('draft locale bundles remain disabled outside isolated preview review', () 
   assert.match(app, /rw:\{complete:false/);
   assert.match(app, /fr:\{complete:false/);
   assert.match(app, /sw:\{complete:false/);
-  assert.match(app, /let supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\)/);\n  assert.match(app, /supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\|\|localeBundleStatus\[code\]\.reviewAvailable\)/);\n  assert.match(app, /isIsolatedLocaleReviewPreview/);
+  assert.match(app, /let supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\)/);
+  assert.match(app, /supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\|\|localeBundleStatus\[code\]\.reviewAvailable\)/);
+  assert.match(app, /isIsolatedLocaleReviewPreview/);
   for (const option of [
     /<option value="rw" disabled>/,
     /<option value="fr" disabled>/,
