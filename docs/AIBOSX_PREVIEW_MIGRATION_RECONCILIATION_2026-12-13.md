@@ -5,8 +5,9 @@
 Read-only catalog comparison against isolated Supabase project `hicvgrkltwkqhnioakcg`. No production project was accessed. No business rows were modified for this audit.
 
 At this snapshot:
-- Branch SQL migration files: 48
-- Applied Supabase migration records: 44
+- Branch SQL migration files: 52
+- Applied Supabase migration records: 48
+- The four newest security migrations (20261213141225, 20261213141439, 20261213142400, 20261213142741) are present in both source and applied history
 - Source filenames not found verbatim in the applied migration names: 13
 - Applied migration names not found verbatim in the branch filenames: 9
 
@@ -46,3 +47,13 @@ Some are represented by later source migrations with different names; the precis
 ## Release rule
 
 Do not modify `schema_migrations` manually, do not mark unapplied migrations as applied, and do not replay unknown migrations. Reconcile from the actual source SQL and verified catalog state first.
+
+## Backup and restore safety audit — refreshed snapshot
+
+- The app-level JSON backup importer in both `index.html` and `preview-live/index.html` remains intentionally paused. Static regression tests reject direct delete/insert restoration of sales, expenses, products, journal entries, or journal lines.
+- The preview database currently has 40 public base tables, all 40 with RLS enabled; it has no private base tables and no application backup/restore/import RPCs.
+- The schema-only restore workflow is not runnable against the current preview state: its preflight requires an empty public/private application schema, while this preview already has 40 public tables. Its post-import assertions are also pinned to an older 27-table / 138-policy schema.
+- The schema restore workflow references Actions run `44921545179`, but that run currently exposes zero retained artifacts. The export workflow sets artifact retention to one day, so the hard-coded artifact reference expires.
+- That workflow imports schema only, not business rows, and targets `PREVIEW_DB_URL`; it is not a safe substitute for transactional merchant-data backup restoration.
+
+Do not run the current schema-restore workflow against the populated preview project. Do not enable app-level restore until a server-side atomic restore design proves preservation of sales, payments, inventory movements, journal entries, and audit history using disposable fixtures.
