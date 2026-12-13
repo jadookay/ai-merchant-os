@@ -76,6 +76,13 @@ test('CSV parser rejects unclear directions and invalid transaction dates instea
   );
 });
 
+test('CSV parser rejects malformed fee and net values instead of silently replacing them with estimates', () => {
+  const badFee = 'Reference,Date,Amount,Direction,Fee,Currency\nBAD-FEE,2026-12-13,10,in,N/A,RWF';
+  const badNet = 'Reference,Date,Amount,Direction,Fee,Net,Currency\nBAD-NET,2026-12-13,10,in,1,N/A,RWF';
+  assert.throws(() => parse(badFee, 'RWF'), /fee amount is invalid/i);
+  assert.throws(() => parse(badNet, 'RWF'), /net amount is invalid/i);
+});
+
 test('missing provider references receive deterministic retry-safe fingerprints', () => {
   const csv = 'Date,Amount,Direction,Phone,Name\n2026-12-13T10:00:00Z,10,in,0788000003,Customer';
   const first = parse(csv, 'RWF');
