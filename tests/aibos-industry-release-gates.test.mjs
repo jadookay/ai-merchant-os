@@ -27,15 +27,11 @@ test('incomplete locale bundles are visible but cannot be activated in the produ
   assert.match(app, /fr:\{complete:false/);
   assert.match(app, /sw:\{complete:false/);
   assert.match(app, /let supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\)/);
-  for (const option of [
-    /<option value="rw" disabled>/,
-    /<option value="fr" disabled>/,
-    /<option value="sw" disabled>/,
-    /<option value="fr-FR" disabled>/,
-    /<option value="rw-RW" disabled>/,
-    /<option value="sw-KE" disabled>/
-  ]) assert.match(app, option);
-  assert.match(gates, /RC6 has aligned 1,265-key draft packs and zero unresolved user-facing dynamic candidates/);
+  assert.match(app, /function isIsolatedLocaleReviewPreview\\(\\)/);
+  assert.match(app, /aibos_locale_review/);
+  assert.match(app, /option\\.disabled=option\\.value!=='en'&&!supported\\.includes\\(option\\.value\\)/);
+  assert.match(app, /reviewAvailable:reviewOnly/);
+  assert.match(gates, /RC6 has aligned 1,266-key draft packs and zero unresolved user-facing dynamic candidates/);
   assert.match(gates, /the three non-English locales remain disabled/i);
   assert.match(gates, /A fixture in a simulation, a language picker option, or a machine-generated translation is not proof of support/);
 });
