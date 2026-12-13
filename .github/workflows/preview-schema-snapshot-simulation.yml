@@ -170,6 +170,20 @@ jobs:
           psql "$SIM_DB_URL" --no-psqlrc --single-transaction --set ON_ERROR_STOP=1 --file=preview-schema.sql
           echo "Preview schema loaded into disposable PostgreSQL; source preview remains read-only."
 
+      - name: Replay current branch migrations only in disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          for migration in \
+            supabase/migrations/20261213154800_aibos_sale_cart_replay_payload_integrity.sql \
+            supabase/migrations/20261213155921_batch_inventory_fefo_and_expiry_tracking.sql \
+            supabase/migrations/20261213162408_mobile_money_statement_reconciliation.sql \
+            supabase/migrations/20261213163025_mobile_money_statement_reconciliation_hardening.sql; do
+            echo "Applying $migration to disposable PostgreSQL only."
+            psql "$SIM_DB_URL" --no-psqlrc --single-transaction --set ON_ERROR_STOP=1 --file="$migration"
+          done
+          echo "All four branch migrations applied to the disposable database; the isolated preview source remains read-only."
+
       - name: Run catalog, access-control and empty-data assertions
         shell: bash
         run: |
@@ -198,13 +212,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Simulate accounting, inventory, backup safety, two-device sync and authorization
-        run: >-
-          node --test
-          tests/aibos-regression.test.mjs
-          tests/backup-restore-safety.test.mjs
-          tests/two-device-sale-simulation.test.mjs
-          tests/aibos-nine-client-lifecycle-simulation.test.mjs
-          tests/phone-auth.test.mjs
-          tests/preview-reconciliation.test.mjs
-          tests/migration-replay-baseline.test.mjs
+      - name: Simulate all application behaviour, including CSV and offline recovery
+        run: node --test tests/*.test.mjs
