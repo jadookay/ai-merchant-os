@@ -9,9 +9,9 @@ A forward-only schema checkpoint has been captured from the isolated Supabase pr
 - Baseline type: forward-only preview checkpoint
 - Source repository: `jadookay/ai-merchant-os`
 - Source branch: `integration/unified-preview-localization-2026-12-13`
-- Source commit: `861b84925b4b55a88d38fa7372ff5c19ec8fd476`
+- PR head commit at capture: `d8ada5b228c0269bfcef9179a2768aa59819b6c6`\n- Workflow checkout commit: `9c2edd58a217fb377d7cd1edfcb39911e84d582b` (GitHub's synthetic PR merge ref, recorded by the workflow)
 - Source Supabase project: `aibos-feature-preview` (`hicvgrkltwkqhnioakcg`)
-- Captured at: `2026-12-13T15:23:05Z`
+- Captured at: `2026-12-13T15:25:39Z`
 - Included schemas: `public,private`
 - Excluded: business table rows and managed Supabase system schemas
 - SQL file size: 395,230 bytes (8,515 lines)
