@@ -30,7 +30,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: aibos-forward-only-migration-replay-integration
+  group: aibos-forward-only-migration-replay-${{ github.event_name }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
