@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS public.payment_statement_imports (
   source_file_name text NOT NULL CHECK (length(trim(source_file_name)) BETWEEN 1 AND 255),
   source_file_sha256 text NOT NULL CHECK (source_file_sha256 ~ '^[0-9a-f]{64}$'),
   currency text NOT NULL DEFAULT 'RWF' CHECK (length(currency)=3),
+  opening_balance numeric CHECK (opening_balance IS NULL OR opening_balance>=0),
+  closing_balance numeric CHECK (closing_balance IS NULL OR closing_balance>=0),
   imported_line_count integer NOT NULL DEFAULT 0 CHECK (imported_line_count>=0),
   duplicate_line_count integer NOT NULL DEFAULT 0 CHECK (duplicate_line_count>=0),
   status text NOT NULL DEFAULT 'imported' CHECK (status IN ('imported','reviewing','completed')),
@@ -32,7 +34,8 @@ CREATE TABLE IF NOT EXISTS public.payment_statement_imports (
   imported_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   imported_by_name text,
   UNIQUE (id,merchant_id),
-  CHECK (period_start IS NULL OR period_end IS NULL OR period_start<=period_end)
+  CHECK (period_start IS NULL OR period_end IS NULL OR period_start<=period_end),
+  CHECK ((opening_balance IS NULL AND closing_balance IS NULL) OR (opening_balance IS NOT NULL AND closing_balance IS NOT NULL))
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS payment_statement_imports_file_unique
@@ -104,6 +107,22 @@ CREATE TABLE IF NOT EXISTS public.payment_statement_matches (
 CREATE INDEX IF NOT EXISTS payment_statement_matches_target_idx
   ON public.payment_statement_matches(merchant_id,target_type,target_id)
   WHERE match_status='matched';
+
+CREATE OR REPLACE FUNCTION private.prevent_payment_statement_line_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'Imported payment statement lines are immutable; correct the source file and reimport.';
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.prevent_payment_statement_line_mutation() FROM PUBLIC,anon,authenticated,service_role;
+DROP TRIGGER IF EXISTS payment_statement_lines_immutable ON public.payment_statement_lines;
+CREATE TRIGGER payment_statement_lines_immutable
+  BEFORE UPDATE OR DELETE ON public.payment_statement_lines
+  FOR EACH ROW EXECUTE FUNCTION private.prevent_payment_statement_line_mutation();
 
 ALTER TABLE public.payment_statement_imports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payment_statement_lines ENABLE ROW LEVEL SECURITY;
@@ -351,6 +370,7 @@ DECLARE
   v_fee numeric; v_net numeric; v_transaction_at timestamptz; v_posted_at timestamptz;
   v_imported integer:=0; v_duplicates integer:=0; v_actor_name text;
   v_merchant_currency text; v_line_currency text;
+  v_opening_balance numeric; v_closing_balance numeric;
 BEGIN
   IF p_import IS NULL OR jsonb_typeof(p_import)<>'object' OR p_lines IS NULL
      OR jsonb_typeof(p_lines)<>'array' OR jsonb_array_length(p_lines)<1
@@ -363,6 +383,8 @@ BEGIN
   v_file_hash:=lower(trim(coalesce(p_import->>'source_file_sha256','')));
   v_file_name:=nullif(trim(p_import->>'source_file_name'),'');
   v_currency:=upper(coalesce(nullif(trim(p_import->>'currency'),''),'RWF'));
+  v_opening_balance:=nullif(p_import->>'opening_balance','')::numeric;
+  v_closing_balance:=nullif(p_import->>'closing_balance','')::numeric;
   IF v_merchant_id IS NULL OR v_provider NOT IN ('mtn_momo','airtel_money')
      OR v_file_name IS NULL OR v_file_hash !~ '^[0-9a-f]{64}$' OR length(v_currency)<>3 THEN
     RAISE EXCEPTION 'Statement import identity, provider, file hash, filename or currency is invalid';
@@ -375,6 +397,10 @@ BEGIN
   IF NOT FOUND OR v_merchant_currency<>v_currency THEN
     RAISE EXCEPTION 'Statement currency must match the merchant accounting currency (%)',v_merchant_currency;
   END IF;
+  IF (v_opening_balance IS NULL)<>(v_closing_balance IS NULL)
+     OR coalesce(v_opening_balance,0)<0 OR coalesce(v_closing_balance,0)<0 THEN
+    RAISE EXCEPTION 'Opening and closing balances must both be supplied and non-negative, or both omitted';
+  END IF;
   SELECT id INTO v_existing_import_id FROM public.payment_statement_imports
   WHERE merchant_id=v_merchant_id AND provider=v_provider AND source_file_sha256=v_file_hash;
   IF FOUND THEN RETURN jsonb_build_object('ok',true,'already_imported',true,'import_id',v_existing_import_id); END IF;
@@ -385,11 +411,11 @@ BEGIN
 
   INSERT INTO public.payment_statement_imports(
     id,merchant_id,provider,account_label,period_start,period_end,source_file_name,
-    source_file_sha256,currency,status,notes,imported_by,imported_by_name
+    source_file_sha256,currency,opening_balance,closing_balance,status,notes,imported_by,imported_by_name
   ) VALUES (
     v_import_id,v_merchant_id,v_provider,nullif(trim(p_import->>'account_label'),''),
     nullif(p_import->>'period_start','')::date,nullif(p_import->>'period_end','')::date,
-    v_file_name,v_file_hash,v_currency,'imported',nullif(trim(p_import->>'notes'),''),
+    v_file_name,v_file_hash,v_currency,v_opening_balance,v_closing_balance,'imported',nullif(trim(p_import->>'notes'),''),
     auth.uid(),v_actor_name
   );
 
@@ -463,7 +489,9 @@ BEGIN
   SELECT coalesce(jsonb_agg(jsonb_build_object(
     'id',i.id,'merchant_id',i.merchant_id,'provider',i.provider,'account_label',i.account_label,
     'period_start',i.period_start,'period_end',i.period_end,'source_file_name',i.source_file_name,
-    'currency',i.currency,'imported_line_count',i.imported_line_count,
+    'currency',i.currency,'opening_balance',i.opening_balance,'closing_balance',i.closing_balance,
+    'balance_variance',CASE WHEN i.opening_balance IS NULL THEN NULL ELSE i.closing_balance-(i.opening_balance+coalesce(m.net_movement,0)) END,
+    'imported_line_count',i.imported_line_count,
     'duplicate_line_count',i.duplicate_line_count,'status',i.status,'notes',i.notes,
     'imported_at',i.imported_at,'imported_by_name',i.imported_by_name,
     'matched_count',coalesce(m.matched_count,0),
@@ -472,7 +500,8 @@ BEGIN
   INTO v_result
   FROM public.payment_statement_imports i
   LEFT JOIN LATERAL (
-    SELECT count(*) FILTER (WHERE pm.match_status='matched')::integer AS matched_count
+    SELECT count(*) FILTER (WHERE pm.match_status='matched')::integer AS matched_count,
+      coalesce(sum(CASE WHEN l.direction='in' THEN l.net_amount ELSE -l.net_amount END),0) AS net_movement
     FROM public.payment_statement_lines l
     LEFT JOIN public.payment_statement_matches pm
       ON pm.merchant_id=l.merchant_id AND pm.statement_line_id=l.id
@@ -729,7 +758,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.shericeri_complete_payment_statement_import(p_merchant_id uuid,p_import_id uuid,p_notes text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
-DECLARE v_total integer; v_matched integer;
+DECLARE v_total integer; v_matched integer; v_duplicates integer; v_opening numeric; v_closing numeric; v_movement numeric; v_variance numeric;
 BEGIN
   IF NOT private.user_can_access_merchant(p_merchant_id,'manage_finance') THEN
     RAISE EXCEPTION 'Not authorized to complete payment statement reconciliation';
@@ -740,6 +769,8 @@ BEGIN
   END IF;
   SELECT count(*)::integer INTO v_total FROM public.payment_statement_lines
   WHERE merchant_id=p_merchant_id AND import_id=p_import_id;
+  SELECT duplicate_line_count,opening_balance,closing_balance INTO v_duplicates,v_opening,v_closing
+  FROM public.payment_statement_imports WHERE id=p_import_id AND merchant_id=p_merchant_id;
   SELECT count(*)::integer INTO v_matched
   FROM public.payment_statement_lines l
   JOIN public.payment_statement_matches m
@@ -748,6 +779,20 @@ BEGIN
   IF v_total=0 OR v_matched<>v_total THEN
     RETURN jsonb_build_object('ok',false,'unmatched_count',greatest(v_total-v_matched,0),
       'message','Every imported statement line must be matched before completing reconciliation');
+  END IF;
+  IF coalesce(v_duplicates,0)>0 THEN
+    RETURN jsonb_build_object('ok',false,'duplicate_count',v_duplicates,
+      'message','Duplicate provider references must be resolved by correcting and reimporting the statement');
+  END IF;
+  IF v_opening IS NOT NULL AND v_closing IS NOT NULL THEN
+    SELECT coalesce(sum(CASE WHEN direction='in' THEN net_amount ELSE -net_amount END),0)
+    INTO v_movement FROM public.payment_statement_lines
+    WHERE merchant_id=p_merchant_id AND import_id=p_import_id;
+    v_variance:=v_closing-(v_opening+v_movement);
+    IF abs(v_variance)>0.01 THEN
+      RETURN jsonb_build_object('ok',false,'balance_variance',v_variance,
+        'message','Statement opening and closing balances do not reconcile to the imported lines');
+    END IF;
   END IF;
   UPDATE public.payment_statement_imports SET status='completed',
     notes=coalesce(nullif(trim(p_notes),''),notes)
