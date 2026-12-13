@@ -1112,7 +1112,7 @@ test("purchase creation RLS policy is limited to authenticated owners", () => {
 
 
 test("sale sync RPCs preserve idempotency and reject inactive products", () => {
-  const migration = readFileSync(new URL("../supabase/migrations/20261213142000_recover_inactive_product_sale_sync_guards.sql", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../supabase/migrations/20261213142400_recover_inactive_product_sale_sync_guards.sql", import.meta.url), "utf8");
   for (const functionName of ["shericeri_sync_sale_cart", "shericeri_sync_sale_stock"]) {
     const start = migration.indexOf("CREATE OR REPLACE FUNCTION public." + functionName + "(");
     assert.ok(start >= 0, "Missing recovered function " + functionName);
