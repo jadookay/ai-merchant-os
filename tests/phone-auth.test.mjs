@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const html = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const edge = await readFile(new URL('../supabase/functions/team-access/index.ts', import.meta.url), 'utf8');
 
 test('phone normalization accepts Rwanda local and international formats', () => {
@@ -57,4 +57,52 @@ test('generated staff Auth passwords stay within Supabase 72-character limit', (
   assert.equal(password.length, 64);
   assert.ok(password.length <= 72);
   assert.match(password, /^[0-9a-f]{64}$/);
+});
+
+test('online cached-workspace access is gated by current membership and device authorization', () => {
+  const helperStart = html.indexOf('async function sheriVerifyActiveStaffMembership');
+  const helperEnd = html.indexOf('async function sheriSaveSnapshot', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'server authorization helper must exist');
+  const helper = html.slice(helperStart, helperEnd);
+  const ownerStart = helper.indexOf('if(state.merchant?.user_id===session.user.id)');
+  const ownerEnd = helper.indexOf('const {data,error}=sb.from', ownerStart);
+  const ownerBranch = helper.slice(ownerStart, ownerEnd);
+  assert.ok(ownerBranch.includes('if(!navigator.onLine)return true'));
+  assert.ok(ownerBranch.includes('await sheriRegisterDeviceSession(merchantId);return true'));
+  assert.ok(ownerBranch.includes('await sheriClearMerchantLocalData(merchantId)'));
+  assert.ok(ownerBranch.includes('if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e)))'));
+  assert.ok(ownerBranch.includes('return false'));
+  assert.ok(helper.includes('A missing or suspended membership is an explicit authorization denial.'));
+  assert.ok(helper.includes('if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e)))'));
+  const authStart = html.indexOf('async function onAuthed(sess)');
+  const authEnd = html.indexOf('function showSignIn()', authStart);
+  const onAuthed = html.slice(authStart, authEnd);
+  const gate = onAuthed.indexOf('if(complete&&navigator.onLine)');
+  const expose = onAuthed.indexOf("document.getElementById('appRoot').style.display=''", gate);
+  assert.ok(gate >= 0 && expose > gate, 'online authorization must complete before the workspace is displayed');
+  assert.ok(onAuthed.includes("if(navigator.onLine){") && onAuthed.includes("session=null;showSignIn();"), 'online profile lookup errors must fail closed instead of showing cached business data');
+  assert.ok(onAuthed.slice(gate, expose).includes('await sheriVerifyActiveStaffMembership'));
+  assert.ok(onAuthed.slice(gate, expose).includes('showSignIn()'));
+});
+
+test('offline-first cached workspace is not blocked by an unavailable network authorization check', () => {
+  const authStart = html.indexOf('async function onAuthed(sess)');
+  const authEnd = html.indexOf('function showSignIn()', authStart);
+  const onAuthed = html.slice(authStart, authEnd);
+  assert.ok(onAuthed.includes('if(complete&&navigator.onLine)'));
+  assert.ok(onAuthed.includes('if(complete&&merchantProfileComplete(state.merchant))'));
+  assert.ok(html.includes('if(!navigator.onLine)return true'));
+});
+
+test('unlinked optional contact email is not falsely presented as an active login identifier', () => {
+  assert.match(html, /contact_email:email\|\|null/);
+  assert.match(html, /Email sign-in was not accepted\. If this is the optional contact email on a phone-first account, use the registered phone number instead/);
+  assert.match(html, /const credentials=isPhone\?\{email:sheriPhoneLoginEmail\(phone\),password\}:\{email,password\}/);
+  assert.match(html, /Legacy phone sign-in request timed out/);
+});
+
+test('legacy phone-only staff PIN failure gives a safe existing-account fallback', () => {
+  assert.match(edge, /This legacy phone-only account cannot use PIN-only staff sign-in yet/);
+  assert.match(edge, /registered phone number and password/);
+  assert.match(html, /function signInWithTeamPin\(\)[\s\S]*?if\(error\|\|!data\?\.token_hash\)throw error/);
 });

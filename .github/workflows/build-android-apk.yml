@@ -1,8 +1,13 @@
-name: Build lightweight AIBOS Android APK
+name: Build isolated AIBOSX Preview Android test APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-android-apk.yml'
   push:
+    branches: [main, roadmap/rwanda-competitive-build-2026-12-12]
     paths:
       - 'android/**'
       - '.github/workflows/build-android-apk.yml'
@@ -24,22 +29,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-      - name: Set up Android SDK
+          gradle-version: '8.11.1'
+      - name: Set up Android 16 SDK
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: latest
           accept-android-sdk-licenses: true
-          packages: platforms;android-35 build-tools;35.0.0
-      - name: Build optimized release APK
+          packages: 'platforms;android-36 build-tools;36.0.0'
+      - name: Run Android lint
         working-directory: android
-        run: gradle --no-daemon :app:assembleRelease
-      - name: Report APK size
-        run: ls -lh android/app/build/outputs/apk/release/*.apk
-      - name: Upload release APK for tester distribution
+        run: gradle --no-daemon :app:lintDebug
+      - name: Build debug APK for device testing
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOS-Android-Test-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          name: AIBOSX-Preview-Android-API36-Test-APK
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Mark artifact as preview-only
+        run: echo 'This APK uses the isolated preview application ID and preview backend. It is not a production or Play Store release.'

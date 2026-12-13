@@ -7,8 +7,8 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>AI Business OS (AIBOS)</title>
-<meta name="app-version" content="V14.4.94 isolated full-feature reconciliation">
+<title>AIBOSX — AI Business Operating System</title>
+<meta name="app-version" content="V14.4.100 durable offline writes">
 <link rel="preconnect" href="https://api.pindo.io" crossorigin>
 <link rel="dns-prefetch" href="//api.pindo.io">
 <script>
@@ -273,11 +273,48 @@ window.ensurePdfJs=async function(){
  #appRoot #aibosLanguageSwitcher select{background:#010080!important;color:#F7EB5B!important;border:1px solid #F7EB5B!important}
 }
 </style>
+<style id="aibosx-official-branding-v1">
+.aibosx-brand-logo{display:block;width:min(100%,190px);height:88px;object-fit:contain;object-position:center;margin:0 auto}
+#appRoot .side>.brand{display:flex!important;align-items:center;justify-content:center;min-height:104px;margin:0 0 18px!important;padding:2px 4px}
+#appRoot .side>.brand .aibosx-brand-logo{width:150px;height:100px}
+#authScreen .auth-card>.brand,#onboardingScreen .onboard-card>.brand{display:flex!important;align-items:center;justify-content:center;min-height:118px}
+#authScreen .auth-card>.brand .aibosx-brand-logo,#onboardingScreen .onboard-card>.brand .aibosx-brand-logo{width:190px;height:112px}
+@media(max-width:650px){#appRoot .side>.brand{min-height:82px;margin-bottom:8px!important}#appRoot .side>.brand .aibosx-brand-logo{height:78px;width:140px}}
+</style>
+<style id="financial-statement-six-tile-refinement">
+.statement-shared-tools{margin:14px 0}
+.statement-shared-tools>.card.section{margin-bottom:12px}
+.statement-home-anchor{display:none!important}
+.statement-card>.statement-detail-bar{margin:0 0 14px}
+.statement-card>.statement-shared-tools{margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.statement-card>.statement-shared-tools>.card.section{box-shadow:none}
+.statement-card>.statement-shared-tools .metrics{margin-top:12px}
+.statement-shared-tools .metrics{margin-top:12px}
+#reports .statement-grid.statement-single{display:block!important}
+#reports .statement-grid.statement-single>.statement-card.statement-active{display:block!important;width:100%;max-width:none}
+#reports .statement-grid.statement-single>.statement-card:not(.statement-active){display:none!important}
+#reports .statement-grid:not(.statement-single){display:none}
+#reports.statement-open #statementSharedTools{display:block!important}
+</style><style id="financial-statement-launcher-v1">
+.statement-launcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.statement-tile{display:flex;align-items:center;gap:14px;min-height:92px;padding:18px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.04);width:100%;font:inherit}
+.statement-tile:hover,.statement-tile:focus-visible{border-color:var(--accent);box-shadow:0 5px 16px rgba(15,23,42,.09);outline:none}
+.statement-tile-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:12px;background:#eef2ff;color:#172554;font-size:25px}
+.statement-tile b{display:block;font-size:15px}.statement-tile small{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.statement-tile-arrow{margin-left:auto;font-size:25px;color:var(--muted)}
+.statement-detail-bar{display:flex;align-items:center;gap:18px;margin:18px 0 12px}.statement-detail-bar h2{margin:0;font-size:21px}
+.statement-grid.statement-single{display:block!important}.statement-grid.statement-single>.statement-card{display:none}.statement-grid.statement-single>.statement-card.statement-active{display:block!important;width:100%;max-width:none}
+#reports:not(.statement-open) #statementSharedTools{display:none!important}
+#reports.statement-open #statementLauncher{display:none!important}
+#reports.statement-open .statement-shared-tools{display:block!important}
+#reports.statement-open .statement-grid:not(.statement-single){display:none!important}
+@media(max-width:650px){.statement-launcher{grid-template-columns:1fr;gap:10px}.statement-tile{min-height:78px;padding:14px}.statement-detail-bar{align-items:flex-start;flex-direction:column;gap:10px}}
+</style>
 </head>
 <body>
-<div id="aibos-preview-environment-banner" role="status" style="position:sticky;top:0;z-index:10000;background:#7f1d1d;color:#fff;text-align:center;padding:9px 12px;font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.02em">ISOLATED AIBOS PREVIEW · TEST DATA ONLY · NOT PRODUCTION</div>
+<div id="aibos-preview-environment-banner" role="status" style="position:sticky;top:0;z-index:10000;background:#7f1d1d;color:#fff;text-align:center;padding:9px 12px;font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.02em">ISOLATED AIBOSX PREVIEW · TEST DATA ONLY · NOT PRODUCTION</div>
 
-<div id="authScreen" class="auth-wrap"><div class="auth-card"><div class="brand">AI Business OS (AIBOS)</div><h1 class="auth-title" id="authTitle">Welcome back</h1><p class="sub" id="authSubtitle">Sign in to access your business workspace.</p><div class="auth-tabs"><button id="authTabSignIn" class="active" type="button" onclick="switchAuthMode('signin')">Sign in</button><button id="authTabSignUp" type="button" onclick="switchAuthMode('signup')">Create account</button><button id="authTabStaff" type="button" onclick="switchAuthMode('staff')">Staff PIN</button></div><label class="auth-remember-row" for="keepMeLoggedIn"><input id="keepMeLoggedIn" type="checkbox" checked><span>Keep me logged in on this device</span></label><div id="signinPanel" class="auth-panel active"><label>Phone number or email</label><input id="authEmail" type="text" autocomplete="username" inputmode="tel" placeholder="+250... or you@example.com"><div class="auth-field"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('authPassword',this)">View PW</button></div><button id="authSignInBtn" class="btn" type="button" style="width:100%;margin-top:14px">Sign in</button><div class="auth-links"><button class="text-btn" onclick="showForgotPassword()">Forgot password?</button><button class="text-btn" onclick="showForgotEmail()">Forgot email?</button></div><div class="auth-divider">or continue with</div><div class="oauth-grid"><button id="authGoogleBtn" class="oauth-btn" type="button">G&nbsp; Google</button><button id="appleOAuthBtn" class="oauth-btn" onclick="signInOAuth('apple')"> Apple</button></div></div><div id="staffPanel" class="auth-panel"><label>Business account ID</label><input id="staffMerchantCode" inputmode="numeric" maxlength="6" pattern="[0-9]{1,6}" placeholder="6-digit business ID"><label style="margin-top:10px">Phone number</label><input id="staffIdentifier" type="tel" inputmode="tel" autocomplete="tel" placeholder="+250..."><label style="margin-top:10px">PIN (6–8 digits)</label><div class="auth-field"><input id="staffPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter your PIN"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('staffPin',this)">View PW</button></div><button class="btn" type="button" style="width:100%;margin-top:14px" onclick="signInWithTeamPin()">Sign in as team member</button><div class="field-help">Forgot your PIN? Ask your Owner, Admin or an authorized Manager to reset it securely. Do not share your PIN with anyone.</div></div><div id="signupPanel" class="auth-panel"><label>Full legal name</label><input id="signupFullName" type="text" autocomplete="name" minlength="3" maxlength="120" required placeholder="As shown on your official ID"><div class="field-help">Enter your full legal name as it appears on your official identification document. Use at least two name parts.</div><label>Phone number</label><input id="signupPhone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+250..."><label>Email (optional)</label><input id="signupEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"><div class="auth-field"><label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('signupPassword',this)">View PW</button></div><div class="auth-field"><label>Confirm password</label><input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Repeat your password"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('signupConfirm',this)">View PW</button></div><button class="btn" style="width:100%;margin-top:14px" onclick="handleSignUp()">Create account</button><div class="field-help" style="margin-top:12px">Testing mode: owner phone + password accounts use a private internal email alias. No Supabase Phone provider, Twilio SID, Auth Token, or SMS is used. Email is optional.</div><div class="field-help" style="margin-top:12px">For testing, turn OFF Confirm email under Supabase Auth → Providers → Email so registration returns a session immediately. This does not verify ownership of the phone number.</div><div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:center"><span class="sub" style="display:block;margin-bottom:7px">Already have an account?</span><button class="btn secondary" type="button" onclick="switchAuthMode('signin')">← Back to sign in</button></div></div><div id="verifyPhonePanel" class="auth-panel"><h2 style="font-size:18px;margin:4px 0 6px">Verify your phone number</h2><p class="sub">We sent a 6-digit verification code to <strong id="verifyPhoneDisplay"></strong>.</p><label>Enter the 6-digit code</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"><button class="btn" style="width:100%;margin-top:14px" type="button" onclick="verifyOwnerPhoneOtp()">Verify phone number</button><button class="text-btn" style="margin-top:10px" type="button" onclick="resendOwnerPhoneOtp()">Resend code</button><button class="text-btn" style="margin-top:10px" type="button" onclick="switchAuthMode('signup')">← Back to account details</button></div><div id="forgotPasswordPanel" class="auth-panel"><h2 style="font-size:18px;margin:4px 0 6px">Reset your password</h2><p class="sub">Enter the email on your account and we’ll send a secure recovery link.</p><label>Email</label><input id="resetEmail" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn" style="width:100%;margin-top:14px" onclick="sendPasswordReset()">Send recovery link</button><button class="text-btn" style="margin-top:10px" onclick="switchAuthMode('signin')">← Back to sign in</button></div><div id="resetPasswordPanel" class="auth-panel"><h2 style="font-size:18px;margin:4px 0 6px">Choose a new password</h2><p class="sub">Create a new password for your account.</p><div class="auth-field"><label>New password</label><input id="newPassword" type="password" autocomplete="new-password"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('newPassword',this)">View PW</button></div><div class="auth-field"><label>Confirm new password</label><input id="newPasswordConfirm" type="password" autocomplete="new-password"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('newPasswordConfirm',this)">View PW</button></div><button class="btn" style="width:100%;margin-top:14px" onclick="updateRecoveredPassword()">Set new password</button><button class="text-btn" style="margin-top:10px" onclick="switchAuthMode('signin')">← Back to sign in</button></div><div id="forgotEmailPanel" class="auth-panel"><h2 style="font-size:18px;margin:4px 0 6px">Forgot your email?</h2><p class="sub">For security, Shericeri will not reveal an account email in the browser. First check your password manager or saved browser accounts. If you still cannot identify it, submit a recovery request using your business details.</p><div class="field-help" style="margin-top:10px">Support can verify the request against your business record. This form does not reveal the stored account email.</div><label style="margin-top:12px">Business name</label><input id="recoveryBusinessName" autocomplete="organization" placeholder="Your registered business name"><label style="margin-top:10px">TIN <span class="sub">(optional)</span></label><input id="recoveryTin" inputmode="numeric" placeholder="TIN if you registered one"><label style="margin-top:10px">Country</label><select id="recoveryCountry"></select><label style="margin-top:10px">Shericeri ID <span class="sub">(optional)</span></label><input id="recoveryMerchantCode" placeholder="If you know it"><label style="margin-top:10px">Reachable contact</label><input id="recoveryContact" autocomplete="email" placeholder="Phone or alternate email where support can reach you"><button class="btn" style="width:100%;margin-top:14px" onclick="submitBusinessRecovery()">Submit recovery request</button><button class="text-btn" style="margin-top:10px" onclick="switchAuthMode('signin')">← Back to sign in</button></div><div id="sheriTurnstileWrap" style="margin-top:12px;display:none"><div id="sheriTurnstile"></div><div class="field-help">Security check required by Supabase Auth.</div></div><div id="authStatus" class="sub auth-status" role="status" aria-live="polite"></div></div></div>
+<div id="authScreen" class="auth-wrap"><div class="auth-card"><div class="brand"><img class="aibosx-brand-logo" src="assets/aibosx-logo.webp" alt="AIBOSX — Boss Your Business"></div><h1 class="auth-title" id="authTitle">Welcome back</h1><p class="sub" id="authSubtitle">Sign in to access your business workspace.</p><div class="auth-tabs"><button id="authTabSignIn" class="active" type="button" onclick="switchAuthMode('signin')">Sign in</button><button id="authTabSignUp" type="button" onclick="switchAuthMode('signup')">Create account</button><button id="authTabStaff" type="button" onclick="switchAuthMode('staff')">Staff PIN</button></div><label class="auth-remember-row" for="keepMeLoggedIn"><input id="keepMeLoggedIn" type="checkbox" checked><span>Keep me logged in on this device</span></label><div id="signinPanel" class="auth-panel active"><label>Phone number or email</label><input id="authEmail" type="text" autocomplete="username" inputmode="tel" placeholder="+250... or you@example.com"><div class="auth-field"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('authPassword',this)">View PW</button></div><button id="authSignInBtn" class="btn" type="button" style="width:100%;margin-top:14px">Sign in</button><div class="auth-links"><button class="text-btn" onclick="showForgotPassword()">Forgot password?</button><button class="text-btn" onclick="showForgotEmail()">Forgot email?</button></div><div class="auth-divider">or continue with</div><div class="oauth-grid"><button id="authGoogleBtn" class="oauth-btn" type="button">G&nbsp; Google</button><button id="appleOAuthBtn" class="oauth-btn" onclick="signInOAuth('apple')"> Apple</button></div></div><div id="staffPanel" class="auth-panel"><label>Business account ID</label><input id="staffMerchantCode" inputmode="numeric" maxlength="6" pattern="[0-9]{1,6}" placeholder="6-digit business ID"><label style="margin-top:10px">Phone number</label><input id="staffIdentifier" type="tel" inputmode="tel" autocomplete="tel" placeholder="+250..."><label style="margin-top:10px">PIN (6–8 digits)</label><div class="auth-field"><input id="staffPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter your PIN"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('staffPin',this)">View PW</button></div><button class="btn" type="button" style="width:100%;margin-top:14px" onclick="signInWithTeamPin()">Sign in as team member</button><div class="field-help">Forgot your PIN? Ask your Owner, Admin or an authorized Manager to reset it securely. Do not share your PIN with anyone.</div></div><div id="signupPanel" class="auth-panel"><label>Full legal name</label><input id="signupFullName" type="text" autocomplete="name" minlength="3" maxlength="120" required placeholder="As shown on your official ID"><div class="field-help">Enter your full legal name as it appears on your official identification document. Use at least two name parts.</div><label>Phone number</label><input id="signupPhone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+250..."><label>Email (optional)</label><input id="signupEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"><div class="auth-field"><label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('signupPassword',this)">View PW</button></div><div class="auth-field"><label>Confirm password</label><input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Repeat your password"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('signupConfirm',this)">View PW</button></div><button class="btn" style="width:100%;margin-top:14px" onclick="handleSignUp()">Create account</button><div class="field-help" style="margin-top:12px">Testing mode: owner phone + password accounts use a private internal email alias. No Supabase Phone provider, Twilio SID, Auth Token, or SMS is used. Email is optional.</div><div class="field-help" style="margin-top:12px">For testing, turn OFF Confirm email under Supabase Auth → Providers → Email so registration returns a session immediately. This does not verify ownership of the phone number.</div><div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:center"><span class="sub" style="display:block;margin-bottom:7px">Already have an account?</span><button class="btn secondary" type="button" onclick="switchAuthMode('signin')">← Back to sign in</button></div></div><div id="verifyPhonePanel" class="auth-panel"><h2 style="font-size:18px;margin:4px 0 6px">Verify your phone number</h2><p class="sub">We sent a 6-digit verification code to <strong id="verifyPhoneDisplay"></strong>.</p><label>Enter the 6-digit code</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"><button class="btn" style="width:100%;margin-top:14px" type="button" onclick="verifyOwnerPhoneOtp()">Verify phone number</button><button class="text-btn" style="margin-top:10px" type="button" onclick="resendOwnerPhoneOtp()">Resend code</button><button class="text-btn" style="margin-top:10px" type="button" onclick="switchAuthMode('signup')">← Back to account details</button></div><div id="forgotPasswordPanel" class="auth-panel"><h2 style="font-size:18px;margin:4px 0 6px">Reset your password</h2><p class="sub">Enter the email on your account and we’ll send a secure recovery link.</p><label>Email</label><input id="resetEmail" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn" style="width:100%;margin-top:14px" onclick="sendPasswordReset()">Send recovery link</button><button class="text-btn" style="margin-top:10px" onclick="switchAuthMode('signin')">← Back to sign in</button></div><div id="resetPasswordPanel" class="auth-panel"><h2 style="font-size:18px;margin:4px 0 6px">Choose a new password</h2><p class="sub">Create a new password for your account.</p><div class="auth-field"><label>New password</label><input id="newPassword" type="password" autocomplete="new-password"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('newPassword',this)">View PW</button></div><div class="auth-field"><label>Confirm new password</label><input id="newPasswordConfirm" type="password" autocomplete="new-password"><button class="pw-toggle" type="button" aria-label="View password" aria-pressed="false" onclick="togglePassword('newPasswordConfirm',this)">View PW</button></div><button class="btn" style="width:100%;margin-top:14px" onclick="updateRecoveredPassword()">Set new password</button><button class="text-btn" style="margin-top:10px" onclick="switchAuthMode('signin')">← Back to sign in</button></div><div id="forgotEmailPanel" class="auth-panel"><h2 style="font-size:18px;margin:4px 0 6px">Forgot your email?</h2><p class="sub">For security, Shericeri will not reveal an account email in the browser. First check your password manager or saved browser accounts. If you still cannot identify it, submit a recovery request using your business details.</p><div class="field-help" style="margin-top:10px">Support can verify the request against your business record. This form does not reveal the stored account email.</div><label style="margin-top:12px">Business name</label><input id="recoveryBusinessName" autocomplete="organization" placeholder="Your registered business name"><label style="margin-top:10px">TIN <span class="sub">(optional)</span></label><input id="recoveryTin" inputmode="numeric" placeholder="TIN if you registered one"><label style="margin-top:10px">Country</label><select id="recoveryCountry"></select><label style="margin-top:10px">Shericeri ID <span class="sub">(optional)</span></label><input id="recoveryMerchantCode" placeholder="If you know it"><label style="margin-top:10px">Reachable contact</label><input id="recoveryContact" autocomplete="email" placeholder="Phone or alternate email where support can reach you"><button class="btn" style="width:100%;margin-top:14px" onclick="submitBusinessRecovery()">Submit recovery request</button><button class="text-btn" style="margin-top:10px" onclick="switchAuthMode('signin')">← Back to sign in</button></div><div id="sheriTurnstileWrap" style="margin-top:12px;display:none"><div id="sheriTurnstile"></div><div class="field-help">Security check required by Supabase Auth.</div></div><div id="authStatus" class="sub auth-status" role="status" aria-live="polite"></div></div></div>
 <script>
 /* SHERI AUTH SAFETY NET — deliberately independent of the main application boot. */
 (function(){
@@ -454,12 +491,12 @@ window.ensurePdfJs=async function(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
 })();
 </script>
-<div id="onboardingScreen" class="onboard-wrap" style="display:none"><div class="onboard-card"><div class="brand" style="margin-left:0">AI Business OS (AIBOS)</div><h1>Set up your business</h1><p class="sub">This profile powers your dashboard, accounting, inventory, forecasts and AI features. Country and currency are required.</p><div class="profile-badge" style="margin-top:10px">⚡ One business profile across the whole app</div><div class="formgrid"><div style="grid-column:1/-1"><label>Business name <span class="required-mark">*</span></label><input id="onboardName" autocomplete="organization" placeholder="e.g. Jean’s General Store"></div><div><label>TIN number <span class="sub">(optional)</span></label><input id="onboardTin" inputmode="numeric" placeholder="Optional"></div><div><label>Fiscal year <span class="sub">(optional)</span></label><select id="onboardFiscalYear"></select></div><div><label>Country <span class="required-mark">*</span></label><select id="onboardCountry"></select></div><div><label>Currency <span class="required-mark">*</span></label><select id="onboardCurrency"></select></div></div><div id="onboardStatus" class="sub auth-status"></div><div class="onboard-actions"><button class="btn" onclick="completeOnboarding()">Continue to my business</button></div></div></div>
+<div id="onboardingScreen" class="onboard-wrap" style="display:none"><div class="onboard-card"><div class="brand" style="margin-left:0"><img class="aibosx-brand-logo" src="assets/aibosx-logo.webp" alt="AIBOSX — Boss Your Business"></div><h1>Set up your business</h1><p class="sub">This profile powers your dashboard, accounting, inventory, forecasts and AI features. Country and currency are required.</p><div class="profile-badge" style="margin-top:10px">⚡ One business profile across the whole app</div><div class="formgrid"><div style="grid-column:1/-1"><label>Business name <span class="required-mark">*</span></label><input id="onboardName" autocomplete="organization" placeholder="e.g. Jean’s General Store"></div><div><label>TIN number <span class="sub">(optional)</span></label><input id="onboardTin" inputmode="numeric" placeholder="Optional"></div><div><label>Fiscal year <span class="sub">(optional)</span></label><select id="onboardFiscalYear"></select></div><div><label>Country <span class="required-mark">*</span></label><select id="onboardCountry"></select></div><div><label>Currency <span class="required-mark">*</span></label><select id="onboardCurrency"></select></div></div><div id="onboardStatus" class="sub auth-status"></div><div class="onboard-actions"><button class="btn" onclick="completeOnboarding()">Continue to my business</button></div></div></div>
 
-<meta name="shericeri-version" content="V14.4 Cross-Platform Voice + Kinyarwanda AIBOS + INHERITANCE-SAFE OFFLINE SYNC">
+<meta name="shericeri-version" content="V14.4.100 Cross-Platform Voice + Kinyarwanda AIBOS + Durable Offline Writes">
 <div class="app" id="appRoot" style="display:none">
   <aside class="side">
-  <div class="brand">AI Business OS (AIBOS)</div>
+  <div class="brand"><img class="aibosx-brand-logo" src="assets/aibosx-logo.webp" alt="AIBOSX — Boss Your Business"></div>
   <div class="nav" aria-label="Main navigation">
     <button class="active" data-view="dashboard">⌂ Home</button><button data-view="sales">＋ Sell</button><button data-view="inventory">▦ Stock</button><button data-view="settings">⚙ Setting</button><button data-view="businessOS" data-nav-command-center="1" aria-expanded="false">◈ AIBOS Command Center</button>
   </div>
@@ -468,7 +505,7 @@ window.ensurePdfJs=async function(){
 </aside>
 <main class="main">
   <div id="sheriOfflineBar" style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;margin:0 0 16px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;position:sticky;top:8px;z-index:20">
-    <div><b id="sheriConnectivityLabel">🟢 Online</b> <span id="sheriSyncLabel" style="opacity:.72">Checking server…</span></div>
+    <div><b id="sheriConnectivityLabel">🟢 Online</b> <span id="sheriSyncLabel" style="opacity:.72">Checking server…</span><span id="sheriStorageLabel" style="display:block;opacity:.78;margin-top:3px">Checking local storage…</span></div>
     <div style="display:flex;gap:6px"><button id="sheriPendingSyncButton" class="btn small secondary" onclick="sheriTogglePendingSync()">Pending activity</button><button class="btn small secondary" onclick="sheriSyncOutbox()">Sync now</button><button class="btn small secondary" onclick="sheriOfflineDiagnostics()">Offline status</button></div>
   </div>
 <div id="sheriPendingSyncPanel" class="sheri-pending-panel" aria-live="polite"></div>
@@ -692,8 +729,9 @@ window.ensurePdfJs=async function(){
     <div class="actions" style="justify-content:center;margin-bottom:16px">
       <select id="shericeriLang" style="width:auto;display:inline-block" onchange="sheriSyncLangSelectors(this)">
         <option value="en-US">English</option>
-        <option value="fr-FR">Français</option>
-        <option value="rw-RW">Kinyarwanda</option>
+        <option value="fr-FR" disabled>Français — pack in progress</option>
+        <option value="rw-RW" disabled>Kinyarwanda — pack in progress</option>
+        <option value="sw-KE" disabled>Kiswahili — pack in progress</option>
       </select>
       <button id="shericeriSearchToggle" class="btn secondary" onclick="toggleShericeriSearch()" title="Use Groq Compound Mini live web search; voice research requests can also trigger it automatically">🔍 Web search: off</button>
       <button id="sheriVoiceDiagnosticButton" class="btn secondary" style="display:none" onclick="toggleShericeriDiagnostic()" title="Developer-only voice diagnostics">🔧 Voice diagnostic</button>
@@ -799,12 +837,24 @@ window.ensurePdfJs=async function(){
   <div class="card"><div class="formgrid"><div><label>Adjustment</label><select id="accAdjType" onchange="accAdjustTypeChanged()"><option value="sales_return">Sales return / refund</option><option value="purchase_return">Purchase return</option><option value="sales_discount">Sales discount</option><option value="stock_writeoff">Stock loss / write-off</option><option value="stock_gain">Opening stock / stock increase</option></select></div><div><label>Amount</label><input id="accAdjAmount" type="number" min="0" step="0.01"></div><div><label>Cash / bank account</label><select id="accAdjAccount"></select></div><div><label>Date</label><input id="accAdjDate" type="date"></div><div><label>Description</label><input id="accAdjDesc" placeholder="Reason for adjustment"></div><div><label>Inventory quantity returned <span class="sub">(optional)</span></label><input id="accAdjQty" type="number" min="0" step="0.01" value="0"></div><div><label>Product <span class="sub">(optional)</span></label><select id="accAdjProduct"></select></div></div><div class="actions" style="margin-top:12px"><button class="btn" onclick="accCreateAdjustment()">Record adjustment</button></div><div id="accAdjTable" style="margin-top:12px"></div></div>
 </section>
 <section id="reports" class="view">
-  <div class="top"><div><h1>Reports</h1><div class="sub">Accounting reports are generated from the double-entry ledger.</div></div><button class="btn" onclick="accValidateLedger()">✓ Check ledger integrity</button></div>
-  <div class="card section"><h2>Report period</h2><div class="formgrid"><div><label>View by</label><select id="reportPeriod" onchange="sheriApplyReportRange()"><option value="all">All time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="custom">Selected dates</option></select></div><div><label>From</label><input id="reportStartDate" type="date"></div><div><label>To</label><input id="reportEndDate" type="date"></div><div style="align-self:end"><button class="btn" onclick="sheriApplyReportRange()">Apply dates</button></div></div><div id="reportRangeLabel" class="sub" style="margin-top:8px">All recorded dates</div></div><div class="metrics" id="reportMetrics"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button id="accReconcileButton" class="btn small secondary" style="display:none" onclick="accReconcileOperationalLedger()">Review and repair ledger</button></div>
-  <div class="grid2 section"><div class="card"><div class="report-head"><h2>Profit & Loss</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Profit & Loss" title="Download Profit & Loss" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accPL','Profit & Loss','pdf')">PDF</button><button onclick="exportStatement('accPL','Profit & Loss','doc')">MS Word</button><button onclick="exportStatement('accPL','Profit & Loss','xlsx')">Excel</button></div></div></div><div id="accPL"></div></div><div class="card"><div class="report-head"><h2>Balance Sheet</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Balance Sheet" title="Download Balance Sheet" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accBS','Balance Sheet','pdf')">PDF</button><button onclick="exportStatement('accBS','Balance Sheet','doc')">MS Word</button><button onclick="exportStatement('accBS','Balance Sheet','xlsx')">Excel</button></div></div></div><div id="accBS"></div></div></div>
-  <div class="grid2 section"><div class="card"><div class="report-head"><h2>Cash Flow</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Cash Flow" title="Download Cash Flow" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accCF','Cash Flow','pdf')">PDF</button><button onclick="exportStatement('accCF','Cash Flow','doc')">MS Word</button><button onclick="exportStatement('accCF','Cash Flow','xlsx')">Excel</button></div></div></div><div id="accCF"></div></div><div class="card"><div class="report-head"><h2>Trial Balance</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Trial Balance" title="Download Trial Balance" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accTB','Trial Balance','pdf')">PDF</button><button onclick="exportStatement('accTB','Trial Balance','doc')">MS Word</button><button onclick="exportStatement('accTB','Trial Balance','xlsx')">Excel</button></div></div></div><div id="accTB"></div></div></div>
-  <div class="card section"><h2>General Ledger</h2><div id="accGL"></div></div>
-  <div class="card section"><h2>Audit trail</h2><div id="accAudit"></div></div><div class="card section"><div id="teamAuditTrail" style="overflow-x:auto"></div></div>
+  <div class="top"><div><h1>Reports</h1><div class="sub">Choose a report to open it in a dedicated view.</div></div></div>
+  <div id="statementSharedToolsHome" class="statement-home-anchor"></div>
+  <div id="statementSharedTools" class="statement-shared-tools">
+  <div class="card section"><h2>Report period</h2><div class="formgrid"><div><label>View by</label><select id="reportPeriod" onchange="sheriApplyReportRange()"><option value="all">All time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="custom">Selected dates</option></select></div><div><label>From</label><input id="reportStartDate" type="date"></div><div><label>To</label><input id="reportEndDate" type="date"></div><div style="align-self:end"><button class="btn" onclick="sheriApplyReportRange()">Apply dates</button></div></div><div id="reportRangeLabel" class="sub" style="margin-top:8px">All recorded dates</div><div class="row" style="justify-content:flex-end;margin-top:10px;gap:8px"><button class="btn secondary" onclick="accValidateLedger()">✓ Check ledger integrity</button><button id="accReconcileButton" class="btn small secondary" style="display:none" onclick="accReconcileOperationalLedger()">Review and repair ledger</button></div></div><div class="metrics" id="reportMetrics"></div></div>
+  <div id="statementLauncher" class="statement-launcher section">
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accPL','Profit & Loss')"><span class="statement-tile-icon">▥</span><span><b>Profit &amp; Loss</b><small>Income, costs and net profit</small></span><span class="statement-tile-arrow">›</span></button>
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accBS','Balance Sheet')"><span class="statement-tile-icon">⚖</span><span><b>Balance Sheet</b><small>Assets, liabilities and equity</small></span><span class="statement-tile-arrow">›</span></button>
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accCF','Cash Flow')"><span class="statement-tile-icon">⇄</span><span><b>Cash Flow</b><small>Operating, investing and financing</small></span><span class="statement-tile-arrow">›</span></button>
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accTB','Trial Balance')"><span class="statement-tile-icon">☷</span><span><b>Trial Balance</b><small>Debit and credit balances</small></span><span class="statement-tile-arrow">›</span></button>
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accGL','General Ledger')"><span class="statement-tile-icon">▤</span><span><b>General Ledger</b><small>Account activity and balances</small></span><span class="statement-tile-arrow">›</span></button>
+<button type="button" class="statement-tile" onclick="sheriOpenStatement('accAudit','Audit Trail')"><span class="statement-tile-icon">◷</span><span><b>Audit Trail</b><small>Recent activity and change history</small></span><span class="statement-tile-arrow">›</span></button>
+</div>
+<div id="statementDetailBarHome" class="statement-home-anchor"></div>
+<div id="statementDetailBar" class="statement-detail-bar" style="display:none"><button type="button" class="btn secondary" onclick="sheriCloseStatement()">← All financial statements</button><h2 id="statementDetailTitle">Financial statement</h2></div>
+  <div class="grid2 section statement-grid"><div class="card statement-card"><div class="report-head"><h2>Profit & Loss</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Profit & Loss" title="Download Profit & Loss" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accPL','Profit & Loss','pdf')">PDF</button><button onclick="exportStatement('accPL','Profit & Loss','doc')">MS Word</button><button onclick="exportStatement('accPL','Profit & Loss','xlsx')">Excel</button></div></div></div><div id="accPL"></div></div><div class="card statement-card"><div class="report-head"><h2>Balance Sheet</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Balance Sheet" title="Download Balance Sheet" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accBS','Balance Sheet','pdf')">PDF</button><button onclick="exportStatement('accBS','Balance Sheet','doc')">MS Word</button><button onclick="exportStatement('accBS','Balance Sheet','xlsx')">Excel</button></div></div></div><div id="accBS"></div></div></div>
+  <div class="grid2 section statement-grid"><div class="card statement-card"><div class="report-head"><h2>Cash Flow</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Cash Flow" title="Download Cash Flow" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accCF','Cash Flow','pdf')">PDF</button><button onclick="exportStatement('accCF','Cash Flow','doc')">MS Word</button><button onclick="exportStatement('accCF','Cash Flow','xlsx')">Excel</button></div></div></div><div id="accCF"></div></div><div class="card statement-card"><div class="report-head"><h2>Trial Balance</h2><div class="export-wrap"><button class="icon-btn" aria-label="Download Trial Balance" title="Download Trial Balance" onclick="toggleExportMenu(this)">⇩ Download</button><div class="export-menu"><button onclick="exportStatement('accTB','Trial Balance','pdf')">PDF</button><button onclick="exportStatement('accTB','Trial Balance','doc')">MS Word</button><button onclick="exportStatement('accTB','Trial Balance','xlsx')">Excel</button></div></div></div><div id="accTB"></div></div></div>
+  <div class="card section statement-grid"><div class="card statement-card"><div class="report-head"><h2>General Ledger</h2></div><div id="accGL"></div></div></div>
+  <div class="card section statement-grid"><div class="card statement-card"><div class="report-head"><h2>Audit Trail &amp; Recent Activity</h2></div><div id="accAudit"></div><div id="teamAuditTrail" style="overflow-x:auto"></div></div></div>
 </section>
 <section id="settings" class="view">
   <div class="top"><div><h1>Merchant settings</h1><div class="sub">Your data is stored in your Supabase account, synced across devices.</div></div></div>
@@ -823,7 +873,7 @@ window.ensurePdfJs=async function(){
     <div class="sub" style="margin-top:10px">Deleted products stay in your sales history but disappear from the inventory list and sale form.</div>
   </div>
   <div class="card section" id="teamAccessCard" style="display:none"><h2>Team access & responsibilities</h2><p class="sub">Create individual logins and assign each employee only the responsibilities and access they need.</p><div class="formgrid"><div><label>Full legal name</label><input id="teamFullName" minlength="3" maxlength="120" required placeholder="As shown on the employee’s official ID"><div class="field-help">Enter the employee’s full legal name exactly as it appears on official identification. Use at least two name parts.</div></div><div><label>Username (optional)</label><input id="teamUsername" placeholder="Unique username"></div><div><label>Email (optional)</label><input id="teamEmail" type="email" placeholder="name@example.com"></div><div><label>Phone number (required)</label><input id="teamPhone" type="tel" required inputmode="tel" placeholder="+250..."></div><div><label>PIN (6–8 digits)</label><input id="teamPin" type="password" inputmode="numeric" maxlength="8"></div><div><label>Role</label><select id="teamRole"><option value="cashier">Cashier</option><option value="inventory">Inventory officer</option><option value="accountant">Accountant</option><option value="manager">Manager</option><option value="admin">Admin</option><option value="custom">Custom</option></select></div><div style="grid-column:1/-1"><label>Responsibilities</label><input id="teamResponsibility" placeholder="e.g. Morning shift, stock receiving, daily cash close"></div></div><div class="formgrid" style="margin-top:12px"><label><input type="checkbox" id="teamSales" checked style="width:auto"> View and record sales</label><label><input type="checkbox" id="teamSalesManage" style="width:auto"> Edit / void / delete sales</label><label><input type="checkbox" id="teamInventory" style="width:auto"> View and manage inventory</label><label><input type="checkbox" id="teamInventoryCosts" style="width:auto"> View inventory valuation and COGS</label><label><input type="checkbox" id="teamExpenses" style="width:auto"> View and manage expenses</label><label><input type="checkbox" id="teamReports" style="width:auto"> View financial reports</label><label><input type="checkbox" id="teamFinance" style="width:auto"> Manage accounting and finance</label><label><input type="checkbox" id="teamCustomers" style="width:auto"> Manage customers</label><label><input type="checkbox" id="teamSuppliers" style="width:auto"> Manage suppliers and purchases</label><label><input type="checkbox" id="teamAudit" style="width:auto"> View audit trail</label><label><input type="checkbox" id="teamManage" style="width:auto"> Manage team access</label></div><div class="actions" style="margin-top:12px"><button class="btn" onclick="createTeamMember()">＋ Add team member</button><button class="btn secondary" onclick="loadTeamMembers(true)">Refresh team</button></div><div id="teamStatus" class="sub" style="margin-top:8px"></div><div id="teamMembersTable" style="overflow-x:auto;margin-top:12px"></div><div style="margin-top:16px"><h3>Signed-in devices</h3><p class="sub">Revoke an individual staff session. Revoked devices are denied on their next server request.</p><div id="teamDevicesTable" style="overflow-x:auto"></div></div></div>
-  <div class="footer">AI Business OS (AIBOS) • Supabase + Groq backend • Not a financial or lending decision engine.</div>
+  <div class="footer">AIBOSX • Supabase + Groq backend • Not a financial or lending decision engine.</div>
 </section>
 </main>
 </div>
@@ -838,8 +888,9 @@ window.ensurePdfJs=async function(){
   <div class="actions" style="margin-top:18px;gap:12px;justify-content:center">
     <select id="sheriHeroLang" style="width:auto;display:inline-block;background:#111;color:#D4AF37;border-color:#D4AF37" onchange="sheriSyncLangSelectors(this)">
       <option value="en-US">English</option>
-      <option value="fr-FR">Français</option>
-      <option value="rw-RW">Kinyarwanda</option>
+      <option value="fr-FR" disabled>Français — pack in progress</option>
+      <option value="rw-RW" disabled>Kinyarwanda — pack in progress</option>
+      <option value="sw-KE" disabled>Kiswahili — pack in progress</option>
     </select>
     <button id="sheriHeroTalkBtn" class="btn" type="button" style="min-width:120px" onclick="heroShericeriTalk()">🎙️ Talk</button>
     <button class="btn danger" type="button" onclick="stopShericeriHero()">End</button>
@@ -876,6 +927,16 @@ function merchantCurrency(){return state?.merchant?.currency||'RWF'}
 function merchantCountry(){return state?.merchant?.country||'RW'}
 function merchantLocale(){try{return new Intl.Locale('en-'+merchantCountry().toUpperCase()).toString()}catch(_){return 'en-RW'}}
 function money(n){try{return new Intl.NumberFormat(merchantLocale(),{style:'currency',currency:merchantCurrency(),maximumFractionDigits:6}).format(Number(n)||0)}catch(_){return merchantCurrency()+' '+Number(n||0).toLocaleString(merchantLocale(),{maximumFractionDigits:6})}}
+function sheriExactQtyAmount(quantity,unitAmount,scale=4){
+  const q=Number(quantity),amount=Number(unitAmount);
+  if(!Number.isSafeInteger(q)||!Number.isFinite(amount)||!Number.isInteger(scale)||scale<0||scale>8)throw new Error('Invalid quantity or unit amount for exact decimal multiplication.');
+  const fixed=amount.toFixed(scale),negative=fixed.startsWith('-'),parts=(negative?fixed.slice(1):fixed).split('.');
+  const factor=10n**BigInt(scale),whole=BigInt(parts[0]||'0'),fraction=BigInt((parts[1]||'').padEnd(scale,'0')||'0');
+  const product=BigInt(q)*(whole*factor+fraction),abs=product<0n?-product:product;
+  const sign=(product<0n)!==(negative)?'-':'';
+  const wholePart=abs/factor,fractionPart=(abs%factor).toString().padStart(scale,'0');
+  return scale?sign+wholePart.toString()+'.'+fractionPart:sign+wholePart.toString();
+}
 
 let session=null;
 let state={merchant:null,products:[],sales:[],expenses:[],memory:[],customers:[],suppliers:[],purchases:[],cashEntries:[],budgets:[],accounts:[],journalEntries:[],journalLines:[],invoices:[],bills:[],payments:[],bankAccounts:[],taxRates:[],recurringTransactions:[],accountingSettings:null,auditLog:[],teamMembers:[],currentMembership:null};
@@ -893,6 +954,7 @@ let sheriConnectivity=navigator.onLine?'online':'offline';
 let sheriSyncBusy=false;
 let sheriSyncBatchDepth=0;
 let accServerSnapshotAuthoritative=false;
+let accServerSnapshotRefreshing=false;
 let sheriSyncQueued=0;
 let sheriSyncRetryTimer=null;
 let sheriOfflineVoiceNote='';
@@ -948,8 +1010,21 @@ async function sheriRetryBlockedWithConfirm(){
   const count=await sheriRetryBlockedSync();sheriToast(count+' activities returned to the sync queue.');
   const panel=document.getElementById('sheriPendingSyncPanel');if(panel){panel.style.display='none';await sheriTogglePendingSync();}
 }
+function sheriSetStorageHealth(mode){
+  const el=document.getElementById('sheriStorageLabel');
+  const copy=mode==='durable'
+    ?sheriLocalized('Local storage: ready','Stockage local : prêt','Ububiko bwo kuri iki gikoresho buriteguye')
+    :mode==='memory'
+      ?sheriLocalized('⚠ Temporary memory only — saving business changes is paused until durable storage is available.','⚠ Mémoire temporaire uniquement — l’enregistrement des opérations est suspendu jusqu’au rétablissement du stockage durable.','⚠ Ububiko burambye ntibuboneka — kwandika ibikorwa by’ubucuruzi byahagaritswe kugeza bubonetse.')
+      :sheriLocalized('Checking local storage…','Vérification du stockage local…','Haragenzurwa ububiko bwo kuri iki gikoresho…');
+  if(el){el.textContent=copy;el.dataset.storageMode=mode;el.title=copy;}
+  const bar=document.getElementById('sheriOfflineBar');
+  if(bar){bar.dataset.storageMode=mode;bar.style.borderColor=mode==='memory'?'#d97706':'#cbd5e1';}
+}
 function sheriSetConnectivity(mode,reason=''){
   sheriConnectivity=mode;
+  if(mode==='offline'&&sheriMemoryOnly)reason=sheriLocalized('WARNING: durable local storage is unavailable. Do not record transactions offline; changes may be lost.','AVERTISSEMENT : le stockage local durable est indisponible. Ne saisissez pas de transactions hors ligne ; les changements peuvent être perdus.','UMUBURO: ububiko burambye bwo kuri iki gikoresho ntibuboneka. Ntukore ibikorwa udafite interineti; ibyo uhinduye bishobora gutakara.');
+  sheriSetStorageHealth(sheriMemoryOnly?'memory':(sheriOfflineDb?'durable':'checking'));
   const dot=mode==='online'?'🟢':mode==='degraded'?'🟠':'🔴';
   const label=mode==='online'?'Online':mode==='degraded'?'Syncing with retry':'Offline';
   const el=document.getElementById('sheriConnectivityLabel'); if(el)el.textContent=`${dot} ${label}`;
@@ -962,28 +1037,40 @@ let sheriMemoryOnly=false;
 const sheriMemoryStores=new Map();
 function sheriMemoryStore(name){if(!sheriMemoryStores.has(name))sheriMemoryStores.set(name,new Map());return sheriMemoryStores.get(name);}
 function sheriOpenLocalDb(){
-  if(sheriOfflineDb)return Promise.resolve(sheriOfflineDb);
-  if(sheriMemoryOnly||!window.indexedDB){sheriMemoryOnly=true;return Promise.resolve(null);}
+  if(sheriOfflineDb){sheriSetStorageHealth('durable');return Promise.resolve(sheriOfflineDb);}
+  if(sheriMemoryOnly||!window.indexedDB){sheriMemoryOnly=true;sheriSetStorageHealth('memory');return Promise.resolve(null);}
   return new Promise(resolve=>{
     let settled=false;const finish=value=>{if(settled)return;settled=true;resolve(value)};
-    let req;try{req=indexedDB.open(SHERI_LOCAL_DB,SHERI_LOCAL_DB_VERSION)}catch(_){sheriMemoryOnly=true;finish(null);return;}
+    let req;try{req=indexedDB.open(SHERI_LOCAL_DB,SHERI_LOCAL_DB_VERSION)}catch(_){sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null);return;}
     req.onupgradeneeded=()=>{
       const db=req.result,tx=req.transaction;
       for(const store of ['meta','merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog'])if(!db.objectStoreNames.contains(store))db.createObjectStore(store,{keyPath:'key'});
       try{tx.objectStore('meta').put({key:'schema',version:14,migrated_at:new Date().toISOString()})}catch(_){}
     };
-    req.onsuccess=()=>{sheriOfflineDb=req.result;finish(req.result)};
-    req.onerror=()=>{sheriMemoryOnly=true;finish(null)};
-    req.onblocked=()=>{sheriMemoryOnly=true;finish(null)};
+    req.onsuccess=()=>{sheriOfflineDb=req.result;sheriSetStorageHealth('durable');finish(req.result)};
+    req.onerror=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
+    req.onblocked=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
   });
 }
 function sheriTx(store,mode='readonly'){if(!sheriOfflineDb)throw new Error('Offline database not initialized');return sheriOfflineDb.transaction(store,mode).objectStore(store);}
-async function sheriPut(store,key,value){const db=await sheriOpenLocalDb();if(!db){sheriMemoryStore(store).set(key,{key,...value});return true;}return new Promise((resolve,reject)=>{const req=sheriTx(store,'readwrite').put({key,...value});req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error)});}
+async function sheriPut(store,key,value){
+  const db=await sheriOpenLocalDb();
+  if(!db)throw new Error(sheriLocalized(
+    'Saving is paused because durable local storage is unavailable. Re-enable site storage or reconnect before recording business changes.',
+    'Enregistrement suspendu : le stockage local durable est indisponible. Réactivez le stockage du site ou reconnectez-vous avant de saisir des opérations.',
+    'Kubika byahagaritswe kuko ububiko burambye bwo kuri iki gikoresho butaboneka. Ongera wemere ububiko bw’urubuga cyangwa wongere uhuze na interineti mbere yo kwandika ibikorwa by’ubucuruzi.'
+  ));
+  return new Promise((resolve,reject)=>{const req=sheriTx(store,'readwrite').put({key,...value});req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error)});
+}
 async function sheriBulkPut(store,rows){
   const items=(rows||[]).filter(x=>x&&x.key);
   if(!items.length)return true;
   const db=await sheriOpenLocalDb();
-  if(!db){const map=sheriMemoryStore(store);for(const item of items)map.set(item.key,item);return true;}
+  if(!db)throw new Error(sheriLocalized(
+    'Saving is paused because durable local storage is unavailable. Re-enable site storage or reconnect before recording business changes.',
+    'Enregistrement suspendu : le stockage local durable est indisponible. Réactivez le stockage du site ou reconnectez-vous avant de saisir des opérations.',
+    'Kubika byahagaritswe kuko ububiko burambye bwo kuri iki gikoresho butaboneka. Ongera wemere ububiko bw’urubuga cyangwa wongere uhuze na interineti mbere yo kwandika ibikorwa by’ubucuruzi.'
+  ));
   return new Promise((resolve,reject)=>{
     let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;fn(value);};
@@ -1046,15 +1133,35 @@ async function sheriRegisterDeviceSession(merchantId){
 async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
   if(!merchantId||!session?.user?.id)return true;
   if(state.merchant?.user_id===session.user.id){
-    try{await sheriRegisterDeviceSession(merchantId)}catch(e){console.warn('[Shericeri device] owner session registration failed',e)}
-    return true;
+    // Online owner access is granted only after the server confirms this device
+    // session. Offline use remains available from the previously saved workspace.
+    if(!navigator.onLine)return true;
+    try{await sheriRegisterDeviceSession(merchantId);return true}
+    catch(e){
+      console.warn('[Shericeri device] owner session rejected',e);
+      // Preserve encrypted/local-first business data on transport or server errors.
+      // Clear it only when the server explicitly rejects this device/session.
+      if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e))){
+        await sheriClearMerchantLocalData(merchantId);
+      }
+      try{await sb.auth.signOut({scope:'local'})}catch(_){}
+      return false;
+    }
   }
   const {data,error}=await sb.from('merchant_members').select('id,merchant_id,user_id,full_name,role,permissions,responsibility,status').eq('merchant_id',merchantId).eq('user_id',session.user.id).maybeSingle();
   if(error)throw error;
   if(data?.status==='active'){
     try{await sheriRegisterDeviceSession(merchantId);state.currentMembership=data;return true;}
-    catch(e){console.warn('[Shericeri device] staff session rejected',e)}
+    catch(e){
+      console.warn('[Shericeri device] staff session rejected',e);
+      if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e))){
+        await sheriClearMerchantLocalData(merchantId);
+      }
+      try{await sb.auth.signOut({scope:'local'})}catch(_){}
+      return false;
+    }
   }
+  // A missing or suspended membership is an explicit authorization denial.
   await sheriClearMerchantLocalData(merchantId);
   try{await sb.auth.signOut({scope:'local'})}catch(_){}
   return false;
@@ -1602,7 +1709,7 @@ async function sheriSyncAccountingSettingsOperation(op){
   await applyNewerSettings(current);
 }
 
-async function sheriSyncOutbox(){
+async function sheriSyncOutboxUnlocked(){
   if(!session?.access_token||!state.merchant||!navigator.onLine||sheriSyncBusy||sheriSyncBatchDepth>0)return;
   sheriSyncBusy=true;
   try{
@@ -1630,6 +1737,15 @@ async function sheriSyncOutbox(){
     for(const item of items){
       const op=item.op||{};
       const pendingDependencies=(await sheriGetAll('outbox')).filter(x=>x.key!==item.key);
+      // A source deletion must wait until its exact accounting reversal has
+      // synchronized successfully, even when equal-timestamp outbox keys sort
+      // differently or the reversal failed earlier in this sync pass.
+      const hasPendingReversal=(sourceType,sourceId)=>pendingDependencies.some(x=>{
+        const pending=x.op||{},entry=pending.entry||{};
+        return pending.type==='accounting_journal_batch'&&entry.source_type===sourceType&&entry.source_id===sourceId;
+      });
+      if(op.type==='expense_delete'&&hasPendingReversal('expense_delete',op.id))continue;
+      if(op.type==='cash_void'&&hasPendingReversal('cash_entry_delete',op.id))continue;
       const isEarlier=(dependency)=>{
         const dateOrder=String(dependency.created_at||'').localeCompare(String(item.created_at||''));
         if(dateOrder!==0)return dateOrder<0;
@@ -1674,7 +1790,7 @@ async function sheriSyncOutbox(){
         else if(op.type==='purchase_upsert'){await sheriSyncPurchaseOperation(op)}
         else if(op.type==='purchase_delete'){const {error}=await sb.rpc('shericeri_delete_ordered_purchase',{p_merchant_id:op.merchant_id,p_purchase_id:op.id,p_reason:op.reason,p_audit_id:op.audit_id});if(error)throw error}
         else if(op.type==='cash_upsert'){const {error}=await sb.from('cash_entries').upsert(sheriServerRecord(op.record),{onConflict:'id'});if(error)throw error}
-        else if(op.type==='cash_delete'){const {error}=await sb.from('cash_entries').delete().eq('id',op.id);if(error)throw error}
+        else if(op.type==='cash_void'){const {data,error}=await sb.from('cash_entries').update({voided_at:op.voided_at,voided_by:op.voided_by,voided_by_name:op.voided_by_name,void_reason:op.void_reason}).eq('id',op.id).eq('merchant_id',op.merchant_id).is('voided_at',null).select('id').maybeSingle();if(error)throw error;if(!data){const {data:existing,error:checkError}=await sb.from('cash_entries').select('id,voided_at,void_reason').eq('id',op.id).eq('merchant_id',op.merchant_id).maybeSingle();if(checkError)throw checkError;if(!existing?.voided_at)throw new Error('Cash movement was not found or could not be voided.');}}
         else if(op.type==='budget_upsert'){const {error}=await sb.from('budgets').upsert(sheriServerRecord(op.record),{onConflict:'id'});if(error)throw error}
         else if(op.type==='budget_delete'){const {error}=await sb.from('budgets').delete().eq('id',op.id);if(error)throw error}
         else if(op.type==='accounting_upsert'){
@@ -1758,6 +1874,35 @@ async function sheriSyncOutbox(){
     const msg=String(e?.message||e||'Connection failed').slice(0,180);
     sheriSetConnectivity('degraded',`Sync service unavailable — local changes remain safe: ${msg}`);
   }finally{sheriSyncBusy=false; sheriScheduleSyncRetry();}
+}
+
+
+/* Origin-wide merchant-scoped mutex: prevents two tabs on this device from
+   concurrently replaying the same durable outbox. */
+async function sheriSyncOutbox(){
+  if(!session?.access_token||!state.merchant?.id||!navigator.onLine||sheriSyncBusy||sheriSyncBatchDepth>0)return;
+  if(!navigator.locks?.request){
+    sheriSetConnectivity('degraded',sheriLocalized(
+      'Safe synchronization is paused because this browser does not support cross-tab locking. Your saved changes remain queued.',
+      'La synchronisation sécurisée est suspendue : ce navigateur ne prend pas en charge le verrouillage entre onglets. Vos modifications restent en attente.',
+      'Guhuza mu mutekano byahagaritswe kuko iyi browser idashyigikira gufunga ibikorwa hagati ya tabs. Ibyo wabitse biracyategereje.'
+    ));
+    return;
+  }
+  const lockName='aibosx-sync-'+String(state.merchant.id);
+  try{
+    await navigator.locks.request(lockName,{mode:'exclusive',ifAvailable:true},async lock=>{
+      if(!lock)return;
+      await sheriSyncOutboxUnlocked();
+    });
+  }catch(error){
+    const message=String(error?.message||error||'Lock unavailable').slice(0,120);
+    sheriSetConnectivity('degraded',sheriLocalized(
+      'Safe synchronization could not obtain its device lock. Your saved changes remain queued: '+message,
+      'La synchronisation sécurisée n’a pas obtenu le verrou de cet appareil. Vos modifications restent en attente : '+message,
+      'Guhuza mu mutekano ntibyashoboye kubona uburenganzira bwo gukoresha iki gikoresho. Ibyo wabitse biracyategereje: '+message
+    ));
+  }
 }
 
 function sheriOnlineEvents(){
@@ -2127,7 +2272,12 @@ async function handleSignIn(){
       authResult=await sheriWithTimeout(sb.auth.signInWithPassword({...credentials,options:{captchaToken}}),10000,'Verified sign-in request timed out');
       ({data,error}=authResult);
     }
-    if(error)return setAuthStatus(friendlyAuthError(error),true);
+    if(error){
+      if(email&&/invalid login credentials|invalid login/i.test(String(error.message||''))){
+        return setAuthStatus('Email sign-in was not accepted. If this is the optional contact email on a phone-first account, use the registered phone number instead; that contact email is not yet linked as an Auth login.',true);
+      }
+      return setAuthStatus(friendlyAuthError(error),true);
+    }
     if(data?.session){setAuthStatus('Signed in. Loading your business…');await onAuthed(data.session);}
     else setAuthStatus('Authentication completed. Loading your business…');
   }catch(e){setAuthStatus(friendlyAuthError(e),true)}
@@ -2197,9 +2347,12 @@ async function completeOnboarding(){const name=document.getElementById('onboardN
 let sheriRealtimeChannel=null;
 let sheriRealtimeMerchantId=null;
 let sheriRealtimeRefreshTimer=null;
+let sheriRealtimeRefreshInFlight=false;
+let sheriRealtimeRefreshQueued=false;
 function sheriStopMerchantRealtime(){
   if(sheriRealtimeRefreshTimer){clearTimeout(sheriRealtimeRefreshTimer);sheriRealtimeRefreshTimer=null;}
   if(sheriRealtimeChannel&&sb){try{sb.removeChannel(sheriRealtimeChannel)}catch(e){console.warn('[Shericeri realtime] unsubscribe failed',e)}}
+  sheriRealtimeRefreshQueued=false;
   sheriRealtimeChannel=null;sheriRealtimeMerchantId=null;
 }
 function sheriDeferBackgroundRender(){
@@ -2213,22 +2366,44 @@ function sheriRenderAfterServerRefresh(){
   if(sheriCurrentView==='reports'&&typeof renderReports==='function'){renderReports();return;}
   render();
 }
+async function sheriRunRealtimeRefresh(merchantId){
+  if(sheriRealtimeRefreshInFlight){sheriRealtimeRefreshQueued=true;return;}
+  sheriRealtimeRefreshInFlight=true;
+  try{
+    if(state.merchant?.id===merchantId&&session?.access_token){
+      await loadAll(true);
+      sheriRenderAfterServerRefresh();
+    }
+  }catch(e){console.warn('[Shericeri realtime] refresh failed',e)}
+  finally{
+    sheriRealtimeRefreshInFlight=false;
+    // Multiple row events from one transaction collapse into at most one
+    // follow-up snapshot, preventing report status and figures from thrashing.
+    if(sheriRealtimeRefreshQueued&&state.merchant?.id===merchantId&&session?.access_token){
+      sheriRealtimeRefreshQueued=false;
+      if(sheriRealtimeRefreshTimer)clearTimeout(sheriRealtimeRefreshTimer);
+      sheriRealtimeRefreshTimer=setTimeout(()=>{
+        sheriRealtimeRefreshTimer=null;
+        sheriRunRealtimeRefresh(merchantId);
+      },650);
+    }
+  }
+}
 function sheriSubscribeMerchantRealtime(merchantId){
   if(!sb||!merchantId||!session?.access_token)return;
   if(sheriRealtimeChannel&&sheriRealtimeMerchantId===merchantId)return;
   sheriStopMerchantRealtime();
+  // Only changes that can alter posted balances, inventory valuation or the
+  // audit/reconciliation result invalidate the financial snapshot.
   const tables=['products','sales','expenses','purchases','inventory_movements','journal_entries','journal_lines',
-    'chart_of_accounts','invoices','bills','payments','bank_accounts','tax_rates','recurring_transactions',
-    'accounting_settings','audit_log','customers','suppliers','budgets','shericeri_memory','cash_entries',
-    'merchant_members','merchant_device_sessions'];
+    'chart_of_accounts','invoices','bills','payments','bank_accounts','accounting_settings','audit_log','cash_entries'];
   let channel=sb.channel('aibos-live-'+merchantId);
   const refreshFromServer=()=>{
     if(sheriRealtimeRefreshTimer)clearTimeout(sheriRealtimeRefreshTimer);
     sheriRealtimeRefreshTimer=setTimeout(()=>{
       sheriRealtimeRefreshTimer=null;
-      if(state.merchant?.id!==merchantId||!session?.access_token)return;
-      loadAll(true).then(()=>{sheriRenderAfterServerRefresh()}).catch(e=>console.warn('[Shericeri realtime] refresh failed',e));
-    },220);
+      sheriRunRealtimeRefresh(merchantId);
+    },650);
   };
   for(const table of tables){
     // Subscribe only to INSERT/UPDATE. DELETE payloads cannot be reliably
@@ -2256,8 +2431,14 @@ async function onAuthed(sess){
     complete=await ensureMerchant();
   }catch(e){
     console.warn('[Shericeri auth] merchant lookup failed',e);
-    // Keep the authenticated user in the app. Existing local business data
-    // can still be used, while the server profile is retried later.
+    // A server lookup failure while online must never expose a cached workspace.
+    // Keep local-first fallback strictly for offline sessions.
+    if(navigator.onLine){
+      try{await sb.auth.signOut({scope:'local'})}catch(_){}
+      session=null;showSignIn();
+      setAuthStatus('We could not verify your access with the server. Reconnect and sign in again.',true);
+      return;
+    }
     if(state.merchant&&merchantProfileComplete(state.merchant)){
       document.getElementById('onboardingScreen').style.display='none';
       document.getElementById('appRoot').style.display='';
@@ -2270,6 +2451,20 @@ async function onAuthed(sess){
     document.getElementById('onboardingScreen').style.display='flex';
     initProfileSelectors();
     return;
+  }
+  // Do not reveal a cached workspace until online membership and device
+  // authorization have been revalidated. Offline-first access is preserved.
+  if(complete&&navigator.onLine){
+    try{
+      const authorized=await sheriVerifyActiveStaffMembership(state.merchant?.id);
+      if(!authorized){session=null;showSignIn();setAuthStatus('This account or device is no longer authorized. Sign in again.',true);return;}
+    }catch(e){
+      console.warn('[Shericeri auth] online authorization check failed',e);
+      try{await sb.auth.signOut({scope:'local'})}catch(_){}
+      session=null;showSignIn();
+      setAuthStatus('We could not verify your access with the server. Reconnect and sign in again.',true);
+      return;
+    }
   }
   if(complete&&merchantProfileComplete(state.merchant)){
     document.getElementById('authScreen').style.display='none';
@@ -2305,13 +2500,13 @@ async function sheriFetchAllRows(buildQuery,pageSize=500){
   return {data:rows,error:null};
 }
 async function loadAll(silent=false){
-  accServerSnapshotAuthoritative=false;
   const mId=state.merchant?.id; if(!mId)return;
   if(navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return;
+  accServerSnapshotRefreshing=true;
   // Local-first: render immediately even when connectivity is poor.
   const hadLocal=await sheriLoadLocalSnapshot(mId);
   if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render();
-  if(!navigator.onLine){await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriSetConnectivity('offline','Using on-device business data');return}
+  if(!navigator.onLine){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriSetConnectivity('offline','Using on-device business data');return}
   try{
     const [{data:products,error:pErr},{data:sales,error:sErr},{data:expenses,error:eErr},{data:memory,error:mErr},{data:customers,error:cErr},{data:suppliers,error:supErr},{data:purchases,error:purErr},{data:cashEntries,error:cashErr},{data:budgets,error:budErr}]=await Promise.all([
       sheriFetchAllRows(()=>sb.from('products').select('*').eq('merchant_id',mId).order('created_at').order('id')),
@@ -2325,6 +2520,7 @@ async function loadAll(silent=false){
       sheriFetchAllRows(()=>sb.from('budgets').select('*').eq('merchant_id',mId).order('month').order('id'))
     ]);
     if(pErr||sErr||eErr){
+      accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;
       const coreErr=pErr||sErr||eErr;
       sheriAccountingRefreshError=coreErr?.message||String(coreErr);
       console.warn('[Shericeri refresh] core server refresh failed; keeping local snapshot',coreErr);
@@ -2342,7 +2538,7 @@ async function loadAll(silent=false){
         sales:['sale_cart_upsert','sale_upsert','sale_void','sale_delete'],
         expenses:['expense_upsert','expense_delete'],memory:['memory_insert'],
         customers:['customer_upsert','customer_delete'],suppliers:['supplier_upsert','supplier_delete'],
-        purchases:['purchase_upsert','purchase_delete'],cashEntries:['cash_upsert','cash_delete'],
+        purchases:['purchase_upsert','purchase_delete'],cashEntries:['cash_upsert','cash_void'],
         budgets:['budget_upsert','budget_delete'],accounts:['accounting_upsert'],
         journalEntries:['accounting_journal_batch'],journalLines:['accounting_journal_batch'],
         invoices:['accounting_upsert'],bills:['accounting_upsert'],payments:['accounting_upsert'],
@@ -2430,10 +2626,12 @@ async function loadAll(silent=false){
       }
       await sheriSaveAccountingSnapshot();
       accServerSnapshotAuthoritative=sheriCan('view_financial_reports')&&accountingMerges.every(([,rows,error])=>!error)&&!q[9].error;
-    }catch(e){accServerSnapshotAuthoritative=false;sheriAccountingRefreshError=e?.message||String(e);console.warn('[Sheri accounting] server refresh failed; local accounting retained',e)}
+       accServerSnapshotRefreshing=false;
+    }catch(e){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;sheriAccountingRefreshError=e?.message||String(e);console.warn('[Sheri accounting] server refresh failed; local accounting retained',e)}
     await sheriWithSyncBatch(async()=>{await accEnsureBase();await accEnsureOperationalLedger();});
     sheriSetConnectivity('online',sheriAccountingRefreshError?'Business data refreshed; financial statements need a fresh ledger check':'Server data synced');
   }catch(err){
+    accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;
     sheriSetConnectivity('degraded','Using cached data — server refresh failed');
     if(!hadLocal&&!silent)alert('Could not load your data and no local copy is available yet: '+(err.message||err));
   }
@@ -2586,7 +2784,7 @@ function sheriRecentActivitiesHtml(){
   for(const s of state.sales||[])if(s.voided)rows.push({when:s.voided_at||s.created_at,type:'Voided sale',title:(s.product_name_snapshot||product(s.product_id)?.name||'Sale')+' — '+(s.void_reason||'No reason recorded'),amount:0});
   for(const e of state.expenses||[])rows.push({when:e.deleted_at||e.created_at,type:e.deleted?'Voided expense':'Expense',title:(e.description||'Expense')+(e.deleted?' — '+(e.delete_reason||'Voided'):''),amount:e.deleted?0:-Number(e.amount||0)});
   for(const p of state.purchases||[])if(p.voided_at)rows.push({when:p.voided_at,type:'Voided purchase',title:(p.product_name_snapshot||product(p.product_id)?.name||'Purchase')+' — '+(p.void_reason||'Voided'),amount:0});else if(p.status!=='ordered')rows.push({when:p.purchased_at||p.created_at,type:'Purchase',title:p.product_name_snapshot||product(p.product_id)?.name||'Purchase',amount:-Number(p.total||Number(p.qty||0)*Number(p.unit_cost||0))});
-  for(const c of state.cashEntries||[])rows.push({when:c.occurred_at||c.created_at,type:c.kind==='income'?'Cash income':c.kind==='expense'?'Cash expense':'Cash transfer',title:c.description||'Cash movement',amount:c.kind==='income'?Number(c.amount||0):c.kind==='expense'?-Number(c.amount||0):0});
+  for(const c of state.cashEntries||[])rows.push({when:c.voided_at||c.occurred_at||c.created_at,type:c.voided_at?'Voided cash movement':c.kind==='income'?'Cash income':c.kind==='expense'?'Cash expense':'Cash transfer',title:(c.description||'Cash movement')+(c.voided_at?' — '+(c.void_reason||'Voided'):''),amount:c.voided_at?0:c.kind==='income'?Number(c.amount||0):c.kind==='expense'?-Number(c.amount||0):0});
   for(const p of state.payments||[])rows.push({when:p.payment_date||p.created_at,type:p.direction==='receipt'?'Customer receipt':'Payment',title:p.reference||p.source_type||'Payment',amount:p.direction==='receipt'?Number(p.amount||0):-Number(p.amount||0)});
   return rows.filter(x=>sheriDateInReportRange(x.when)).sort((a,b)=>String(b.when||'').localeCompare(String(a.when||''))).slice(0,7).map(x=>{const target=['Sale','Voided sale'].includes(x.type)?'sales':x.type==='Expense'?'expenses':x.type==='Purchase'?'businessOS':'money';return '<button type="button" class="row home-activity" onclick="show(&quot;'+target+'&quot;)"><span><b>'+esc(x.title)+'</b><span class="sub">'+esc(x.type)+' · '+esc(x.when?new Date(x.when).toLocaleString():'Time unavailable')+'</span></span><b>'+money(x.amount)+'</b></button>'}).join('')||'<div class="empty">No recent activity in this date range.</div>';
 }
@@ -2638,14 +2836,25 @@ function render(){
   if(codeEl)codeEl.textContent=state.merchant.shericeri_id||'(assigned when your business profile is synced)';
 }
 function fillSelects(){
+  const saleSelect=document.getElementById('saleProduct');
+  const previouslySelectedProduct=saleSelect?.value||'';
   const products=activeProducts().slice().sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)||a.name.localeCompare(b.name));
-  document.getElementById('saleProduct').innerHTML=products.map(p=>`<option value="${p.id}">${p.favorite?'★ ':''}${esc(p.name)} (stock ${p.stock})</option>`).join('');
-  const p=product(document.getElementById('saleProduct').value);
+  saleSelect.innerHTML=products.map(p=>`<option value="${p.id}">${p.favorite?'★ ':''}${esc(p.name)} (stock ${p.stock})</option>`).join('');
+  // Re-rendering the app must not silently reset the in-progress POS selection.
+  if(previouslySelectedProduct&&products.some(p=>String(p.id)===String(previouslySelectedProduct)))saleSelect.value=previouslySelectedProduct;
+  const p=product(saleSelect.value);
   if(p)document.getElementById('salePrice').value=p.sell;
   const custSel=document.getElementById('saleCustomer');
   if(custSel)custSel.innerHTML='<option value="">— Anonymous —</option>'+activeCustomers().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
 }
-document.getElementById('saleProduct').onchange=()=>{const p=product(document.getElementById('saleProduct').value);document.getElementById('salePrice').value=p?p.sell:''}
+document.getElementById('saleProduct').addEventListener('change',event=>{
+  // Keep product selection local to the Sell form; never let it bubble into
+  // unrelated app-level navigation or delegated view handlers.
+  event.stopPropagation();
+  const select=event.currentTarget,selectedId=select.value,p=product(selectedId);
+  document.getElementById('salePrice').value=p?p.sell:'';
+  window.__aibosPosSelectedProductId=selectedId;
+});
 if(document.getElementById('osPurchaseProduct'))document.getElementById('osPurchaseProduct').onchange=()=>{const p=product(document.getElementById('osPurchaseProduct').value);document.getElementById('osPurchaseCost').value=p?p.cost:''}
 
 // ── Sales ────────────────────────────────────────────────────────────────
@@ -3649,51 +3858,22 @@ function exportData(){
   a.href=url;a.download=`ai-merchant-os-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();
   URL.revokeObjectURL(url);
 }
-async function importData(input){
-  const file=input.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=async e=>{
-    try{
-      const parsed=JSON.parse(e.target.result);
-      if(!parsed.products||!parsed.sales||!parsed.expenses)throw new Error('bad shape');
-      if(!confirm('This will replace the core business records in your account with the imported backup. New V14 records included in the backup will also be restored. Continue?'))return;
-      const mId=state.merchant.id;
-      await sb.from('sales').delete().eq('merchant_id',mId);
-      await sb.from('expenses').delete().eq('merchant_id',mId);
-      await sb.from('products').delete().eq('merchant_id',mId);
-      const prodMap={},customerMap={},supplierMap={};
-      for(const p of parsed.products){
-        const {data,error}=await sb.from('products').insert({merchant_id:mId,name:p.name,cat:p.cat,cost:p.cost,sell:p.sell,stock:p.stock,reorder:p.reorder,deleted:!!p.deleted,barcode:p.barcode||null,expiry_date:p.expiry_date||null}).select().single();
-        if(!error)prodMap[p.id]=data.id;
-      }
-      if(Array.isArray(parsed.customers)){
-        await sb.from('customers').delete().eq('merchant_id',mId);
-        for(const c of parsed.customers){const r=await sb.from('customers').insert({merchant_id:mId,name:c.name,phone:c.phone||null,notes:c.notes||null,deleted:!!c.deleted,created_at:c.created_at||sheriNow()}).select().single();if(!r.error&&r.data)customerMap[c.id]=r.data.id;}
-      }
-      for(const s of parsed.sales){await sb.from('sales').insert({merchant_id:mId,product_id:prodMap[s.product_id||s.product]||null,product_name_snapshot:s.product_name_snapshot||null,customer_id:customerMap[s.customer_id]||null,qty:s.qty,price:s.price,cost:s.cost||0,created_at:s.created_at||sheriNow()});}
-      for(const ex of parsed.expenses){await sb.from('expenses').insert({merchant_id:mId,description:ex.description||ex.desc,amount:ex.amount||ex.amt,cat:ex.cat,created_at:ex.created_at||sheriNow()});}
-      if(Array.isArray(parsed.suppliers)){
-        await sb.from('suppliers').delete().eq('merchant_id',mId);
-        for(const x of parsed.suppliers){const r=await sb.from('suppliers').insert({merchant_id:mId,name:x.name,phone:x.phone||null,email:x.email||null,payment_terms:x.payment_terms||null,deleted:!!x.deleted,created_at:x.created_at||sheriNow()}).select().single();if(!r.error&&r.data)supplierMap[x.id]=r.data.id;}
-      }
-      if(Array.isArray(parsed.purchases)){
-        await sb.from('purchases').delete().eq('merchant_id',mId);
-        for(const x of parsed.purchases){await sb.from('purchases').insert({merchant_id:mId,supplier_id:supplierMap[x.supplier_id]||null,product_id:prodMap[x.product_id]||null,product_name_snapshot:x.product_name_snapshot||null,qty:x.qty,unit_cost:x.unit_cost,total:x.total||x.qty*x.unit_cost,status:x.status||'received',purchased_at:x.purchased_at||x.created_at||sheriNow(),due_date:x.due_date||null,notes:x.notes||null});}
-      }
-      if(Array.isArray(parsed.cashEntries)){
-        await sb.from('cash_entries').delete().eq('merchant_id',mId);
-        for(const x of parsed.cashEntries){await sb.from('cash_entries').insert({merchant_id:mId,kind:x.kind,amount:x.amount,category:x.category||'Other',description:x.description,occurred_at:x.occurred_at||x.created_at||sheriNow()});}
-      }
-      if(Array.isArray(parsed.budgets)){
-        await sb.from('budgets').delete().eq('merchant_id',mId);
-        for(const x of parsed.budgets){await sb.from('budgets').insert({merchant_id:mId,month:x.month,category:x.category,amount:x.amount,deleted:!!x.deleted});}
-      }
-      await loadAll();render();alert('Data imported.');
-    }catch(err){alert('That file does not look like a valid AI Business OS (AIBOS) backup, or the database migration is not installed yet.');}
+function importData(input){
+  // P0 safety hold: the legacy importer can replace source records outside
+  // audited transaction/stock workflows and detach accounting history.
+  // Keep export available; restore stays disabled until a server-side atomic restore workflow
+  // preserves IDs, references, journals, stock, payments, audit data
+  // and pending outbox/idempotency operations.
+  const lang=window.AIBOS_I18N?.getLanguage?.()||'en';
+  const messages={
+    en:'Backup import is temporarily paused to protect your accounting and inventory history. Your existing data has not been changed. Backup export remains available. Restore will return after a verified, atomic restore process is implemented.',
+    rw:'Kwinjiza kopi y’amakuru byahagaritswe by’agateganyo kugira ngo turinde amateka y’ibaruramari n’ububiko. Amakuru yawe asanzwe ntiyahinduwe. Gukuramo kopi biracyakora. Kugarura amakuru bizongera kuboneka nyuma yo gushyiraho uburyo bwizewe kandi bukora icyarimwe.',
+    fr:'L’importation des sauvegardes est temporairement suspendue afin de protéger votre historique comptable et vos stocks. Vos données existantes n’ont pas été modifiées. L’exportation reste disponible. La restauration sera réactivée après la mise en place d’un processus atomique et vérifié.',
+    sw:'Uingizaji wa nakala rudufu umesitishwa kwa muda ili kulinda historia ya uhasibu na hesabu ya bidhaa. Data yako iliyopo haijabadilishwa. Utoaji wa nakala bado unapatikana. Urejeshaji utawezeshwa tena baada ya kutekeleza mchakato salama wa pamoja uliothibitishwa.'
   };
-  reader.readAsText(file);input.value='';
+  alert(messages[lang]||messages.en);
+  if(input)input.value='';
 }
-
 let attachedImage=null; // {dataUrl, mimeType}
 let attachedAdvisorFile=null; // {name,text}
 function toggleAdvisorUploadMenu(){
@@ -5915,7 +6095,7 @@ function sheriDiagAudioIntegrity(body){try{if(!body||typeof body!=='object')retu
 function osActiveSuppliers(){return (state.suppliers||[]).filter(x=>!x.deleted)}
 function osMonthKey(d=new Date()){return new Date(d).toISOString().slice(0,7)}
 function osPurchasesTotal(){return (state.purchases||[]).filter(x=>x.status!=='ordered'&&!x.voided_at).reduce((s,x)=>s+Number(x.total||x.qty*x.unit_cost||0),0)}
-function osCashNet(){return (state.cashEntries||[]).reduce((s,x)=>{const a=Number(x.amount)||0;return s+(x.kind==='income'?a:x.kind==='expense'?-a:0)},0)}
+function osCashNet(){return (state.cashEntries||[]).filter(x=>!x.voided_at).reduce((s,x)=>{const a=Number(x.amount)||0;return s+(x.kind==='income'?a:x.kind==='expense'?-a:0)},0)}
 function osInventoryValue(){return activeProducts().reduce((s,p)=>s+(Number(p.stock)||0)*(Number(p.cost)||0),0)}
 function osGrossProfit(){const ledger=osAccountingProfitSnapshot();return ledger?ledger.grossProfit:revenue()-cogs()}
 function osSupplierSpend(id){return (state.purchases||[]).filter(x=>x.supplier_id===id&&!x.voided_at).reduce((s,x)=>s+Number(x.total||x.qty*x.unit_cost||0),0)}
@@ -5952,7 +6132,7 @@ async function addOSPurchase(){
   const supplierId=document.getElementById('osPurchaseSupplier').value||null,productId=document.getElementById('osPurchaseProduct').value,qty=Number(document.getElementById('osPurchaseQty').value),unitCost=Number(document.getElementById('osPurchaseCost').value),status=document.getElementById('osPurchaseStatus').value;
   if(!supplierId)return alert('Select a supplier so this purchase can be tracked and settled through Accounts Payable.');const p=product(productId);if(!p||!Number.isInteger(qty)||qty<1||!Number.isFinite(unitCost)||unitCost<0)return alert('Choose a product and enter a whole-number quantity and a valid unit cost (decimals allowed).');
   const now=sheriNow(),oldStock=Number(p.stock)||0,oldCost=Number(p.cost)||0;
-  const data={id:sheriUuid(),merchant_id:state.merchant.id,supplier_id:supplierId,product_id:p.id,product_name_snapshot:p.name,qty,unit_cost:unitCost,total:qty*unitCost,status,purchased_at:now,due_date:document.getElementById('osPurchaseDue').value||null,created_at:now,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};
+  const data={id:sheriUuid(),merchant_id:state.merchant.id,supplier_id:supplierId,product_id:p.id,product_name_snapshot:p.name,qty,unit_cost:Number(unitCost).toFixed(4),total:sheriExactQtyAmount(qty,unitCost,4),status,purchased_at:now,due_date:document.getElementById('osPurchaseDue').value||null,created_at:now,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};
   let localStock=null,localCost=null;
   if(status!=='ordered'){
     localStock=oldStock+qty;
@@ -5992,7 +6172,7 @@ async function addOSCashEntry(){
   const kind=document.getElementById('osCashKind').value,amount=Number(document.getElementById('osCashAmount').value),category=document.getElementById('osCashCategory').value.trim()||'Other',description=document.getElementById('osCashDescription').value.trim();if(amount<=0||!description)return alert('Enter an amount and description.');
   const data={id:sheriUuid(),merchant_id:state.merchant.id,kind,amount,category,description,occurred_at:sheriNow(),created_at:sheriNow(),created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};state.cashEntries.push(data);await sheriPut('cashEntries',data.id,{merchant_id:state.merchant.id,record:{...data}});await sheriQueue({type:'cash_upsert',record:data});if(navigator.onLine)await sheriSyncOutbox();document.getElementById('osCashAmount').value='';document.getElementById('osCashDescription').value='';render()
 }
-async function deleteOSCash(id){if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete cash movements.','error');const x=state.cashEntries.find(x=>x.id===id);if(!x)return;const reason=prompt('Reason for deleting this cash movement (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');if(!confirm('Delete this cash movement?\\nReason: '+reason.trim()))return;state.cashEntries=state.cashEntries.filter(x=>x.id!==id);await sheriSaveSnapshot();await sheriQueue({type:'cash_delete',id});await accAudit('delete','cash_entry',id,{reason:reason.trim(),amount:x.amount,kind:x.kind});if(navigator.onLine)await sheriSyncOutbox();render()}
+async function deleteOSCash(id){return sheriToast('Cash voiding uses the audited reversal workflow.','warning')}
 async function addOSBudget(){
   if(!sheriCan('manage_finance'))return sheriToast('You do not have permission to manage budgets.','error');
   const month=document.getElementById('osBudgetMonth').value,category=document.getElementById('osBudgetCategory').value.trim(),amount=Number(document.getElementById('osBudgetAmount').value);if(!month||!category||amount<0)return alert('Complete the budget details.');
@@ -6007,7 +6187,7 @@ function renderBusinessOS(){
   const supSel=document.getElementById('osPurchaseSupplier');const selectedSupplierId=supSel?.value||'';if(supSel){supSel.innerHTML='<option value="">— Select supplier —</option>'+ss.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');if(selectedSupplierId&&ss.some(x=>x.id===selectedSupplierId))supSel.value=selectedSupplierId;}
   const prodSel=document.getElementById('osPurchaseProduct');const current=prodSel.value;prodSel.innerHTML=activeProducts().map(p=>`<option value="${p.id}">${esc(p.name)} (stock ${p.stock})</option>`).join('');if(current&&product(current))prodSel.value=current;const pp=product(prodSel.value);if(pp&&!document.getElementById('osPurchaseCost').value)document.getElementById('osPurchaseCost').value=pp.cost||'';osPurchaseSupplierChanged();
   const purchaseSearch=document.getElementById('osPurchaseSearchHost');if(purchaseSearch)purchaseSearch.innerHTML=sheriSearchControl('purchases','osPurchaseTable','Search purchases by product, supplier, date or user',state.purchases.flatMap(x=>[x.product_name_snapshot,ss.find(s=>s.id===x.supplier_id)?.name,x.purchased_at,sheriRecordActor(x)]));document.getElementById('osPurchaseTable').innerHTML=state.purchases.length?`<table class="table"><tr><th>Date</th><th>Product</th><th>Supplier</th><th>Qty</th><th>Total</th><th>Paid</th><th>Bill match</th><th>User</th><th>Status / reason</th><th>Actions</th></tr>${state.purchases.slice().sort((a,b)=>String(b.purchased_at).localeCompare(String(a.purchased_at))).slice(0,20).map(x=>{const linked=accPurchaseLinkedBill(x);return `<tr><td>${new Date(x.purchased_at||x.created_at).toLocaleDateString()}</td><td>${esc(x.product_name_snapshot||product(x.product_id)?.name||'Product')}</td><td>${esc(ss.find(s=>s.id===x.supplier_id)?.name||'—')}</td><td>${x.qty}</td><td>${money(x.total||x.qty*x.unit_cost)}</td><td>${money(accPurchasePaid(x))} / ${money(x.total||0)}</td><td>${esc(linked?.bill_number||'Not linked')}</td><td>${esc(sheriRecordActor(x))}</td><td>${x.voided_at?'<span class="pill">'+sheriLocalized('Voided','Annulée','Byahagaritswe')+'</span>':esc(x.status||'received')}${x.voided_at?`<div class="sub">${esc(x.void_reason||'No reason recorded')}</div>`:x.cancel_reason?`<div class="sub">${esc(x.cancel_reason)}</div>`:''}</td><td>${sheriCan('manage_team')&&sheriCan('manage_inventory')?(x.voided_at?'—':x.status==='ordered'?`<button class="btn small danger" onclick="deleteOSPurchase('${x.id}')">Cancel</button>`:linked?'Reverse linked bill first':`<button class="btn small danger" onclick="voidOSPurchase('${x.id}')">${sheriLocalized('Void purchase','Annuler l’achat','Hagarika ibyaguzwe')}</button>`):'—'}</td></tr>`}).join('')}</table>`:'<div class="empty">No purchases recorded.</div>';
-  const cash=state.cashEntries.slice().sort((a,b)=>String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0,15);document.getElementById('osCashTable').innerHTML=cash.length?`<table class="table"><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>User</th><th></th></tr>${cash.map(x=>`<tr><td>${new Date(x.occurred_at).toLocaleDateString()}</td><td>${esc(x.kind)}</td><td>${esc(x.description)}</td><td>${money(x.amount)}</td><td>${esc(sheriRecordActor(x))}</td><td>${sheriCan('manage_team')&&sheriCan('manage_finance')?`<button class="btn small danger" onclick="deleteOSCash('${x.id}')">Delete</button>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">No manual cash movements recorded.</div>';
+  const cash=state.cashEntries.slice().sort((a,b)=>String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0,15);document.getElementById('osCashTable').innerHTML=cash.length?`<table class="table"><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>User</th><th>Status / action</th></tr>${cash.map(x=>`<tr style="${x.voided_at?'opacity:.65':''}"><td>${new Date(x.occurred_at).toLocaleDateString()}</td><td>${esc(x.kind)}</td><td>${esc(x.description)}${x.voided_at?`<div class="sub">${esc(x.void_reason||'Voided')}</div>`:''}</td><td>${money(x.amount)}</td><td>${esc(sheriRecordActor(x))}</td><td>${x.voided_at?`<span class="pill">${window.AIBOS_I18N?.translate?.('Voided')||'Voided'}</span>`:sheriCan('manage_team')&&sheriCan('manage_finance')?`<button class="btn small danger" onclick="deleteOSCash('${x.id}')">${window.AIBOS_I18N?.translate?.('Void')||'Void'}</button>`:'—'}</td></tr>`).join('')}</table>`:'<div class="empty">No manual cash movements recorded.</div>';
   const budgets=state.budgets.filter(x=>!x.deleted).slice().sort((a,b)=>String(b.month).localeCompare(String(a.month)));document.getElementById('osBudgetTable').innerHTML=budgets.length?`<table class="table"><tr><th>Month</th><th>Category</th><th>Budget</th><th>User</th><th></th></tr>${budgets.slice(0,12).map(x=>`<tr><td>${esc(String(x.month).slice(0,7))}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(sheriRecordActor(x))}</td><td>${sheriCan('manage_team')&&sheriCan('manage_finance')?`<button class="btn small danger" onclick="deleteOSBudget('${x.id}')">Delete</button>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">No budgets set.</div>';
   const thisBudget=budgets.filter(x=>String(x.month).startsWith(month)).reduce((s,x)=>s+x.amount,0);document.getElementById('osFinanceReport').innerHTML=`<div class="row"><span>Revenue</span><b>${money(revenue())}</b></div><div class="row"><span>COGS</span><b>${money(cogs())}</b></div><div class="row"><span>Gross profit</span><b>${money(osGrossProfit())}</b></div><div class="row"><span>Operating expenses</span><b>${money(totalExpenses())}</b></div><div class="row"><span>Estimated net profit</span><b>${money(profit())}</b></div><div class="row"><span>Inventory value at cost</span><b>${money(osInventoryValue())}</b></div><div class="row"><span>Recorded cash net</span><b>${money(osCashNet())}</b></div><div class="row"><span>Current-month budget</span><b>${money(thisBudget)}</b></div><div class="sub" style="margin-top:10px">Management view, not statutory accounting. Profit uses recorded sales, product costs and expenses. Cash net uses only manually recorded cash movements; transfers are excluded.</div>`;
   document.getElementById('osForecastReport').innerHTML=`<div class="row"><span>30-day revenue run-rate</span><b>${money(f.revenue)}</b></div><div class="row"><span>30-day expense run-rate</span><b>${money(f.expenses)}</b></div><div class="row"><span>30-day operating run-rate</span><b>${money(f.profit)}</b></div><div class="row"><span>Current inventory at cost</span><b>${money(f.inventory)}</b></div><div style="margin-top:12px">${osLocalInsights().slice(0,3).map(x=>`<div style="margin-top:7px">• ${esc(x)}</div>`).join('')}</div><div class="sub" style="margin-top:10px">Forecasts are simple run-rate estimates from recorded data, not guarantees.</div>`;
@@ -6015,11 +6195,11 @@ function renderBusinessOS(){
 }
 function buildOSBusinessInsightContext(){
   const a=sheriAiAccessScope(),now=new Date(),d30=new Date(now.getTime()-30*86400000),d60=new Date(now.getTime()-60*86400000);
-  const sales=(state.sales||[]).filter(x=>!x.voided),expenses=(state.expenses||[]).filter(x=>!x.deleted),cash=state.cashEntries||[];
+  const sales=(state.sales||[]).filter(x=>!x.voided),expenses=(state.expenses||[]).filter(x=>!x.deleted),cash=(state.cashEntries||[]).filter(x=>!x.voided_at);
   const products=a.inventory?activeProducts():[],suppliers=a.suppliers?osActiveSuppliers():[],purchases=a.suppliers?(state.purchases||[]).filter(x=>x.status!=='ordered'):[];
   const trackedCustomers=a.customers?activeCustomers():[],recent=sales.filter(x=>new Date(x.created_at||0)>=d30),prior=sales.filter(x=>new Date(x.created_at||0)>=d60&&new Date(x.created_at||0)<d30);
   const byExpense={};expenses.forEach(x=>{const k=String(x.category||x.description||'Uncategorised');byExpense[k]=(byExpense[k]||0)+Number(x.amount||0)});
-  const cashIn=cash.filter(x=>x.kind==='income').reduce((n,x)=>n+Number(x.amount||0),0),cashOut=cash.filter(x=>x.kind==='expense').reduce((n,x)=>n+Number(x.amount||0),0);
+  const cashIn=cash.filter(x=>!x.voided_at&&x.kind==='income').reduce((n,x)=>n+Number(x.amount||0),0),cashOut=cash.filter(x=>!x.voided_at&&x.kind==='expense').reduce((n,x)=>n+Number(x.amount||0),0);
   const low=products.filter(p=>Number(p.stock||0)<=Number(p.reorder||0));
   const expiry=products.filter(p=>p.expiry_date).map(p=>({name:p.name,date:p.expiry_date,daysRemaining:Math.ceil((new Date(p.expiry_date+'T00:00:00')-new Date(now.toISOString().slice(0,10)+'T00:00:00'))/86400000)})).filter(p=>p.daysRemaining<=30).sort((x,y)=>x.daysRemaining-y.daysRemaining);
   return {
@@ -6764,7 +6944,7 @@ function accLedgerIntegrity(endDate=null){
             :[{code:'6000',debit:amount,credit:0},{accountId:payment.account_id,debit:0,credit:amount}];
     if(entry&&!matchesExpected(entry,expected)){const v=totals.get(entry.id)||{count:0,debit:0,credit:0};addInvalid(entry,'Payment journal does not match its direction, amount or cash/bank account',v.count,v.debit,v.credit);}
   }
-  for(const cash of state.cashEntries||[]){
+  for(const cash of (state.cashEntries||[]).filter(x=>!x.voided_at)){
     const date=String(cash.occurred_at||cash.created_at||'').slice(0,10);if((endDate&&date>endDate)||cash.kind==='transfer'||Number(cash.amount||0)<=0)continue;
     const entry=entries.find(e=>e.source_type==='cash_entry'&&e.source_id===cash.id&&!e.voided);
     if(!activeSources.has('cash_entry|'+cash.id)){addInvalid({id:'missing-cash-'+cash.id,description:'Cash movement '+(cash.description||''),source_type:'cash_entry',source_id:cash.id,entry_date:date},'Cash movement source has no active cash journal');continue;}
@@ -6776,6 +6956,10 @@ function accLedgerIntegrity(endDate=null){
   const deletedCashIds=new Set((state.auditLog||[]).filter(a=>a.entity_type==='cash_entry'&&a.action==='delete'&&(!endDate||String(a.created_at||'').slice(0,10)<=endDate)).map(a=>a.entity_id));
   for(const entry of entries.filter(e=>e.source_type==='cash_entry'&&deletedCashIds.has(e.source_id)&&(!endDate||String(e.entry_date||e.created_at||'').slice(0,10)<=endDate))){
     if(!hasExactReversal(entry)){const v=totals.get(entry.id)||{count:0,debit:0,credit:0};addInvalid(entry,'Deleted cash movement has no exact accounting reversal',v.count,v.debit,v.credit);}
+  }
+  const voidedCashIds=new Set((state.cashEntries||[]).filter(x=>x.voided_at).map(x=>x.id));
+  for(const entry of entries.filter(e=>e.source_type==='cash_entry'&&voidedCashIds.has(e.source_id)&&(!endDate||String(e.entry_date||e.created_at||'').slice(0,10)<=endDate))){
+    if(!hasExactReversal(entry)){const v=totals.get(entry.id)||{count:0,debit:0,credit:0};addInvalid(entry,'Voided cash movement has no exact accounting reversal',v.count,v.debit,v.credit);}
   }
   return {invalidCount:invalid.length,invalid};
 }
@@ -6834,24 +7018,27 @@ deleteExpense=async function(id){
   }catch(err){console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(err?.message||'Expense deletion failed; no source record was removed.','error');}
 };
 deleteOSCash=async function(id){
-  if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete cash movements.','error');
-  const cash=state.cashEntries.find(x=>x.id===id);if(!cash)return;
-  const reason=prompt('Reason for deleting this cash movement (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');
-  if(!confirm('Delete this cash movement?\\nReason: '+reason.trim()))return;
-  const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast('The current accounting period is locked. No deletion was made.','error');
+  if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can void cash movements.','error');
+  const cash=state.cashEntries.find(x=>x.id===id);if(!cash||cash.voided_at)return;
+  const reason=prompt('Reason for voiding this cash movement (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');
+  if(!confirm('Void this cash movement? The original record will be retained.\\nReason: '+reason.trim()))return;
+  const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast('The current accounting period is locked. No void was made.','error');
   try{
     await accEnsureBase();const originals=(state.journalEntries||[]).filter(e=>e.source_type==='cash_entry'&&e.source_id===cash.id&&!e.voided);
-    if(cash.kind!=='transfer'&&originals.length!==1)throw new Error('A single active cash-movement journal was not found. The cash record was not deleted; review the ledger first.');
-    if(originals.length>1)throw new Error('Duplicate active cash journals exist. The cash record was not deleted.');
+    if(cash.kind!=='transfer'&&originals.length!==1)throw new Error('A single active cash-movement journal was not found. The cash record was not voided; review the ledger first.');
+    if(originals.length>1)throw new Error('Duplicate active cash journals exist. The cash record was not voided.');
     if(originals.length===1){
       const original=originals[0],lines=(state.journalLines||[]).filter(l=>l.journal_entry_id===original.id);
-      if(lines.length<2)throw new Error('The original cash journal is incomplete. The cash record was not deleted.');
-      await accPostEntry({date:reversalDate,description:'Reverse deleted cash movement '+(cash.description||''),sourceType:'cash_entry_delete',sourceId:cash.id,lines:lines.map(l=>({accountId:l.account_id,debit:Number(l.credit||0),credit:Number(l.debit||0),memo:'Reversal: '+(l.memo||cash.description||'cash movement')}))});
+      if(lines.length<2)throw new Error('The original cash journal is incomplete. The cash record was not voided.');
+      await accPostEntry({date:reversalDate,description:'Reverse voided cash movement '+(cash.description||''),sourceType:'cash_entry_delete',sourceId:cash.id,lines:lines.map(l=>({accountId:l.account_id,debit:Number(l.credit||0),credit:Number(l.debit||0),memo:'Reversal: '+(l.memo||cash.description||'cash movement')}))});
     }
-    state.cashEntries=state.cashEntries.filter(x=>x.id!==id);await sheriSaveSnapshot();
-    await sheriQueue({type:'cash_delete',id});await accAudit('delete','cash_entry',id,{reason:reason.trim(),amount:cash.amount,kind:cash.kind,reversal_date:reversalDate});
+    cash.voided_at=sheriNow();cash.voided_by=session?.user?.id||null;cash.voided_by_name=sheriCurrentActor();cash.void_reason=reason.trim();
+    await sheriPut('cashEntries',cash.id,{merchant_id:state.merchant.id,record:{...cash}});await sheriSaveSnapshot();
+    await sheriQueue({type:'cash_void',id:cash.id,merchant_id:state.merchant.id,voided_at:cash.voided_at,voided_by:cash.voided_by,voided_by_name:cash.voided_by_name,void_reason:cash.void_reason});
+    await accAudit('void','cash_entry',id,{reason:reason.trim(),amount:cash.amount,kind:cash.kind,reversal_date:reversalDate});
     if(navigator.onLine)await sheriSyncOutbox();render();
-  }catch(err){console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(err?.message||'Cash deletion failed; no source record was removed.','error');}
+    sheriToast('Cash movement voided. The original record and reversal have been retained.','success');
+  }catch(err){console.warn('[AIBOS accounting] cash void blocked',err);sheriToast(err?.message||'Cash movement could not be voided; no source record was removed.','error');}
 };
 function sheriHideInternalAccountingUi(){
   const hideSelectors=['#money .top .btn[onclick="accRebuildFromOperations()"]','#accAccountingStatus','#reports .top .btn[onclick="accValidateLedger()"]'];
@@ -6859,9 +7046,34 @@ function sheriHideInternalAccountingUi(){
   document.querySelectorAll('#money > .card.section').forEach(card=>{
     if(card.querySelector('#accOpeningAccount'))card.style.display='none';
   });
-  document.querySelectorAll('#reports .card.section').forEach(card=>{
-    if(card.querySelector('#accGL'))card.style.display='none';
-  });
+  // General Ledger is now a first-class report tile; keep it available to the report launcher.
+}
+function sheriOpenStatement(id,title){
+ const root=document.getElementById('reports'),target=document.getElementById(id),grid=target?.closest('.statement-grid'),card=target?.closest('.statement-card');
+ if(!root||!target||!grid||!card)return;
+ root.classList.add('statement-open');
+ const detailBar=document.getElementById('statementDetailBar'),sharedTools=document.getElementById('statementSharedTools');
+ document.getElementById('statementDetailTitle').textContent=title;
+ card.prepend(sharedTools);
+ card.prepend(detailBar);
+ detailBar.style.display='flex';
+ sharedTools.style.display='block';
+ document.querySelectorAll('#reports .statement-grid').forEach(g=>g.classList.toggle('statement-single',g===grid));
+ document.querySelectorAll('#reports .statement-card').forEach(c=>c.classList.toggle('statement-active',c===card));
+ grid.style.display='block';
+ card.style.display='block';
+ detailBar.scrollIntoView({behavior:'auto',block:'start'});
+}
+function sheriCloseStatement(){
+ const root=document.getElementById('reports');if(!root)return;
+ const detailBar=document.getElementById('statementDetailBar'),sharedTools=document.getElementById('statementSharedTools');
+ document.getElementById('statementDetailBarHome').append(detailBar);
+ document.getElementById('statementSharedToolsHome').append(sharedTools);
+ root.classList.remove('statement-open');
+ detailBar.style.display='none';
+ sharedTools.style.display='';
+ document.querySelectorAll('#reports .statement-grid').forEach(g=>{g.classList.remove('statement-single');g.style.display='';});
+ document.querySelectorAll('#reports .statement-card').forEach(c=>{c.classList.remove('statement-active');c.style.display='';});
 }
 function toggleExportMenu(btn){document.querySelectorAll('.export-wrap.open').forEach(x=>x.classList.remove('open'));btn.parentElement.classList.toggle('open')}
 document.addEventListener('click',e=>{if(!e.target.closest('.export-wrap'))document.querySelectorAll('.export-wrap.open').forEach(x=>x.classList.remove('open'))});
@@ -6994,11 +7206,11 @@ function renderReports(){sheriHideInternalAccountingUi();if(!state.merchant||!do
   const cumulativeNet=accStatementTotal('income',bs,'credit')-accStatementTotal('cogs',bs,'debit')-accStatementTotal('expense',bs,'debit');
   const equity=accStatementTotal('equity',bs,'credit')+cumulativeNet;
   const balanceDifference=assets-(liab+equity);
-  const inventoryReconciliationNotice=!inventoryReconciliationApplicable?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #d97706;border-radius:8px;color:#92400e;background:#fffbeb">'+sheriLocalized('Historical inventory valuation is not available for this report end date. Current product stock cannot be compared with a historical ledger balance, so these statements are NOT fully verified.','La valorisation historique du stock n’est pas disponible pour cette date de rapport. Le stock actuel ne peut pas être comparé à un solde comptable historique ; ces états ne sont donc PAS entièrement vérifiés.','Agaciro k’ububiko ko ku itariki yashize ntikaboneka. Ububiko bw’ubu ntibushobora kugereranywa na konti yo mu gihe cyashize; izi raporo NTIZIRAGENZURWA neza.')+'</div>':accServerSnapshotAuthoritative!==true?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #d97706;border-radius:8px;color:#92400e;background:#fffbeb">'+sheriLocalized('Inventory valuation has not yet been verified against a complete server ledger snapshot. Cached figures are provisional; refresh is still in progress or incomplete.','La valorisation du stock n’a pas encore été vérifiée à partir d’un instantané comptable complet du serveur. Les chiffres en cache sont provisoires ; actualisation en cours ou incomplète.','Agaciro k’ububiko ntikaragenzurwa hakoreshejwe amakuru yuzuye yo kuri seriveri. Imibare ibitswe muri cache ni iy’agateganyo; kuvugurura biracyakomeje cyangwa ntibyuzuye.')+'</div>':Math.abs(inventoryDifference)>0.005?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #dc2626;border-radius:8px;color:#991b1b;background:#fef2f2">'+sheriLocalized('Inventory valuation does not reconcile: product stock × saved unit cost is '+money(inventorySubledgerValue)+'; inventory control account 1200 is '+money(inventoryLedgerBalance)+'; difference is '+money(inventoryDifference)+'. Do not rely on these statements until reconciled.','La valorisation du stock ne concorde pas : quantité en stock × coût unitaire enregistré = '+money(inventorySubledgerValue)+' ; compte de stock 1200 = '+money(inventoryLedgerBalance)+' ; écart = '+money(inventoryDifference)+'. Ne vous fiez pas à ces états avant rapprochement.','Agaciro k’ububiko ntikaringaniye: ingano iri mu bubiko × igiciro cy’igura cyanditse = '+money(inventorySubledgerValue)+'; konti y’ububiko 1200 = '+money(inventoryLedgerBalance)+'; itandukaniro = '+money(inventoryDifference)+'. Ntukishingikirize kuri izi raporo mbere yo kubihuza.')+'</div>':'';
+  const inventoryReconciliationNotice=!inventoryReconciliationApplicable?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #d97706;border-radius:8px;color:#92400e;background:#fffbeb">'+sheriLocalized('Historical inventory valuation is not available for this report end date. Current product stock cannot be compared with a historical ledger balance, so these statements are NOT fully verified.','La valorisation historique du stock n’est pas disponible pour cette date de rapport. Le stock actuel ne peut pas être comparé à un solde comptable historique ; ces états ne sont donc PAS entièrement vérifiés.','Agaciro k’ububiko ko ku itariki yashize ntikaboneka. Ububiko bw’ubu ntibushobora kugereranywa na konti yo mu gihe cyashize; izi raporo NTIZIRAGENZURWA neza.')+'</div>':(accServerSnapshotRefreshing&&accServerSnapshotAuthoritative===true)?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #94a3b8;border-radius:8px;color:#475569;background:#f8fafc">'+sheriLocalized('A new financial transaction was detected. Updating the ledger and statements…','Une nouvelle opération financière a été détectée. Actualisation du grand livre et des états…','Hamenyekanye igikorwa gishya cy’imari. Turimo kuvugurura igitabo n’inyandiko z’imari…')+'</div>':accServerSnapshotAuthoritative!==true?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #d97706;border-radius:8px;color:#92400e;background:#fffbeb">'+sheriLocalized('Inventory valuation has not yet been verified against a complete server ledger snapshot. Cached figures are provisional; refresh is still in progress or incomplete.','La valorisation du stock n’a pas encore été vérifiée à partir d’un instantané comptable complet du serveur. Les chiffres en cache sont provisoires ; actualisation en cours ou incomplète.','Agaciro k’ububiko ntikaragenzurwa hakoreshejwe amakuru yuzuye yo kuri seriveri. Imibare ibitswe muri cache ni iy’agateganyo; kuvugurura biracyakomeje cyangwa ntibyuzuye.')+'</div>':Math.abs(inventoryDifference)>0.005?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #dc2626;border-radius:8px;color:#991b1b;background:#fef2f2">'+sheriLocalized('Inventory valuation does not reconcile: product stock × saved unit cost is '+money(inventorySubledgerValue)+'; inventory control account 1200 is '+money(inventoryLedgerBalance)+'; difference is '+money(inventoryDifference)+'. Do not rely on these statements until reconciled.','La valorisation du stock ne concorde pas : quantité en stock × coût unitaire enregistré = '+money(inventorySubledgerValue)+' ; compte de stock 1200 = '+money(inventoryLedgerBalance)+' ; écart = '+money(inventoryDifference)+'. Ne vous fiez pas à ces états avant rapprochement.','Agaciro k’ububiko ntikaringaniye: ingano iri mu bubiko × igiciro cy’igura cyanditse = '+money(inventorySubledgerValue)+'; konti y’ububiko 1200 = '+money(inventoryLedgerBalance)+'; itandukaniro = '+money(inventoryDifference)+'. Ntukishingikirize kuri izi raporo mbere yo kubihuza.')+'</div>':'';
   const trialBalanceDifference=(state.accounts||[]).reduce((sum,a)=>{const normalSide=String(a.normal_balance||(['liability','equity','income'].includes(a.type)?'credit':'debit')).toLowerCase(),balance=Number(bs[a.code]||0);return sum+(normalSide==='debit'?balance:-balance)},0);
   const trialBalanceNotice=Math.abs(trialBalanceDifference)>0.005?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #dc2626;border-radius:8px;color:#991b1b;background:#fef2f2">'+sheriLocalized('Trial Balance is out of balance by '+money(trialBalanceDifference)+'.','La balance générale présente un écart de '+money(trialBalanceDifference)+'.','Igereranya ry’amadeni n’inguzanyo ntiringaniye; ikinyuranyo ni '+money(trialBalanceDifference)+'.')+'</div>':'';
   const refreshNotice=sheriAccountingRefreshError?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #d97706;border-radius:8px;color:#92400e;background:#fffbeb">The latest server ledger refresh was incomplete. These figures may be cached and are NOT verified. '+esc(sheriAccountingRefreshError)+'</div>':'';
-  const serverSnapshotNotice=accServerSnapshotAuthoritative===true?'':'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #d97706;border-radius:8px;color:#92400e;background:#fffbeb">The latest ledger snapshot has not yet been confirmed from the server. These statements are NOT verified.</div>';
+  const serverSnapshotNotice=''; // Included in the single inventory/server-snapshot notice above; avoid duplicate flashing banners.
   const balanceNotice=Math.abs(balanceDifference)>0.005?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #dc2626;border-radius:8px;color:#991b1b;background:#fef2f2">Balance Sheet does not balance. Assets minus liabilities and equity = '+money(balanceDifference)+'. Do not rely on this statement until the journal is corrected.</div>':'';
   const syncPending=Number(sheriSyncQueued||0)>0||!navigator.onLine;
   const syncNotice=syncPending?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #d97706;border-radius:8px;color:#92400e;background:#fffbeb">Some transactions are still waiting to synchronize. These figures include only data currently available on this device and are NOT yet server-verified.</div>':'';
@@ -7006,7 +7218,7 @@ function renderReports(){sheriHideInternalAccountingUi();if(!state.merchant||!do
   const cashFlowNotice=Math.abs(cashFlow.reconciliationDifference)>0.005?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #dc2626;border-radius:8px;color:#991b1b;background:#fef2f2">'+sheriLocalized('Cash and cash equivalents do not reconcile. Difference: '+money(cashFlow.reconciliationDifference)+'. Review cash and bank journal lines before relying on these statements.','La trésorerie et les équivalents de trésorerie ne concordent pas. Écart : '+money(cashFlow.reconciliationDifference)+'. Vérifiez les écritures de caisse et de banque avant de vous fier à ces états.','Amafaranga ari mu bubiko na banki ntahura. Itandukaniro: '+money(cashFlow.reconciliationDifference)+'. Banza ugenzure inyandiko za cash na banki.')+'</div>':'';
   const statementNotice=integrityNotice+pendingLedgerNotice+inventoryReconciliationNotice+trialBalanceNotice+balanceNotice+cashFlowNotice+refreshNotice+syncNotice+serverSnapshotNotice;
   const cashFlowClassificationNotice=(cashFlow.unclassified.inflows+cashFlow.unclassified.outflows)>0.005?'<div class="sub" style="margin:8px 0;padding:9px;border:1px solid #d97706;border-radius:8px;color:#92400e;background:#fffbeb">'+sheriLocalized('Some cash movements are linked to accounts without a cash-flow classification. Review those account classifications before relying on category totals.','Certains mouvements de trésorerie sont liés à des comptes sans classification des flux. Vérifiez la classification de ces comptes avant de vous fier aux totaux par catégorie.','Hari amafaranga yagiye cyangwa yinjiye anyuze kuri konti zitarashyirwa mu byiciro by’imigendekere y’amafaranga. Banza uzishyire mu byiciro mbere yo kwishingikiriza ku mibare rusange.')+'</div>':'';
-  const statementsVerified=integrity.invalidCount===0&&inventoryReconciliationApplicable&&Math.abs(inventoryDifference)<=0.005&&Math.abs(trialBalanceDifference)<=0.005&&Math.abs(balanceDifference)<=0.005&&(cashFlow.unclassified.inflows+cashFlow.unclassified.outflows)<=0.005&&Math.abs(cashFlow.reconciliationDifference)<=0.005&&!sheriAccountingRefreshError&&!syncPending&&accServerSnapshotAuthoritative===true;document.getElementById('reportMetrics').innerHTML=(statementNotice?'<div style="grid-column:1/-1">'+statementNotice+'</div>':'')+[[sheriLocalized('Net sales revenue','Chiffre d’affaires net','Amafaranga yinjijwe mu igurisha'),money(salesRevenue),''],['Net profit',money(net),net>=0?'good':'bad'],['Assets',money(assets),''],['Liabilities',money(liab),'']].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric ${x[2]||''}">${x[1]}</div></div>`).join('');document.getElementById('accPL').innerHTML=statementNotice+`<div class="row"><span>${sheriLocalized('Net sales revenue','Chiffre d’affaires net','Amafaranga yinjijwe mu igurisha')}</span><b>${money(salesRevenue)}</b></div><div class="row"><span>COGS</span><b>${money(cogs)}</b></div><div class="row"><span>Gross profit</span><b>${money(salesRevenue-cogs)}</b></div><div class="row"><span>${sheriLocalized('Other income','Autres produits','Ayandi mafaranga yinjijwe')}</span><b>${money(otherIncome)}</b></div><div class="row"><span>${sheriLocalized('Operating expenses','Charges d’exploitation','Amafaranga akoreshwa mu bikorwa')}</span><b>${money(exp)}</b></div><div class="row"><span>${sheriLocalized('Profit before tax','Bénéfice avant impôt','Inyungu mbere y’imisoro')}</span><b>${money(profitBeforeTax)}</b></div><div class="row"><span>${sheriLocalized('Income tax expense','Charge d’impôt sur le revenu','Ikiguzi cy’umusoro ku nyungu')}</span><b>${money(taxExpense)}</b></div><div class="row"><span>${sheriLocalized('Net profit','Bénéfice net','Inyungu nyakuri')}</span><b>${money(net)}</b></div><div class="sub" style="margin-top:10px">Overdue receivables: ${money((state.invoices||[]).filter(x=>x.due_date<accToday()&&accInvoiceStatus(x)!=='paid').reduce((s,x)=>s+x.total-accInvoicePaid(x),0))} • Overdue payables: ${money((state.bills||[]).filter(x=>x.due_date<accToday()&&accBillStatus(x)!=='paid').reduce((s,x)=>s+x.total-accBillPaid(x),0))}</div>`;document.getElementById('accBS').innerHTML=statementNotice+`<div class="row"><span>Total assets</span><b>${money(assets)}</b></div><div class="row"><span>${sheriLocalized('Inventory per product records','Stock selon les fiches produits','Ububiko nk’uko bwanditswe mu bicuruzwa')}</span><b>${inventoryReconciliationApplicable?money(inventorySubledgerValue):sheriLocalized('Not available for historical date','Non disponible à cette date historique','Ntibiboneka ku itariki yashize')}</b></div><div class="row"><span>${sheriLocalized('Inventory control account (1200)','Compte de stock (1200)','Konti y’ububiko (1200)')}</span><b>${money(inventoryLedgerBalance)}</b></div><div class="row"><span>${sheriLocalized('Inventory valuation difference','Écart de valorisation du stock','Itandukaniro ry’agaciro k’ububiko')}</span><b>${inventoryReconciliationApplicable?money(inventoryDifference):'—'}</b></div><div class="row"><span>Total liabilities</span><b>${money(liab)}</b></div><div class="row"><span>Tax payable (included in liabilities)</span><b>${money(bs['2100']||0)}</b></div><div class="row"><span>Input tax receivable (included in assets)</span><b>${money(bs['2110']||0)}</b></div><div class="row"><span>Equity incl. current profit</span><b>${money(equity)}</b></div><div class="sub" style="margin-top:8px">${statementsVerified?sheriLocalized('✓ Financial statements are verified.','✓ Les états financiers sont vérifiés.','✓ Raporo z’imari zigenzuwe neza.'):'⚠ '+sheriLocalized('Financial statements are NOT verified. Check journal integrity, inventory reconciliation, Trial Balance and server refresh before relying on these figures.','Les états financiers ne sont PAS vérifiés. Vérifiez le journal, le rapprochement des stocks, la balance générale et l’actualisation du serveur avant de vous fier à ces chiffres.','Raporo z’imari NTIZIRAGENZURWA. Banza ugenzure inyandiko z’ibaruramari, ihuzwa ry’ububiko, igereranya ry’amadeni n’inguzanyo, n’ivugururwa rya seriveri.')}</div>`;document.getElementById('accCF').innerHTML=statementNotice+cashFlowClassificationNotice+`<div class="sub">${sheriLocalized("Cash flows are classified using the account on the other side of each journal entry. Current assets and liabilities, income, cost of sales and expenses are operating; non-current assets are investing; equity and non-current liabilities are financing. Transfers between cash-equivalent accounts are excluded.","Les flux de trésorerie sont classés selon le compte en contrepartie de chaque écriture. Les actifs et passifs courants, les produits, le coût des ventes et les charges relèvent des activités opérationnelles ; les actifs non courants relèvent de l’investissement ; les capitaux propres et les passifs non courants relèvent du financement. Les transferts entre équivalents de trésorerie sont exclus.","Imigendekere y’amafaranga ishyirwa mu byiciro hakurikijwe konti ihanganye n’iya cash muri buri nyandiko y’ibaruramari. Umutungo n’imyenda by’igihe gito, amafaranga yinjiye, ikiguzi cy’ibyagurishijwe n’amafaranga akoreshwa biri mu bikorwa bisanzwe; umutungo w’igihe kirekire uri mu ishoramari; imari shingiro n’imyenda y’igihe kirekire biri mu bikorwa byo gushaka igishoro. Ihererekanya hagati ya konti z’amafaranga ntiribarwa.")}</div><div class="row"><b>${sheriLocalized('Operating activities','Activités opérationnelles','Ibikorwa bisanzwe by’ubucuruzi')}</b></div><div class="row"><span>${sheriLocalized('Operating cash inflows','Entrées de trésorerie opérationnelles','Amafaranga yinjiye mu bikorwa bisanzwe by’ubucuruzi')}</span><b>${money(cashFlow.operating.inflows)}</b></div><div class="row"><span>${sheriLocalized('Operating cash outflows','Sorties de trésorerie opérationnelles','Amafaranga yasohotse mu bikorwa bisanzwe by’ubucuruzi')}</span><b>${money(cashFlow.operating.outflows)}</b></div><div class="row"><span>${sheriLocalized('Net cash from operating activities','Flux net des activités opérationnelles','Amafaranga asigaye mu bikorwa bisanzwe by’ubucuruzi')}</span><b>${money(cashFlow.operating.net)}</b></div><div class="row"><b>${sheriLocalized('Investing activities','Activités d’investissement','Ibikorwa by’ishoramari')}</b></div><div class="row"><span>${sheriLocalized('Investing cash inflows','Entrées de trésorerie d’investissement','Amafaranga yinjiye mu bikorwa by’ishoramari')}</span><b>${money(cashFlow.investing.inflows)}</b></div><div class="row"><span>${sheriLocalized('Investing cash outflows','Sorties de trésorerie d’investissement','Amafaranga yasohotse mu bikorwa by’ishoramari')}</span><b>${money(cashFlow.investing.outflows)}</b></div><div class="row"><span>${sheriLocalized('Net cash from investing activities','Flux net des activités d’investissement','Amafaranga asigaye mu bikorwa by’ishoramari')}</span><b>${money(cashFlow.investing.net)}</b></div><div class="row"><b>${sheriLocalized('Financing activities','Activités de financement','Ibikorwa byo kubona no kwishyura inkunga n’imyenda')}</b></div><div class="row"><span>${sheriLocalized('Financing cash inflows','Entrées de trésorerie de financement','Amafaranga yinjiye avuye mu nkunga n’imyenda')}</span><b>${money(cashFlow.financing.inflows)}</b></div><div class="row"><span>${sheriLocalized('Financing cash outflows','Sorties de trésorerie de financement','Amafaranga yasohotse mu kwishyura inkunga n’imyenda')}</span><b>${money(cashFlow.financing.outflows)}</b></div><div class="row"><span>${sheriLocalized('Net cash from financing activities','Flux net des activités de financement','Amafaranga asigaye mu bikorwa byo kubona no kwishyura inkunga n’imyenda')}</span><b>${money(cashFlow.financing.net)}</b></div><div class="row"><b>${sheriLocalized('Unclassified cash flows','Flux de trésorerie non classés','Amafaranga atarashyirwa mu byiciro')}</b></div><div class="row"><span>${sheriLocalized('Unclassified cash inflows','Entrées de trésorerie non classées','Amafaranga yinjiye atarashyirwa mu byiciro')}</span><b>${money(cashFlow.unclassified.inflows)}</b></div><div class="row"><span>${sheriLocalized('Unclassified cash outflows','Sorties de trésorerie non classées','Amafaranga yasohotse atarashyirwa mu byiciro')}</span><b>${money(cashFlow.unclassified.outflows)}</b></div><div class="row"><span>${sheriLocalized('Opening cash and cash equivalents','Trésorerie et équivalents à l’ouverture','Amafaranga n’ibihwanye na yo byari bihari igihe hatangira')}</span><b>${money(cashFlow.opening)}</b></div><div class="row"><span>${sheriLocalized('Total cash inflows','Total des entrées de trésorerie','Amafaranga yose yinjiye')}</span><b>${money(cashFlow.inflows)}</b></div><div class="row"><span>${sheriLocalized('Total cash outflows','Total des sorties de trésorerie','Amafaranga yose yasohotse')}</span><b>${money(cashFlow.outflows)}</b></div><div class="row"><span>${sheriLocalized('Net change in cash and cash equivalents','Variation nette de la trésorerie et des équivalents','Impinduka rusange mu mafaranga n’ibihwanye na yo')}</span><b>${money(cashFlow.net)}</b></div><div class="row"><span>${sheriLocalized('Closing cash and cash equivalents','Trésorerie et équivalents à la clôture','Amafaranga n’ibihwanye na yo bisigaye igihe kirangiye')}</span><b>${money(cashFlow.closing)}</b></div><div class="sub" style="margin-top:8px">${Math.abs(cashFlow.reconciliationDifference)<=0.005?sheriLocalized('✓ Cash movement reconciles.','✓ Les mouvements de trésorerie sont rapprochés.','✓ Amafaranga yinjiye n’asohotse arahura.'):'⚠ '+sheriLocalized('Cash movement does not reconcile. Difference:','Les mouvements de trésorerie ne concordent pas. Écart :','Imigendekere y’amafaranga ntihuye. Itandukaniro:')+' '+money(cashFlow.reconciliationDifference)}</div>`;const tbRows=[];let tbDebits=0,tbCredits=0;for(const a of (state.accounts||[])){const normalSide=String(a.normal_balance||(['liability','equity','income'].includes(a.type)?'credit':'debit')).toLowerCase(),balance=Number(bs[a.code]||0);if(Math.abs(balance)<=0.005)continue;const debit=normalSide==='debit'?Math.max(0,balance):Math.max(0,-balance),credit=normalSide==='credit'?Math.max(0,balance):Math.max(0,-balance);tbDebits+=debit;tbCredits+=credit;tbRows.push('<tr><td>'+esc(a.code)+'</td><td>'+esc(a.name)+'</td><td>'+money(debit)+'</td><td>'+money(credit)+'</td></tr>')}const tbDifference=tbDebits-tbCredits;document.getElementById('accTB').innerHTML=tbRows.length?'<table class="table"><thead><tr><th>Code</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody>'+tbRows.join('')+'</tbody><tfoot><tr><th colspan="2">Total</th><th>'+money(tbDebits)+'</th><th>'+money(tbCredits)+'</th></tr></tfoot></table><div class="sub" style="margin-top:8px">'+(Math.abs(tbDifference)<=0.005?'✓ Debits and credits balance.':'⚠ Trial Balance difference: '+money(tbDifference)+'. Review the General Ledger before relying on these figures.')+'</div>':'<div class="empty">No posted account balances exist for this reporting date yet.</div>';const gl=(state.journalEntries||[]).filter(e=>sheriDateInReportRange(e.entry_date||e.created_at)).slice().sort((a,b)=>String(b.created_at||b.entry_date).localeCompare(String(a.created_at||a.entry_date))).slice(0,30);document.getElementById('accGL').innerHTML=gl.length?`<table class="table"><tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th></tr>${gl.map(e=>{const ls=accLinesForEntry(e.id);return ls.map(l=>`<tr><td>${esc(e.entry_date)}</td><td>${esc(e.description)} — ${esc(accAccount(l.account_id)?.name||'')}</td><td>${l.debit?money(l.debit):''}</td><td>${l.credit?money(l.credit):''}</td></tr>`).join('')}).join('')}</table>`:'<div class="empty">No journal entries yet.</div>';document.getElementById('accAudit').innerHTML=state.auditLog.length?`<table class="table"><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Reason</th><th>Details</th></tr>${state.auditLog.filter(x=>sheriDateInReportRange(x.created_at)).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,20).map(x=>`<tr><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.details?.actor_name||x.actor_user_id||'Owner')}</td><td>${esc(x.action)}</td><td>${esc(x.entity_type)}</td><td>${esc(x.reason||x.details?.reason||'—')}</td><td>${esc(JSON.stringify(x.details||{}))}</td></tr>`).join('')}</table>`:'<div class="empty">No audit events yet.</div>';}
+  const statementsVerified=integrity.invalidCount===0&&inventoryReconciliationApplicable&&Math.abs(inventoryDifference)<=0.005&&Math.abs(trialBalanceDifference)<=0.005&&Math.abs(balanceDifference)<=0.005&&(cashFlow.unclassified.inflows+cashFlow.unclassified.outflows)<=0.005&&Math.abs(cashFlow.reconciliationDifference)<=0.005&&!sheriAccountingRefreshError&&!syncPending&&!accServerSnapshotRefreshing&&accServerSnapshotAuthoritative===true;document.getElementById('reportMetrics').innerHTML=(statementNotice?'<div style="grid-column:1/-1">'+statementNotice+'</div>':'')+[[sheriLocalized('Net sales revenue','Chiffre d’affaires net','Amafaranga yinjijwe mu igurisha'),money(salesRevenue),''],['Net profit',money(net),net>=0?'good':'bad'],['Assets',money(assets),''],['Liabilities',money(liab),'']].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric ${x[2]||''}">${x[1]}</div></div>`).join('');document.getElementById('accPL').innerHTML=statementNotice+`<div class="row"><span>${sheriLocalized('Net sales revenue','Chiffre d’affaires net','Amafaranga yinjijwe mu igurisha')}</span><b>${money(salesRevenue)}</b></div><div class="row"><span>COGS</span><b>${money(cogs)}</b></div><div class="row"><span>Gross profit</span><b>${money(salesRevenue-cogs)}</b></div><div class="row"><span>${sheriLocalized('Other income','Autres produits','Ayandi mafaranga yinjijwe')}</span><b>${money(otherIncome)}</b></div><div class="row"><span>${sheriLocalized('Operating expenses','Charges d’exploitation','Amafaranga akoreshwa mu bikorwa')}</span><b>${money(exp)}</b></div><div class="row"><span>${sheriLocalized('Profit before tax','Bénéfice avant impôt','Inyungu mbere y’imisoro')}</span><b>${money(profitBeforeTax)}</b></div><div class="row"><span>${sheriLocalized('Income tax expense','Charge d’impôt sur le revenu','Ikiguzi cy’umusoro ku nyungu')}</span><b>${money(taxExpense)}</b></div><div class="row"><span>${sheriLocalized('Net profit','Bénéfice net','Inyungu nyakuri')}</span><b>${money(net)}</b></div><div class="sub" style="margin-top:10px">Overdue receivables: ${money((state.invoices||[]).filter(x=>x.due_date<accToday()&&accInvoiceStatus(x)!=='paid').reduce((s,x)=>s+x.total-accInvoicePaid(x),0))} • Overdue payables: ${money((state.bills||[]).filter(x=>x.due_date<accToday()&&accBillStatus(x)!=='paid').reduce((s,x)=>s+x.total-accBillPaid(x),0))}</div>`;document.getElementById('accBS').innerHTML=statementNotice+`<div class="row"><span>Total assets</span><b>${money(assets)}</b></div><div class="row"><span>${sheriLocalized('Inventory per product records','Stock selon les fiches produits','Ububiko nk’uko bwanditswe mu bicuruzwa')}</span><b>${inventoryReconciliationApplicable?money(inventorySubledgerValue):sheriLocalized('Not available for historical date','Non disponible à cette date historique','Ntibiboneka ku itariki yashize')}</b></div><div class="row"><span>${sheriLocalized('Inventory control account (1200)','Compte de stock (1200)','Konti y’ububiko (1200)')}</span><b>${money(inventoryLedgerBalance)}</b></div><div class="row"><span>${sheriLocalized('Inventory valuation difference','Écart de valorisation du stock','Itandukaniro ry’agaciro k’ububiko')}</span><b>${inventoryReconciliationApplicable?money(inventoryDifference):'—'}</b></div><div class="row"><span>Total liabilities</span><b>${money(liab)}</b></div><div class="row"><span>Tax payable (included in liabilities)</span><b>${money(bs['2100']||0)}</b></div><div class="row"><span>Input tax receivable (included in assets)</span><b>${money(bs['2110']||0)}</b></div><div class="row"><span>Equity incl. current profit</span><b>${money(equity)}</b></div><div class="sub" style="margin-top:8px">${statementsVerified?sheriLocalized('✓ Financial statements are verified.','✓ Les états financiers sont vérifiés.','✓ Raporo z’imari zigenzuwe neza.'):accServerSnapshotRefreshing&&accServerSnapshotAuthoritative===true?sheriLocalized('↻ A new transaction was detected. Updating statements…','↻ Une nouvelle opération a été détectée. Actualisation des états…','↻ Hamenyekanye igikorwa gishya. Turimo kuvugurura raporo…'):'⚠ '+sheriLocalized('Financial statements are NOT verified. Check journal integrity, inventory reconciliation, Trial Balance and server refresh before relying on these figures.','Les états financiers ne sont PAS vérifiés. Vérifiez le journal, le rapprochement des stocks, la balance générale et l’actualisation du serveur avant de vous fier à ces chiffres.','Raporo z’imari NTIZIRAGENZURWA. Banza ugenzure inyandiko z’ibaruramari, ihuzwa ry’ububiko, igereranya ry’amadeni n’inguzanyo, n’ivugururwa rya seriveri.')}</div>`;document.getElementById('accCF').innerHTML=statementNotice+cashFlowClassificationNotice+`<div class="sub">${sheriLocalized("Cash flows are classified using the account on the other side of each journal entry. Current assets and liabilities, income, cost of sales and expenses are operating; non-current assets are investing; equity and non-current liabilities are financing. Transfers between cash-equivalent accounts are excluded.","Les flux de trésorerie sont classés selon le compte en contrepartie de chaque écriture. Les actifs et passifs courants, les produits, le coût des ventes et les charges relèvent des activités opérationnelles ; les actifs non courants relèvent de l’investissement ; les capitaux propres et les passifs non courants relèvent du financement. Les transferts entre équivalents de trésorerie sont exclus.","Imigendekere y’amafaranga ishyirwa mu byiciro hakurikijwe konti ihanganye n’iya cash muri buri nyandiko y’ibaruramari. Umutungo n’imyenda by’igihe gito, amafaranga yinjiye, ikiguzi cy’ibyagurishijwe n’amafaranga akoreshwa biri mu bikorwa bisanzwe; umutungo w’igihe kirekire uri mu ishoramari; imari shingiro n’imyenda y’igihe kirekire biri mu bikorwa byo gushaka igishoro. Ihererekanya hagati ya konti z’amafaranga ntiribarwa.")}</div><div class="row"><b>${sheriLocalized('Operating activities','Activités opérationnelles','Ibikorwa bisanzwe by’ubucuruzi')}</b></div><div class="row"><span>${sheriLocalized('Operating cash inflows','Entrées de trésorerie opérationnelles','Amafaranga yinjiye mu bikorwa bisanzwe by’ubucuruzi')}</span><b>${money(cashFlow.operating.inflows)}</b></div><div class="row"><span>${sheriLocalized('Operating cash outflows','Sorties de trésorerie opérationnelles','Amafaranga yasohotse mu bikorwa bisanzwe by’ubucuruzi')}</span><b>${money(cashFlow.operating.outflows)}</b></div><div class="row"><span>${sheriLocalized('Net cash from operating activities','Flux net des activités opérationnelles','Amafaranga asigaye mu bikorwa bisanzwe by’ubucuruzi')}</span><b>${money(cashFlow.operating.net)}</b></div><div class="row"><b>${sheriLocalized('Investing activities','Activités d’investissement','Ibikorwa by’ishoramari')}</b></div><div class="row"><span>${sheriLocalized('Investing cash inflows','Entrées de trésorerie d’investissement','Amafaranga yinjiye mu bikorwa by’ishoramari')}</span><b>${money(cashFlow.investing.inflows)}</b></div><div class="row"><span>${sheriLocalized('Investing cash outflows','Sorties de trésorerie d’investissement','Amafaranga yasohotse mu bikorwa by’ishoramari')}</span><b>${money(cashFlow.investing.outflows)}</b></div><div class="row"><span>${sheriLocalized('Net cash from investing activities','Flux net des activités d’investissement','Amafaranga asigaye mu bikorwa by’ishoramari')}</span><b>${money(cashFlow.investing.net)}</b></div><div class="row"><b>${sheriLocalized('Financing activities','Activités de financement','Ibikorwa byo kubona no kwishyura inkunga n’imyenda')}</b></div><div class="row"><span>${sheriLocalized('Financing cash inflows','Entrées de trésorerie de financement','Amafaranga yinjiye avuye mu nkunga n’imyenda')}</span><b>${money(cashFlow.financing.inflows)}</b></div><div class="row"><span>${sheriLocalized('Financing cash outflows','Sorties de trésorerie de financement','Amafaranga yasohotse mu kwishyura inkunga n’imyenda')}</span><b>${money(cashFlow.financing.outflows)}</b></div><div class="row"><span>${sheriLocalized('Net cash from financing activities','Flux net des activités de financement','Amafaranga asigaye mu bikorwa byo kubona no kwishyura inkunga n’imyenda')}</span><b>${money(cashFlow.financing.net)}</b></div><div class="row"><b>${sheriLocalized('Unclassified cash flows','Flux de trésorerie non classés','Amafaranga atarashyirwa mu byiciro')}</b></div><div class="row"><span>${sheriLocalized('Unclassified cash inflows','Entrées de trésorerie non classées','Amafaranga yinjiye atarashyirwa mu byiciro')}</span><b>${money(cashFlow.unclassified.inflows)}</b></div><div class="row"><span>${sheriLocalized('Unclassified cash outflows','Sorties de trésorerie non classées','Amafaranga yasohotse atarashyirwa mu byiciro')}</span><b>${money(cashFlow.unclassified.outflows)}</b></div><div class="row"><span>${sheriLocalized('Opening cash and cash equivalents','Trésorerie et équivalents à l’ouverture','Amafaranga n’ibihwanye na yo byari bihari igihe hatangira')}</span><b>${money(cashFlow.opening)}</b></div><div class="row"><span>${sheriLocalized('Total cash inflows','Total des entrées de trésorerie','Amafaranga yose yinjiye')}</span><b>${money(cashFlow.inflows)}</b></div><div class="row"><span>${sheriLocalized('Total cash outflows','Total des sorties de trésorerie','Amafaranga yose yasohotse')}</span><b>${money(cashFlow.outflows)}</b></div><div class="row"><span>${sheriLocalized('Net change in cash and cash equivalents','Variation nette de la trésorerie et des équivalents','Impinduka rusange mu mafaranga n’ibihwanye na yo')}</span><b>${money(cashFlow.net)}</b></div><div class="row"><span>${sheriLocalized('Closing cash and cash equivalents','Trésorerie et équivalents à la clôture','Amafaranga n’ibihwanye na yo bisigaye igihe kirangiye')}</span><b>${money(cashFlow.closing)}</b></div><div class="sub" style="margin-top:8px">${Math.abs(cashFlow.reconciliationDifference)<=0.005?sheriLocalized('✓ Cash movement reconciles.','✓ Les mouvements de trésorerie sont rapprochés.','✓ Amafaranga yinjiye n’asohotse arahura.'):'⚠ '+sheriLocalized('Cash movement does not reconcile. Difference:','Les mouvements de trésorerie ne concordent pas. Écart :','Imigendekere y’amafaranga ntihuye. Itandukaniro:')+' '+money(cashFlow.reconciliationDifference)}</div>`;const tbRows=[];let tbDebits=0,tbCredits=0;for(const a of (state.accounts||[])){const normalSide=String(a.normal_balance||(['liability','equity','income'].includes(a.type)?'credit':'debit')).toLowerCase(),balance=Number(bs[a.code]||0);if(Math.abs(balance)<=0.005)continue;const debit=normalSide==='debit'?Math.max(0,balance):Math.max(0,-balance),credit=normalSide==='credit'?Math.max(0,balance):Math.max(0,-balance);tbDebits+=debit;tbCredits+=credit;tbRows.push('<tr><td>'+esc(a.code)+'</td><td>'+esc(a.name)+'</td><td>'+money(debit)+'</td><td>'+money(credit)+'</td></tr>')}const tbDifference=tbDebits-tbCredits;document.getElementById('accTB').innerHTML=tbRows.length?'<table class="table"><thead><tr><th>Code</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody>'+tbRows.join('')+'</tbody><tfoot><tr><th colspan="2">Total</th><th>'+money(tbDebits)+'</th><th>'+money(tbCredits)+'</th></tr></tfoot></table><div class="sub" style="margin-top:8px">'+(Math.abs(tbDifference)<=0.005?'✓ Debits and credits balance.':'⚠ Trial Balance difference: '+money(tbDifference)+'. Review the General Ledger before relying on these figures.')+'</div>':'<div class="empty">No posted account balances exist for this reporting date yet.</div>';const gl=(state.journalEntries||[]).filter(e=>sheriDateInReportRange(e.entry_date||e.created_at)).slice().sort((a,b)=>String(b.created_at||b.entry_date).localeCompare(String(a.created_at||a.entry_date))).slice(0,30);document.getElementById('accGL').innerHTML=gl.length?`<table class="table"><tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th></tr>${gl.map(e=>{const ls=accLinesForEntry(e.id);return ls.map(l=>`<tr><td>${esc(e.entry_date)}</td><td>${esc(e.description)} — ${esc(accAccount(l.account_id)?.name||'')}</td><td>${l.debit?money(l.debit):''}</td><td>${l.credit?money(l.credit):''}</td></tr>`).join('')}).join('')}</table>`:'<div class="empty">No journal entries yet.</div>';document.getElementById('accAudit').innerHTML=state.auditLog.length?`<table class="table"><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Reason</th><th>Details</th></tr>${state.auditLog.filter(x=>sheriDateInReportRange(x.created_at)).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,20).map(x=>`<tr><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.details?.actor_name||x.actor_user_id||'Owner')}</td><td>${esc(x.action)}</td><td>${esc(x.entity_type)}</td><td>${esc(x.reason||x.details?.reason||'—')}</td><td>${esc(JSON.stringify(x.details||{}))}</td></tr>`).join('')}</table>`:'<div class="empty">No audit events yet.</div>';}
 // POS sale revenue and COGS are posted atomically by the database sales trigger.
 // Do not create a second client-side journal batch for the same sale.
 const _v14_1_recordSale=recordSale;recordSale=async function(){const before=state.sales.length;await _v14_1_recordSale();const created=state.sales.slice(before);for(const s of created){const total=Number(s.qty||0)*Number(s.price||0),cogs=Number(s.qty||0)*Number(s.cost||0);try{await accAudit('create','sale',s.id,{total,cogs,invoice_number:s.invoice_number||null,transaction_id:s.transaction_id||null})}catch(e){console.warn('[Sheri audit] sale audit event could not be queued',e)}}render()};
@@ -7183,18 +7395,18 @@ addOSPurchase=async function(){
 </style>
 <div id="aibosLanguageSwitcher" style="position:fixed;right:12px;top:10px;z-index:1200;display:flex;align-items:center;gap:6px;padding:6px 8px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 2px 10px rgba(15,23,42,.10);font-size:12px;color:#334155">
   <select id="aibosLanguageSelect" aria-label="Choose app language" style="width:auto;min-width:112px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#111827">
-    <option value="en">English</option><option value="rw">Ikinyarwanda</option><option value="fr">Français</option>
+    <option value="en">English</option><option value="rw" disabled>Ikinyarwanda — pack in progress</option><option value="fr" disabled>Français — pack in progress</option><option value="sw" disabled>Kiswahili — pack in progress</option>
   </select>
 </div>
 <script>
-/* AIBOS_I18N_V1 — user-facing interface localization.
+/* AIBOS_I18N_V2 — fail-closed, atomic locale activation.
    English remains the source language. Kinyarwanda favors clear everyday Rwandan
    merchant wording; French uses standard business/accounting vocabulary.
    The selected language is device-local and does not change business records,
    account settings, currency, dates, or Shericeri's separate voice-language setting. */
 (function(){
   'use strict';
-  if(window.AIBOS_I18N&&window.AIBOS_I18N.version==='1')return;
+  if(window.AIBOS_I18N&&window.AIBOS_I18N.version==='2')return;
   const dictionaries={
     rw:{
       'good morning,':'Mwaramutse,',
@@ -7517,7 +7729,7 @@ addOSPurchase=async function(){
     'your data is stored in your supabase account, synced across devices.':'Amakuru yawe abikwa kuri konti yawe kandi akoherezwa ku bikoresho ukoresha.',
     'your shericeri id:':'Nimero ya Shericeri yawe:','(say this number if you contact support)':'(Tanga iyi nimero uhamagaye ubufasha)',
     'deleted products stay in your sales history but disappear from the inventory list and sale form.':'Ibicuruzwa wasibye biguma mu mateka y’igurisha, ariko ntibigaragara ku rutonde rw’ububiko cyangwa aho wandikira igurisha.',
-    'ai business os • supabase + groq backend • not a financial or lending decision engine.':'AI Business OS (AIBOS) • Supabase na Groq • Ntabwo ari sisitemu ifata ibyemezo by’imari cyangwa inguzanyo.',
+    'ai business os • supabase + groq backend • not a financial or lending decision engine.':'AIBOSX • Supabase na Groq • Ntabwo ari sisitemu ifata ibyemezo by’imari cyangwa inguzanyo.',
     '⌂ dashboard':'⌂ Incamake','＋ record sale':'＋ Andika igurisha','▦ records':'▦ Ibyanditswe',
     '◈ aibos command center':'◈ Igenzura ry’ubucuruzi','✦ ai advisor':'✦ Umujyanama wa AI',
     '🎙️ shericeri':'🎙️ Shericeri','⚙ settings':'⚙ Igenamiterere','+ record sale':'+ Andika igurisha',
@@ -7655,7 +7867,7 @@ addOSPurchase=async function(){
     'your shericeri id:':'Votre identifiant Shericeri :',
     '(say this number if you contact support)':'(Communiquez ce numéro au support)',
     'deleted products stay in your sales history but disappear from the inventory list and sale form.':'Les produits supprimés restent dans l’historique des ventes, mais disparaissent de la liste de stock et du formulaire de vente.',
-    'ai business os • supabase + groq backend • not a financial or lending decision engine.':'AI Business OS (AIBOS) • Backend Supabase + Groq • Ne constitue pas un moteur de décision financière ou de crédit.',
+    'ai business os • supabase + groq backend • not a financial or lending decision engine.':'AIBOSX • Backend Supabase + Groq • Ne constitue pas un moteur de décision financière ou de crédit.',
     '⌂ dashboard':'⌂ Tableau de bord','＋ record sale':'＋ Enregistrer une vente','▦ records':'▦ Registres',
     '◈ aibos command center':'◈ Centre de gestion AIBOS','✦ ai advisor':'✦ Conseiller IA',
     '🎙️ shericeri':'🎙️ Shericeri','⚙ settings':'⚙ Paramètres','+ record sale':'+ Enregistrer une vente',
@@ -8158,7 +8370,7 @@ addOSPurchase=async function(){
     'revoke this device session? it will lose access on its next server request.':'Révoquer cette session d’appareil ? Elle perdra son accès lors de sa prochaine requête au serveur.',
     'add sample products so you can test the app? this will not remove existing data.':'Ajouter des produits de démonstration pour tester l’application ? Les données existantes ne seront pas supprimées.',
     'data imported.':'Données importées.',
-    'that file does not look like a valid ai business os backup, or the database migration is not installed yet.':'Ce fichier ne semble pas être une sauvegarde valide d’AI Business OS (AIBOS), ou la migration de base de données n’est pas encore installée.',
+    'that file does not look like a valid ai business os backup, or the database migration is not installed yet.':'Ce fichier ne semble pas être une sauvegarde valide d’AIBOSX, ou la migration de base de données n’est pas encore installée.',
     'type a question first, then tap 🔍 to search the web for it.':'Saisissez d’abord une question, puis appuyez sur 🔍 pour lancer une recherche sur le Web.',
     'enter a supplier name.':'Saisissez le nom du fournisseur.',
     'choose a product and enter a whole-number quantity and a valid unit cost (decimals allowed).':'Choisissez un produit, saisissez une quantité entière et un coût unitaire valide, décimales comprises.',
@@ -8643,13 +8855,13 @@ addOSPurchase=async function(){
     "optional — track individual customers when it's useful. most sales can stay anonymous.":"Ntibitegetswe — kurikirana abakiriya gusa igihe bibaye ngombwa. Ibyinshi mu byagurishijwe bishobora kuguma bitanditseho umukiriya.",
     "hello! i'm your business advisor. ask me:":"Muraho! Ndi umujyanama wawe mu bucuruzi. Mbaza icyo ushaka kumenya:",
     "sherry-cherry, at your service — finance, accounting, business intelligence, and the occasional bad pun. tap the mic and let's talk.":"Sherry-Cherry ndi hano kugufasha — imari, ibaruramari, gusesengura ubucuruzi, n’urwenya ruto rimwe na rimwe. Kanda mikoro tuganire.",
-    "ai business os (aibos) • supabase + groq backend • not a financial or lending decision engine.":"AI Business OS (AIBOS) • Supabase na Groq • Si porogaramu ifata ibyemezo by’imari cyangwa inguzanyo."
+    "ai business os (aibos) • supabase + groq backend • not a financial or lending decision engine.":"AIBOSX • Supabase na Groq • Si porogaramu ifata ibyemezo by’imari cyangwa inguzanyo."
   });
   Object.assign(dictionaries.fr,{
     "optional — track individual customers when it's useful. most sales can stay anonymous.":"Facultatif — suivez les clients uniquement lorsque c’est utile. La plupart des ventes peuvent rester anonymes.",
     "hello! i'm your business advisor. ask me:":"Bonjour ! Je suis votre conseiller en affaires. Posez-moi vos questions :",
     "sherry-cherry, at your service — finance, accounting, business intelligence, and the occasional bad pun. tap the mic and let's talk.":"Sherry-Cherry à votre service — finances, comptabilité, analyse commerciale et parfois une petite blague. Appuyez sur le micro pour discuter.",
-    "ai business os (aibos) • supabase + groq backend • not a financial or lending decision engine.":"AI Business OS (AIBOS) • Supabase et Groq • Cet outil ne prend pas de décisions financières ou de crédit."
+    "ai business os (aibos) • supabase + groq backend • not a financial or lending decision engine.":"AIBOSX • Supabase et Groq • Cet outil ne prend pas de décisions financières ou de crédit."
   });
   Object.assign(dictionaries.rw,{
     'bill':'Fagitire','supplier':'Utanga ibicuruzwa','description':'Ibisobanuro','bill type':'Ubwoko bwa fagitire','total':'Igiteranyo','paid':'Yishyuwe','user':'Ukoresha sisitemu','status':'Imiterere','no bills yet.':'Nta mafagitire arahari.',
@@ -8661,8 +8873,12 @@ addOSPurchase=async function(){
     'inventory':'Stock','operating expense':'Charge d’exploitation','service':'Service','other purchase':'Autre achat',
     'bill number':'Numéro de facture','issue date':'Date de facture','due date':'Date d’échéance','unit cost':'Coût unitaire','discount':'Remise','line total':'Total de ligne','subtotal':'Sous-total','tax':'Taxe','payment summary':'Résumé du paiement','outstanding':'Solde dû','notes':'Notes','supplier bill':'Facture fournisseur'
   });
-  const supported=['en','rw','fr'];
+  const localeBundleStatus={en:{complete:true,version:'1'},rw:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},fr:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},sw:{complete:false,reason:'Kiswahili product translation is not implemented'}};
+  const supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete);
   let current='en';
+  // QA-only aggregate coverage counters; retain counts, never merchant text.
+  const coverageSeen={rw:new Set(),fr:new Set(),sw:new Set()};
+  const coverageMissing={rw:new Set(),fr:new Set(),sw:new Set()};
   Object.assign(dictionaries.rw,{
     'pending activities on this device':'Ibikorwa bitegereje koherezwa kuri iki gikoresho',
     'waiting to sync':'Birategereje koherezwa','waiting for retry':'Birategereje kongera kugeragezwa',
@@ -8881,13 +9097,14 @@ addOSPurchase=async function(){
   const normalize=s=>String(s||'').replace(/\s+/g,' ').trim().toLocaleLowerCase();
   function translateString(original,lang){
     if(lang==='en')return original;
-    const dict=dictionaries[lang]||{};
     const key=normalize(original);
-    if(dict[key])return dict[key];
-    let phrase=String(original);for(const pair of (phraseFragments[lang]||[]))phrase=phrase.split(pair[0]).join(pair[1]);
-    if(phrase!==String(original))return phrase;
-    const leading=(String(original).match(/^\s*/)||[''])[0],trailing=(String(original).match(/\s*$/)||[''])[0];
-    return leading+String(original).trim()+trailing;
+    const tracked=coverageSeen[lang]&&key&&/[a-zA-Z]/.test(key);
+    if(tracked)coverageSeen[lang].add(key);
+    if(!localeBundleStatus[lang]?.complete)throw new Error('Locale bundle is incomplete or unavailable: '+String(lang));
+    const dict=dictionaries[lang]||{};
+    if(Object.prototype.hasOwnProperty.call(dict,key))return dict[key];
+    if(tracked)coverageMissing[lang].add(key);
+    throw new Error('Missing required translation key for '+String(lang)+': '+key);
   }
   function translateNode(node){
     if(!node||node.nodeType!==Node.TEXT_NODE)return;
@@ -8929,9 +9146,17 @@ addOSPurchase=async function(){
     if(root.querySelectorAll)root.querySelectorAll('*').forEach(translateElement);
   }
   function applyLanguage(lang){
-    current=supported.includes(lang)?lang:'en';
+    const requested=String(lang||'en').toLowerCase();
+    if(!supported.includes(requested)){
+      const picker=document.getElementById('aibosLanguageSelect');
+      if(picker)picker.value=current;
+      const message='That language is not available yet because its complete translation pack has not passed validation. Your current language has been kept.';
+      if(typeof sheriToast==='function')sheriToast(message,'warning');else console.warn(message);
+      return false;
+    }
+    current=requested;
     try{window.localStorage.setItem('aibos_language',current)}catch(_){try{window.sessionStorage.setItem('aibos_language',current)}catch(__){}}
-    document.documentElement.lang=current==='rw'?'rw':current;
+    document.documentElement.lang=current;
     walk(document.body);
     const label=document.getElementById('aibosLanguageLabel');
     const picker=document.getElementById('aibosLanguageSelect');
@@ -8939,6 +9164,7 @@ addOSPurchase=async function(){
     const voiceValue=current==='rw'?'rw-RW':current==='fr'?'fr-FR':'en-US';
     ['shericeriLang','sheriHeroLang'].forEach(id=>{const voice=document.getElementById(id);if(voice)voice.value=voiceValue;});
     window.dispatchEvent(new CustomEvent('aibos:languagechange',{detail:{language:current}}));
+    return true;
   }
   function init(){
     const picker=document.getElementById('aibosLanguageSelect');
@@ -8952,7 +9178,10 @@ addOSPurchase=async function(){
       window.prompt=(message,defaultValue)=>nativePrompt(translateString(String(message??''),current),defaultValue);
       window.__AIBOS_I18N_DIALOGS=true;
     }
-    applyLanguage(saved);
+    if(!applyLanguage(saved)){
+      try{window.localStorage.setItem('aibos_language','en')}catch(_){try{window.sessionStorage.setItem('aibos_language','en')}catch(__){}}
+      current='en';
+    }
     const observer=new MutationObserver(records=>{
       for(const record of records){
         if(record.type==='characterData')translateNode(record.target);
@@ -8961,7 +9190,7 @@ addOSPurchase=async function(){
       }
     });
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
-    window.AIBOS_I18N={version:'1',getLanguage:()=>current,setLanguage:applyLanguage,translate:(s,lang)=>translateString(s,lang||current)};
+    window.AIBOS_I18N={version:'2',getLanguage:()=>current,setLanguage:applyLanguage,getLocaleStatus:()=>JSON.parse(JSON.stringify(localeBundleStatus)),translate:(s,lang)=>translateString(s,lang||current),getCoverageReport:()=>Object.keys(coverageSeen).map(lang=>({language:lang,uniqueStrings:coverageSeen[lang].size,exactEnglishFallbacks:coverageMissing[lang].size,exactCoveragePercent:coverageSeen[lang].size?Math.round((1-coverageMissing[lang].size/coverageSeen[lang].size)*10000)/100:100})),resetCoverageReport:()=>{Object.values(coverageSeen).forEach(set=>set.clear());Object.values(coverageMissing).forEach(set=>set.clear());}};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
@@ -9099,6 +9328,44 @@ input[aria-invalid="true"]{border-color:#dc2626!important;box-shadow:0 0 0 2px #
   const original=window.renderReports;
   const labelMap={"Current assets":["Actifs courants","Umutungo w’igihe gito"],"Total current assets":["Total des actifs courants","Umutungo w’igihe gito wose"],"Non-current assets":["Actifs non courants","Umutungo w’igihe kirekire"],"Total non-current assets":["Total des actifs non courants","Umutungo w’igihe kirekire wose"],"Unclassified assets":["Actifs non classés","Umutungo utarashyizwe mu byiciro"],"Total unclassified assets":["Total des actifs non classés","Umutungo utarashyizwe mu byiciro wose"],"Total assets":["Total des actifs","Umutungo wose"],"Current liabilities":["Passifs courants","Imyenda y’igihe gito"],"Total current liabilities":["Total des passifs courants","Imyenda y’igihe gito yose"],"Non-current liabilities":["Passifs non courants","Imyenda y’igihe kirekire"],"Total non-current liabilities":["Total des passifs non courants","Imyenda y’igihe kirekire yose"],"Unclassified liabilities":["Passifs non classés","Imyenda itarashyirwa mu byiciro"],"Total unclassified liabilities":["Total des passifs non classés","Imyenda itarashyirwa mu byiciro yose"],"Total liabilities":["Total des passifs","Imyenda yose"],"Equity":["Capitaux propres","Imari shingiro"],"Retained earnings / current period profit":["Résultats non distribués / résultat de la période","Inyungu zasigaye / inyungu y’iki gihe"],"Total equity":["Total des capitaux propres","Imari shingiro yose"],"Total liabilities and equity":["Total des passifs et des capitaux propres","Imyenda n’imari shingiro byose hamwe"],"Revenue":["Chiffre d’affaires","Amafaranga yinjijwe mu igurisha"],"Total revenue":["Total du chiffre d’affaires","Amafaranga yose yinjijwe mu igurisha"],"Cost of sales":["Coût des ventes","Ikiguzi cy’ibyagurishijwe"],"Total cost of sales":["Total du coût des ventes","Ikiguzi cy’ibyagurishijwe cyose"],"Gross profit":["Marge brute","Inyungu mbumbe"],"Inventory write-offs / stock losses":["Sorties et pertes de stock","Ibicuruzwa byakuwe mu bubiko n’igihombo cyabyo"],"Other income":["Autres produits","Ayandi mafaranga yinjijwe"],"Total other income":["Total des autres produits","Ayandi mafaranga yose yinjijwe"],"Operating expenses":["Charges d’exploitation","Amafaranga akoreshwa mu bikorwa"],"Total operating expenses":["Total des charges d’exploitation","Amafaranga yose akoreshwa mu bikorwa"],"Profit before tax":["Résultat avant impôt","Inyungu mbere y’imisoro"],"Income tax expense":["Charge d’impôt sur le revenu","Ikiguzi cy’umusoro ku nyungu"],"Total income tax expense":["Total de la charge d’impôt sur le revenu","Ikiguzi cy’umusoro ku nyungu cyose"],"Profit for the period":["Résultat de la période","Inyungu y’iki gihe"]};
   const labelText=label=>{const t=labelMap[label];return t?sheriLocalized(label,t[0],t[1]):label};
+  const accountLabelMap={
+    '1000':['Caisse','Amafaranga ari mu isanduku','Fedha taslimu'],
+    '1010':['Comptes bancaires','Konti za banki','Akaunti za benki'],
+    '1020':['Argent mobile','Amafaranga yo kuri telefoni','Pesa za simu'],
+    '1100':['Comptes clients','Amafaranga abakiriya batubereyemo','Madeni ya wateja'],
+    '1200':['Stocks','Ibicuruzwa biri mu bubiko','Hisa za bidhaa'],
+    '2000':['Comptes fournisseurs','Amafaranga tubereyemo abatanga ibicuruzwa','Madeni ya wasambazaji'],
+    '2050':['Charges à payer','Amafaranga y’ibyakoreshejwe atarishyurwa','Gharama zilizokusanywa kulipwa'],
+    '2100':['Impôts à payer','Imisoro igomba kwishyurwa','Kodi zinazopaswa kulipwa'],
+    '2110':['TVA déductible à récupérer','Umusoro ku nyongeragaciro twishyuwe tugomba gusubizwa','Kodi ya pembejeo inayodaiwa'],
+    '2200':['Autres passifs','Indi myenda','Madeni mengine'],
+    '2210':['Salaires nets à payer','Imishahara isigaye kwishyurwa','Mishahara halisi inayopaswa kulipwa'],
+    '2220':['PAYE à payer','PAYE igomba kwishyurwa','PAYE inayopaswa kulipwa'],
+    '2230':['Cotisations de pension RSSB à payer','Imisanzu ya pansiyo ya RSSB igomba kwishyurwa','Michango ya pensheni ya RSSB inayopaswa kulipwa'],
+    '2240':['Cotisations RSSB pour risques professionnels à payer','Imisanzu ya RSSB y’impanuka zo ku kazi igomba kwishyurwa','Michango ya RSSB ya hatari za kazini inayopaswa kulipwa'],
+    '2250':['Cotisations RSSB pour prestations de maternité à payer','Imisanzu ya RSSB y’ubwishingizi bw’ababyeyi igomba kwishyurwa','Michango ya RSSB ya mafao ya uzazi inayopaswa kulipwa'],
+    '2260':['Cotisations mutuelles de santé communautaire à payer','Imisanzu ya Mituweli igomba kwishyurwa','Michango ya bima ya afya ya jamii inayopaswa kulipwa'],
+    '2270':['Retenue à la source sur les paiements aux prestataires à payer','Umusoro ukatwa ku bo twishyura ugomba kwishyurwa','Kodi ya zuio kwa wakandarasi inayopaswa kulipwa'],
+    '3000':['Capitaux propres du propriétaire','Imari shingiro ya nyir’ubucuruzi','Mtaji wa mmiliki'],
+    '3100':['Prélèvements du propriétaire','Amafaranga nyir’ubucuruzi yikuye mu bucuruzi','Fedha alizochukua mmiliki'],
+    '4000':['Chiffre d’affaires','Amafaranga yinjijwe mu igurisha','Mapato ya mauzo'],
+    '4050':['Retours et remises sur ventes','Ibicuruzwa byagarujwe n’igabanyirizwa ry’ibiciro','Marejesho na punguzo la mauzo'],
+    '4100':['Autres produits','Ayandi mafaranga yinjijwe','Mapato mengine'],
+    '5000':['Coût des marchandises vendues','Ikiguzi cy’ibicuruzwa byagurishijwe','Gharama ya bidhaa zilizouzwa'],
+    '6000':['Charges d’exploitation','Amafaranga akoreshwa mu bikorwa','Gharama za uendeshaji'],
+    '6100':['Charge fiscale','Ikiguzi cy’imisoro','Gharama ya kodi'],
+    '6200':['Services et honoraires professionnels','Serivisi n’amafaranga y’abanyamwuga','Huduma na ada za kitaalamu'],
+    '6300':['Charges de salaires','Ikiguzi cy’imishahara','Gharama za mishahara'],
+    '6310':['Cotisations patronales','Imisanzu y’umukoresha ku bakozi','Michango ya mwajiri kwa wafanyakazi']
+  };
+  function sheriLocalizedAccountName(account){
+    const code=String(account?.code??'');
+    const english=String(account?.name??'');
+    const translations=accountLabelMap[code];
+    if(!translations)return english;
+    const lang=typeof sheriLangCode==='function'?sheriLangCode():'en';
+    return lang==='fr'?translations[0]:(lang==='rw'?translations[1]:(lang==='sw'?translations[2]:english));
+  }
   const moneyRow=(label,value,cls='')=>'<div class="row '+cls+'"><span>'+labelText(label)+'</span><b>'+money(value)+'</b></div>';
   const section=(label,rows,totalLabel,total)=>'<div class="row statement-section-row"><span>'+labelText(label)+'</span><b></b></div>'+rows+moneyRow(totalLabel,total,'statement-total-row');
   function accountRows(accounts,balances,naturalSide){
@@ -10674,7 +10941,28 @@ window.aibosCollectCredit=async function(id){
  if(!Number.isFinite(amount)||amount<=0||amount>x.balance+0.005)return sheriToast('Enter a valid amount not greater than the outstanding balance.','error');
  const method=String(prompt('Payment method: cash or momo','cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast('Payment method must be cash or momo.','error');
  if(!navigator.onLine)return sheriToast('Customer repayments require an online connection.','error');
- try{const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{p_payment_id:sheriUuid(),p_merchant_id:state.merchant.id,p_transaction_id:id,p_amount:amount,p_method:method,p_payment_date:sheriLocalDateKey(new Date()),p_reference:null,p_notes:'Customer credit repayment'});if(error)throw error;if(data?.ok!==true)throw new Error(data?.message||'Payment was not confirmed.');await sheriLoadAccountingSnapshot(state.merchant.id);render();sheriToast('Payment recorded. Accounts Receivable reduced.');}catch(e){sheriToast(e?.message||'Payment could not be recorded.','error');}
+ try{
+  const merchantId=state.merchant.id;
+  const pendingKey='pending_customer_receipt:'+merchantId+':'+id;
+  let pending=await sheriGet('meta',pendingKey);
+  if(pending&&(Number(pending.amount)!==amount||pending.method!==method)){
+    throw new Error('A previous receipt attempt for this invoice is still awaiting confirmation. Retry it using the same amount and method before recording another receipt.');
+  }
+  if(!pending){
+    pending={key:pendingKey,merchant_id:merchantId,transaction_id:id,amount,method,payment_id:sheriUuid(),payment_date:sheriLocalDateKey(new Date()),created_at:sheriNow()};
+    await sheriPut('meta',pendingKey,pending);
+  }
+  const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{
+    p_payment_id:pending.payment_id,p_merchant_id:merchantId,p_transaction_id:id,
+    p_amount:pending.amount,p_method:pending.method,p_payment_date:pending.payment_date,
+    p_reference:null,p_notes:'Customer credit repayment'
+  });
+  if(error)throw error;
+  if(data?.ok!==true)throw new Error(data?.message||'Payment was not confirmed.');
+  await sheriDelete('meta',pendingKey);
+  await sheriLoadAccountingSnapshot(merchantId);render();
+  sheriToast('Payment recorded. Accounts Receivable reduced.');
+}catch(e){sheriToast(e?.message||'Payment could not be recorded.','error');}
 };
 document.addEventListener('input',e=>{if(['saleQty','salePrice'].includes(e.target?.id))updateAmount();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addControls);else addControls();
@@ -10682,7 +10970,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script src="payroll.js?v=1"></script>
 <script src="contractors.js?v=1"></script>
-<script src="pos-payment-summary.js?v=1"></script>
+<script src="pos-payment-summary.js?v=3"></script>
 <style id="aibos-inventory-table-fit-v1">
 /* Give product names and headings room; on narrow screens scroll the table,
    rather than squeezing every column until names become unreadable. */
@@ -10693,6 +10981,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #inventoryTable .table th:nth-child(3),#inventoryTable .table td:nth-child(3){min-width:190px}
 #inventoryTable .table td:nth-child(2),#inventoryTable .table td:nth-child(3){overflow-wrap:anywhere;white-space:normal}
 </style>
+
 
 </body>
 </html>

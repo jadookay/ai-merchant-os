@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
       // Supabase magic links are email-only. Phone-only staff receive a non-deliverable
       // internal Auth alias; the PIN was already verified against their phone identity.
       const loginEmail = authUser.user.email;
-      if (!loginEmail) return json({ error: "This staff account needs an email-based Auth identity." }, 409);
+      if (!loginEmail) return json({ error: "This legacy phone-only account cannot use PIN-only staff sign-in yet. Sign in with the registered phone number and password, or ask the business owner to arrange a verified email-linking process." }, 409);
       const { data: link, error: linkError } = await admin.auth.admin.generateLink({
         type: "magiclink",
         email: loginEmail,
