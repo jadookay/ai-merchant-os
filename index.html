@@ -3742,50 +3742,21 @@ function exportData(){
   URL.revokeObjectURL(url);
 }
 async function importData(input){
-  const file=input.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=async e=>{
-    try{
-      const parsed=JSON.parse(e.target.result);
-      if(!parsed.products||!parsed.sales||!parsed.expenses)throw new Error('bad shape');
-      if(!confirm('This will replace the core business records in your account with the imported backup. New V14 records included in the backup will also be restored. Continue?'))return;
-      const mId=state.merchant.id;
-      await sb.from('sales').delete().eq('merchant_id',mId);
-      await sb.from('expenses').delete().eq('merchant_id',mId);
-      await sb.from('products').delete().eq('merchant_id',mId);
-      const prodMap={},customerMap={},supplierMap={};
-      for(const p of parsed.products){
-        const {data,error}=await sb.from('products').insert({merchant_id:mId,name:p.name,cat:p.cat,cost:p.cost,sell:p.sell,stock:p.stock,reorder:p.reorder,deleted:!!p.deleted,barcode:p.barcode||null,expiry_date:p.expiry_date||null}).select().single();
-        if(!error)prodMap[p.id]=data.id;
-      }
-      if(Array.isArray(parsed.customers)){
-        await sb.from('customers').delete().eq('merchant_id',mId);
-        for(const c of parsed.customers){const r=await sb.from('customers').insert({merchant_id:mId,name:c.name,phone:c.phone||null,notes:c.notes||null,deleted:!!c.deleted,created_at:c.created_at||sheriNow()}).select().single();if(!r.error&&r.data)customerMap[c.id]=r.data.id;}
-      }
-      for(const s of parsed.sales){await sb.from('sales').insert({merchant_id:mId,product_id:prodMap[s.product_id||s.product]||null,product_name_snapshot:s.product_name_snapshot||null,customer_id:customerMap[s.customer_id]||null,qty:s.qty,price:s.price,cost:s.cost||0,created_at:s.created_at||sheriNow()});}
-      for(const ex of parsed.expenses){await sb.from('expenses').insert({merchant_id:mId,description:ex.description||ex.desc,amount:ex.amount||ex.amt,cat:ex.cat,created_at:ex.created_at||sheriNow()});}
-      if(Array.isArray(parsed.suppliers)){
-        await sb.from('suppliers').delete().eq('merchant_id',mId);
-        for(const x of parsed.suppliers){const r=await sb.from('suppliers').insert({merchant_id:mId,name:x.name,phone:x.phone||null,email:x.email||null,payment_terms:x.payment_terms||null,deleted:!!x.deleted,created_at:x.created_at||sheriNow()}).select().single();if(!r.error&&r.data)supplierMap[x.id]=r.data.id;}
-      }
-      if(Array.isArray(parsed.purchases)){
-        await sb.from('purchases').delete().eq('merchant_id',mId);
-        for(const x of parsed.purchases){await sb.from('purchases').insert({merchant_id:mId,supplier_id:supplierMap[x.supplier_id]||null,product_id:prodMap[x.product_id]||null,product_name_snapshot:x.product_name_snapshot||null,qty:x.qty,unit_cost:x.unit_cost,total:x.total||x.qty*x.unit_cost,status:x.status||'received',purchased_at:x.purchased_at||x.created_at||sheriNow(),due_date:x.due_date||null,notes:x.notes||null});}
-      }
-      if(Array.isArray(parsed.cashEntries)){
-        await sb.from('cash_entries').delete().eq('merchant_id',mId);
-        for(const x of parsed.cashEntries){await sb.from('cash_entries').insert({merchant_id:mId,kind:x.kind,amount:x.amount,category:x.category||'Other',description:x.description,occurred_at:x.occurred_at||x.created_at||sheriNow()});}
-      }
-      if(Array.isArray(parsed.budgets)){
-        await sb.from('budgets').delete().eq('merchant_id',mId);
-        for(const x of parsed.budgets){await sb.from('budgets').insert({merchant_id:mId,month:x.month,category:x.category,amount:x.amount,deleted:!!x.deleted});}
-      }
-      await loadAll();render();alert('Data imported.');
-    }catch(err){alert('That file does not look like a valid AI Business OS (AIBOS) backup, or the database migration is not installed yet.');}
+  // P0 safety hold: the legacy importer can replace source records outside
+  // audited transaction/stock workflows and detach accounting history.
+  // Keep export available; restore stays disabled until a server-side atomic restore workflow
+  // preserves IDs, references, journals, stock, payments, audit data
+  // and pending outbox/idempotency operations.
+  const lang=window.AIBOS_I18N?.getLanguage?.()||'en';
+  const messages={
+    en:'Backup import is temporarily paused to protect your accounting and inventory history. Your existing data has not been changed. Backup export remains available. Restore will return after a verified, atomic restore process is implemented.',
+    rw:'Kwinjiza kopi y’amakuru byahagaritswe by’agateganyo kugira ngo turinde amateka y’ibaruramari n’ububiko. Amakuru yawe asanzwe ntiyahinduwe. Gukuramo kopi biracyakora. Kugarura amakuru bizongera kuboneka nyuma yo gushyiraho uburyo bwizewe kandi bukora icyarimwe.',
+    fr:'L’importation des sauvegardes est temporairement suspendue afin de protéger votre historique comptable et vos stocks. Vos données existantes n’ont pas été modifiées. L’exportation reste disponible. La restauration sera réactivée après la mise en place d’un processus atomique et vérifié.',
+    sw:'Uingizaji wa nakala rudufu umesitishwa kwa muda ili kulinda historia ya uhasibu na hesabu ya bidhaa. Data yako iliyopo haijabadilishwa. Utoaji wa nakala bado unapatikana. Urejeshaji utawezeshwa tena baada ya kutekeleza mchakato salama wa pamoja uliothibitishwa.'
   };
-  reader.readAsText(file);input.value='';
+  alert(messages[lang]||messages.en);
+  if(input)input.value='';
 }
-
 let attachedImage=null; // {dataUrl, mimeType}
 let attachedAdvisorFile=null; // {name,text}
 function toggleAdvisorUploadMenu(){
