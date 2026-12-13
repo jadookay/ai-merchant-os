@@ -32,7 +32,7 @@ test('Action Centre prioritizes expired stock and surfaces evidence-backed local
   assert.match(items[0].title, /expired stock/i);
   assert.ok(items.some(x => /low stock/i.test(x.title)));
   assert.ok(items.some(x => /falling sales/i.test(x.title)));
-  assert.ok(items.some(x => /recorded loss/i.test(x.title)));
+  assert.ok(items.some(x => /estimated loss/i.test(x.title)));
   assert.ok(items.some(x => /cash movement/i.test(x.title)));
   assert.deepEqual(items.map(x => ({ priority: x.priority, route: x.route })), [
     { priority: 'urgent', route: 'inventory' },
