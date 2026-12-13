@@ -36,6 +36,20 @@ Download the artifact from the run's Artifacts section before the expiry date if
 - Catalog, access-control, and empty-data assertions passed.
 - Application-behaviour simulations passed on the same source commit.
 
+## Automated forward-only migration gate
+
+The workflow `.github/workflows/forward-only-migration-replay.yml` restores this exact pinned artifact into disposable PostgreSQL and replays only migration files newly added after the checkpoint source commit `d8ada5b228c0269bfcef9179a2768aa59819b6c6`.
+
+- It verifies the artifact manifest and SQL SHA-256 before restore.
+- It refuses to proceed if the checkpoint commit is not an ancestor of the tested source.
+- It rejects modification, deletion, or rename of any pre-checkpoint migration.
+- It rejects newly added migration timestamps at or before `20261213142741`.
+- It applies new migration files in timestamp order to the disposable database only.
+- It reruns schema, RLS, financial RPC privilege, empty-business-data, and application-behaviour simulations.
+- It does not connect to Supabase, edit `schema_migrations`, or deploy anything.
+
+The baseline artifact is retained for 90 days from its capture. Refresh and repin the baseline before expiry if it remains the active checkpoint.
+
 ## How to use this checkpoint
 
 1. Restore the artifact into a new disposable PostgreSQL 17.11 database using the checked-in simulation bootstrap for the minimal Supabase roles, auth stubs, and required extensions.
