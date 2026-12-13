@@ -7283,6 +7283,7 @@ function sheriParseMobileMoneyCsv(text,defaultCurrency){
     let raw=String(value??'').trim();if(!raw)return 0;
     const negative=/^\(.*\)$/.test(raw)||raw.startsWith('-');
     raw=raw.replace(/[()\-]/g,'').replace(/[^\d,.]/g,'');
+    if(!raw)return NaN;
     if(raw.includes(',')&&raw.includes('.')){if(raw.lastIndexOf(',')>raw.lastIndexOf('.'))raw=raw.replace(/\./g,'').replace(',','.');else raw=raw.replace(/,/g,'');}
     else if(raw.includes(',')){const parts=raw.split(',');raw=parts[parts.length-1].length===2?parts.slice(0,-1).join('')+'.'+parts[parts.length-1]:raw.replace(/,/g,'');}
     const n=Number(raw);return Number.isFinite(n)?(negative?-n:n):NaN;
@@ -7314,9 +7315,12 @@ function sheriParseMobileMoneyCsv(text,defaultCurrency){
     if(!direction)throw new Error('Row '+(i+2)+': direction is unclear. Add a direction column with in/out or credit/debit.');
     if(!Number.isFinite(amount)||amount===0)throw new Error('Row '+(i+2)+': transaction amount is missing or invalid.');
     direction=direction||'in';amount=Math.abs(amount);
-    const feeRaw=feeIdx>=0?parseAmount(value(feeIdx)):0,fee=Number.isFinite(feeRaw)?Math.abs(feeRaw):0;
-    const netRaw=netIdx>=0?parseAmount(value(netIdx)):NaN;
-    const net=Number.isFinite(netRaw)&&netRaw!==0?Math.abs(netRaw):(direction==='in'?amount-fee:amount+fee);
+    const feeCell=value(feeIdx),feeRaw=feeIdx>=0?parseAmount(feeCell):0;
+    if(feeCell&&!Number.isFinite(feeRaw))throw new Error('Row '+(i+2)+': fee amount is invalid.');
+    const fee=Number.isFinite(feeRaw)?Math.abs(feeRaw):0;
+    const netCell=value(netIdx),netRaw=netIdx>=0&&netCell?parseAmount(netCell):NaN;
+    if(netCell&&!Number.isFinite(netRaw))throw new Error('Row '+(i+2)+': net amount is invalid.');
+    const net=netIdx>=0&&netCell!==''?Math.abs(netRaw):(direction==='in'?amount-fee:amount+fee);
     if(fee<0||net<0)throw new Error('Row '+(i+2)+': fee or net amount is invalid.');
     const rowCurrency=(value(currencyIdx)||expectedCurrency).toUpperCase();
     if(rowCurrency!==expectedCurrency)throw new Error('Row '+(i+2)+': statement currency '+rowCurrency+' does not match merchant currency '+expectedCurrency+'.');
