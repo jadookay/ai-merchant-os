@@ -93,17 +93,17 @@ test('offline queue is not applied until reconnect, then each queued event is ap
 
 test('preview localization audit keeps draft packs visibly separate from production readiness', () => {
   const localeBlock=app.slice(app.indexOf('/* AIBOS_I18N_V2'),app.indexOf('</script>',app.indexOf('/* AIBOS_I18N_V2')));
-  assert.match(localeBlock,/const localeBundleStatus=\\{en:\\{complete:true/);
-  assert.match(localeBlock,/rw:\\{complete:false/);
-  assert.match(localeBlock,/fr:\\{complete:false/);
-  assert.match(localeBlock,/sw:\\{complete:false/);
-  assert.match(localeBlock,/let supported=Object\\.keys\\(localeBundleStatus\\)\\.filter/);
-  assert.match(localeBlock,/isIsolatedLocaleReviewPreview/);
-  assert.match(localeBlock,/aibos_locale_review/);
-  assert.match(localeBlock,/if\\(!localeBundleStatus\\[lang\\]\\?\\.complete&&!localeBundleStatus\\[lang\\]\\?\\.reviewAvailable\\)throw new Error/);
-  assert.match(localeBlock,/throw new Error\\('Required translation key is missing for/);
-  assert.match(app,/<option value="en">English<\\/option><option value="rw">Ikinyarwanda<\\/option><option value="fr">Français<\\/option><option value="sw">Kiswahili<\\/option>/);
-  assert.match(app,/option\\.disabled=option\\.value!=='en'&&!supported\\.includes\\(option\\.value\\)/);
+  assert.ok(localeBlock.includes('const localeBundleStatus={en:{complete:true'));
+  assert.ok(localeBlock.includes('rw:{complete:false'));
+  assert.ok(localeBlock.includes('fr:{complete:false'));
+  assert.ok(localeBlock.includes('sw:{complete:false'));
+  assert.ok(localeBlock.includes('let supported=Object.keys(localeBundleStatus).filter'));
+  assert.ok(localeBlock.includes('function isIsolatedLocaleReviewPreview(){'));
+  assert.ok(localeBlock.includes("new URLSearchParams(location.search).get('aibos_locale_review')==='1'"));
+  assert.ok(localeBlock.includes("if(!localeBundleStatus[lang]?.complete&&!localeBundleStatus[lang]?.reviewAvailable)throw new Error"));
+  assert.ok(localeBlock.includes("throw new Error('Required translation key is missing for"));
+  assert.ok(app.includes('<option value="en">English</option><option value="rw">Ikinyarwanda</option><option value="fr">Français</option><option value="sw">Kiswahili</option>'));
+  assert.ok(app.includes("option.disabled=option.value!=='en'&&!supported.includes(option.value);"));
 });
 });
 
