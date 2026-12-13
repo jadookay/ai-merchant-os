@@ -1109,3 +1109,21 @@ test("purchase creation RLS policy is limited to authenticated owners", () => {
   assert.ok(migration.includes("'anon' = ANY(roles)"));
   assert.ok(migration.includes("'authenticated' = ANY(roles)"));
 });
+
+
+test("sale sync RPCs preserve idempotency and reject inactive products", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213142000_recover_inactive_product_sale_sync_guards.sql", import.meta.url), "utf8");
+  for (const functionName of ["shericeri_sync_sale_cart", "shericeri_sync_sale_stock"]) {
+    const start = migration.indexOf("CREATE OR REPLACE FUNCTION public." + functionName + "(");
+    assert.ok(start >= 0, "Missing recovered function " + functionName);
+    const next = migration.indexOf("CREATE OR REPLACE FUNCTION public.", start + 1);
+    const block = migration.slice(start, next < 0 ? migration.length : next);
+    assert.ok(block.includes("private.user_can_access_merchant"), functionName + " must enforce merchant permissions");
+    assert.ok(block.includes("v_product_inactive"), functionName + " must inspect inactive-product status");
+    assert.ok(block.includes("An inactive product cannot be sold"), functionName + " must reject inactive products");
+    assert.ok(block.includes("already_recorded"), functionName + " must preserve retry idempotency");
+  }
+  assert.ok(migration.includes("REVOKE ALL ON FUNCTION public.shericeri_sync_sale_cart"));
+  assert.ok(migration.includes("REVOKE ALL ON FUNCTION public.shericeri_sync_sale_stock"));
+  assert.ok(migration.includes("TO authenticated"));
+});
