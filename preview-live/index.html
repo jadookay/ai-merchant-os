@@ -1245,7 +1245,7 @@ function sheriBatchFefoOrder(a,b){
 }
 async function sheriApplyLocalBatchOperation(op){
   if(!state.merchant||!Array.isArray(state.productBatches))return;
-  const batches=state.productBatches,touched=new Set(),today=sheriLocalDateKey();
+  const batches=state.productBatches,touched=new Set(),touchedProducts=new Set(),today=sheriLocalDateKey();
   const persist=async batch=>{
     batch.merchant_id=state.merchant.id;
     await sheriPut('batches',batch.id,{merchant_id:state.merchant.id,record:{...batch}});
@@ -1267,6 +1267,7 @@ async function sheriApplyLocalBatchOperation(op){
       const before=Number(batch.quantity_remaining||0);
       batch.quantity_remaining=before-take;
       batch._pending=true;
+      touchedProducts.add(productId);
       await persist(batch);
       allocations.push({batch_id:batch.id,batch_number:batch.batch_number,expiry_date:batch.expiry_date||null,quantity:take});
       remaining-=take;
@@ -1288,6 +1289,7 @@ async function sheriApplyLocalBatchOperation(op){
           source_id:r.id,received_at:r.purchased_at||r.created_at||sheriNow(),_pending:true};
         batches.push(batch);
       }
+      touchedProducts.add(r.product_id);
       await persist(batch);
     }
   }else if(op.type==='inventory_adjustment'&&op.product_id){
@@ -1298,11 +1300,11 @@ async function sheriApplyLocalBatchOperation(op){
         const hasActive=batches.some(b=>b.product_id===op.product_id&&Number(b.quantity_remaining||0)>0);
         const movementType=op.movement_type||'adjustment';
         const batch={id,merchant_id:state.merchant.id,product_id:op.product_id,
-          batch_number:(movementType==='opening_balance'?'OPENING-':'ADJUST-')+String(id).slice(0,8),
-          expiry_date:movementType==='opening_balance'||!hasActive?(p?.expiry_date||null):null,
+          batch_number:(movementType==='opening_balance'?'OPENING-':movementType==='customer_return'?'RETURN-':'ADJUST-')+String(id).slice(0,8),
+          expiry_date:movementType==='opening_balance'?(p?.expiry_date||null):movementType==='customer_return'?null:(!hasActive?(p?.expiry_date||null):null),
           quantity_received:delta,quantity_remaining:delta,unit_cost:Number(op.unit_cost??p?.cost??0),
           source_type:movementType,source_id:id,received_at:sheriNow(),_pending:true};
-        batches.push(batch);await persist(batch);
+        batches.push(batch);touchedProducts.add(op.product_id);await persist(batch);
       }
     }else if(delta<0){
       const result=await consume(op.product_id,-delta,true,op.movement_type==='supplier_return'?op.source_id:null);
@@ -1322,6 +1324,13 @@ async function sheriApplyLocalBatchOperation(op){
       allocations.push({product_id:productId,batches:result.allocations,unallocated:result.unallocated});
     }
     if(allocations.length)op.local_batch_allocations=allocations;
+  }
+  for(const productId of touchedProducts){
+    const p=product(productId);
+    if(!p)continue;
+    p.expiry_date=batches.filter(b=>b.product_id===productId&&Number(b.quantity_remaining||0)>0&&b.expiry_date)
+      .map(b=>String(b.expiry_date)).sort()[0]||null;
+    await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});
   }
   state.productBatches=batches;
 }
