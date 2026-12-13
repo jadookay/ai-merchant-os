@@ -74,36 +74,71 @@ try{
   const key=await page.evaluate(async()=>{
     localStorage.setItem('__aibos_test_online','false');
     window.dispatchEvent(new Event('offline'));
+    const merchantId='10000000-0000-4000-8000-000000000001';
+    const productId='40000000-0000-4000-8000-000000000001';
+    state.merchant={id:merchantId,user_id:'20000000-0000-4000-8000-000000000001',name:'Offline batch simulation'};
+    state.products=[{id:productId,merchant_id:merchantId,name:'Offline restart test item',stock:3,cost:25,sell:50,expiry_date:'2026-12-31'}];
+    state.productBatches=[
+      {id:'a0000000-0000-4000-8000-000000000011',merchant_id:merchantId,product_id:productId,batch_number:'LOT-EARLY',expiry_date:'2026-12-31',quantity_received:1,quantity_remaining:1,unit_cost:20,source_type:'purchase_receipt',received_at:'2026-01-01T00:00:00Z'},
+      {id:'a0000000-0000-4000-8000-000000000012',merchant_id:merchantId,product_id:productId,batch_number:'LOT-LATE',expiry_date:'2027-01-31',quantity_received:2,quantity_remaining:2,unit_cost:25,source_type:'purchase_receipt',received_at:'2026-01-02T00:00:00Z'}
+    ];
+    await sheriPut('merchants',merchantId,{user_id:state.merchant.user_id,record:{...state.merchant}});
+    await sheriBulkPut('products',state.products.map(x=>({key:x.id,merchant_id:merchantId,record:{...x}})));
+    await sheriBulkPut('batches',state.productBatches.map(x=>({key:x.id,merchant_id:merchantId,record:{...x}})));
     const record={
       id:'70000000-0000-4000-8000-000000000001',
-      merchant_id:'10000000-0000-4000-8000-000000000001',
-      product_id:'40000000-0000-4000-8000-000000000001',
+      merchant_id:merchantId,
+      product_id:productId,
       transaction_id:'60000000-0000-4000-8000-000000000099',
       invoice_number:'OFFLINE-RESTART-001',
       product_name_snapshot:'Offline restart test item',
       qty:1,price:50,cost:25,payment_method:'cash',
       created_at:'2026-12-13T00:00:00.000Z'
     };
-    return await sheriQueue({type:'sale_cart_upsert',records:[record],stockChecks:[{
+    const outboxKey=await sheriQueue({type:'sale_cart_upsert',records:[record],stockChecks:[{
       product_id:record.product_id,expected_server_stock:3,local_stock:2,qty:1
     }]});
+    state.products[0].stock=2;
+    await sheriPut('products',productId,{merchant_id:merchantId,record:{...state.products[0]}});
+    return outboxKey;
   });
   assert.ok(key,'the app should return a durable outbox key');
   let queued=await page.evaluate(()=>sheriGetAll('outbox'));
   assert.equal(queued.length,1);
   assert.equal(queued[0].key,key);
   assert.equal(queued[0].op.type,'sale_cart_upsert');
+  assert.equal(queued[0].op.local_batch_allocations[0].batches[0].batch_number,'LOT-EARLY','offline sale must consume the earliest-expiring batch first');
+  const batchAfterQueue=await page.evaluate(async()=>sheriGetAll('batches'));
+  assert.equal(batchAfterQueue.find(x=>x.record?.batch_number==='LOT-EARLY')?.record?.quantity_remaining,0);
+  assert.equal(batchAfterQueue.find(x=>x.record?.batch_number==='LOT-LATE')?.record?.quantity_remaining,2);
 
-  // Reload while offline: the same IndexedDB outbox item must survive.
+  // Reload while offline: both the outbox item and batch cache must survive.
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof window.sheriGetAll==='function',{timeout:20000});
   const afterRestart=await page.evaluate(async key=>{
-    await sheriOpenLocalDb();
+    await sheriLoadLocalSnapshot('10000000-0000-4000-8000-000000000001');
     const rows=await sheriGetAll('outbox');
-    return rows.find(x=>x.key===key)||null;
+    return {item:rows.find(x=>x.key===key)||null,batches:state.productBatches};
   },key);
-  assert.ok(afterRestart,'queued sale must survive an app restart');
-  assert.equal(afterRestart.op.records[0].transaction_id,'60000000-0000-4000-8000-000000000099');
+  assert.ok(afterRestart.item,'queued sale must survive an app restart');
+  assert.equal(afterRestart.item.op.records[0].transaction_id,'60000000-0000-4000-8000-000000000099');
+  assert.equal(afterRestart.batches.find(x=>x.batch_number==='LOT-EARLY')?.quantity_remaining,0,'offline batch depletion must survive restart');
+  assert.equal(afterRestart.batches.find(x=>x.batch_number==='LOT-LATE')?.quantity_remaining,2);
+
+  // A purchase received while offline must add its batch to the same durable cache.
+  const offlinePurchaseBatch=await page.evaluate(async()=>{
+    const p=state.products.find(x=>x.id==='40000000-0000-4000-8000-000000000001');
+    p.stock+=2;
+    await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});
+    await sheriApplyLocalBatchOperation({type:'purchase_upsert',record:{
+      id:'90000000-0000-4000-8000-000000000011',batch_id:'a0000000-0000-4000-8000-000000000013',
+      product_id:p.id,status:'received',qty:2,unit_cost:15,batch_number:'LOT-OFFLINE',
+      expiry_date:'2027-02-15',purchased_at:'2026-12-13T00:00:00Z'
+    }});
+    return {stock:p.stock,batch:state.productBatches.find(x=>x.batch_number==='LOT-OFFLINE')||null};
+  });
+  assert.equal(offlinePurchaseBatch.stock,4);
+  assert.equal(offlinePurchaseBatch.batch?.quantity_remaining,2,'offline purchase receipt must cache its new batch');
 
   // Reconnect. First server call commits but its response is lost; the retry
   // must reuse the exact transaction IDs and clear the durable queue only
