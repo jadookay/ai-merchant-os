@@ -1256,7 +1256,7 @@ async function sheriApplyLocalBatchOperation(op){
     let candidates=batches.filter(b=>b.product_id===productId&&Number(b.quantity_remaining||0)>0);
     if(sourcePurchaseId){
       const exact=candidates.find(b=>b.purchase_id===sourcePurchaseId);
-      if(exact)candidates=[exact];
+      candidates=exact?[exact]:candidates.sort(sheriBatchFefoOrder);
     }else{
       candidates=candidates.filter(b=>allowExpired||!b.expiry_date||String(b.expiry_date)>=today).sort(sheriBatchFefoOrder);
     }
