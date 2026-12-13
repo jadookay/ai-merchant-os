@@ -793,6 +793,7 @@ window.ensurePdfJs=async function(){
 
 <section id="businessOS" class="view">
   <div class="top"><div><h1>AIBOS Command Center</h1><div class="sub">Your AI-powered business control center. Choose a business function.</div></div></div>
+  <div id="sheriActionCentreLauncher"></div>
   <div class="grid3 aibos-command-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px"><button class="card hub-card" onclick="show('customers')"><h2>☺ Customer</h2><div class="sub">Customer records and customer invoices.</div></button><button class="card hub-card" onclick="show('suppliersPurchases')"><h2>📦 Suppliers &amp; Purchases</h2><div class="sub">Supplier records, supplier bills and restocking.</div></button><button class="card hub-card" onclick="show('expenses')"><h2>◉ Expenses</h2><div class="sub">Record and review business expenses.</div></button><button class="card hub-card" onclick="show('reports')"><h2>▤ Reports</h2><div class="sub">Sales, profit, cash flow and financial statements.</div></button><button class="card hub-card" onclick="show('money')"><h2>💰 Money</h2><div class="sub">Payments, cash, tax, accounts and bookkeeping.</div></button><button class="card hub-card" onclick="show('advisor')"><h2>✦ AI Advisor</h2><div class="sub">Ask questions about your business records.</div></button><button class="card hub-card" onclick="show('forecast')"><h2>📈 Forecast</h2><div class="sub">Sales trends, stock risk and practical forecasts.</div></button><button class="card hub-card" onclick="show('adjustments')"><h2>↩ Return</h2><div class="sub">Returns, refunds and discounts.</div></button><button class="card hub-card" onclick="show('businessInsight');generateOSInsight()"><h2>✦ AI Business Insight</h2><div class="sub">One integrated view of performance, risks and opportunities across your business.</div></button><button class="card hub-card" onclick="show('payroll')"><h2>👥 Payroll</h2><div class="sub">Employees, payroll estimates and Rwanda statutory obligations.</div></button><button class="card hub-card" onclick="show('contractors')"><h2>🧾 Contractors &amp; Consultants</h2><div class="sub">Independent providers, service invoices and withholding-tax controls.</div></button></div>
   <div class="notice"><b>AIBOS is working from your records.</b> The numbers shown across the app come from the same business data, whether recorded online or offline.</div>
   <div class="legacy-os" aria-hidden="true">
@@ -820,6 +821,8 @@ window.ensurePdfJs=async function(){
   <div class="top"><div><h1>AI Business Insight</h1><div class="sub">A general business review covering sales, customers, inventory, suppliers, expenses, cash flow, profitability, risks and opportunities.</div></div><button class="btn" onclick="generateOSInsight()">↻ Refresh insight</button></div>
   <div class="card section"><div id="osAIInsight" aria-live="polite"><div class="sub">Open this page to generate an insight from your recorded business data.</div></div></div>
 </section>
+
+<section id="actionCentre" class="view"><div id="sheriActionCentreHost"></div></section>
 
 <section id="money" class="view">
   <div class="top"><div><h1>Money</h1><div class="sub">Track business money and review the reports generated from your records.</div></div><div class="actions"><button class="btn secondary" onclick="show('expenses')">Expenses</button><button class="btn" onclick="show('reports')">View reports</button></div></div>
@@ -2896,7 +2899,7 @@ function dailyProfitTrend(windowDays=7){
 let sheriViewHistory=[];let sheriCurrentView='dashboard';
 function sheriEnsureViewBack(v){if(v==='dashboard')return;const view=document.getElementById(v),top=view?.querySelector('.top');if(!top||top.querySelector('.view-back'))return;const back=document.createElement('button');back.type='button';back.className='btn small secondary view-back';back.textContent='← Back';back.setAttribute('aria-label','Go back to previous page');back.onclick=sheriGoBack;top.insertBefore(back,top.firstChild);}
 function sheriGoBack(){const previous=sheriViewHistory.pop()||'dashboard';show(previous,true);}
-function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(!sheriDeferBackgroundRender())render();if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
+function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(!sheriDeferBackgroundRender())render();if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 
 function sheriRecentActivitiesHtml(){
@@ -2948,6 +2951,7 @@ function render(){
   ].filter(Boolean).join('');
   fillSelects();renderSales();renderInventory();renderExpenses();renderCustomers();renderForecast();
   renderBusinessOS();
+  renderShericeriActionCentre();
   accEnsureBase().then(()=>{renderMoney();renderReports()}).catch(e=>console.warn('[Sheri accounting render]',e));
   document.getElementById('setName').value=state.merchant.name;
   document.getElementById('setCat').value=state.merchant.category;
@@ -6596,6 +6600,74 @@ function osRenderInsight(title,answer){
   const paragraphs=String(answer||'').trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
   box.innerHTML='<h3>'+esc(title)+'</h3>'+paragraphs.map(p=>'<p style="line-height:1.75;margin:0 0 14px;white-space:pre-wrap">'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
 }
+function sheriBuildActionCentreItems(context){
+  const c=context||{},access=c.access||{},items=[];
+  const inventory=c.inventory||{},expiry=Array.isArray(inventory.expiryAttention)?inventory.expiryAttention:[];
+  const expired=expiry.filter(x=>Number(x.daysRemaining)<0);
+  const upcoming=expiry.filter(x=>Number(x.daysRemaining)>=0);
+  const low=Array.isArray(inventory.lowStockItems)?inventory.lowStockItems:[];
+  const add=(priority,title,detail,evidence,route)=>items.push({priority,title,detail,evidence,route});
+  if(access.inventory&&expired.length){
+    add('urgent',
+      sheriLocalized('Review expired stock','Examiner les stocks périmés','Genzura ibicuruzwa byarengeje igihe','Kagua bidhaa zilizoisha muda'),
+      sheriLocalized('Some recorded products have passed their expiry date. Check the affected batches and keep expired units out of sales.','Certains produits enregistrés ont dépassé leur date d’expiration. Vérifiez les lots concernés et excluez les unités périmées des ventes.','Hari ibicuruzwa byanditswe byarengeje igihe. Genzura ibyiciro birebwa kandi wirinde kubigurisha.','Baadhi ya bidhaa zilizorekodiwa zimepita tarehe ya mwisho wa matumizi. Kagua makundi husika na uzuie bidhaa zilizoisha muda kuuzwa.'),
+      expired.length+' '+sheriLocalized('expired product record(s)','fiche(s) de produit périmé','ibicuruzwa byarengeje igihe','rekodi za bidhaa zilizoisha muda'),
+      'inventory');
+  }else if(access.inventory&&upcoming.length){
+    const soon=upcoming.filter(x=>Number(x.daysRemaining)<=7).length;
+    add(soon?'high':'monitor',
+      sheriLocalized('Review upcoming expiry','Examiner les dates d’expiration à venir','Genzura ibicuruzwa bigiye kurangiza igihe','Kagua bidhaa zinazokaribia kuisha muda'),
+      sheriLocalized('Review products approaching expiry and plan their sale or replenishment carefully.','Vérifiez les produits proches de leur date d’expiration et planifiez soigneusement leur vente ou leur réapprovisionnement.','Genzura ibicuruzwa bigiye kurangiza igihe utegure uko bigurishwa cyangwa wongera ibindi.','Kagua bidhaa zinazokaribia kuisha muda na upange mauzo au ununuzi kwa uangalifu.'),
+      upcoming.length+' '+sheriLocalized('product record(s) need expiry review','fiche(s) nécessitent une vérification','ibicuruzwa bigomba kugenzurwa','rekodi za bidhaa zinahitaji ukaguzi'),
+      'inventory');
+  }
+  if(access.inventory&&Number(inventory.lowStockCount||0)>0){
+    add(Number(inventory.lowStockCount)>5?'high':'monitor',
+      sheriLocalized('Review low stock','Examiner les stocks faibles','Genzura ibicuruzwa bike mu bubiko','Kagua bidhaa zenye akiba ndogo'),
+      sheriLocalized('Check current quantities and recent demand before placing a purchase. This is a review prompt, not an automatic reorder.','Vérifiez les quantités disponibles et la demande récente avant de passer une commande. Il ne s’agit pas d’un réapprovisionnement automatique.','Banza ugenzure umubare uriho n’uko bigurwa mbere yo gutumiza. Iyi ni integuza yo kugenzura, si itumiza ryikora.','Angalia kiasi kilichopo na mahitaji ya hivi karibuni kabla ya kuagiza. Hii ni tahadhari ya ukaguzi, si agizo la moja kwa moja.'),
+      Number(inventory.lowStockCount)+' '+sheriLocalized('item(s) at or below reorder level','article(s) au seuil de réapprovisionnement ou en dessous','ibicuruzwa biri ku mubare wo kongera cyangwa munsi yawo','bidhaa ziko kwenye kiwango cha kuagiza au chini yake'),
+      'inventory');
+  }
+  const sales=c.sales||{};
+  const previous=Number(sales.revenuePrevious30Days||0),recent=Number(sales.revenueLast30Days||0);
+  if(access.sales&&previous>0&&recent<previous*0.9){
+    const decline=Math.round((previous-recent)/previous*100);
+    add('monitor',
+      sheriLocalized('Investigate falling sales','Examiner la baisse des ventes','Genzura igabanuka ry’igurisha','Chunguza kushuka kwa mauzo'),
+      sheriLocalized('Compare product availability, prices and returning-customer activity before changing your sales approach.','Comparez la disponibilité des produits, les prix et l’activité des clients fidèles avant de modifier votre approche commerciale.','Gereranya ibicuruzwa bihari, ibiciro n’abakiriya bagaruka mbere yo guhindura uburyo bwo kugurisha.','Linganisha upatikanaji wa bidhaa, bei na shughuli za wateja wanaorudi kabla ya kubadilisha mkakati wa mauzo.'),
+      decline+'% '+sheriLocalized('lower revenue in the last 30 days than the previous 30 days','de baisse du chiffre d’affaires sur les 30 derniers jours','ni yo mafaranga yagabanutse mu minsi 30 ishize ugereranyije n’iyabanje','ya mapato yaliyopungua katika siku 30 zilizopita ikilinganishwa na siku 30 zilizotangulia'),
+      'reports');
+  }
+  const profitability=c.profitability||{};
+  if(access.finance&&Number(profitability.estimatedNetProfit)<0){
+    add('high',
+      sheriLocalized('Review recorded loss','Examiner la perte enregistrée','Genzura igihombo cyanditswe','Kagua hasara iliyorekodiwa'),
+      sheriLocalized('Review margins, cost of goods and recorded operating expenses. Confirm the figures against the accounting reports before making changes.','Examinez les marges, le coût des marchandises et les charges d’exploitation enregistrées. Vérifiez les chiffres dans les rapports comptables avant toute modification.','Genzura inyungu ku gicuruzwa, ikiguzi cy’ibicuruzwa n’amafaranga yakoreshejwe. Banza ugereranye imibare na raporo z’ibaruramari.','Kagua faida ya bidhaa, gharama ya bidhaa zilizouzwa na matumizi yaliyorekodiwa. Hakiki takwimu kwenye ripoti za uhasibu kabla ya kufanya mabadiliko.'),
+      money(Math.abs(Number(profitability.estimatedNetProfit)))+' '+sheriLocalized('estimated net loss','de perte nette estimée','igihombo kigereranijwe','hasara halisi inayokadiriwa'),
+      'reports');
+  }
+  const cash=c.cashFlow||{};
+  if(access.finance&&Number(cash.netRecordedCashMovement)<0){
+    add('monitor',
+      sheriLocalized('Review recorded cash movement','Examiner les mouvements de trésorerie enregistrés','Genzura amafaranga yinjiye n’asohotse','Kagua mzunguko wa fedha uliorekodiwa'),
+      sheriLocalized('Recorded manual cash outflows exceed inflows. Reconcile these entries with actual cash and the accounting ledger; manual entries are not a complete cash-flow statement.','Les sorties de trésorerie manuelles enregistrées dépassent les entrées. Rapprochez ces écritures avec la trésorerie réelle et le grand livre ; les écritures manuelles ne constituent pas un état complet des flux de trésorerie.','Amafaranga yasohotse yanditswe aruta ayinjiye. Gereranya aya makuru n’amafaranga ahari ndetse n’igitabo cy’ibaruramari; aya makuru yonyine si raporo yuzuye y’ukwinjira n’ugusohoka kw’amafaranga.','Matumizi ya fedha yaliyoingizwa kwa mkono yanazidi mapato. Linganisha rekodi hizi na fedha halisi pamoja na daftari la hesabu; rekodi za mkono si taarifa kamili ya mtiririko wa fedha.'),
+      money(Math.abs(Number(cash.netRecordedCashMovement)))+' '+sheriLocalized('negative recorded net movement','de mouvement net négatif enregistré','amafaranga yanditswe asohotse arenze ayinjiye','salio hasi la fedha lililorekodiwa'),
+      'money');
+  }
+  const rank={urgent:0,high:1,monitor:2};
+  return items.sort((a,b)=>(rank[a.priority]??9)-(rank[b.priority]??9));
+}
+function renderShericeriActionCentre(){
+  const launcher=document.getElementById('sheriActionCentreLauncher');
+  if(launcher)launcher.innerHTML='<button type="button" class="card hub-card" style="width:100%;margin:0 0 14px;text-align:left" onclick="show(\\'actionCentre\\')"><h2>✦ '+esc(sheriLocalized('Action Centre','Centre d’action','Aho gukorera ibikorwa','Kituo cha hatua'))+'</h2><div class="sub">'+esc(sheriLocalized('Prioritized, evidence-based next steps from your current business records.','Prochaines étapes priorisées et fondées sur les données actuelles de votre entreprise.','Intambwe zikurikirana zishingiye ku makuru y’ubucuruzi ahari.','Hatua zinazopangwa kwa kipaumbele kulingana na rekodi za sasa za biashara yako.'))+'</div></button>';
+  const host=document.getElementById('sheriActionCentreHost');if(!host||!state.merchant)return;
+  const context=buildOSBusinessInsightContext(),items=sheriBuildActionCentreItems(context);
+  const priorityLabel=p=>p==='urgent'?sheriLocalized('Urgent','Urgent','Byihutirwa','Dharura'):p==='high'?sheriLocalized('High priority','Priorité élevée','Ibyihutirwa','Kipaumbele cha juu'):sheriLocalized('Monitor','À surveiller','Bikurikiranwe','Fuatilia');
+  const cards=items.map(item=>'<article class="card section" style="border-left:4px solid var(--accent);padding:14px"><div class="row" style="justify-content:space-between;align-items:center"><b>'+esc(priorityLabel(item.priority))+'</b><span class="sub">'+esc(item.evidence)+'</span></div><h2 style="margin:10px 0 6px">'+esc(item.title)+'</h2><p class="sub" style="line-height:1.6">'+esc(item.detail)+'</p><button type="button" class="btn secondary" onclick="show(\\''+item.route+'\\')">'+esc(sheriLocalized('Review','Examiner','Genzura','Kagua'))+'</button></article>').join('');
+  const empty='<div class="card section"><h2>'+esc(sheriLocalized('No priority actions identified','Aucune action prioritaire identifiée','Nta gikorwa cyihutirwa cyagaragaye','Hakuna hatua za kipaumbele zilizotambuliwa'))+'</h2><p class="sub">'+esc(sheriLocalized('There is not enough current evidence to recommend a specific action. Continue recording sales, stock and business expenses.','Les données actuelles ne suffisent pas à recommander une action précise. Continuez à enregistrer les ventes, les stocks et les dépenses.','Nta makuru ahagije ahari yo gutanga igikorwa cyihariye. Komeza wandike ibyagurishijwe, ububiko n’amafaranga yakoreshejwe.','Hakuna ushahidi wa kutosha kupendekeza hatua maalum. Endelea kurekodi mauzo, bidhaa na matumizi ya biashara.'))+'</p></div>';
+  host.innerHTML='<div class="top"><div><h1>'+esc(sheriLocalized('Shericeri Action Centre','Centre d’action Shericeri','Aho Shericeri igaragaza ibikorwa','Kituo cha hatua cha Shericeri'))+'</h1><div class="sub">'+esc(sheriLocalized('Local-first business actions','Actions métier locales','Ibikorwa bishingiye ku makuru ari kuri telefoni','Hatua za biashara za ndani'))+'</div></div><button class="btn secondary" type="button" onclick="renderShericeriActionCentre()">'+esc(sheriLocalized('Refresh actions','Actualiser les actions','Ongera urebe ibikorwa','Onyesha hatua upya'))+'</button></div><div class="notice" role="status">'+esc(!navigator.onLine?sheriLocalized('Offline-ready: recommendations use records currently stored on this device.','Prêt hors ligne : les recommandations utilisent les données stockées sur cet appareil.','Irahari no kuri interineti itariho: ibyifuzo bishingiye ku makuru abitse muri iki gikoresho.','Tayari nje ya mtandao: mapendekezo yanatumia rekodi zilizohifadhiwa kwenye kifaa hiki.'):sheriLocalized('Recommendations use records currently available to this account.','Les recommandations utilisent les données actuellement accessibles à ce compte.','Ibyifuzo bishingiye ku makuru iyi konti ishobora kubona ubu.','Mapendekezo yanatumia rekodi zinazopatikana kwa akaunti hii.'))+'</div><div class="grid2 section">'+(cards||empty)+'</div><p class="sub" style="line-height:1.6">'+esc(sheriLocalized('Review the evidence before acting. This screen is advisory only: it does not create sales, purchases, payments, stock movements or journal entries.','Vérifiez les éléments avant d’agir. Cet écran est uniquement consultatif : il ne crée aucune vente, aucun achat, paiement, mouvement de stock ou écriture comptable.','Banza ugenzure ibimenyetso mbere yo gufata icyemezo. Iyi paji itanga inama gusa: ntikora igurisha, igura, ubwishyu, ihinduka ry’ububiko cyangwa inyandiko z’ibaruramari.','Kagua ushahidi kabla ya kuchukua hatua. Skrini hii ni ya ushauri pekee: haiundi mauzo, manunuzi, malipo, mabadiliko ya bidhaa au maingizo ya daftari la hesabu.'))+'</p><div class="sub">'+esc(sheriLocalized('Updated','Mis à jour','Byavuguruwe','Imesasishwa'))+': '+esc(sheriDocumentDateTime(new Date()))+'</div>';
+}
+
 function osLocalBusinessReview(c,lang){
   const fmt=n=>n==null?(lang==='rw'?'ntiboneka':lang==='fr'?'indisponible':'not available'):money(Number(n||0)),s=c.sales||{},u=c.customers||{},i=c.inventory||{},v=c.suppliers||{},e=c.expenses||{},f=c.cashFlow||{},p=c.profitability||{};
   const unavailable=lang==='rw'?'ntiboneka':lang==='fr'?'indisponible':'not available',low=c.inventory?((i.lowStockItems||[]).map(x=>x.name+' ('+x.quantity+')').join(', ')||'none identified'):unavailable,top=c.sales?((s.topProducts||[]).slice(0,3).map(x=>x.name).join(', ')||'not enough product-level sales data'):unavailable,best=(v.suppliers||[]).slice().sort((x,y)=>(y.spend||0)-(x.spend||0))[0],supplier=!c.suppliers?unavailable:best?best.name+' ('+fmt(best.spend)+')':'no supplier spend attributed';
