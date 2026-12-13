@@ -1071,3 +1071,12 @@ test("redundant owner RLS policies are consolidated onto permission-aware team p
   }
   assert.ok(migration.includes("private.user_can_access_merchant"));
 });
+
+
+test("merchant RLS uses action-specific policies rather than broad ALL policies", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213003408_split_merchant_rls_action_policies.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes('DROP POLICY IF EXISTS "own merchant row"'));
+  assert.ok(migration.includes('CREATE POLICY merchants_owner_insert'));
+  assert.ok(migration.includes('DROP POLICY IF EXISTS "merchant_members_manage"'));
+  for (const action of ['INSERT','UPDATE','DELETE']) assert.ok(migration.includes(`merchant_members_manage_${action.toLowerCase()}`));
+});
