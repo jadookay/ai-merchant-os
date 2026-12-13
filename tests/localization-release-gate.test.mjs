@@ -307,6 +307,8 @@ const rc6Packs = Object.fromEntries(['rw','fr','sw'].map(locale => [locale,
 const rc6Dynamic = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-translation-draft.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const existingCallsites = JSON.parse(readFileSync(new URL('../locales/existing-translation-callsite-verification.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const exceptionTrace = JSON.parse(readFileSync(new URL('../locales/exception-path-trace.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+const reconciliation = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-reconciliation.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+const documentImplementation = JSON.parse(readFileSync(new URL('../locales/document-output-implementation-audit.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const gitBlobSha = value => crypto.createHash('sha1')
   .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
   .digest('hex');
@@ -417,6 +419,52 @@ test('receipt, invoice, supplier bill, statement and inventory output use locali
   assert.match(app, /Movement details','Détails des mouvements','Ibisobanuro by’ihinduka ry’ububiko','Maelezo ya mabadiliko ya bidhaa/);
   assert.match(app, /No movements match the selected direction in this period\./);
   assert.match(app, /sheriDocumentDateTime\(m\.created_at\)/);
+});
+
+
+test('all dynamic merchant-facing candidates reconcile to draft packs without unresolved text', () => {
+  assert.equal(reconciliation.userFacingReconciliation.candidateCount, 251);
+  assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 148);
+  assert.equal(reconciliation.userFacingReconciliation.preExistingTranslations, 102);
+  assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 250);
+  assert.equal(reconciliation.userFacingReconciliation.excludedCompositeCandidates, 1);
+  assert.equal(reconciliation.userFacingReconciliation.unresolvedUserFacingCandidates, 0);
+  assert.equal(reconciliation.userFacingReconciliation.packKeyParity, true);
+  assert.equal(reconciliation.userFacingReconciliation.placeholderMismatches, 0);
+  assert.equal(reconciliation.existingTranslationCallsites.sourceCallsiteFound, 101);
+  assert.equal(reconciliation.existingTranslationCallsites.contextualOnly, 1);
+  assert.equal(reconciliation.existingTranslationCallsites.localeValueMatchesPacks, true);
+});
+
+test('sale, purchase, budget, cash and expense confirmation prompts have explicit four-language translations', () => {
+  const callsites = [
+    "sheriLocalized('Confirm sale?','Confirmer la vente ?','Wemeza iri gurisha?','Thibitisha mauzo?')",
+    "sheriLocalized('Reason for cancelling this ordered purchase (required):'",
+    "sheriLocalized('Cancel this ordered purchase?\\nReason: '",
+    "sheriLocalized('Reason for deleting this budget (required):'",
+    "sheriLocalized('Delete this budget?\\nReason: '",
+    "sheriLocalized('Reason for deleting this cash movement (required):'",
+    "sheriLocalized('Delete this cash movement?\\nReason: '",
+    "sheriLocalized('Reason for deleting this expense (required):'",
+    "sheriLocalized('Delete this expense?\\nReason: '"
+  ];
+  for (const callsite of callsites) assert.ok(app.includes(callsite), 'missing localized prompt: ' + callsite);
+  for (const locale of ['rw','fr','sw']) {
+    assert.ok(rc6Packs[locale].translations['confirm sale?']);
+    assert.ok(rc6Packs[locale].translations['cancel this ordered purchase? reason:']);
+    assert.ok(rc6Packs[locale].translations['delete this budget? reason:']);
+    assert.ok(rc6Packs[locale].translations['delete this cash movement? reason:']);
+    assert.ok(rc6Packs[locale].translations['delete this expense? reason:']);
+  }
+});
+
+test('document output source is localized while render validation remains a release blocker', () => {
+  assert.equal(documentImplementation.status, 'source-localized-awaiting-render-validation');
+  assert.equal(documentImplementation.documentCoverage.activeSurfaces, 6);
+  assert.equal(documentImplementation.documentCoverage.allThreeDraftLocalesCovered, true);
+  assert.equal(documentImplementation.validation.renderedPdfValidation, 'not-run');
+  assert.equal(documentImplementation.validation.thermalPrinterValidation, 'not-run');
+  assert.equal(documentImplementation.releaseGate.languageEnablement, false);
 });
 
 test('all release audit artifacts refer to the exact current preview source blob', () => {
