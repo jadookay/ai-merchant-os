@@ -1062,3 +1062,12 @@ test("legacy owner-wide expense, product, purchase and supplier hard deletes are
     assert.ok(migration.includes(policy), `Missing legacy owner policy removal: ${policy}`);
   }
 });
+
+
+test("redundant owner RLS policies are consolidated onto permission-aware team policies", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213003334_remove_redundant_owner_rls_policies.sql", import.meta.url), "utf8");
+  for (const table of ['accounting_settings','audit_log','bank_accounts','bills','budgets','cash_entries','chart_of_accounts','customers','invoices','journal_entries','journal_lines','payments','purchases','recurring_transactions','suppliers','tax_rates']) {
+    assert.ok(migration.includes(`ON public.${table}`), `Missing owner-policy consolidation for ${table}`);
+  }
+  assert.ok(migration.includes("private.user_can_access_merchant"));
+});
