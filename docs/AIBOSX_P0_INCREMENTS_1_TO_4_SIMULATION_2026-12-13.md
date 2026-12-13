@@ -69,7 +69,7 @@ This record summarizes the first four development increments. It distinguishes d
 
 ## Consolidated CI evidence
 
-- [Forward-only migration replay — push run 49142841112](https://github.com/jadookay/ai-merchant-os/actions/runs/49142841112): four migrations replayed in disposable PostgreSQL; schema/security assertions passed; sale-cart, FEFO and both-provider reconciliation SQL tests passed; two-session last-unit race passed; **367 Node application tests passed, 0 failed**.
+- [Forward-only migration replay — push run 49143961774](https://github.com/jadookay/ai-merchant-os/actions/runs/49143961774): all four migrations replayed in disposable PostgreSQL; schema/security assertions passed; sale-cart, two-device concurrency, FEFO, both-provider reconciliation and CSV parser tests passed; **374 Node application tests passed, 0 failed**.
 - [Unified preview release gates — push run 49142841124](https://github.com/jadookay/ai-merchant-os/actions/runs/49142841124): static regression and browser offline/atomic-cache jobs passed.
 - [Canonical GitHub Pages mirror sync — run 49143971998](https://github.com/jadookay/ai-merchant-os-locale-preview/actions/runs/49143971998): all **374 Node tests passed, 0 failed**; exact source app blob `441c3165f1be5033a67b37f74a5d4d599badefb6` and 1,286-key inventory were verified before mirroring.
 - [AIBOS regression checks — current branch head](https://github.com/jadookay/ai-merchant-os/actions/runs/49142930183): passed.
