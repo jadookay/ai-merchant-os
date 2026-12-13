@@ -1735,7 +1735,7 @@ async function sheriSyncOutboxUnlocked(){
         return pending.type==='accounting_journal_batch'&&entry.source_type===sourceType&&entry.source_id===sourceId;
       });
       if(op.type==='expense_delete'&&hasPendingReversal('expense_delete',op.id))continue;
-      if(op.type==='cash_delete'&&hasPendingReversal('cash_entry_delete',op.id))continue;
+      if(op.type==='cash_void'&&hasPendingReversal('cash_entry_delete',op.id))continue;
       const isEarlier=(dependency)=>{
         const dateOrder=String(dependency.created_at||'').localeCompare(String(item.created_at||''));
         if(dateOrder!==0)return dateOrder<0;
@@ -1780,7 +1780,7 @@ async function sheriSyncOutboxUnlocked(){
         else if(op.type==='purchase_upsert'){await sheriSyncPurchaseOperation(op)}
         else if(op.type==='purchase_delete'){const {error}=await sb.rpc('shericeri_delete_ordered_purchase',{p_merchant_id:op.merchant_id,p_purchase_id:op.id,p_reason:op.reason,p_audit_id:op.audit_id});if(error)throw error}
         else if(op.type==='cash_upsert'){const {error}=await sb.from('cash_entries').upsert(sheriServerRecord(op.record),{onConflict:'id'});if(error)throw error}
-        else if(op.type==='cash_delete'){const {error}=await sb.from('cash_entries').delete().eq('id',op.id);if(error)throw error}
+        else if(op.type==='cash_void'){const {data,error}=await sb.from('cash_entries').update({voided_at:op.voided_at,voided_by:op.voided_by,voided_by_name:op.voided_by_name,void_reason:op.void_reason}).eq('id',op.id).eq('merchant_id',op.merchant_id).is('voided_at',null).select('id').maybeSingle();if(error)throw error;if(!data){const {data:existing,error:checkError}=await sb.from('cash_entries').select('id,voided_at,void_reason').eq('id',op.id).eq('merchant_id',op.merchant_id).maybeSingle();if(checkError)throw checkError;if(!existing?.voided_at)throw new Error('Cash movement was not found or could not be voided.');}}
         else if(op.type==='budget_upsert'){const {error}=await sb.from('budgets').upsert(sheriServerRecord(op.record),{onConflict:'id'});if(error)throw error}
         else if(op.type==='budget_delete'){const {error}=await sb.from('budgets').delete().eq('id',op.id);if(error)throw error}
         else if(op.type==='accounting_upsert'){
@@ -2528,7 +2528,7 @@ async function loadAll(silent=false){
         sales:['sale_cart_upsert','sale_upsert','sale_void','sale_delete'],
         expenses:['expense_upsert','expense_delete'],memory:['memory_insert'],
         customers:['customer_upsert','customer_delete'],suppliers:['supplier_upsert','supplier_delete'],
-        purchases:['purchase_upsert','purchase_delete'],cashEntries:['cash_upsert','cash_delete'],
+        purchases:['purchase_upsert','purchase_delete'],cashEntries:['cash_upsert','cash_void'],
         budgets:['budget_upsert','budget_delete'],accounts:['accounting_upsert'],
         journalEntries:['accounting_journal_batch'],journalLines:['accounting_journal_batch'],
         invoices:['accounting_upsert'],bills:['accounting_upsert'],payments:['accounting_upsert'],
@@ -2774,7 +2774,7 @@ function sheriRecentActivitiesHtml(){
   for(const s of state.sales||[])if(s.voided)rows.push({when:s.voided_at||s.created_at,type:'Voided sale',title:(s.product_name_snapshot||product(s.product_id)?.name||'Sale')+' — '+(s.void_reason||'No reason recorded'),amount:0});
   for(const e of state.expenses||[])rows.push({when:e.deleted_at||e.created_at,type:e.deleted?'Voided expense':'Expense',title:(e.description||'Expense')+(e.deleted?' — '+(e.delete_reason||'Voided'):''),amount:e.deleted?0:-Number(e.amount||0)});
   for(const p of state.purchases||[])if(p.voided_at)rows.push({when:p.voided_at,type:'Voided purchase',title:(p.product_name_snapshot||product(p.product_id)?.name||'Purchase')+' — '+(p.void_reason||'Voided'),amount:0});else if(p.status!=='ordered')rows.push({when:p.purchased_at||p.created_at,type:'Purchase',title:p.product_name_snapshot||product(p.product_id)?.name||'Purchase',amount:-Number(p.total||Number(p.qty||0)*Number(p.unit_cost||0))});
-  for(const c of state.cashEntries||[])rows.push({when:c.occurred_at||c.created_at,type:c.kind==='income'?'Cash income':c.kind==='expense'?'Cash expense':'Cash transfer',title:c.description||'Cash movement',amount:c.kind==='income'?Number(c.amount||0):c.kind==='expense'?-Number(c.amount||0):0});
+  for(const c of state.cashEntries||[])rows.push({when:c.voided_at||c.occurred_at||c.created_at,type:c.voided_at?'Voided cash movement':c.kind==='income'?'Cash income':c.kind==='expense'?'Cash expense':'Cash transfer',title:(c.description||'Cash movement')+(c.voided_at?' — '+(c.void_reason||'Voided'):''),amount:c.voided_at?0:c.kind==='income'?Number(c.amount||0):c.kind==='expense'?-Number(c.amount||0):0});
   for(const p of state.payments||[])rows.push({when:p.payment_date||p.created_at,type:p.direction==='receipt'?'Customer receipt':'Payment',title:p.reference||p.source_type||'Payment',amount:p.direction==='receipt'?Number(p.amount||0):-Number(p.amount||0)});
   return rows.filter(x=>sheriDateInReportRange(x.when)).sort((a,b)=>String(b.when||'').localeCompare(String(a.when||''))).slice(0,7).map(x=>{const target=['Sale','Voided sale'].includes(x.type)?'sales':x.type==='Expense'?'expenses':x.type==='Purchase'?'businessOS':'money';return '<button type="button" class="row home-activity" onclick="show(&quot;'+target+'&quot;)"><span><b>'+esc(x.title)+'</b><span class="sub">'+esc(x.type)+' · '+esc(x.when?new Date(x.when).toLocaleString():'Time unavailable')+'</span></span><b>'+money(x.amount)+'</b></button>'}).join('')||'<div class="empty">No recent activity in this date range.</div>';
 }
@@ -6085,7 +6085,7 @@ function sheriDiagAudioIntegrity(body){try{if(!body||typeof body!=='object')retu
 function osActiveSuppliers(){return (state.suppliers||[]).filter(x=>!x.deleted)}
 function osMonthKey(d=new Date()){return new Date(d).toISOString().slice(0,7)}
 function osPurchasesTotal(){return (state.purchases||[]).filter(x=>x.status!=='ordered'&&!x.voided_at).reduce((s,x)=>s+Number(x.total||x.qty*x.unit_cost||0),0)}
-function osCashNet(){return (state.cashEntries||[]).reduce((s,x)=>{const a=Number(x.amount)||0;return s+(x.kind==='income'?a:x.kind==='expense'?-a:0)},0)}
+function osCashNet(){return (state.cashEntries||[]).filter(x=>!x.voided_at).reduce((s,x)=>{const a=Number(x.amount)||0;return s+(x.kind==='income'?a:x.kind==='expense'?-a:0)},0)}
 function osInventoryValue(){return activeProducts().reduce((s,p)=>s+(Number(p.stock)||0)*(Number(p.cost)||0),0)}
 function osGrossProfit(){const ledger=osAccountingProfitSnapshot();return ledger?ledger.grossProfit:revenue()-cogs()}
 function osSupplierSpend(id){return (state.purchases||[]).filter(x=>x.supplier_id===id&&!x.voided_at).reduce((s,x)=>s+Number(x.total||x.qty*x.unit_cost||0),0)}
@@ -6177,7 +6177,7 @@ function renderBusinessOS(){
   const supSel=document.getElementById('osPurchaseSupplier');const selectedSupplierId=supSel?.value||'';if(supSel){supSel.innerHTML='<option value="">— Select supplier —</option>'+ss.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');if(selectedSupplierId&&ss.some(x=>x.id===selectedSupplierId))supSel.value=selectedSupplierId;}
   const prodSel=document.getElementById('osPurchaseProduct');const current=prodSel.value;prodSel.innerHTML=activeProducts().map(p=>`<option value="${p.id}">${esc(p.name)} (stock ${p.stock})</option>`).join('');if(current&&product(current))prodSel.value=current;const pp=product(prodSel.value);if(pp&&!document.getElementById('osPurchaseCost').value)document.getElementById('osPurchaseCost').value=pp.cost||'';osPurchaseSupplierChanged();
   const purchaseSearch=document.getElementById('osPurchaseSearchHost');if(purchaseSearch)purchaseSearch.innerHTML=sheriSearchControl('purchases','osPurchaseTable','Search purchases by product, supplier, date or user',state.purchases.flatMap(x=>[x.product_name_snapshot,ss.find(s=>s.id===x.supplier_id)?.name,x.purchased_at,sheriRecordActor(x)]));document.getElementById('osPurchaseTable').innerHTML=state.purchases.length?`<table class="table"><tr><th>Date</th><th>Product</th><th>Supplier</th><th>Qty</th><th>Total</th><th>Paid</th><th>Bill match</th><th>User</th><th>Status / reason</th><th>Actions</th></tr>${state.purchases.slice().sort((a,b)=>String(b.purchased_at).localeCompare(String(a.purchased_at))).slice(0,20).map(x=>{const linked=accPurchaseLinkedBill(x);return `<tr><td>${new Date(x.purchased_at||x.created_at).toLocaleDateString()}</td><td>${esc(x.product_name_snapshot||product(x.product_id)?.name||'Product')}</td><td>${esc(ss.find(s=>s.id===x.supplier_id)?.name||'—')}</td><td>${x.qty}</td><td>${money(x.total||x.qty*x.unit_cost)}</td><td>${money(accPurchasePaid(x))} / ${money(x.total||0)}</td><td>${esc(linked?.bill_number||'Not linked')}</td><td>${esc(sheriRecordActor(x))}</td><td>${x.voided_at?'<span class="pill">'+sheriLocalized('Voided','Annulée','Byahagaritswe')+'</span>':esc(x.status||'received')}${x.voided_at?`<div class="sub">${esc(x.void_reason||'No reason recorded')}</div>`:x.cancel_reason?`<div class="sub">${esc(x.cancel_reason)}</div>`:''}</td><td>${sheriCan('manage_team')&&sheriCan('manage_inventory')?(x.voided_at?'—':x.status==='ordered'?`<button class="btn small danger" onclick="deleteOSPurchase('${x.id}')">Cancel</button>`:linked?'Reverse linked bill first':`<button class="btn small danger" onclick="voidOSPurchase('${x.id}')">${sheriLocalized('Void purchase','Annuler l’achat','Hagarika ibyaguzwe')}</button>`):'—'}</td></tr>`}).join('')}</table>`:'<div class="empty">No purchases recorded.</div>';
-  const cash=state.cashEntries.slice().sort((a,b)=>String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0,15);document.getElementById('osCashTable').innerHTML=cash.length?`<table class="table"><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>User</th><th></th></tr>${cash.map(x=>`<tr><td>${new Date(x.occurred_at).toLocaleDateString()}</td><td>${esc(x.kind)}</td><td>${esc(x.description)}</td><td>${money(x.amount)}</td><td>${esc(sheriRecordActor(x))}</td><td>${sheriCan('manage_team')&&sheriCan('manage_finance')?`<button class="btn small danger" onclick="deleteOSCash('${x.id}')">Delete</button>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">No manual cash movements recorded.</div>';
+  const cash=state.cashEntries.slice().sort((a,b)=>String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0,15);document.getElementById('osCashTable').innerHTML=cash.length?`<table class="table"><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>User</th><th>Status / action</th></tr>${cash.map(x=>`<tr style="${x.voided_at?'opacity:.65':''}"><td>${new Date(x.occurred_at).toLocaleDateString()}</td><td>${esc(x.kind)}</td><td>${esc(x.description)}${x.voided_at?`<div class="sub">${esc(x.void_reason||'Voided')}</div>`:''}</td><td>${money(x.amount)}</td><td>${esc(sheriRecordActor(x))}</td><td>${x.voided_at?`<span class="pill">${window.AIBOS_I18N?.translate?.('Voided')||'Voided'}</span>`:sheriCan('manage_team')&&sheriCan('manage_finance')?`<button class="btn small danger" onclick="deleteOSCash('${x.id}')">${window.AIBOS_I18N?.translate?.('Void')||'Void'}</button>`:'—'}</td></tr>`).join('')}</table>`:'<div class="empty">No manual cash movements recorded.</div>';
   const budgets=state.budgets.filter(x=>!x.deleted).slice().sort((a,b)=>String(b.month).localeCompare(String(a.month)));document.getElementById('osBudgetTable').innerHTML=budgets.length?`<table class="table"><tr><th>Month</th><th>Category</th><th>Budget</th><th>User</th><th></th></tr>${budgets.slice(0,12).map(x=>`<tr><td>${esc(String(x.month).slice(0,7))}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(sheriRecordActor(x))}</td><td>${sheriCan('manage_team')&&sheriCan('manage_finance')?`<button class="btn small danger" onclick="deleteOSBudget('${x.id}')">Delete</button>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">No budgets set.</div>';
   const thisBudget=budgets.filter(x=>String(x.month).startsWith(month)).reduce((s,x)=>s+x.amount,0);document.getElementById('osFinanceReport').innerHTML=`<div class="row"><span>Revenue</span><b>${money(revenue())}</b></div><div class="row"><span>COGS</span><b>${money(cogs())}</b></div><div class="row"><span>Gross profit</span><b>${money(osGrossProfit())}</b></div><div class="row"><span>Operating expenses</span><b>${money(totalExpenses())}</b></div><div class="row"><span>Estimated net profit</span><b>${money(profit())}</b></div><div class="row"><span>Inventory value at cost</span><b>${money(osInventoryValue())}</b></div><div class="row"><span>Recorded cash net</span><b>${money(osCashNet())}</b></div><div class="row"><span>Current-month budget</span><b>${money(thisBudget)}</b></div><div class="sub" style="margin-top:10px">Management view, not statutory accounting. Profit uses recorded sales, product costs and expenses. Cash net uses only manually recorded cash movements; transfers are excluded.</div>`;
   document.getElementById('osForecastReport').innerHTML=`<div class="row"><span>30-day revenue run-rate</span><b>${money(f.revenue)}</b></div><div class="row"><span>30-day expense run-rate</span><b>${money(f.expenses)}</b></div><div class="row"><span>30-day operating run-rate</span><b>${money(f.profit)}</b></div><div class="row"><span>Current inventory at cost</span><b>${money(f.inventory)}</b></div><div style="margin-top:12px">${osLocalInsights().slice(0,3).map(x=>`<div style="margin-top:7px">• ${esc(x)}</div>`).join('')}</div><div class="sub" style="margin-top:10px">Forecasts are simple run-rate estimates from recorded data, not guarantees.</div>`;
@@ -6185,11 +6185,11 @@ function renderBusinessOS(){
 }
 function buildOSBusinessInsightContext(){
   const a=sheriAiAccessScope(),now=new Date(),d30=new Date(now.getTime()-30*86400000),d60=new Date(now.getTime()-60*86400000);
-  const sales=(state.sales||[]).filter(x=>!x.voided),expenses=(state.expenses||[]).filter(x=>!x.deleted),cash=state.cashEntries||[];
+  const sales=(state.sales||[]).filter(x=>!x.voided),expenses=(state.expenses||[]).filter(x=>!x.deleted),cash=(state.cashEntries||[]).filter(x=>!x.voided_at);
   const products=a.inventory?activeProducts():[],suppliers=a.suppliers?osActiveSuppliers():[],purchases=a.suppliers?(state.purchases||[]).filter(x=>x.status!=='ordered'):[];
   const trackedCustomers=a.customers?activeCustomers():[],recent=sales.filter(x=>new Date(x.created_at||0)>=d30),prior=sales.filter(x=>new Date(x.created_at||0)>=d60&&new Date(x.created_at||0)<d30);
   const byExpense={};expenses.forEach(x=>{const k=String(x.category||x.description||'Uncategorised');byExpense[k]=(byExpense[k]||0)+Number(x.amount||0)});
-  const cashIn=cash.filter(x=>x.kind==='income').reduce((n,x)=>n+Number(x.amount||0),0),cashOut=cash.filter(x=>x.kind==='expense').reduce((n,x)=>n+Number(x.amount||0),0);
+  const cashIn=cash.filter(x=>!x.voided_at&&x.kind==='income').reduce((n,x)=>n+Number(x.amount||0),0),cashOut=cash.filter(x=>!x.voided_at&&x.kind==='expense').reduce((n,x)=>n+Number(x.amount||0),0);
   const low=products.filter(p=>Number(p.stock||0)<=Number(p.reorder||0));
   const expiry=products.filter(p=>p.expiry_date).map(p=>({name:p.name,date:p.expiry_date,daysRemaining:Math.ceil((new Date(p.expiry_date+'T00:00:00')-new Date(now.toISOString().slice(0,10)+'T00:00:00'))/86400000)})).filter(p=>p.daysRemaining<=30).sort((x,y)=>x.daysRemaining-y.daysRemaining);
   return {
@@ -6934,7 +6934,7 @@ function accLedgerIntegrity(endDate=null){
             :[{code:'6000',debit:amount,credit:0},{accountId:payment.account_id,debit:0,credit:amount}];
     if(entry&&!matchesExpected(entry,expected)){const v=totals.get(entry.id)||{count:0,debit:0,credit:0};addInvalid(entry,'Payment journal does not match its direction, amount or cash/bank account',v.count,v.debit,v.credit);}
   }
-  for(const cash of state.cashEntries||[]){
+  for(const cash of (state.cashEntries||[]).filter(x=>!x.voided_at)){
     const date=String(cash.occurred_at||cash.created_at||'').slice(0,10);if((endDate&&date>endDate)||cash.kind==='transfer'||Number(cash.amount||0)<=0)continue;
     const entry=entries.find(e=>e.source_type==='cash_entry'&&e.source_id===cash.id&&!e.voided);
     if(!activeSources.has('cash_entry|'+cash.id)){addInvalid({id:'missing-cash-'+cash.id,description:'Cash movement '+(cash.description||''),source_type:'cash_entry',source_id:cash.id,entry_date:date},'Cash movement source has no active cash journal');continue;}
@@ -6946,6 +6946,10 @@ function accLedgerIntegrity(endDate=null){
   const deletedCashIds=new Set((state.auditLog||[]).filter(a=>a.entity_type==='cash_entry'&&a.action==='delete'&&(!endDate||String(a.created_at||'').slice(0,10)<=endDate)).map(a=>a.entity_id));
   for(const entry of entries.filter(e=>e.source_type==='cash_entry'&&deletedCashIds.has(e.source_id)&&(!endDate||String(e.entry_date||e.created_at||'').slice(0,10)<=endDate))){
     if(!hasExactReversal(entry)){const v=totals.get(entry.id)||{count:0,debit:0,credit:0};addInvalid(entry,'Deleted cash movement has no exact accounting reversal',v.count,v.debit,v.credit);}
+  }
+  const voidedCashIds=new Set((state.cashEntries||[]).filter(x=>x.voided_at).map(x=>x.id));
+  for(const entry of entries.filter(e=>e.source_type==='cash_entry'&&voidedCashIds.has(e.source_id)&&(!endDate||String(e.entry_date||e.created_at||'').slice(0,10)<=endDate))){
+    if(!hasExactReversal(entry)){const v=totals.get(entry.id)||{count:0,debit:0,credit:0};addInvalid(entry,'Voided cash movement has no exact accounting reversal',v.count,v.debit,v.credit);}
   }
   return {invalidCount:invalid.length,invalid};
 }
@@ -7004,24 +7008,27 @@ deleteExpense=async function(id){
   }catch(err){console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(err?.message||'Expense deletion failed; no source record was removed.','error');}
 };
 deleteOSCash=async function(id){
-  if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can delete cash movements.','error');
-  const cash=state.cashEntries.find(x=>x.id===id);if(!cash)return;
-  const reason=prompt('Reason for deleting this cash movement (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');
-  if(!confirm('Delete this cash movement?\\nReason: '+reason.trim()))return;
-  const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast('The current accounting period is locked. No deletion was made.','error');
+  if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can void cash movements.','error');
+  const cash=state.cashEntries.find(x=>x.id===id);if(!cash||cash.voided_at)return;
+  const reason=prompt('Reason for voiding this cash movement (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');
+  if(!confirm('Void this cash movement? The original record will be retained.\\nReason: '+reason.trim()))return;
+  const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast('The current accounting period is locked. No void was made.','error');
   try{
     await accEnsureBase();const originals=(state.journalEntries||[]).filter(e=>e.source_type==='cash_entry'&&e.source_id===cash.id&&!e.voided);
-    if(cash.kind!=='transfer'&&originals.length!==1)throw new Error('A single active cash-movement journal was not found. The cash record was not deleted; review the ledger first.');
-    if(originals.length>1)throw new Error('Duplicate active cash journals exist. The cash record was not deleted.');
+    if(cash.kind!=='transfer'&&originals.length!==1)throw new Error('A single active cash-movement journal was not found. The cash record was not voided; review the ledger first.');
+    if(originals.length>1)throw new Error('Duplicate active cash journals exist. The cash record was not voided.');
     if(originals.length===1){
       const original=originals[0],lines=(state.journalLines||[]).filter(l=>l.journal_entry_id===original.id);
-      if(lines.length<2)throw new Error('The original cash journal is incomplete. The cash record was not deleted.');
-      await accPostEntry({date:reversalDate,description:'Reverse deleted cash movement '+(cash.description||''),sourceType:'cash_entry_delete',sourceId:cash.id,lines:lines.map(l=>({accountId:l.account_id,debit:Number(l.credit||0),credit:Number(l.debit||0),memo:'Reversal: '+(l.memo||cash.description||'cash movement')}))});
+      if(lines.length<2)throw new Error('The original cash journal is incomplete. The cash record was not voided.');
+      await accPostEntry({date:reversalDate,description:'Reverse voided cash movement '+(cash.description||''),sourceType:'cash_entry_delete',sourceId:cash.id,lines:lines.map(l=>({accountId:l.account_id,debit:Number(l.credit||0),credit:Number(l.debit||0),memo:'Reversal: '+(l.memo||cash.description||'cash movement')}))});
     }
-    state.cashEntries=state.cashEntries.filter(x=>x.id!==id);await sheriSaveSnapshot();
-    await sheriQueue({type:'cash_delete',id});await accAudit('delete','cash_entry',id,{reason:reason.trim(),amount:cash.amount,kind:cash.kind,reversal_date:reversalDate});
+    cash.voided_at=sheriNow();cash.voided_by=session?.user?.id||null;cash.voided_by_name=sheriCurrentActor();cash.void_reason=reason.trim();
+    await sheriPut('cashEntries',cash.id,{merchant_id:state.merchant.id,record:{...cash}});await sheriSaveSnapshot();
+    await sheriQueue({type:'cash_void',id:cash.id,merchant_id:state.merchant.id,voided_at:cash.voided_at,voided_by:cash.voided_by,voided_by_name:cash.voided_by_name,void_reason:cash.void_reason});
+    await accAudit('void','cash_entry',id,{reason:reason.trim(),amount:cash.amount,kind:cash.kind,reversal_date:reversalDate});
     if(navigator.onLine)await sheriSyncOutbox();render();
-  }catch(err){console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(err?.message||'Cash deletion failed; no source record was removed.','error');}
+    sheriToast('Cash movement voided. The original record and reversal have been retained.','success');
+  }catch(err){console.warn('[AIBOS accounting] cash void blocked',err);sheriToast(err?.message||'Cash movement could not be voided; no source record was removed.','error');}
 };
 function sheriHideInternalAccountingUi(){
   const hideSelectors=['#money .top .btn[onclick="accRebuildFromOperations()"]','#accAccountingStatus','#reports .top .btn[onclick="accValidateLedger()"]'];
