@@ -35,7 +35,8 @@ test('incomplete locale bundles are visible but cannot be activated in the produ
     /<option value="rw-RW" disabled>/,
     /<option value="sw-KE" disabled>/
   ]) assert.match(app, option);
-  assert.match(gates, /Kiswahili is not implemented as a product locale/);
+  assert.match(gates, /RC6 has aligned 1,265-key draft packs and zero unresolved user-facing dynamic candidates/);
+  assert.match(gates, /the three non-English locales remain disabled/i);
   assert.match(gates, /A fixture in a simulation, a language picker option, or a machine-generated translation is not proof of support/);
 });
 
