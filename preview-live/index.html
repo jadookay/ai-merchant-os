@@ -6610,7 +6610,7 @@ function sheriBuildActionCentreItems(context){
   if(access.inventory&&expired.length){
     add('urgent',
       sheriLocalized('Review expired stock','Examiner les stocks périmés','Genzura ibicuruzwa byarengeje igihe','Kagua bidhaa zilizoisha muda'),
-      sheriLocalized('Some recorded products have passed their expiry date. Check the affected batches and keep expired units out of sales.','Certains produits enregistrés ont dépassé leur date d’expiration. Vérifiez les lots concernés et excluez les unités périmées des ventes.','Hari ibicuruzwa byanditswe byarengeje igihe. Genzura ibyiciro birebwa kandi wirinde kubigurisha.','Baadhi ya bidhaa zilizorekodiwa zimepita tarehe ya mwisho wa matumizi. Kagua makundi husika na uzuie bidhaa zilizoisha muda kuuzwa.'),
+      sheriLocalized('Some recorded products have passed their expiry date. Check the affected product records and keep expired units out of sales.','Certains produits enregistrés ont dépassé leur date d’expiration. Vérifiez les fiches des produits concernés et excluez les unités périmées des ventes.','Hari ibicuruzwa byanditswe byarengeje igihe. Genzura amakuru y’ibicuruzwa birebwa kandi wirinde kugurisha ibyarangije igihe.','Baadhi ya bidhaa zilizorekodiwa zimepita tarehe ya mwisho wa matumizi. Kagua rekodi za bidhaa husika na uzuie bidhaa zilizoisha muda kuuzwa.'),
       expired.length+' '+sheriLocalized('expired product record(s)','fiche(s) de produit périmé','ibicuruzwa byarengeje igihe','rekodi za bidhaa zilizoisha muda'),
       'inventory');
   }else if(access.inventory&&upcoming.length){
@@ -6641,7 +6641,7 @@ function sheriBuildActionCentreItems(context){
   const profitability=c.profitability||{};
   if(access.finance&&Number(profitability.estimatedNetProfit)<0){
     add('high',
-      sheriLocalized('Review recorded loss','Examiner la perte enregistrée','Genzura igihombo cyanditswe','Kagua hasara iliyorekodiwa'),
+      sheriLocalized('Review estimated loss','Examiner la perte estimée','Genzura igihombo kigereranijwe','Kagua hasara inayokadiriwa'),
       sheriLocalized('Review margins, cost of goods and recorded operating expenses. Confirm the figures against the accounting reports before making changes.','Examinez les marges, le coût des marchandises et les charges d’exploitation enregistrées. Vérifiez les chiffres dans les rapports comptables avant toute modification.','Genzura inyungu ku gicuruzwa, ikiguzi cy’ibicuruzwa n’amafaranga yakoreshejwe. Banza ugereranye imibare na raporo z’ibaruramari.','Kagua faida ya bidhaa, gharama ya bidhaa zilizouzwa na matumizi yaliyorekodiwa. Hakiki takwimu kwenye ripoti za uhasibu kabla ya kufanya mabadiliko.'),
       money(Math.abs(Number(profitability.estimatedNetProfit)))+' '+sheriLocalized('estimated net loss','de perte nette estimée','igihombo kigereranijwe','hasara halisi inayokadiriwa'),
       'reports');
