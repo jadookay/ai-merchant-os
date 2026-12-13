@@ -102,17 +102,12 @@ jobs:
           } > preview-schema-baseline-manifest.txt
           cat preview-schema-baseline-manifest.txt
 
-      - name: Install PostgreSQL client
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
-
       - name: Wait for disposable PostgreSQL
         shell: bash
         run: |
           set -euo pipefail
           for attempt in $(seq 1 30); do
-            if pg_isready --host=127.0.0.1 --port=5432 --username=postgres --dbname=aibos_schema_sim; then
+            if docker run --rm --network host postgres:17.11-bookworm pg_isready --host=127.0.0.1 --port=5432 --username=postgres --dbname=aibos_schema_sim; then
               exit 0
             fi
             sleep 2
@@ -124,7 +119,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 <<'SQL'
+          docker run --rm --network host -i postgres:17.11-bookworm psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 <<'SQL'
           DO $$
           BEGIN
             IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
@@ -167,7 +162,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          psql "$SIM_DB_URL" --no-psqlrc --single-transaction --set ON_ERROR_STOP=1 --file=preview-schema.sql
+          docker run --rm --network host -v "$PWD:/work" -w /work postgres:17.11-bookworm psql "$SIM_DB_URL" --no-psqlrc --single-transaction --set ON_ERROR_STOP=1 --file=preview-schema.sql
           echo "Preview schema loaded into disposable PostgreSQL; source preview remains read-only."
 
       - name: Replay current branch migrations only in disposable PostgreSQL
@@ -180,7 +175,7 @@ jobs:
             supabase/migrations/20261213162408_mobile_money_statement_reconciliation.sql \
             supabase/migrations/20261213163025_mobile_money_statement_reconciliation_hardening.sql; do
             echo "Applying $migration to disposable PostgreSQL only."
-            psql "$SIM_DB_URL" --no-psqlrc --single-transaction --set ON_ERROR_STOP=1 --file="$migration"
+            docker run --rm --network host -v "$PWD:/work" -w /work postgres:17.11-bookworm psql "$SIM_DB_URL" --no-psqlrc --single-transaction --set ON_ERROR_STOP=1 --file="$migration"
           done
           echo "All four branch migrations applied to the disposable database; the isolated preview source remains read-only."
 
@@ -188,7 +183,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/preview-schema-catalog-simulation.sql
+          docker run --rm --network host -v "$PWD:/work" -w /work postgres:17.11-bookworm psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/preview-schema-catalog-simulation.sql
 
       - name: Retain verified schema-only baseline artifact
         uses: actions/upload-artifact@v4
