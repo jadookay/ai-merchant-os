@@ -216,6 +216,32 @@ jobs:
           done < new-migrations.txt
           echo 'New migration replay completed in disposable PostgreSQL.'
 
+      - name: Exercise migration-file executor with a disposable smoke migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          smoke_dir="$RUNNER_TEMP/aibos-forward-replay-smoke"
+          mkdir -p "$smoke_dir"
+          smoke_file="$smoke_dir/20261213150000_executor_smoke.sql"
+          cat > "$smoke_file" <<'SQL'
+          CREATE SCHEMA aibos_forward_replay_smoke;
+          CREATE TABLE aibos_forward_replay_smoke.executor_check (
+            id integer PRIMARY KEY,
+            result text NOT NULL
+          );
+          INSERT INTO aibos_forward_replay_smoke.executor_check (id, result)
+          VALUES (1, 'migration-file-executor-passed');
+          SQL
+          printf '%s\n' "$smoke_file" > "$smoke_dir/migrations.txt"
+          while IFS= read -r migration; do
+            [[ -n "$migration" ]] || continue
+            psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file="$migration"
+          done < "$smoke_dir/migrations.txt"
+          result="$(psql "$SIM_DB_URL" --no-psqlrc --tuples-only --no-align --command="SELECT result FROM aibos_forward_replay_smoke.executor_check WHERE id=1")"
+          test "$result" = "migration-file-executor-passed"
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --command="DROP SCHEMA aibos_forward_replay_smoke CASCADE"
+          echo 'PASS: disposable migration-file executor smoke test.'
+
       - name: Re-run schema and access-control assertions
         shell: bash
         run: |
