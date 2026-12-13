@@ -627,7 +627,7 @@ BEGIN
     SELECT p.amount,p.reference,p.direction INTO v_target_amount,v_target_reference,v_target_direction
     FROM public.payments p WHERE p.id=p_target_id AND p.merchant_id=p_merchant_id;
     IF NOT FOUND THEN RAISE EXCEPTION 'The selected payment was not found for this business'; END IF;
-    IF v_target_direction<>CASE WHEN v_line.direction='in' THEN 'receipt' ELSE 'payment' END THEN
+    IF v_target_direction<>(CASE WHEN v_line.direction='in' THEN 'receipt' ELSE 'payment' END) THEN
       RAISE EXCEPTION 'Statement direction does not match the selected payment';
     END IF;
   END IF;
