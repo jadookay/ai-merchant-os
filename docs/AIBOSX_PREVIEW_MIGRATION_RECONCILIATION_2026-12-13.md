@@ -4,48 +4,36 @@
 
 Read-only comparison of the canonical integration branch and isolated Supabase project `hicvgrkltwkqhnioakcg`. Production was not accessed. No database schema, migration history, or business rows were changed.
 
-Snapshot captured against canonical commit `4b220e71c4a9f33ffdf09f621bd2f1491a7f10d0`:
+Snapshot captured against canonical integration head `363044e5f5a779c86659cd13b1a1438d88c92f5d`:
 
 - Source SQL migration files in Git: **52**
-- Applied migration records reported by Supabase: **48**
-- Exact filename-stem/name matches (ignoring timestamp): **33**
-- Source migration names without an exact applied-name match: **19**
-- Applied migration names without an exact source-name match: **15**
-- The four newest security migrations (20261213141225, 20261213141439, 20261213142400, 20261213142741) are present in both source and applied history.
+- Applied migration records reported by the isolated preview: **48**
+- Matching logical migration names after stripping a leading 14-digit timestamp from both source filename stems and Supabase migration names: **39**
+- Of those 39 logical-name matches, **15** also have an exact version/timestamp match; **24** have a different applied timestamp.
+- Source logical names without an applied-name match: **13**
+- Applied logical names without a source-name match: **9**
 
-These are inventory comparisons, not proof of schema drift. A migration may have been renamed, consolidated, applied under a different timestamp, or represented by a later migration. The four-record difference is not a reason to replay or backfill anything.
+This corrects the earlier audit's overly strict name comparison. Supabase's migration API returns a separate applied `version` and `name`; some stored names themselves contain a leading source timestamp. Matching must therefore normalize both the source filename stem and the database name before comparing. Version differences remain important evidence and must not be silently normalized away.
 
-## Exact-name matches
+The 39 logical-name matches are evidence of name correspondence only. The 24 timestamp differences still require lineage explanation. The 13/9 unmatched names require source-to-catalog reconciliation. Neither name correspondence nor feature presence proves that the exact SQL bytes in Git are the bytes historically applied.
 
-The 33 exact-name matches establish that the corresponding migration name exists in both source and applied history. They do **not** establish that the applied SQL bytes equal the current Git file bytes. The migration API returns version/name metadata, not the historical SQL body. Therefore an exact SQL content/hash comparison cannot be claimed from this source alone.
+## Logical names present in source but not in applied history
 
-## Unresolved source names
+- `20261112180000_aibos_sales_favorites_audit`
+- `20261112183000_aibos_merchant_team_access`
+- `20261114103813_guard_void_sale_against_live_invoice_and_payment`
+- `20261114162636_enforce_six_digit_shericeri_business_ids`
+- `20261114163153_cap_business_ids_at_six_digits`
+- `20261114170000_enable_authorized_realtime_and_register_owner_devices`
+- `20261114171500_authorize_realtime_device_and_inventory_views`
+- `20261114190000_enforce_six_digit_business_id_sequence_max`
+- `20261114193000_allow_opening_balance_inventory_movement_for_inventory_managers`
+- `20261114194000_allow_opening_balance_inventory_movement_trigger`
+- `20261122090000_link_supplier_bills_to_stock_purchases`
+- `20261122133807_recover_inventory_journal_workflows`
+- `20261125190000_customer_credit_sales_and_pos_receipts`
 
-The following 19 source migration filenames do not have an exact same-name record in the preview's applied migration list:
-
-- `20261112180000_aibos_sales_favorites_audit.sql`
-- `20261112183000_aibos_merchant_team_access.sql`
-- `20261114103813_guard_void_sale_against_live_invoice_and_payment.sql`
-- `20261114162636_enforce_six_digit_shericeri_business_ids.sql`
-- `20261114163153_cap_business_ids_at_six_digits.sql`
-- `20261114170000_enable_authorized_realtime_and_register_owner_devices.sql`
-- `20261114171500_authorize_realtime_device_and_inventory_views.sql`
-- `20261114190000_enforce_six_digit_business_id_sequence_max.sql`
-- `20261114193000_allow_opening_balance_inventory_movement_for_inventory_managers.sql`
-- `20261114194000_allow_opening_balance_inventory_movement_trigger.sql`
-- `20261122090000_link_supplier_bills_to_stock_purchases.sql`
-- `20261122133807_recover_inventory_journal_workflows.sql`
-- `20261125120000_rwanda_payroll_foundation.sql`
-- `20261125123000_restrict_payroll_workflow_writes.sql`
-- `20261125130000_rwanda_future_pension_rates.sql`
-- `20261125140000_rwanda_payroll_run_workflows.sql`
-- `20261125170000_payroll_compensation_history.sql`
-- `20261125180000_rwanda_payroll_statutory_payments.sql`
-- `20261125190000_customer_credit_sales_and_pos_receipts.sql`
-
-## Unresolved applied names
-
-The following 15 applied records do not have an exact same-name source file:
+## Logical names present in applied history but not in source
 
 - `enforce_inactive_product_inventory_rules`
 - `preserve_idempotent_inventory_retries`
@@ -56,14 +44,28 @@ The following 15 applied records do not have an exact same-name source file:
 - `post_inventory_movement_journals_atomically`
 - `recover_inventory_journal_workflows_preview`
 - `customer_credit_sales_pos_receipts`
-- `20261125120000_rwanda_payroll_foundation`
-- `20261125123000_restrict_payroll_workflow_writes`
-- `20261125130000_rwanda_future_pension_rates`
-- `20261125140000_rwanda_payroll_run_workflows`
-- `20261125170000_payroll_compensation_history`
-- `20261125180000_rwanda_payroll_statutory_payments`
 
-Several pairs are plausible equivalents based on their names (for example, payroll records with an embedded source timestamp, or the customer-credit migration with a slightly different name). Those are **candidate mappings only** until SQL content and schema effects are compared. Do not treat name similarity as proof.
+## Candidate lineage pairs — not yet proven
+
+Catalog evidence and migration naming suggest these candidate relationships:
+
+| Source migration | Applied migration name | Why it is a candidate |
+|---|---|---|
+| `20261122133807_recover_inventory_journal_workflows` | `recover_inventory_journal_workflows_preview` | Similar inventory journal recovery scope; live helper/trigger objects exist |
+| `20261125190000_customer_credit_sales_and_pos_receipts` | `customer_credit_sales_pos_receipts` | Same feature scope; credit-sale and receipt objects exist |
+| `20261122090000_link_supplier_bills_to_stock_purchases` | No exact applied name | Supplier-bill purchase link and validation trigger exist in catalog, but applied lineage is unresolved |
+
+The remaining unmatched names are not mapped by guesswork. The feature-level checks below describe current catalog state, not historical migration provenance.
+
+## Version mismatches among logical-name matches
+
+Twenty-four logical-name matches have different source and applied timestamps. These include expense/bill migrations, purchase void/reversal migrations, payroll migrations, contractor migrations, and others. The full version/name pairs were re-read directly from the current Git tree and Supabase migration list. The difference can arise from a migration being applied under a different timestamp or re-created/renamed later; the exact historical explanation remains unverified.
+
+The four newest security migrations have exact source/applied version matches:
+- `20261213141225_revoke_anon_journal_posting_rpc.sql`
+- `20261213141439_restrict_purchase_insert_to_authenticated.sql`
+- `20261213142400_recover_inactive_product_sale_sync_guards.sql`
+- `20261213142741_require_owner_device_session_for_rpc_access.sql`
 
 ## Feature-level catalog checks
 
