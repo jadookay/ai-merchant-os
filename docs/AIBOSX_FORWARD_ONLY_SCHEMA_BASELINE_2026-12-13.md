@@ -8,8 +8,9 @@ A forward-only schema checkpoint has been captured from the isolated Supabase pr
 
 - Baseline type: forward-only preview checkpoint
 - Source repository: `jadookay/ai-merchant-os`
-- Source branch: `integration/unified-preview-localization-2026-12-13`
-- PR head commit at capture: `d8ada5b228c0269bfcef9179a2768aa59819b6c6`\n- Workflow checkout commit: `9c2edd58a217fb377d7cd1edfcb39911e84d582b` (GitHub's synthetic PR merge ref, recorded by the workflow)
+- Integration branch head represented in the captured tree: `d8ada5b228c0269bfcef9179a2768aa59819b6c6`
+- Workflow manifest source commit: `9c2edd58a217fb377d7cd1edfcb39911e84d582b` (GitHub synthetic PR merge ref)
+- Workflow event branch: `104/merge`
 - Source Supabase project: `aibos-feature-preview` (`hicvgrkltwkqhnioakcg`)
 - Captured at: `2026-12-13T15:25:39Z`
 - Included schemas: `public,private`
@@ -19,11 +20,11 @@ A forward-only schema checkpoint has been captured from the isolated Supabase pr
 
 ## Artifact retention
 
-- GitHub Actions run: [49127242221](https://github.com/jadookay/ai-merchant-os/actions/runs/49127242221)
-- Artifact ID: `16681517622`
-- Artifact name: `aibosx-forward-only-schema-baseline-861b84925b4b55a88d38fa7372ff5c19ec8fd476`
-- Artifact digest: `sha256:4d83720e4ef67c53f7945d6d863ae32e3b82540f0b0d4a50216da0d511e2b06b`
-- Retention expiry: `2027-03-13T15:22:13Z`
+- GitHub Actions run: [49127450416](https://github.com/jadookay/ai-merchant-os/actions/runs/49127450416)
+- Artifact ID: `16682090946`
+- Artifact name: `aibosx-forward-only-schema-baseline-9c2edd58a217fb377d7cd1edfcb39911e84d582b`
+- Artifact digest: `sha256:16f44f01ff3d0a31bbfb99d6b280bc91c79eec5532fdcc5807363b9c7a267686`
+- Retention expiry: `2027-03-13T15:24:13Z`
 
 Download the artifact from the run's Artifacts section before the expiry date if a longer-term archive is needed. The artifact contains `preview-schema.sql` and `preview-schema-baseline-manifest.txt`.
 
@@ -47,6 +48,27 @@ The workflow `.github/workflows/forward-only-migration-replay.yml` restores this
 - It applies new migration files in timestamp order to the disposable database only.
 - It reruns schema, RLS, financial RPC privilege, empty-business-data, and application-behaviour simulations.
 - It does not connect to Supabase, edit `schema_migrations`, or deploy anything.
+
+The baseline artifact is retained for 90 days from its capture. Refresh and repin the baseline before expiry if it remains the active checkpoint.
+
+## Automated forward-only migration gate
+
+The workflow `.github/workflows/forward-only-migration-replay.yml` restores this exact pinned artifact into disposable PostgreSQL and replays only migration files newly added after the checkpoint source commit `d8ada5b228c0269bfcef9179a2768aa59819b6c6`.
+
+- It verifies the artifact manifest and SQL SHA-256 before restore.
+- It refuses to proceed if the checkpoint commit is not an ancestor of the tested source.
+- It rejects modification, deletion, or rename of any pre-checkpoint migration.
+- It rejects newly added migration timestamps at or before `20261213142741`.
+- It applies new migration files in timestamp order to the disposable database only.
+- It reruns schema, RLS, financial RPC privilege, empty-business-data, and application-behaviour simulations.
+- It does not connect to Supabase, edit `schema_migrations`, or deploy anything.
+
+Initial automation verification:
+- Push run: [49128288497](https://github.com/jadookay/ai-merchant-os/actions/runs/49128288497) — passed.
+- Pull-request run: [49128293945](https://github.com/jadookay/ai-merchant-os/actions/runs/49128293945) — passed.
+- Newly added migrations detected in this validation: 0 (no new migration files had been introduced since the checkpoint).
+- Schema/access-control assertions: 40 public tables, all with RLS; required financial RPCs and grants passed; no public business rows.
+- Application simulations: 149 passed, 0 failed.
 
 The baseline artifact is retained for 90 days from its capture. Refresh and repin the baseline before expiry if it remains the active checkpoint.
 
