@@ -98,7 +98,7 @@ try {
     installApprovedFixtures(pair.page);
     await pair.page.goto(baseURL+'/preview-live/index.html',{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
-    await pair.page.waitForFunction(()=>window.AIBOS_I18N.getSupportedLanguages().length===4,{timeout:20000});
+    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===4,{timeout:20000});
     const state=await pair.page.evaluate(()=>({supported:window.AIBOS_I18N.getSupportedLanguages(),status:window.AIBOS_I18N.getLocaleStatus()}));
     assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr','sw']));
     assert.ok(['rw','fr','sw'].every(code=>state.status[code].complete));
