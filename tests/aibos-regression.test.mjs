@@ -961,6 +961,22 @@ test("complete business insight mode uses only supplied records and selected lan
 });
 
 
+test("preview financial statement status stays stable between transaction events and coalesces realtime bursts", () => {
+  const start=previewHtml.indexOf("async function sheriRunRealtimeRefresh");
+  const end=previewHtml.indexOf("async function onAuthed",start);
+  assert.ok(start>=0&&end>start,"coalesced financial refresh handler must exist");
+  const realtime=previewHtml.slice(start,end);
+  assert.ok(realtime.includes("sheriRealtimeRefreshInFlight"));
+  assert.ok(realtime.includes("sheriRealtimeRefreshQueued"));
+  assert.ok(realtime.includes("},650)"),"financial events must be debounced");
+  assert.ok(realtime.includes("event:'INSERT'")&&realtime.includes("event:'UPDATE'"));
+  for(const irrelevant of ["'shericeri_memory'","'merchant_members'","'merchant_device_sessions'","'budgets'"])
+    assert.ok(!realtime.includes(irrelevant),"non-financial table must not invalidate statement snapshot: "+irrelevant);
+  assert.ok(previewHtml.includes("accServerSnapshotRefreshing&&accServerSnapshotAuthoritative===true"));
+  assert.ok(previewHtml.includes("A new financial transaction was detected. Updating the ledger and statements"));
+  assert.ok(previewHtml.includes("A new transaction was detected. Updating statements"));
+});
+
 test("Android preview wrapper is isolated from production app identity and backend", () => {
   const gradle = readFileSync(new URL("../android/app/build.gradle", import.meta.url), "utf8");
   const manifest = readFileSync(new URL("../android/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
