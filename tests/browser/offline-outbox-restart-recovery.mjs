@@ -110,7 +110,6 @@ try{
   // after the server confirms the already-committed invoice.
   await page.evaluate(()=>{
     localStorage.setItem('__aibos_test_online','true');
-    window.dispatchEvent(new Event('online'));
     session={access_token:'simulation-token',user:{id:'20000000-0000-4000-8000-000000000001'}};
     state.merchant={id:'10000000-0000-4000-8000-000000000001',user_id:'20000000-0000-4000-8000-000000000001',_localOnly:false};
     sb=window.__AIBOS_TEST_CLIENT;
