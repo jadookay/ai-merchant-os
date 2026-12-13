@@ -3480,7 +3480,7 @@ function renderInventoryMovementReport(report){
 }
 function renderInventory(){
   const list=(state.products||[]).slice();renderInventoryMovementEntry();const search=document.getElementById('inventorySearchHost');if(search)search.innerHTML=sheriSearchControl('inventory','inventoryTable','Search products by name, category, barcode or user',list.flatMap(p=>[p.name,p.cat,p.barcode,sheriRecordActor(p)]));
-  document.getElementById('inventoryTable').innerHTML=list.length?`<table class="table"><tr><th></th><th>Product</th><th>Category</th><th>Cost</th><th>Price</th><th>Stock</th><th>User</th><th>Status</th><th>Actions</th></tr>${list.map(p=>`<tr><td>${p.image_url?`<img src="${esc(p.image_url)}" style="width:36px;height:36px;object-fit:cover;border-radius:6px">`:''}</td><td><b>${esc(p.name)}</b>${expiryPill(p)}${(()=>{const n=(state.productBatches||[]).filter(b=>b.product_id===p.id&&Number(b.quantity_remaining||0)>0).length;return n?'<div class="sub">'+n+' active batch(es)</div>':''})()}</td><td>${esc(p.cat)}</td><td>${money(p.cost)}</td><td>${money(p.sell)}</td><td>${p.stock}</td><td>${esc(sheriRecordActor(p))}</td><td>${p.deleted?'<span class="pill">Inactive</span>':p.stock<=p.reorder?'<span class="pill" style="background:#fff7ed;color:#c2410c">Restock</span>':'<span class="pill">Healthy</span>'}</td><td><div class="actions">${sheriCan('view_inventory')?'<button class="btn small secondary" onclick="showProductBatches(\\''+p.id+'\\')">Batches</button>':''}${sheriCan('manage_team')&&sheriCan('manage_inventory')?(!p.deleted?'<button class="btn small secondary" onclick="toggleProductFavorite(\\''+p.id+'\\')">'+(p.favorite?'★ Favorite':'☆ Favorite')+'</button>':'')+'<button class="btn small secondary" onclick="editProduct(\\''+p.id+'\\')">Edit</button><button class="btn small '+(p.deleted?'secondary':'danger')+'" onclick="toggleProductStatus(\\''+p.id+'\\')">'+(p.deleted?'Reactivate':'Deactivate')+'</button>':''}</div></td></tr>`).join('')}</table>`:'<div class="empty">No products yet. Add your first product above.</div>';
+  document.getElementById('inventoryTable').innerHTML=list.length?`<table class="table"><tr><th></th><th>Product</th><th>Category</th><th>Cost</th><th>Price</th><th>Stock</th><th>User</th><th>Status</th><th>Actions</th></tr>${list.map(p=>`<tr><td>${p.image_url?`<img src="${esc(p.image_url)}" style="width:36px;height:36px;object-fit:cover;border-radius:6px">`:''}</td><td><b>${esc(p.name)}</b>${expiryPill(p)}${(()=>{const n=(state.productBatches||[]).filter(b=>b.product_id===p.id&&Number(b.quantity_remaining||0)>0).length;return n?'<div class="sub">'+n+' active batch(es)</div>':''})()}</td><td>${esc(p.cat)}</td><td>${money(p.cost)}</td><td>${money(p.sell)}</td><td>${p.stock}</td><td>${esc(sheriRecordActor(p))}</td><td>${p.deleted?'<span class="pill">Inactive</span>':p.stock<=p.reorder?'<span class="pill" style="background:#fff7ed;color:#c2410c">Restock</span>':'<span class="pill">Healthy</span>'}</td><td><div class="actions">${sheriCan('view_inventory')?'<button class="btn small secondary" onclick="showProductBatches(\''+p.id+'\')">Batches</button>':''}${sheriCan('manage_team')&&sheriCan('manage_inventory')?(!p.deleted?'<button class="btn small secondary" onclick="toggleProductFavorite(\''+p.id+'\')">'+(p.favorite?'★ Favorite':'☆ Favorite')+'</button>':'')+'<button class="btn small secondary" onclick="editProduct(\''+p.id+'\')">Edit</button><button class="btn small '+(p.deleted?'secondary':'danger')+'" onclick="toggleProductStatus(\''+p.id+'\')">'+(p.deleted?'Reactivate':'Deactivate')+'</button>':''}</div></td></tr>`).join('')}</table>`:'<div class="empty">No products yet. Add your first product above.</div>';
   renderCategory();
 }
 
@@ -3518,7 +3518,7 @@ function renderProductBatches(){
     const expiry=b.expiry_date?'<span class="pill" style="'+(expired?'background:#fee2e2;color:#991b1b':'')+'">'+esc(b.expiry_date)+(expired?' · Expired':'')+'</span>':'<span class="sub">No expiry date</span>';
     const source=String(b.source_type||'').replaceAll('_',' ');
     const cost=b.unit_cost==null?'—':money(b.unit_cost);
-    const action=sheriCan('manage_inventory')&&navigator.onLine?'<button class="btn small secondary" onclick="editProductBatch(\\''+b.id+'\\')">Edit</button>':'—';
+    const action=sheriCan('manage_inventory')&&navigator.onLine?'<button class="btn small secondary" onclick="editProductBatch(\''+b.id+'\')">Edit</button>':'—';
     return '<tr><td><b>'+esc(b.batch_number||'—')+'</b></td><td>'+expiry+'</td><td>'+Number(b.quantity_received||0)+'</td><td>'+Number(b.quantity_remaining||0)+'</td><td>'+cost+'</td><td>'+esc(source)+'</td><td>'+esc(b.received_at?new Date(b.received_at).toLocaleDateString():'—')+'</td><td>'+action+'</td></tr>';
   }).join('')+'</table></div>';
 }
@@ -3807,7 +3807,7 @@ async function addExpense(){
   const paymentAccount=accountId?accAccount(accountId):null;
   if(paymentMode==='paid'&&(!paymentAccount||paymentAccount.type!=='asset'))return alert('Choose a valid cash or bank asset account.');
   if(accPeriodLocked(accToday()))return alert('Today is inside a locked accounting period. Unlock the period before recording this expense.');
-  if(!confirm('Record this '+(paymentMode==='paid'?'paid':'unpaid')+' expense?\\n'+description+' — '+money(amount)+'\\nCategory: '+cat))return;
+  if(!confirm('Record this '+(paymentMode==='paid'?'paid':'unpaid')+' expense?\n'+description+' — '+money(amount)+'\nCategory: '+cat))return;
   const data={id:sheriUuid(),merchant_id:state.merchant.id,description,amount,cat,payment_status:'unpaid',created_at:sheriNow(),created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};
   state.expenses.push(data);await sheriSaveSnapshot();await sheriQueue({type:'expense_upsert',record:data});
   let warning='';
@@ -3869,7 +3869,7 @@ async function deleteCustomer(id){
   if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('Only a Manager, Admin or Owner with customer access can remove customers.','error');
   const c=customer(id);if(!c)return;
   const reason=prompt('Reason for removing this customer (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');
-  if(!confirm('Remove '+c.name+'? Past sales remain on record.\\nReason: '+reason.trim()))return;
+  if(!confirm('Remove '+c.name+'? Past sales remain on record.\nReason: '+reason.trim()))return;
   c.deleted=true;await sheriSaveSnapshot();
   await sheriQueue({type:'customer_delete',id});
   await accAudit('delete','customer',id,{reason:reason.trim(),name:c.name});
@@ -6435,7 +6435,7 @@ async function addOSSupplier(){
   state.suppliers.push(data);await sheriPut('suppliers',data.id,{merchant_id:state.merchant.id,record:{...data}});await sheriQueue({type:'supplier_upsert',record:data});if(navigator.onLine)await sheriSyncOutbox();
   ['osSupplierName','osSupplierPhone','osSupplierEmail','osSupplierTerms'].forEach(id=>document.getElementById(id).value='');render();
 }
-async function deleteOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('Only a Manager, Admin or Owner with supplier access can remove suppliers.','error');const x=state.suppliers.find(s=>s.id===id);if(!x)return;const reason=prompt('Reason for removing this supplier (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');if(!confirm('Remove '+x.name+'? Existing purchase history will stay.\\nReason: '+reason.trim()))return;x.deleted=true;await sheriPut('suppliers',id,{merchant_id:state.merchant.id,record:{...x}});await sheriQueue({type:'supplier_delete',id});await accAudit('delete','supplier',id,{reason:reason.trim(),name:x.name});if(navigator.onLine)await sheriSyncOutbox();render()}
+async function deleteOSSupplier(id){if(!sheriCan('manage_team')||!sheriCan('manage_suppliers'))return sheriToast('Only a Manager, Admin or Owner with supplier access can remove suppliers.','error');const x=state.suppliers.find(s=>s.id===id);if(!x)return;const reason=prompt('Reason for removing this supplier (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');if(!confirm('Remove '+x.name+'? Existing purchase history will stay.\nReason: '+reason.trim()))return;x.deleted=true;await sheriPut('suppliers',id,{merchant_id:state.merchant.id,record:{...x}});await sheriQueue({type:'supplier_delete',id});await accAudit('delete','supplier',id,{reason:reason.trim(),name:x.name});if(navigator.onLine)await sheriSyncOutbox();render()}
 async function addOSPurchase(){
   if(!sheriCan('manage_inventory'))return sheriToast('You do not have permission to record purchases.','error');
   const supplierId=document.getElementById('osPurchaseSupplier').value||null,productId=document.getElementById('osPurchaseProduct').value,qty=Number(document.getElementById('osPurchaseQty').value),unitCost=Number(document.getElementById('osPurchaseCost').value),status=document.getElementById('osPurchaseStatus').value;
@@ -6799,12 +6799,12 @@ async function accReconcileOperationalLedger(){
         '   Finding: '+(x.reason||'Review required'),
         '   Existing lines: '+(x.count||0)+' | Debits: '+money(x.debit||0)+' | Credits: '+money(x.credit||0)+' | Difference: '+money(x.difference||0),
         '   Line detail: '+(lines.length?lines.map(l=>(accountNames.get(l.account_id)||l.account_id)+' [Dr '+money(l.debit||0)+' / Cr '+money(l.credit||0)+']').join('; '):'No journal lines found')
-      ].join('\\n');
+      ].join('\n');
     }),
     '',
     'No repair has been applied. Review and approve explicitly.'
-  ].join('\\n');
-  const promptText='The ledger audit found '+integrity.invalidCount+' item(s) requiring review. Inspect or copy the full diagnostic before approving. The repair will add only missing lines matching active source records; conflicting or locked entries will remain unchanged.\\n\\n'+diagnostic;
+  ].join('\n');
+  const promptText='The ledger audit found '+integrity.invalidCount+' item(s) requiring review. Inspect or copy the full diagnostic before approving. The repair will add only missing lines matching active source records; conflicting or locked entries will remain unchanged.\n\n'+diagnostic;
   if(!await accShowRepairConfirmation(promptText))return;
   const button=document.getElementById('accReconcileButton');if(button){button.disabled=true;button.textContent=sheriPendingText('Repairing ledger…');}
   try{
@@ -7392,7 +7392,7 @@ deleteOSCash=async function(id){
   if(!sheriCan('manage_team')||!sheriCan('manage_finance'))return sheriToast('Only a Manager, Admin or Owner with finance access can void cash movements.','error');
   const cash=state.cashEntries.find(x=>x.id===id);if(!cash||cash.voided_at)return;
   const reason=prompt(sheriLocalized('Reason for voiding this cash movement (required):','Motif de l’annulation de ce mouvement de trésorerie (obligatoire) :','Impamvu yo guhagarika iki gikorwa cy’amafaranga (ni ngombwa):','Sababu ya kubatilisha muamala huu wa fedha (inahitajika):'));if(!reason||reason.trim().length<3)return sheriToast(sheriLocalized('A clear reason is required.','Un motif clair est obligatoire.','Harakenewe impamvu isobanutse.','Sababu iliyo wazi inahitajika.'),'error');
-  if(!confirm(sheriLocalized('Void this cash movement? The original record will be retained.\\nReason: ','Annuler ce mouvement de trésorerie ? L’enregistrement original sera conservé.\\nMotif : ','Guhagarika iki gikorwa cy’amafaranga? Inyandiko y’umwimerere izagumana.\\nImpamvu: ','Unataka kubatilisha muamala huu wa fedha? Rekodi ya awali itahifadhiwa.\\nSababu: ')+reason.trim()))return;
+  if(!confirm(sheriLocalized('Void this cash movement? The original record will be retained.\nReason: ','Annuler ce mouvement de trésorerie ? L’enregistrement original sera conservé.\nMotif : ','Guhagarika iki gikorwa cy’amafaranga? Inyandiko y’umwimerere izagumana.\nImpamvu: ','Unataka kubatilisha muamala huu wa fedha? Rekodi ya awali itahifadhiwa.\nSababu: ')+reason.trim()))return;
   const reversalDate=accToday();if(accPeriodLocked(reversalDate))return sheriToast(sheriLocalized('The current accounting period is locked. No void was made.','La période comptable actuelle est verrouillée. Aucune annulation n’a été effectuée.','Igihe cy’ibaruramari kirafunze. Nta gikorwa cyahagaritswe.','Kipindi cha sasa cha uhasibu kimefungwa. Hakuna muamala uliobatilishwa.'),'error');
   try{
     await accEnsureBase();const originals=(state.journalEntries||[]).filter(e=>e.source_type==='cash_entry'&&e.source_id===cash.id&&!e.voided);
@@ -9020,10 +9020,10 @@ addOSPurchase=async function(){
     ['Cart quantity exceeds available stock for ','Umubare w’ibicuruzwa wahisemo urenze ibiri mu bubiko kuri '],
     [' added to cart.',' byongewe ku rutonde rw’igurisha.'],
     [' activities returned to the sync queue.',' ibikorwa byongeye gushyirwa ku rutonde rwo kohereza.'],
-    ['Delete this expense?\\nReason: ','Siba aya mafaranga yakoreshejwe?\\nImpamvu: '],
-    ['Delete this ordered purchase?\\nReason: ','Siba ibyo wari watumije?\\nImpamvu: '],
-    ['Delete this cash movement?\\nReason: ','Siba iki gikorwa cy’amafaranga?\\nImpamvu: '],
-    ['Delete this budget?\nReason: ','Siba iyi ngengo y’imari?\\nImpamvu: '],
+    ['Delete this expense?\nReason: ','Siba aya mafaranga yakoreshejwe?\nImpamvu: '],
+    ['Delete this ordered purchase?\nReason: ','Siba ibyo wari watumije?\nImpamvu: '],
+    ['Delete this cash movement?\nReason: ','Siba iki gikorwa cy’amafaranga?\nImpamvu: '],
+    ['Delete this budget?\nReason: ','Siba iyi ngengo y’imari?\nImpamvu: '],
     ['Delete "','Siba "'],
     ['"? Past sales stay in your history, but you won\'t be able to sell it again.','"? Ibyagurishijwe mbere bizaguma mu mateka, ariko ntuzongera kugurisha iki gicuruzwa.'],
     ['Live barcode scanning isn\'t supported in this browser. Try Chrome or Edge, or type the barcode number in manually.','Gusikana kode y’ibicuruzwa ukoresheje kamera ntibishoboka muri iyi browser. Gerageza Chrome cyangwa Edge, cyangwa wandike kode y’igicuruzwa.'],
@@ -9037,10 +9037,10 @@ addOSPurchase=async function(){
     ['Cart quantity exceeds available stock for ','La quantité demandée dépasse le stock disponible pour '],
     [' added to cart.',' ajouté au panier.'],
     [' activities returned to the sync queue.',' opérations ont été remises dans la file de synchronisation.'],
-    ['Delete this expense?\\nReason: ','Supprimer cette dépense ?\\nMotif : '],
-    ['Delete this ordered purchase?\\nReason: ','Supprimer cet achat commandé ?\\nMotif : '],
-    ['Delete this cash movement?\\nReason: ','Supprimer ce mouvement de trésorerie ?\\nMotif : '],
-    ['Delete this budget?\\nReason: ','Supprimer ce budget ?\\nMotif : '],
+    ['Delete this expense?\nReason: ','Supprimer cette dépense ?\nMotif : '],
+    ['Delete this ordered purchase?\nReason: ','Supprimer cet achat commandé ?\nMotif : '],
+    ['Delete this cash movement?\nReason: ','Supprimer ce mouvement de trésorerie ?\nMotif : '],
+    ['Delete this budget?\nReason: ','Supprimer ce budget ?\nMotif : '],
     ['Delete "','Supprimer "'],
     ['"? Past sales stay in your history, but you won\'t be able to sell it again.','" ? Les ventes passées resteront dans votre historique, mais vous ne pourrez plus vendre ce produit.'],
     ['Live barcode scanning isn\'t supported in this browser. Try Chrome or Edge, or type the barcode number in manually.','La lecture des codes-barres par caméra n’est pas prise en charge dans ce navigateur. Essayez Chrome ou Edge, ou saisissez le code manuellement.'],
