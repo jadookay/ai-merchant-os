@@ -1,0 +1,54 @@
+# AIBOSX Forward-Only Schema Baseline — 2026-12-13
+
+## Status
+
+A forward-only schema checkpoint has been captured from the isolated Supabase preview and restored successfully into a disposable PostgreSQL 17.11 database. This is a reproducible starting point for future incremental migration simulations. It is **not** evidence that the historical migration chain can be replayed from the original pre-migration state.
+
+## Snapshot identity
+
+- Baseline type: forward-only preview checkpoint
+- Source repository: `jadookay/ai-merchant-os`
+- Source branch: `integration/unified-preview-localization-2026-12-13`
+- Source commit: `861b84925b4b55a88d38fa7372ff5c19ec8fd476`
+- Source Supabase project: `aibos-feature-preview` (`hicvgrkltwkqhnioakcg`)
+- Captured at: `2026-12-13T15:23:05Z`
+- Included schemas: `public,private`
+- Excluded: business table rows and managed Supabase system schemas
+- SQL file size: 395,230 bytes (8,515 lines)
+- SHA-256: `1816ed8ce9f97351a6509933f1ea86922c65e9917a0b99742d126b6d04be4c3b`
+
+## Artifact retention
+
+- GitHub Actions run: [49127242221](https://github.com/jadookay/ai-merchant-os/actions/runs/49127242221)
+- Artifact ID: `16681517622`
+- Artifact name: `aibosx-forward-only-schema-baseline-861b84925b4b55a88d38fa7372ff5c19ec8fd476`
+- Artifact digest: `sha256:4d83720e4ef67c53f7945d6d863ae32e3b82540f0b0d4a50216da0d511e2b06b`
+- Retention expiry: `2027-03-13T15:22:13Z`
+
+Download the artifact from the run's Artifacts section before the expiry date if a longer-term archive is needed. The artifact contains `preview-schema.sql` and `preview-schema-baseline-manifest.txt`.
+
+## Verification performed
+
+- Preview connection guard confirmed the source project ref is the isolated preview project; no production fallback is permitted.
+- Export was schema-only; no `COPY` or `INSERT INTO` row-data statements were present.
+- Credential-pattern scan found no URL, password, token, private-key, or API-key literals in the SQL snapshot. References to the Postgres `service_role` are role/grant identifiers, not credentials.
+- Snapshot restored successfully in a disposable PostgreSQL 17.11 database.
+- Catalog, access-control, and empty-data assertions passed.
+- Application-behaviour simulations passed on the same source commit.
+
+## How to use this checkpoint
+
+1. Restore the artifact into a new disposable PostgreSQL 17.11 database using the checked-in simulation bootstrap for the minimal Supabase roles, auth stubs, and required extensions.
+2. Treat the restored schema as the starting state for new migrations created after this checkpoint.
+3. Run each future migration against that disposable baseline and run the application regression, accounting, inventory, offline/sync, and authorization simulations.
+4. Do not replay the existing historical migration set over this snapshot; the snapshot already contains the preview's current schema state.
+5. Do not use this artifact to reset or overwrite the populated preview project or production.
+
+A future Supabase CLI migration-history reconciliation strategy for brand-new environments remains a separate engineering task. This checkpoint does not silently mark historical migrations as applied and does not modify `supabase_migrations.schema_migrations`.
+
+## Safety boundaries
+
+- No migration was applied to the populated preview during capture.
+- No production database, function, or deployment was changed.
+- The original historical clean replay remains blocked until an authoritative pre-first-migration baseline is recovered.
+- This checkpoint does not certify the historical sequence or replace a historical baseline.
