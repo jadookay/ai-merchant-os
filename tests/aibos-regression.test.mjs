@@ -1172,7 +1172,7 @@ test("mobile money statement reconciliation is provider-aware, immutable and aud
   assert.match(mobileMoneyMigrationTemplate, /prevent_payment_statement_line_mutation/);
   assert.match(mobileMoneyMigrationTemplate, /opening_balance numeric/);
   assert.match(mobileMoneyMigrationTemplate, /closing_balance numeric/);
-  assert.match(mobileMoneyMigrationTemplate, /statement currency must match the merchant accounting currency/);
+  assert.match(mobileMoneyMigrationTemplate, /[Ss]tatement currency must match the merchant accounting currency/);
   assert.match(mobileMoneyMigrationTemplate, /s\.payment_provider is not distinct from/);
   assert.match(mobileMoneyMigrationTemplate, /s\.payment_reference is not distinct from/);
   assert.match(mobileMoneyMigrationTemplate, /shericeri_import_payment_statement/);
