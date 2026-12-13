@@ -927,6 +927,16 @@ function merchantCurrency(){return state?.merchant?.currency||'RWF'}
 function merchantCountry(){return state?.merchant?.country||'RW'}
 function merchantLocale(){try{return new Intl.Locale('en-'+merchantCountry().toUpperCase()).toString()}catch(_){return 'en-RW'}}
 function money(n){try{return new Intl.NumberFormat(merchantLocale(),{style:'currency',currency:merchantCurrency(),maximumFractionDigits:6}).format(Number(n)||0)}catch(_){return merchantCurrency()+' '+Number(n||0).toLocaleString(merchantLocale(),{maximumFractionDigits:6})}}
+function sheriExactQtyAmount(quantity,unitAmount,scale=4){
+  const q=Number(quantity),amount=Number(unitAmount);
+  if(!Number.isSafeInteger(q)||!Number.isFinite(amount)||!Number.isInteger(scale)||scale<0||scale>8)throw new Error('Invalid quantity or unit amount for exact decimal multiplication.');
+  const fixed=amount.toFixed(scale),negative=fixed.startsWith('-'),parts=(negative?fixed.slice(1):fixed).split('.');
+  const factor=10n**BigInt(scale),whole=BigInt(parts[0]||'0'),fraction=BigInt((parts[1]||'').padEnd(scale,'0')||'0');
+  const product=BigInt(q)*(whole*factor+fraction),abs=product<0n?-product:product;
+  const sign=(product<0n)!==(negative)?'-':'';
+  const wholePart=abs/factor,fractionPart=(abs%factor).toString().padStart(scale,'0');
+  return scale?sign+wholePart.toString()+'.'+fractionPart:sign+wholePart.toString();
+}
 
 let session=null;
 let state={merchant:null,products:[],sales:[],expenses:[],memory:[],customers:[],suppliers:[],purchases:[],cashEntries:[],budgets:[],accounts:[],journalEntries:[],journalLines:[],invoices:[],bills:[],payments:[],bankAccounts:[],taxRates:[],recurringTransactions:[],accountingSettings:null,auditLog:[],teamMembers:[],currentMembership:null};
@@ -6122,7 +6132,7 @@ async function addOSPurchase(){
   const supplierId=document.getElementById('osPurchaseSupplier').value||null,productId=document.getElementById('osPurchaseProduct').value,qty=Number(document.getElementById('osPurchaseQty').value),unitCost=Number(document.getElementById('osPurchaseCost').value),status=document.getElementById('osPurchaseStatus').value;
   if(!supplierId)return alert('Select a supplier so this purchase can be tracked and settled through Accounts Payable.');const p=product(productId);if(!p||!Number.isInteger(qty)||qty<1||!Number.isFinite(unitCost)||unitCost<0)return alert('Choose a product and enter a whole-number quantity and a valid unit cost (decimals allowed).');
   const now=sheriNow(),oldStock=Number(p.stock)||0,oldCost=Number(p.cost)||0;
-  const data={id:sheriUuid(),merchant_id:state.merchant.id,supplier_id:supplierId,product_id:p.id,product_name_snapshot:p.name,qty,unit_cost:unitCost,total:qty*unitCost,status,purchased_at:now,due_date:document.getElementById('osPurchaseDue').value||null,created_at:now,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};
+  const data={id:sheriUuid(),merchant_id:state.merchant.id,supplier_id:supplierId,product_id:p.id,product_name_snapshot:p.name,qty,unit_cost:Number(unitCost).toFixed(4),total:sheriExactQtyAmount(qty,unitCost,4),status,purchased_at:now,due_date:document.getElementById('osPurchaseDue').value||null,created_at:now,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};
   let localStock=null,localCost=null;
   if(status!=='ordered'){
     localStock=oldStock+qty;
