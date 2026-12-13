@@ -45,6 +45,7 @@ This record summarizes the first four development increments. It distinguishes d
 
 **Simulation evidence**
 - `tests/mobile-money-reconciliation.integration.sql` now exercises both providers.
+- `tests/mobile-money-csv-parser.test.mjs` exercises MTN-style comma-delimited and Airtel-style semicolon-delimited exports, quoted commas, decimal-comma amounts, day-first dates, debit/credit direction, fees, net amounts, currency validation, deterministic fallback references and fail-closed malformed fee/net handling.
 - Airtel and MTN POS sales retain provider/reference metadata and accept exact retries while rejecting altered provider metadata.
 - Both statement types import and match by exact provider reference.
 - A negative test confirms an MTN statement cannot be matched to an Airtel sale.
@@ -70,6 +71,7 @@ This record summarizes the first four development increments. It distinguishes d
 
 - [Forward-only migration replay — push run 49142841112](https://github.com/jadookay/ai-merchant-os/actions/runs/49142841112): four migrations replayed in disposable PostgreSQL; schema/security assertions passed; sale-cart, FEFO and both-provider reconciliation SQL tests passed; two-session last-unit race passed; **367 Node application tests passed, 0 failed**.
 - [Unified preview release gates — push run 49142841124](https://github.com/jadookay/ai-merchant-os/actions/runs/49142841124): static regression and browser offline/atomic-cache jobs passed.
+- [Canonical GitHub Pages mirror sync — run 49143971998](https://github.com/jadookay/ai-merchant-os-locale-preview/actions/runs/49143971998): all **374 Node tests passed, 0 failed**; exact source app blob `441c3165f1be5033a67b37f74a5d4d599badefb6` and 1,286-key inventory were verified before mirroring.
 - [AIBOS regression checks — current branch head](https://github.com/jadookay/ai-merchant-os/actions/runs/49142930183): passed.
 - [Language review workbook build — current branch head](https://github.com/jadookay/ai-merchant-os/actions/runs/49142930145): passed after removing a stale hard-coded 1,276-key assertion; the workbook now derives its required key count from the versioned inventory.
 
