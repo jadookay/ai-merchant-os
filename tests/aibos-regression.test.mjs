@@ -1000,3 +1000,18 @@ test("preview fixture provisioning is isolated, owner-bound, and cleanup-verifie
   assert.ok(previewFixtures.includes('if (origin && origin !== cors["Access-Control-Allow-Origin"])'));
   assert.ok(!previewFixtures.includes("SUPABASE_SERVICE_ROLE_KEY,\"service_role\""));
 });
+
+
+test("authenticated clients cannot directly delete posted sales or mutate posted journals", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213010000_enforce_append_only_sales_and_journals.sql", import.meta.url), "utf8");
+  for (const policy of [
+    'DROP POLICY IF EXISTS "own sales" ON public.sales',
+    'DROP POLICY IF EXISTS "shericeri own rows insert" ON public.journal_entries',
+    'DROP POLICY IF EXISTS "shericeri own rows update" ON public.journal_entries',
+    'DROP POLICY IF EXISTS "shericeri own rows delete" ON public.journal_entries',
+    'DROP POLICY IF EXISTS "shericeri own rows insert" ON public.journal_lines'
+  ]) assert.ok(migration.includes(policy), `Missing append-only policy removal: ${policy}`);
+  assert.ok(migration.includes("shericeri_sync_sale_stock"));
+  assert.ok(migration.includes("shericeri_void_sale"));
+  assert.ok(migration.includes("shericeri_sync_journal_batch"));
+});
