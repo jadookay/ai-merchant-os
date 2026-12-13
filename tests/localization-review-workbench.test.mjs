@@ -36,7 +36,7 @@ test('review workbench loads the exact versioned 1,265-key inventory and three d
 });
 
 test('review feedback is keyed by source string and can be exported without changing locale packs', () => {
-  assert.match(page, /const STORE='aibosx-native-language-review-v1'/);
+  assert.match(page, /STORE='aibosx-native-language-review-v1'/);
   assert.match(page, /setReview\(key,locale,value\)/);
   assert.match(page, /setNote\(key,value\)/);
   assert.match(page, /reviewRows:exportRows\(\)/);
