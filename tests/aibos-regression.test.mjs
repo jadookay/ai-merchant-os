@@ -1042,3 +1042,15 @@ test("financial sources and master records do not expose direct authenticated de
     'shericeri own rows delete'
   ]) assert.ok(migration.includes(policy), `Missing direct-delete policy removal: ${policy}`);
 });
+
+
+test("purchase quantity extensions use exact decimal multiplication before posting inventory and journals", () => {
+  const start=previewHtml.indexOf("function sheriExactQtyAmount");
+  const end=previewHtml.indexOf("\n\nlet session=null;",start);
+  assert.ok(start>=0&&end>start,"exact decimal multiplication helper must exist");
+  const helper=previewHtml.slice(start,end);
+  const exactMultiply=new Function(helper+"; return sheriExactQtyAmount;")();
+  assert.equal(exactMultiply(5,215457.70439999998,4),"1077288.5220");
+  assert.equal(exactMultiply(3,0.1,4),"0.3000");
+  assert.ok(previewHtml.includes("unit_cost:Number(unitCost).toFixed(4),total:sheriExactQtyAmount(qty,unitCost,4)"));
+});
