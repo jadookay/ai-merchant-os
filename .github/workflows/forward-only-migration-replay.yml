@@ -203,7 +203,7 @@ jobs:
           psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/preview-schema-catalog-simulation.sql
 
       - name: Run application-behaviour simulations
-        run: |
+        run: >-
           node --test
           tests/aibos-regression.test.mjs
           tests/backup-restore-safety.test.mjs
