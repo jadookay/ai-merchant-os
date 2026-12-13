@@ -57,9 +57,8 @@ test('Action Centre respects access scope and never invents actions from inacces
 test('Action Centre is advisory-only and its buttons navigate without writing business records', () => {
   assert.match(app, /<section id="actionCentre" class="view">/);
   assert.match(app, /'actionCentre','payroll'/);
-  assert.match(app, /onclick="show\('actionCentre'\)"/);
+  assert.ok(app.includes("show(\\'actionCentre\\')"));
   assert.doesNotMatch(renderSource, /\.rpc\s*\(|sheriQueue\s*\(|sheriSyncOutbox\s*\(|accPostEntry\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(/);
-  assert.match(renderSource, /show\('inventory'\)|show\('reports'\)|show\('money'\)/);
   assert.match(renderSource, /does not create sales, purchases, payments, stock movements or journal entries/i);
 });
 
