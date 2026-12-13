@@ -1030,3 +1030,15 @@ test("cash movements are voided with a retained source record and exact reversal
   assert.ok(migration.includes("DROP POLICY IF EXISTS \"cash_entries_owner_delete\""));
   assert.ok(migration.includes("DROP POLICY IF EXISTS \"cash_entries_team_delete\""));
 });
+
+
+test("financial sources and master records do not expose direct authenticated delete policies", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213003129_remove_direct_delete_from_financial_records.sql", import.meta.url), "utf8");
+  for (const policy of [
+    'accounting_settings_team_delete','bank_accounts_team_delete','bills_team_delete',
+    'chart_of_accounts_team_delete','customers_team_delete','expenses_team_delete',
+    'invoices_team_delete','payments_team_delete','products_team_delete',
+    'recurring_transactions_team_delete','suppliers_team_delete','tax_rates_team_delete',
+    'shericeri own rows delete'
+  ]) assert.ok(migration.includes(policy), `Missing direct-delete policy removal: ${policy}`);
+});
