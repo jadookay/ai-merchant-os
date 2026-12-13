@@ -16,7 +16,7 @@ test("Payroll is reachable from AIBOS Command Center navigation and hub", () => 
   assert.ok(html.includes("onclick=\"show('payroll')\">Payroll</button>"));
   assert.ok(html.includes("onclick=\"show('payroll')\"><h2>👥 Payroll</h2>"));
   assert.ok(html.includes("id=\"payroll\""));
-  assert.ok(html.includes("'businessInsight','payroll'"));
+  assert.ok(html.includes("'businessInsight','actionCentre','payroll'"));
   assert.ok(html.includes('src="payroll.js?v=1"'));
 });
 
