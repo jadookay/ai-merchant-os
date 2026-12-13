@@ -89,8 +89,10 @@ jobs:
           {
             echo "baseline_type=forward-only"
             echo "source_repository=${GITHUB_REPOSITORY}"
-            echo "source_branch=${GITHUB_REF_NAME}"
-            echo "source_commit=${GITHUB_SHA}"
+            echo "source_branch=${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            echo "source_commit=${{ github.event.pull_request.head.sha || github.sha }}"
+            echo "workflow_commit=${GITHUB_SHA}"
+            echo "pull_request_number=${{ github.event.pull_request.number || '' }}"
             echo "preview_project_ref=hicvgrkltwkqhnioakcg"
             echo "schema_scope=public,private"
             echo "generated_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
