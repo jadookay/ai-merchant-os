@@ -63,7 +63,7 @@ test('Action Centre is advisory-only and its buttons navigate without writing bu
 });
 
 test('Action Centre uses four-language inline labels and remains local-first', () => {
-  assert.match(renderSource, /sheriLocalized\('Shericeri Action Centre','Centre d’action','Aho Shericeri igaragaza ibikorwa','Kituo cha hatua cha Shericeri'\)/);
+  assert.match(renderSource, /sheriLocalized\('Shericeri Action Centre','Centre d’action Shericeri','Aho Shericeri igaragaza ibikorwa','Kituo cha hatua cha Shericeri'\)/);
   assert.match(renderSource, /Offline-ready:/);
   assert.match(renderSource, /buildOSBusinessInsightContext\(\)/);
   assert.doesNotMatch(helperSource, /fetch\s*\(|XMLHttpRequest|WebSocket|\.rpc\s*\(/);
