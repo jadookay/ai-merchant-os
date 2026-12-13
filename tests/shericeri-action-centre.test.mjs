@@ -20,7 +20,7 @@ test('Action Centre prioritizes expired stock and surfaces evidence-backed local
   const items = run({
     access: { inventory: true, sales: true, finance: true },
     inventory: {
-      lowStockCount: 2,
+      lowStockCount: 6,
       lowStockItems: [{ name: 'Tea', quantity: 1 }],
       expiryAttention: [{ name: 'Milk', daysRemaining: -2 }, { name: 'Yogurt', daysRemaining: 4 }]
     },
