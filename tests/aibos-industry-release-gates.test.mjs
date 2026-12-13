@@ -50,16 +50,16 @@ test('locale activation is atomic and rejects an incomplete pack without changin
   assert.match(app, /if\(!applyLanguage\(saved\)\)/);
 });
 
-test('translation lookup never silently falls back to English for an incomplete or missing locale key', () => {
-  const start = app.indexOf('function translateString(original,lang)');
-  assert.notEqual(start, -1);
-  const end = app.indexOf('function translateNode(node)', start);
-  assert.ok(end > start);
-  const translator = app.slice(start, end);
-  assert.match(translator, /if\(!localeBundleStatus\[lang\]\?\.complete\)throw new Error/);
-  assert.match(translator, /throw new Error\('Required translation key is missing for/);
-  assert.doesNotMatch(translator, /return leading\+String\(original\)\.trim\(\)\+trailing/);
-  assert.match(gates, /no silent English fallback/);
+test('translation lookup never silently falls back outside the isolated draft-review mode', () => {
+  const start=app.indexOf('function translateString(original,lang)');
+  assert.notEqual(start,-1);
+  const end=app.indexOf('function translateNode(node)',start);
+  assert.ok(end>start);
+  const translator=app.slice(start,end);
+  assert.ok(translator.includes("if(!localeBundleStatus[lang]?.complete&&!localeBundleStatus[lang]?.reviewAvailable)throw new Error"));
+  assert.ok(translator.includes("throw new Error('Required translation key is missing for"));
+  assert.doesNotMatch(translator,/return leading\+String\(original\)\.trim\(\)\+trailing/);
+  assert.match(gates,/no silent English fallback/);
 });
 
 test('roadmap continues to prohibit false claims of implemented or certified capabilities', () => {
