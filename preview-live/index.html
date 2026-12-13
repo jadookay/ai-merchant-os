@@ -3001,6 +3001,34 @@ async function recordSale(){
   if(!sheriCan('create_sale'))return sheriToast('You do not have permission to record sales.','error');
   const custId=document.getElementById('saleCustomer').value||null,items=saleCart.length?saleCart:[{productId:document.getElementById('saleProduct').value,qty:Number(document.getElementById('saleQty').value),price:Number(document.getElementById('salePrice').value)}],checked=[];
   for(const item of items){const p=product(item.productId);if(p?.deleted)return sheriToast('A product in this sale is inactive. Remove it or reactivate the product before recording the sale.','error');if(!p||!Number.isInteger(item.qty)||item.qty<1||!Number.isFinite(item.price)||item.price<0)return sheriToast('Check each product, quantity and selling price.','error');const used=checked.filter(x=>x.productId===p.id).reduce((n,x)=>n+x.qty,0);if(used+item.qty>p.stock)return sheriToast('Not enough stock for '+p.name+'.','error');checked.push({...item,product:p})}
+  const saleProductIds=[...new Set(checked.map(x=>x.product.id))];
+  if(navigator.onLine&&sb?.rpc&&state.merchant){
+    try{
+      const pending=await sheriGetAll('outbox'),pendingProducts=new Set();
+      for(const item of pending){
+        const op=item.op||{};
+        if(op.type==='purchase_upsert'&&op.record?.product_id)pendingProducts.add(op.record.product_id);
+        if(op.type==='inventory_adjustment'&&op.product_id)pendingProducts.add(op.product_id);
+        if(op.type==='sale_cart_upsert')for(const row of (op.records||op.sales||[]))if(row?.product_id)pendingProducts.add(row.product_id);
+      }
+      const {data:serverBatches,error:batchError}=await sb.rpc('shericeri_list_merchant_product_batches',{p_merchant_id:state.merchant.id});
+      if(!batchError&&Array.isArray(serverBatches)){
+        const map=new Map(serverBatches.filter(b=>!pendingProducts.has(b.product_id)).map(b=>[b.id,{...b,_serverConfirmed:true}]));
+        for(const b of (state.productBatches||[]))if(pendingProducts.has(b.product_id))map.set(b.id,{...b,_serverConfirmed:false});
+        state.productBatches=[...map.values()];
+        await sheriBulkPut('batches',state.productBatches.map(b=>({key:b.id,merchant_id:state.merchant.id,record:{...b}})));
+      }
+    }catch(batchRefreshError){console.warn('[Sheri batches] pre-sale batch refresh failed; using local cache',batchRefreshError)}
+  }
+  const today=sheriLocalDateKey();
+  for(const productId of saleProductIds){
+    const rows=(state.productBatches||[]).filter(b=>b.product_id===productId);
+    if(!rows.length)continue;
+    const available=rows.filter(b=>Number(b.quantity_remaining||0)>0&&(!b.expiry_date||String(b.expiry_date)>=today))
+      .reduce((sum,b)=>sum+Number(b.quantity_remaining||0),0);
+    const required=checked.filter(x=>x.product.id===productId).reduce((sum,x)=>sum+x.qty,0);
+    if(available<required)return sheriToast('This sale exceeds unexpired batch stock for '+(product(productId)?.name||'this product')+'. Expired stock cannot be sold.','error');
+  }
   const total=checked.reduce((n,x)=>n+x.qty*x.price,0),transactionId=sheriUuid(),createdAt=sheriNow(),invoice='INV-'+String(state.merchant.shericeri_id||'AIBOS')+'-'+Date.now();
   if(!confirm(sheriLocalized('Confirm sale?','Confirmer la vente ?','Wemeza iri gurisha?','Thibitisha mauzo?')+'\n'+checked.map(x=>x.qty+' × '+x.product.name+' — '+money(x.qty*x.price)).join('\\n')+'\\nTotal: '+money(total)))return;
   const rows=checked.map(x=>({id:sheriUuid(),merchant_id:state.merchant.id,transaction_id:transactionId,invoice_number:invoice,product_id:x.product.id,product_name_snapshot:x.product.name,customer_id:custId,qty:x.qty,price:x.price,cost:x.product.cost,created_at:createdAt,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()}));
