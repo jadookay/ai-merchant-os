@@ -69,6 +69,41 @@ BEGIN
   EXCEPTION WHEN others THEN
     IF position('replay payload does not match' IN lower(SQLERRM))=0 THEN RAISE; END IF;
   END;
+
+  -- A separate MTN MoMo sale proves the second provider is stored and replay-safe.
+  v_sale:=jsonb_build_object(
+    'id','70000000-0000-4000-8000-000000000098',
+    'merchant_id',v_merchant_id,
+    'product_id',v_product_id,
+    'product_name_snapshot','Batch FEFO Integration Item',
+    'qty',1,'price',25,'cost',14.2778,
+    'created_at','2026-12-13T10:02:00Z',
+    'transaction_id','60000000-0000-4000-8000-000000000098',
+    'invoice_number','INV-MTN-001',
+    'payment_method','momo',
+    'payment_provider','mtn_momo',
+    'payment_reference','MTN-REF-001',
+    'customer_name_snapshot','AIBOSX MTN Simulation',
+    'customer_phone_snapshot','0788000002'
+  );
+  v_result:=public.shericeri_sync_sale_cart(
+    jsonb_build_array(v_sale),
+    jsonb_build_array(jsonb_build_object(
+      'product_id',v_product_id,'expected_server_stock',3,'local_stock',2,'qty',1
+    ))
+  );
+  IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE THEN
+    RAISE EXCEPTION 'MTN-tagged POS sale failed: %',v_result;
+  END IF;
+  v_result:=public.shericeri_sync_sale_cart(
+    jsonb_build_array(v_sale),
+    jsonb_build_array(jsonb_build_object(
+      'product_id',v_product_id,'expected_server_stock',3,'local_stock',2,'qty',1
+    ))
+  );
+  IF coalesce((v_result->>'already_recorded')::boolean,false) IS NOT TRUE THEN
+    RAISE EXCEPTION 'Exact MTN sale replay was not idempotent: %',v_result;
+  END IF;
 END $$;
 
 RESET ROLE;
@@ -95,6 +130,9 @@ DECLARE
   v_import_id uuid:='a2000000-0000-4000-8000-000000000001';
   v_line_id uuid:='a3000000-0000-4000-8000-000000000001';
   v_duplicate_import_id uuid:='a2000000-0000-4000-8000-000000000002';
+  v_mtn_import_id uuid:='a2000000-0000-4000-8000-000000000004';
+  v_mtn_line_id uuid:='a3000000-0000-4000-8000-000000000002';
+  v_mtn_transaction_id uuid:='60000000-0000-4000-8000-000000000098';
   v_result jsonb;
   v_candidates jsonb;
   v_lines jsonb;
@@ -192,6 +230,66 @@ BEGIN
     RAISE EXCEPTION 'Completed reconciliation was rejected: %',v_result;
   END IF;
 
+  -- Import and reconcile the MTN MoMo statement independently.
+  v_result:=public.shericeri_import_payment_statement(
+    jsonb_build_object(
+      'id',v_mtn_import_id,'merchant_id',v_merchant_id,'provider','mtn_momo',
+      'account_label','MTN MoMo Merchant Wallet','period_start','2026-12-01',
+      'period_end','2026-12-13','source_file_name','mtn-dec-2026.csv',
+      'source_file_sha256',repeat('c',64),'currency','RWF',
+      'opening_balance',200,'closing_balance',225,
+      'imported_by_name','AIBOSX Simulation Owner'
+    ),
+    jsonb_build_array(jsonb_build_object(
+      'id',v_mtn_line_id,'external_reference','MTN-REF-001',
+      'transaction_at','2026-12-13T10:02:00Z','posted_at','2026-12-13T10:03:00Z',
+      'direction','in','amount',25,'fee_amount',0,'net_amount',25,'currency','RWF',
+      'counterparty_name','AIBOSX MTN Simulation','counterparty_phone','0788000002',
+      'description','MTN MoMo POS receipt','provider_status','SUCCESS',
+      'raw_payload',jsonb_build_object('provider_row','synthetic-mtn-001')
+    ))
+  );
+  IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE
+     OR coalesce((v_result->>'imported_count')::integer,0)<>1 THEN
+    RAISE EXCEPTION 'MTN statement import failed: %',v_result;
+  END IF;
+
+  v_candidates:=public.shericeri_get_payment_statement_match_candidates(v_merchant_id,v_mtn_line_id);
+  IF NOT EXISTS(
+    SELECT 1 FROM jsonb_array_elements(v_candidates) x
+    WHERE x->>'target_type'='sale_transaction'
+      AND x->>'target_id'=v_mtn_transaction_id::text
+      AND x->>'match_quality'='exact_reference'
+  ) THEN
+    RAISE EXCEPTION 'Exact MTN reference did not identify its POS sale: %',v_candidates;
+  END IF;
+
+  BEGIN
+    PERFORM public.shericeri_match_payment_statement_line(
+      v_merchant_id,v_mtn_line_id,'sale_transaction',v_transaction_id,25,
+      'Negative test: do not match an MTN statement to an Airtel sale'
+    );
+    RAISE EXCEPTION 'An MTN statement line was incorrectly matched to an Airtel sale';
+  EXCEPTION WHEN others THEN
+    IF position('different mobile money provider' IN lower(SQLERRM))=0 THEN RAISE; END IF;
+  END;
+
+  v_result:=public.shericeri_match_payment_statement_line(
+    v_merchant_id,v_mtn_line_id,'sale_transaction',v_mtn_transaction_id,25,
+    'Exact MTN MoMo provider transaction reference verified'
+  );
+  IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE
+     OR v_result->>'match_method'<>'exact_reference' THEN
+    RAISE EXCEPTION 'Exact MTN reference reconciliation match failed: %',v_result;
+  END IF;
+
+  v_result:=public.shericeri_complete_payment_statement_import(
+    v_merchant_id,v_mtn_import_id,'MTN statement fully matched in disposable simulation'
+  );
+  IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE THEN
+    RAISE EXCEPTION 'MTN reconciliation completion was rejected: %',v_result;
+  END IF;
+
   v_result:=public.shericeri_import_payment_statement(
     jsonb_build_object(
       'id',v_duplicate_import_id,'merchant_id',v_merchant_id,'provider','airtel_money',
@@ -235,7 +333,13 @@ BEGIN
   FROM public.sales
   WHERE id='70000000-0000-4000-8000-000000000099';
   IF v_provider<>'airtel_money' OR v_reference<>'AIRTEL-REF-001' THEN
-    RAISE EXCEPTION 'Provider metadata was not stored on the POS sale';
+    RAISE EXCEPTION 'Airtel provider metadata was not stored on the POS sale';
   END IF;
-  RAISE NOTICE 'PASS: reconciliation is audit-only and creates no journal entries; Airtel provider/reference metadata is retained on the sale.';
+  SELECT payment_provider,payment_reference INTO v_provider,v_reference
+  FROM public.sales
+  WHERE id='70000000-0000-4000-8000-000000000098';
+  IF v_provider<>'mtn_momo' OR v_reference<>'MTN-REF-001' THEN
+    RAISE EXCEPTION 'MTN provider metadata was not stored on the POS sale';
+  END IF;
+  RAISE NOTICE 'PASS: MTN MoMo and Airtel Money metadata, idempotent POS sales, provider-isolated reconciliation, audit-only matching and no-journal invariants all hold.';
 END $$;
