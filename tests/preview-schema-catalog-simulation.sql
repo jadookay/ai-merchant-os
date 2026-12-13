@@ -82,6 +82,15 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Inventory movements are not linked to batch-level stock movements.';
   END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='payment_statement_lines'
+      AND t.tgname='payment_statement_lines_immutable' AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Imported provider statement lines are not protected as immutable records.';
+  END IF;
   IF has_table_privilege('anon','public.product_batches','SELECT')
      OR has_table_privilege('authenticated','public.product_batches','SELECT')
      OR has_table_privilege('anon','public.inventory_batch_movements','SELECT')
