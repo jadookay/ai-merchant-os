@@ -939,8 +939,10 @@ function sheriExactQtyAmount(quantity,unitAmount,scale=4){
 }
 
 let session=null;
-let state={merchant:null,products:[],sales:[],expenses:[],memory:[],customers:[],suppliers:[],purchases:[],cashEntries:[],budgets:[],accounts:[],journalEntries:[],journalLines:[],invoices:[],bills:[],payments:[],bankAccounts:[],taxRates:[],recurringTransactions:[],accountingSettings:null,auditLog:[],teamMembers:[],currentMembership:null};
+let state={merchant:null,products:[],sales:[],expenses:[],memory:[],customers:[],suppliers:[],purchases:[],productBatches:[],cashEntries:[],budgets:[],accounts:[],journalEntries:[],journalLines:[],invoices:[],bills:[],payments:[],bankAccounts:[],taxRates:[],recurringTransactions:[],accountingSettings:null,auditLog:[],teamMembers:[],currentMembership:null};
 let editingProductId=null;
+let selectedBatchProductId=null;
+let selectedProductBatchId=null;
 
 let advisorAvailable=null; // null=unknown, true/false once tested
 
@@ -948,7 +950,7 @@ let advisorAvailable=null; // null=unknown, true/false once tested
 // Durable local cache: IndexedDB is used instead of localStorage so business
 // records can survive offline sessions without bloating the synchronous store.
 const SHERI_LOCAL_DB='shericeri_offline_v13';
-const SHERI_LOCAL_DB_VERSION=14;
+const SHERI_LOCAL_DB_VERSION=15;
 let sheriOfflineDb=null;
 let sheriConnectivity=navigator.onLine?'online':'offline';
 let sheriSyncBusy=false;
@@ -1044,8 +1046,8 @@ function sheriOpenLocalDb(){
     let req;try{req=indexedDB.open(SHERI_LOCAL_DB,SHERI_LOCAL_DB_VERSION)}catch(_){sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null);return;}
     req.onupgradeneeded=()=>{
       const db=req.result,tx=req.transaction;
-      for(const store of ['meta','merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog'])if(!db.objectStoreNames.contains(store))db.createObjectStore(store,{keyPath:'key'});
-      try{tx.objectStore('meta').put({key:'schema',version:14,migrated_at:new Date().toISOString()})}catch(_){}
+      for(const store of ['meta','merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','productBatches','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'])if(!db.objectStoreNames.contains(store))db.createObjectStore(store,{keyPath:'key'});
+      try{tx.objectStore('meta').put({key:'schema',version:15,migrated_at:new Date().toISOString()})}catch(_){}
     };
     req.onsuccess=()=>{sheriOfflineDb=req.result;sheriSetStorageHealth('durable');finish(req.result)};
     req.onerror=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
@@ -1087,7 +1089,7 @@ async function sheriGetAll(store){const db=await sheriOpenLocalDb();if(!db)retur
 async function sheriDelete(store,key){const db=await sheriOpenLocalDb();if(!db){sheriMemoryStore(store).delete(key);return true;}return new Promise((resolve,reject)=>{const req=sheriTx(store,'readwrite').delete(key);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error)});}
 async function sheriClearMerchantLocalData(merchantId){
   if(!merchantId)return;
-  const stores=['merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog'];
+  const stores=['merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'];
   for(const store of stores){
     const rows=await sheriGetAll(store);
     for(const row of rows){
@@ -1102,7 +1104,7 @@ async function sheriClearMerchantLocalData(merchantId){
   }
   if(state.merchant?.id===merchantId){
     state.merchant=null;state.currentMembership=null;
-    for(const key of ['products','sales','expenses','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','auditLog'])state[key]=[];
+    for(const key of ['products','sales','expenses','memory','customers','suppliers','purchases','productBatches','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','auditLog'])state[key]=[];
     state.accountingSettings=null;
   }
 }
@@ -1171,7 +1173,7 @@ async function sheriSaveSnapshot(){
   const mid=state.merchant.id;
   const jobs=[
     sheriBulkPut('merchants',[{key:mid,user_id:state.merchant.user_id,local_user_id:session?.user?.id||null,membership:state.currentMembership||null,record:{...state.merchant}}]),
-    ...[['products',state.products],['sales',state.sales],['expenses',state.expenses],['memory',state.memory],['customers',state.customers],['suppliers',state.suppliers],['purchases',state.purchases],['cashEntries',state.cashEntries],['budgets',state.budgets]].map(([store,rows])=>
+    ...[['products',state.products],['sales',state.sales],['expenses',state.expenses],['memory',state.memory],['customers',state.customers],['suppliers',state.suppliers],['purchases',state.purchases],['batches',state.productBatches],['cashEntries',state.cashEntries],['budgets',state.budgets]].map(([store,rows])=>
       sheriBulkPut(store,(rows||[]).map(row=>({key:row.id,merchant_id:mid,record:{...row}})))
     )
   ];
@@ -1199,7 +1201,7 @@ async function sheriLoadAccountingSnapshot(merchantId){
 async function sheriLoadLocalSnapshot(merchantId){
   await sheriOpenLocalDb();
   const m=await sheriGet('merchants',merchantId);
-  const [ps,ss,es,ms,cs,sups,purs,cash,buds]=await Promise.all([sheriGetAll('products'),sheriGetAll('sales'),sheriGetAll('expenses'),sheriGetAll('memory'),sheriGetAll('customers'),sheriGetAll('suppliers'),sheriGetAll('purchases'),sheriGetAll('cashEntries'),sheriGetAll('budgets')]);
+  const [ps,ss,es,ms,cs,sups,purs,bs,cash,buds]=await Promise.all([sheriGetAll('products'),sheriGetAll('sales'),sheriGetAll('expenses'),sheriGetAll('memory'),sheriGetAll('customers'),sheriGetAll('suppliers'),sheriGetAll('purchases'),sheriGetAll('batches'),sheriGetAll('cashEntries'),sheriGetAll('budgets')]);
   if(!m)return false;
   state.merchant=m.record||m;
   state.products=ps.filter(x=>x.merchant_id===merchantId).map(x=>x.record||x);
@@ -1210,6 +1212,7 @@ async function sheriLoadLocalSnapshot(merchantId){
   state.customers=cs.filter(x=>x.merchant_id===merchantId).map(x=>x.record||x);
   state.suppliers=sups.filter(x=>x.merchant_id===merchantId).map(x=>x.record||x);
   state.purchases=purs.filter(x=>x.merchant_id===merchantId).map(x=>x.record||x);
+  state.productBatches=bs.filter(x=>x.merchant_id===merchantId).map(x=>x.record||x);
   state.cashEntries=cash.filter(x=>x.merchant_id===merchantId).map(x=>x.record||x);
   state.budgets=buds.filter(x=>x.merchant_id===merchantId).map(x=>x.record||x);
   await sheriLoadAccountingSnapshot(merchantId);
@@ -1354,6 +1357,7 @@ async function sheriReconcileMerchantId(){
       for(const c of state.customers){c.merchant_id=newId;await sheriPut('customers',c.id,{merchant_id:newId,record:{...c}})}
       for(const x of state.suppliers){x.merchant_id=newId;await sheriPut('suppliers',x.id,{merchant_id:newId,record:{...x}})}
       for(const x of state.purchases){x.merchant_id=newId;await sheriPut('purchases',x.id,{merchant_id:newId,record:{...x}})}
+      for(const x of state.productBatches){x.merchant_id=newId;await sheriPut('batches',x.id,{merchant_id:newId,record:{...x}})}
       for(const x of state.cashEntries){x.merchant_id=newId;await sheriPut('cashEntries',x.id,{merchant_id:newId,record:{...x}})}
       for(const x of state.budgets){x.merchant_id=newId;await sheriPut('budgets',x.id,{merchant_id:newId,record:{...x}})}
       const ops=await sheriGetAll('outbox');
