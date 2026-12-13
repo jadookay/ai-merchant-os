@@ -46,8 +46,8 @@ test('staff PIN sign-in accepts phone or email while preserving the server ident
   const end = html.indexOf('\n', start);
   const handler = html.slice(start, end);
   assert.match(handler, /rawIdentifier/);
-  assert.match(handler, /sheriNormalizeAuthPhone\\(rawIdentifier\\)/);
-  assert.match(handler, /rawIdentifier\\.toLowerCase\\(\\)/);
+  assert.match(handler, /sheriNormalizeAuthPhone\(rawIdentifier\)/);
+  assert.match(handler, /rawIdentifier\.toLowerCase\(\)/);
   assert.match(handler, /identifier,pin/);
 });
 
