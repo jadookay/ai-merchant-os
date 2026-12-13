@@ -936,7 +936,7 @@ test("preview inventory write-off reporting preserves as-of-date reversal treatm
   assert.equal(calculate("inventory_adjustment","6000","2026-11-01","2026-11-12"),0);
 });
 
-test("offline outbox defers expense and cash source deletion until the exact accounting reversal is synced", () => {
+test("offline outbox defers expense deletion and cash voiding until the exact accounting reversal is synced", () => {
   const start=previewHtml.indexOf("const pendingDependencies=(await sheriGetAll('outbox')).filter(x=>x.key!==item.key)");
   const end=previewHtml.indexOf("const isEarlier=(dependency)=>",start);
   assert.ok(start>=0&&end>start,"outbox dependency guard must exist");
@@ -944,7 +944,7 @@ test("offline outbox defers expense and cash source deletion until the exact acc
   assert.ok(guard.includes("pending.type==='accounting_journal_batch'"));
   assert.ok(guard.includes("entry.source_type===sourceType&&entry.source_id===sourceId"));
   assert.ok(guard.includes("op.type==='expense_delete'&&hasPendingReversal('expense_delete',op.id)"));
-  assert.ok(guard.includes("op.type==='cash_delete'&&hasPendingReversal('cash_entry_delete',op.id)"));
+  assert.ok(guard.includes("op.type==='cash_void'&&hasPendingReversal('cash_entry_delete',op.id)"));
 });
 
 test("complete business insight mode uses only supplied records and selected language", () => {
@@ -1014,4 +1014,19 @@ test("authenticated clients cannot directly delete posted sales or mutate posted
   assert.ok(migration.includes("shericeri_sync_sale_stock"));
   assert.ok(migration.includes("shericeri_void_sale"));
   assert.ok(migration.includes("shericeri_sync_journal_batch"));
+});
+
+
+test("cash movements are voided with a retained source record and exact reversal, never hard-deleted", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213002816_void_cash_entries_instead_of_deleting.sql", import.meta.url), "utf8");
+  assert.ok(previewHtml.includes("type:'cash_void'"));
+  assert.ok(previewHtml.includes("cash.voided_at=sheriNow()"));
+  assert.ok(previewHtml.includes("cash.void_reason=reason.trim()"));
+  assert.ok(previewHtml.includes("sourceType:'cash_entry_delete'"));
+  assert.ok(previewHtml.includes("Voided cash movement has no exact accounting reversal"));
+  assert.ok(previewHtml.includes("filter(x=>!x.voided_at)"));
+  assert.ok(!previewHtml.includes("op.type==='cash_delete'"));
+  assert.ok(!previewHtml.includes(".from('cash_entries').delete()"));
+  assert.ok(migration.includes("DROP POLICY IF EXISTS \"cash_entries_owner_delete\""));
+  assert.ok(migration.includes("DROP POLICY IF EXISTS \"cash_entries_team_delete\""));
 });
