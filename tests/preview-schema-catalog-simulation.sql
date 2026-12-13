@@ -27,7 +27,7 @@ BEGIN
   FROM unnest(ARRAY[
     'merchants','merchant_members','merchant_device_sessions',
     'products','sales','payments','purchases','inventory_movements',
-    'journal_entries','journal_lines','audit_log'
+    'journal_entries','journal_lines','audit_log','product_batches','inventory_batch_movements'
   ]) AS required(required_name)
   WHERE to_regclass('public.'||required_name) IS NULL;
 
@@ -47,12 +47,49 @@ BEGIN
   IF to_regprocedure('public.shericeri_void_sale(uuid,uuid,uuid,text,uuid)') IS NULL THEN
     RAISE EXCEPTION 'Audited sale-void RPC is missing.';
   END IF;
+  IF to_regprocedure('public.shericeri_sync_purchase_stock(jsonb,uuid,integer,numeric,integer,numeric)') IS NULL THEN
+    RAISE EXCEPTION 'Purchase stock sync RPC is missing.';
+  END IF;
+  IF to_regprocedure('private.consume_product_batches(uuid,uuid,uuid,integer,text,uuid,boolean,uuid)') IS NULL
+     OR to_regprocedure('private.apply_inventory_batch_movement()') IS NULL THEN
+    RAISE EXCEPTION 'FEFO batch movement enforcement functions are missing.';
+  END IF;
+  IF to_regprocedure('public.shericeri_list_product_batches(uuid,uuid)') IS NULL
+     OR to_regprocedure('public.shericeri_list_merchant_product_batches(uuid)') IS NULL
+     OR to_regprocedure('public.shericeri_update_product_batch(uuid,uuid,text,date,text)') IS NULL THEN
+    RAISE EXCEPTION 'Batch list/update RPCs are missing.';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='inventory_movements'
+      AND t.tgname='aibos_apply_inventory_batch_movement' AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Inventory movements are not linked to batch-level stock movements.';
+  END IF;
+  IF has_table_privilege('anon','public.product_batches','SELECT')
+     OR has_table_privilege('authenticated','public.product_batches','SELECT')
+     OR has_table_privilege('anon','public.inventory_batch_movements','SELECT')
+     OR has_table_privilege('authenticated','public.inventory_batch_movements','SELECT') THEN
+    RAISE EXCEPTION 'Batch ledger tables unexpectedly expose direct client SELECT privileges.';
+  END IF;
 
   IF has_function_privilege('anon','public.shericeri_sync_sale_cart(jsonb,jsonb)','EXECUTE') THEN
     RAISE EXCEPTION 'anon unexpectedly has sale-cart sync execution privilege.';
   END IF;
   IF has_function_privilege('anon','public.shericeri_sync_sale_stock(jsonb,uuid,integer,integer)','EXECUTE') THEN
     RAISE EXCEPTION 'anon unexpectedly has sale-stock sync execution privilege.';
+  END IF;
+  IF has_function_privilege('anon','public.shericeri_list_product_batches(uuid,uuid)','EXECUTE')
+     OR has_function_privilege('anon','public.shericeri_list_merchant_product_batches(uuid)','EXECUTE')
+     OR has_function_privilege('anon','public.shericeri_update_product_batch(uuid,uuid,text,date,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'anon unexpectedly has batch RPC execution privilege.';
+  END IF;
+  IF NOT has_function_privilege('authenticated','public.shericeri_list_product_batches(uuid,uuid)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.shericeri_list_merchant_product_batches(uuid)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.shericeri_update_product_batch(uuid,uuid,text,date,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated is missing batch RPC execution privileges.';
   END IF;
   IF NOT has_function_privilege('authenticated','public.shericeri_sync_sale_cart(jsonb,jsonb)','EXECUTE') THEN
     RAISE EXCEPTION 'authenticated is missing sale-cart sync execution privilege.';
