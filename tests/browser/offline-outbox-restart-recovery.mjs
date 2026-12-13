@@ -118,15 +118,30 @@ try{
     sherriSyncKick=()=>{};
     window.__AIBOS_TEST_STATE.failNextSale=true;
   });
-  await page.evaluate(()=>sheriSyncOutbox());
+  const readiness=await page.evaluate(()=>({
+    online:navigator.onLine,
+    hasLock:!!navigator.locks?.request,
+    hasSession:!!session?.access_token,
+    merchantId:state?.merchant?.id||null,
+    busy:!!sheriSyncBusy,
+    batchDepth:sheriSyncBatchDepth,
+    localDbReady:!!sheriOfflineDb
+  }));
+  assert.equal(readiness.online,true);
+  assert.equal(readiness.hasLock,true,'Chromium must expose the Web Locks API on localhost');
+  assert.equal(readiness.hasSession,true);
+  assert.ok(readiness.merchantId);
+  await page.evaluate(()=>{sheriSyncBusy=false;sheriSyncBatchDepth=0;return sheriSyncOutbox()});
   const firstAttempt=await page.evaluate(async key=>{
     const rows=await sheriGetAll('outbox');
-    return rows.find(x=>x.key===key)||null;
+    return {item:rows.find(x=>x.key===key)||null,rpcCalls:window.__AIBOS_TEST_STATE.rpcCalls.map(x=>x.name),busy:sheriSyncBusy};
   },key);
-  assert.ok(firstAttempt,'a lost response must not discard the outbox record');
-  assert.equal(firstAttempt.attempts,1);
-  assert.equal(firstAttempt.blocked,false);
-  assert.ok(firstAttempt.next_retry_at,'a retry time should be scheduled');
+  if(!firstAttempt.item||firstAttempt.item.attempts!==1)console.log('Outbox first-attempt diagnostics:',JSON.stringify({readiness,after:firstAttempt}));
+  assert.ok(firstAttempt.item,'a lost response must not discard the outbox record');
+  assert.equal(firstAttempt.item.attempts,1);
+  const retryItem=firstAttempt.item;
+  assert.equal(retryItem.blocked,false);
+  assert.ok(retryItem.next_retry_at,'a retry time should be scheduled');
 
   await page.evaluate(async key=>{
     const item=(await sheriGetAll('outbox')).find(x=>x.key===key);
