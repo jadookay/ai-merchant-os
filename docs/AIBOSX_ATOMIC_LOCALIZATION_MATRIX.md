@@ -228,13 +228,3 @@ This section supersedes earlier RC1–RC4 estimates above where they describe wo
 CI evidence on the RC6 source commit: 29/29 localization release-gate tests passed and 313/313 repository regression tests passed. The static release audit reports zero missing static strings and zero missing required pack keys, but releaseReady remains false because human language review, voice review and runtime/device validation are not approved.
 
 Safety boundary: this increment changes localized presentation strings, document labels and release metadata only. Transaction recording, payment allocation, inventory posting, journal posting, accounting formulas and outbox/sync idempotency were not changed.
-
-## Unified application integration — 13 Dec 2026
-
-The RC6 V3 atomic locale runtime and locale-aware document output helpers have been integrated into the newer V14.5.0 PR98 application baseline on the isolated integration branch. The integration preserves the PR98 application outside the localization/document-presentation blocks, including its financial reporting, ledger safeguards, backup-restore gate, security changes and offline synchronization code.
-
-The locale manifest and packs remain `draft` and `complete: false`. They are selectable only on isolated preview URLs carrying `aibos_locale_review=1`; the normal app remains English-only. This is review functionality, not production language enablement.
-
-**Source-evidence qualification:** the RC6 inventory, callsite and exception-path audits were originally captured against PR100 app blob `2501b99bc90ef4e3fed7e57559b768ee94d16ce5`. The integrated app has a different source blob. Those historical hashes are preserved, and the manifest records the integrated app hash separately. A fresh static-string, callsite and dynamic-surface reconciliation against the unified app is required before any production language enablement. Native language review, Shericeri voice review, rendered PDF/thermal receipt validation and real-device offline failure testing remain release gates.
-
-The document output helpers intentionally read the **application UI locale**, not Shericeri's independent voice-language selector. This avoids changing voice preferences when a merchant changes the app display language.

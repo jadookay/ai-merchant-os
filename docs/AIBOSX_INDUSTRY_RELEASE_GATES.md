@@ -2,6 +2,8 @@
 
 **Scope:** isolated preview only. This document defines evidence required before AIBOSX can be described as production-ready. Passing repository tests is not a certification.
 
+- **Kiswahili is not implemented as a production locale.** The V14.5.0-rc.6 Kiswahili pack is a draft available only for isolated preview review; it is not approved for production use.
+
 ## Standards baseline (engineering alignment, not certification)
 
 - **ISO/IEC 25010:2023** product quality model: functional suitability, performance efficiency, compatibility, interaction capability, reliability, security, maintainability and flexibility.
