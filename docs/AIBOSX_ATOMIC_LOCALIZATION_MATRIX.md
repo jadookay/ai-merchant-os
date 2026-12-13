@@ -1,6 +1,6 @@
 # AIBOSX Atomic Localization Release Matrix
 
-**Release line:** V14.5.0-rc.1  
+**Release line:** V14.5.0-rc.6  
 **Rule:** a non-English locale is either complete and active across the product, or unavailable. Partial activation and silent English fallback are prohibited.
 
 ## Current implementation status
@@ -8,17 +8,17 @@
 | Locale | Dictionary/source status | Product activation | Shericeri text/voice | Release status |
 |---|---|---|---|---|
 | English (en) | Source language | Enabled | Existing English routes | Available |
-| Kinyarwanda (rw) | Partial dictionary and dedicated voice paths; full surface audit incomplete | Disabled by fail-closed gate | Existing partial STT/TTS; full parity not proven | Blocked |
-| French (fr) | Partial dictionary; full surface audit incomplete | Disabled by fail-closed gate | Existing partial routes; full parity not proven | Blocked |
-| Kiswahili (sw) | Product dictionary and complete voice routes not implemented | Disabled by fail-closed gate | Not implemented end-to-end | Blocked |
+| Kinyarwanda (rw) | 1,265-key versioned draft pack; 148 new dynamic drafts plus 102 existing translations reconciled | Disabled by fail-closed gate | Exception fallbacks traced; native/voice review pending | Blocked pending sign-off and runtime validation |
+| French (fr) | 1,265-key versioned draft pack; key/placeholder parity checks pass | Disabled by fail-closed gate | Exception fallbacks traced; native/voice review pending | Blocked pending sign-off and runtime validation |
+| Kiswahili (sw) | 1,265-key versioned draft pack; key/placeholder parity checks pass | Disabled by fail-closed gate | Full STT/TTS and native voice review pending | Blocked pending sign-off and runtime validation |
 
 The fail-closed guard is a safety measure, not completion of localization. It prevents users from activating a partially translated interface while the language packs are being built and reviewed. Existing partial translations are retained in source for further work, but must not be represented as release-ready.
 
-## Target atomic locale contract (full validator still to be built)
+## Atomic locale bundle contract (validator and versioned offline cache implemented; runtime/device validation pending)
 
 A language pack must be versioned and contain every required namespace. The application validates the complete pack before changing the active locale. If validation fails, the current locale remains active, the attempted locale is not persisted, and the user receives a clear message.
 
-**Implementation limitation:** the current V2 runtime is a hard fail-closed gate driven by explicit incomplete status flags. It does not yet load and validate a full versioned namespace bundle or compare every required key against a canonical inventory. Because rw/fr/sw are all marked incomplete, none can activate. A complete bundle validator, namespace/key inventory and offline bundle-version checks remain engineering work before any non-English locale can be enabled.
+**Implementation status:** the V3 runtime now loads a versioned manifest and all three locale packs, validates their version/key inventory before activation, preflights UI mutations, and writes pack data plus the active manifest in one IndexedDB read/write transaction. It retains a previous-manifest pointer and has a rollback transaction for activation failure. Static regression tests cover the transaction and rollback contract. Browser-level offline failure injection, cache quota/process-termination testing and physical-device verification remain outstanding. The current RC6 manifest and packs remain draft/incomplete, so rw/fr/sw cannot activate.
 
 A successful locale switch is one coordinated change to:
 - UI text, headings, navigation, labels, buttons, tooltips, placeholders and accessibility labels.
@@ -76,12 +76,12 @@ A successful locale switch is one coordinated change to:
 
 ## Implementation note
 
-The current preview translator previously returned original English text when no exact translation or phrase substitution was found. The current V2 safeguard now:
+The preview localization runtime uses the V3 fail-closed bundle gate. It now:
 - Enables only the complete English source locale.
 - Rejects incomplete Kinyarwanda, French and Kiswahili locale activation.
 - Retains the active language if an incomplete language is requested.
-- Throws a validation error rather than silently returning English for an incomplete or missing non-English key.
-- Exposes locale status through window.AIBOS_I18N.getLocaleStatus().
+- Validates the complete versioned bundle and rejects missing/extra keys or version mismatch before activation.
+- Exposes locale status and coverage diagnostics through window.AIBOS_I18N.getLocaleStatus() and getCoverageReport().
 
 This is deliberately restrictive until complete bundles are available. It does not mean the three non-English packs are implemented, reviewed or ready.
 
@@ -209,3 +209,22 @@ Kiswahili draft batch 9 plus the final exact-key correction now covers all 1,088
 ### Preview database exception inventory (12 Dec 2026)
 
 A read-only catalog scan of the isolated preview database found 59 functions containing `RAISE EXCEPTION` (38 public, 21 private) and 304 occurrences (221 public, 83 private). The client directly invokes 16 unique database RPC functions. The sync error helper preserves raw `err.message` and the outbox connectivity summary can display it; four immediate error paths also append raw database messages to toasts/status text. This means both actionable validation and internal integrity/reconciliation messages are potential localization surfaces. The new `locales/database-message-audit.v14.5.0-rc.2.json` records the catalog counts, RPC callsites, propagation sinks and representative categories. Internal integrity exceptions must remain diagnostic and must not be blindly translated or exposed as user instructions. No database or application runtime code was changed.
+
+
+## V14.5.0-rc.6 progress reconciliation (13 Dec 2026)
+
+This section supersedes earlier RC1–RC4 estimates above where they describe work as still pending.
+
+| Workstream | RC6 evidence | Current status |
+|---|---|---|
+| Canonical inventory | 1,265 keys across the same three versioned packs; all packs have matching key sets and placeholder parity | Static coverage passes; machine-assisted drafts only |
+| Dynamic strings | 251 user-facing candidates reconciled: 148 newly drafted strings plus 102 pre-existing translations; 250 unique user-facing candidates covered and one non-callsite composite excluded | Zero unresolved user-facing candidates; native semantic review pending |
+| Existing callsites | 102 entries checked against source evidence; 101 exact source-callsite matches and one contextual-only candidate; all three locale values match the packs | Source-presence check complete; contextual/native review pending |
+| Exception paths | 106 candidates traced through same-function/caller catches or safe localized fallbacks; zero raw merchant-facing exception exposures in the static trace | Static trace complete; runtime failure injection pending |
+| Generated documents | Six active output surfaces, 75 label occurrences, 29 additional canonical keys; receipts, invoice/payment/supplier PDFs, statements and inventory movement report localized in source | Rendered PDF, thermal-printer, DOC/XLSX/CSV round-trip and native terminology checks pending |
+| Offline bundle | Versioned manifest/packs, single IndexedDB read/write commit, versioned cache keys and previous-manifest rollback | Static CI contract tests pass; browser offline failure injection and device tests pending |
+| Enablement | English remains the only enabled locale; all three non-English options remain disabled | Correct fail-closed state; do not enable yet |
+
+CI evidence on the RC6 source commit: 29/29 localization release-gate tests passed and 313/313 repository regression tests passed. The static release audit reports zero missing static strings and zero missing required pack keys, but releaseReady remains false because human language review, voice review and runtime/device validation are not approved.
+
+Safety boundary: this increment changes localized presentation strings, document labels and release metadata only. Transaction recording, payment allocation, inventory posting, journal posting, accounting formulas and outbox/sync idempotency were not changed.
