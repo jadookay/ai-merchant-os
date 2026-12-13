@@ -1154,7 +1154,7 @@ test("batch inventory uses protected FEFO ledger, expiry enforcement and offline
 
   assert.match(batchInventorySimulation, /LOT-EARLY/);
   assert.match(batchInventorySimulation, /Expired inventory cannot be sold/);
-  assert.match(batchInventorySimulation, /sale_void/);
+  assert.match(batchInventorySimulation, /shericeri_void_sale/);
   assert.match(offlineOutboxSimulation, /offline sale must consume the earliest-expiring batch first/);
   assert.match(offlineOutboxSimulation, /offline batch depletion must survive restart/);
 });
