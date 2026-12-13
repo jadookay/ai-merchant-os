@@ -1,33 +1,24 @@
 # Unified AIBOSX Preview and Release Pipeline
 
-## One source of truth
+This document is aligned with the current PR #104 integration branch. For the complete release sequence, safety boundaries and two-host verification rules, see AIBOSX_UNIFIED_PREVIEW_RELEASE_PIPELINE.md.
 
-The canonical source remains `jadookay/ai-merchant-os`. The active isolated preview candidate is the PR #98 head branch:
+## Canonical source
 
-`roadmap/rwanda-competitive-build-2026-12-12`
+- Repository: jadookay/ai-merchant-os
+- Current isolated integration branch: integration/unified-preview-localization-2026-12-13
+- Preview integration PR: https://github.com/jadookay/ai-merchant-os/pull/104
+- Netlify target: Deploy Preview #104, when the connected Netlify integration and deploy capacity are available.
+- Free fallback: https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1
 
-All application changes, localization packs, tests and release evidence must be committed to this source branch first. Netlify Deploy Preview #98 is a build/deployment of that Git revision; Netlify is not a second source-control repository and must not receive hand-edited files that are absent from Git.
+All changes must be committed to the canonical GitHub branch first. Netlify builds that Git revision; it does not hold a separate source commit. The fallback repository mirrors the same branch after the required source CI checks pass and records the upstream SHA in SOURCE_COMMIT.txt.
 
-## Preview destinations
+## Integrated application
 
-1. **Netlify Deploy Preview #98** — automatically follows commits pushed to the PR #98 head branch while Netlify Deploy Previews and deploy credits are available.
-2. **GitHub Pages fallback** — the fallback repository polls the same canonical branch every five minutes and on manual dispatch. It mirrors the app, locale packs, tests and release docs, records the exact upstream commit SHA, and publishes the mirror through Pages.
+The single PR #104 app combines the newer V14.5 preview baseline, the source-aligned atomic localization runtime and draft packs, and staff phone/email PIN sign-in. It preserves the accounting, transaction, inventory, offline outbox, synchronization, idempotency and backup-restore safeguards from the newer preview baseline.
 
-The mirror commit SHA is different from the source commit SHA because the fallback repository has its own Git history and landing page. The `SOURCE_COMMIT.txt` file records the canonical source SHA so the deployed content can be traced precisely.
+## Release status
 
-## Release gates
-
-- Existing accounting, transaction, inventory, offline outbox, synchronization, idempotency, backup-restore and security regression tests.
-- Localization inventory, call-site, exception-path, document-output and placeholder checks.
-- Browser failure-injection tests for atomic locale caching and offline rollback.
-- Preview-only draft-language activation requires the explicit review URL flag and manifest preview policy. Production enablement remains false until human, voice, document and full release gates are approved.
-- Staff phone/email PIN sign-in must preserve the existing server-side identifier verification contract.
-- Cash movements retain the audited void/reversal path. A cash record must never be hard-deleted.
-
-## Netlify credit pause
-
-When Netlify deploy credits are exhausted, GitHub commits remain the durable source of truth and the GitHub Pages fallback can still publish. Netlify cannot be forced to deploy while its account has paused production deploys/Agent Runners. When Netlify deploy capability resumes, it should build from the latest source commit, not from manually edited dashboard files.
-
-## Operating rule
-
-Do not edit deployed files directly in Netlify. Make the change in the canonical Git branch, run the release gates, push the commit, then verify the Netlify deploy's source commit and the fallback's `SOURCE_COMMIT.txt` before calling the release synchronized.
+- The application and locale packs are source-aligned at 1,276 keys.
+- French, Kinyarwanda and Kiswahili remain draft-only for isolated preview review.
+- Native terminology/voice review, rendered document checks, live multi-device concurrency, live Supabase RLS/Auth negative tests and real Android recovery still require separate evidence.
+- No production merge, production deployment or production database migration is part of PR #104.
