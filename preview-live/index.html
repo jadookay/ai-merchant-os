@@ -9294,7 +9294,7 @@ addOSPurchase=async function(){
     if(!key||!/[a-zA-Z]/.test(key))return original;
     const tracked=coverageSeen[lang]&&key;
     if(tracked)coverageSeen[lang].add(key);
-    if(!localeBundleStatus[lang]?.complete)throw new Error('Locale bundle is incomplete or unavailable: '+String(lang));
+    if(!localeBundleStatus[lang]?.complete&&!localeBundleStatus[lang]?.reviewAvailable)throw new Error('Locale bundle is incomplete or unavailable: '+String(lang));
     const dict=dictionaries[lang]||{};
     if(Object.prototype.hasOwnProperty.call(dict,key))return dict[key];
     const mapped=normalizeWithMap(original);
