@@ -7417,7 +7417,7 @@ addOSPurchase=async function(){
 </style>
 <div id="aibosLanguageSwitcher" style="position:fixed;right:12px;top:10px;z-index:1200;display:flex;align-items:center;gap:6px;padding:6px 8px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 2px 10px rgba(15,23,42,.10);font-size:12px;color:#334155">
   <select id="aibosLanguageSelect" aria-label="Choose app language" style="width:auto;min-width:112px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#111827">
-    <option value="en">English</option><option value="rw" disabled>Ikinyarwanda — pack in progress</option><option value="fr" disabled>Français — pack in progress</option><option value="sw" disabled>Kiswahili — pack in progress</option>
+    <option value="en">English</option><option value="rw">Ikinyarwanda</option><option value="fr">Français</option><option value="sw">Kiswahili</option>
   </select>
 </div>
 <script>
@@ -8909,6 +8909,13 @@ addOSPurchase=async function(){
   const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1265;
   const AIBOS_LOCALE_CODES=['rw','fr','sw'];
   const AIBOS_LOCALE_CACHE_DB='aibos_locale_cache_v1';
+  function isIsolatedLocaleReviewPreview(){
+    const host=String(location.hostname||'').toLowerCase(),path=String(location.pathname||'');
+    const previewHost=/^deploy-preview-\\d+--/.test(host)||
+      (host==='jadookay.github.io'&&path.includes('/preview-live/'))||
+      ((host==='localhost'||host==='127.0.0.1')&&path.includes('/preview-live/'));
+    return previewHost&&new URLSearchParams(location.search).get('aibos_locale_review')==='1';
+  }
   function idbRequestResult(request){
     return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Locale cache request failed.'));});
   }
@@ -8925,15 +8932,18 @@ addOSPurchase=async function(){
       request.onblocked=()=>reject(new Error('The offline language-pack cache is busy. Close other AIBOSX tabs and retry.'));
     });
   }
-  function validateLocalePackSet(manifest,packs){
+  function validateLocalePackSet(manifest,packs,options={}){
+    const draftReview=options.allowDraftReview===true&&isIsolatedLocaleReviewPreview()&&manifest?.previewReview?.enabled===true&&manifest.previewReview.scope==='isolated-preview-only';
+    const approvedRelease=manifest?.status==='approved'&&manifest?.complete===true;
     if(!manifest||manifest.version!==AIBOS_LOCALE_RELEASE_VERSION||manifest.inventoryVersion!=='V14.5.0-rc.6')throw new Error('Language-pack version does not match this application build.');
-    if(manifest.status!=='approved'||manifest.complete!==true)throw new Error('The complete language-pack release has not been approved.');
+    if(!approvedRelease&&!draftReview)throw new Error('The complete language-pack release has not been approved.');
     if(!Array.isArray(manifest.requiredLocales)||AIBOS_LOCALE_CODES.some(code=>!manifest.requiredLocales.includes(code)))throw new Error('The language-pack manifest is incomplete.');
     let referenceKeys=null;
     for(const locale of AIBOS_LOCALE_CODES){
-      const pack=packs[locale];
-      if(!pack||pack.schemaVersion!==1||pack.locale!==locale||pack.version!==manifest.version||pack.inventoryVersion!==manifest.inventoryVersion||pack.status!=='approved'||pack.complete!==true)throw new Error('The '+locale+' language pack is incomplete or incompatible.');
-      if(pack.humanReview?.status!=='approved'||pack.voiceReview?.status!=='approved')throw new Error('The '+locale+' language pack has not passed language and voice review.');
+      const pack=packs[locale],approvedPack=pack?.status==='approved'&&pack?.complete===true;
+      const draftPack=draftReview&&pack?.status==='draft'&&pack?.complete===false;
+      if(!pack||pack.schemaVersion!==1||pack.locale!==locale||pack.version!==manifest.version||pack.inventoryVersion!==manifest.inventoryVersion||(!approvedPack&&!draftPack))throw new Error('The '+locale+' language pack is incomplete or incompatible.');
+      if(approvedPack&&(pack.humanReview?.status!=='approved'||pack.voiceReview?.status!=='approved'))throw new Error('The '+locale+' language pack has not passed language and voice review.');
       const entries=pack.translations||{},keys=Object.keys(entries).sort();
       if(keys.length!==AIBOS_LOCALE_REQUIRED_KEY_COUNT||keys.length!==Number(manifest.requiredKeyCount)||keys.some(key=>typeof entries[key]!=='string'||!entries[key].trim()))throw new Error('The '+locale+' language pack has missing or empty translations.');
       if(referenceKeys&&keys.join('\n')!==referenceKeys.join('\n'))throw new Error('The four-language release has inconsistent translation keys.');
@@ -8991,8 +9001,12 @@ addOSPurchase=async function(){
     const next={rw:{...dictionaries.rw,...packs.rw.translations},fr:{...dictionaries.fr,...packs.fr.translations},sw:{...dictionaries.sw,...packs.sw.translations}};
     dictionaries.rw=next.rw;dictionaries.fr=next.fr;dictionaries.sw=next.sw;
     requiredLocaleKeys=new Set(Object.keys(packs.rw.translations||{}));
-    for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:true,version:manifest.version,source:'validated-atomic-offline-cache'};
-    supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete);
+    const reviewOnly=manifest.status!=='approved'||manifest.complete!==true;
+    for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={
+      complete:!reviewOnly,reviewAvailable:reviewOnly,version:manifest.version,
+      source:reviewOnly?'isolated-preview-draft-review':'validated-atomic-offline-cache'
+    };
+    supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete||localeBundleStatus[code].reviewAvailable);
     return true;
   }
   async function loadLocalePacks(){
@@ -9003,7 +9017,8 @@ addOSPurchase=async function(){
       if(!response.ok)throw new Error('Language-pack manifest request failed: '+response.status);
       manifest=await response.json();
       if(manifest.version!==AIBOS_LOCALE_RELEASE_VERSION)throw new Error('Language-pack manifest version mismatch.');
-      if(manifest.status!=='approved'||manifest.complete!==true){
+      const allowDraftReview=isIsolatedLocaleReviewPreview()&&manifest.previewReview?.enabled===true&&manifest.previewReview.scope==='isolated-preview-only'&&manifest.previewReview.productionEnablement===false;
+      if((manifest.status!=='approved'||manifest.complete!==true)&&!allowDraftReview){
         for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest.version,reason:'Language-pack release gates are still pending.'};
         supported=['en'];return false;
       }
@@ -9014,7 +9029,7 @@ addOSPurchase=async function(){
         return[locale,await res.json()];
       }));
       const packs={};for(const [locale,pack] of loaded)packs[locale]=pack;
-      validateLocalePackSet(manifest,packs);
+      validateLocalePackSet(manifest,packs,{allowDraftReview});
       await writeLocaleBundleAtomic(manifest,packs);
       try{return activateLocaleBundle(manifest,packs);}
       catch(activationError){await rollbackLocaleBundleAtomic();throw activationError;}
@@ -9022,7 +9037,8 @@ addOSPurchase=async function(){
       try{
         const cached=await readCachedLocaleBundle();
         if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){
-          validateLocalePackSet(cached.manifest,cached.packs);
+          const allowDraftReview=isIsolatedLocaleReviewPreview()&&cached.manifest.previewReview?.enabled===true&&cached.manifest.previewReview.scope==='isolated-preview-only'&&cached.manifest.previewReview.productionEnablement===false;
+          validateLocalePackSet(cached.manifest,cached.packs,{allowDraftReview});
           return activateLocaleBundle(cached.manifest,cached.packs);
         }
       }catch(cacheError){}
@@ -9426,6 +9442,14 @@ addOSPurchase=async function(){
       window.__AIBOS_I18N_DIALOGS=true;
     }
     try{await loadLocalePacks()}catch(_){supported=['en'];}
+    if(isIsolatedLocaleReviewPreview()&&AIBOS_LOCALE_CODES.some(code=>localeBundleStatus[code]?.reviewAvailable)){
+      const notice=document.createElement('div');
+      notice.id='aibosLocaleReviewNotice';
+      notice.textContent='PREVIEW REVIEW ONLY — These language packs are drafts. Production languages remain disabled; submit corrections through the language review process.';
+      notice.setAttribute('role','status');
+      notice.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:1300;padding:10px 14px;border:1px solid #d6b25e;border-radius:9px;background:#fff8e6;color:#513d12;font:12px/1.45 system-ui,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.12)';
+      document.body.appendChild(notice);
+    }
     if(!applyLanguage(saved)){
       try{window.localStorage.setItem('aibos_language','en')}catch(_){try{window.sessionStorage.setItem('aibos_language','en')}catch(__){}}
       current='en';
