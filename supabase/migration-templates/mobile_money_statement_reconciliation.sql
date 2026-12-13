@@ -350,6 +350,7 @@ DECLARE
   v_inserted_line_id uuid; v_external_reference text; v_direction text; v_amount numeric;
   v_fee numeric; v_net numeric; v_transaction_at timestamptz; v_posted_at timestamptz;
   v_imported integer:=0; v_duplicates integer:=0; v_actor_name text;
+  v_merchant_currency text; v_line_currency text;
 BEGIN
   IF p_import IS NULL OR jsonb_typeof(p_import)<>'object' OR p_lines IS NULL
      OR jsonb_typeof(p_lines)<>'array' OR jsonb_array_length(p_lines)<1
@@ -368,6 +369,11 @@ BEGIN
   END IF;
   IF NOT private.user_can_access_merchant(v_merchant_id,'manage_finance') THEN
     RAISE EXCEPTION 'Not authorized to import mobile money statements';
+  END IF;
+  SELECT upper(coalesce(currency,'RWF')) INTO v_merchant_currency
+  FROM public.merchants WHERE id=v_merchant_id;
+  IF NOT FOUND OR v_merchant_currency<>v_currency THEN
+    RAISE EXCEPTION 'Statement currency must match the merchant accounting currency (%)',v_merchant_currency;
   END IF;
   SELECT id INTO v_existing_import_id FROM public.payment_statement_imports
   WHERE merchant_id=v_merchant_id AND provider=v_provider AND source_file_sha256=v_file_hash;
@@ -396,6 +402,10 @@ BEGIN
     v_transaction_at:=coalesce(nullif(v_line->>'transaction_at','')::timestamptz,
                                nullif(v_line->>'posted_at','')::timestamptz);
     v_posted_at:=nullif(v_line->>'posted_at','')::timestamptz;
+    v_line_currency:=upper(coalesce(nullif(trim(v_line->>'currency'),''),v_currency));
+    IF v_line_currency<>v_currency OR length(v_line_currency)<>3 THEN
+      RAISE EXCEPTION 'All statement lines must use the import currency (%)',v_currency;
+    END IF;
     IF v_direction NOT IN ('in','out') OR v_amount IS NULL OR v_amount<=0
        OR v_fee<0 OR v_transaction_at IS NULL THEN
       RAISE EXCEPTION 'A statement line has invalid direction, amount, fee or transaction date';
@@ -412,7 +422,7 @@ BEGIN
     ) VALUES (
       v_line_id,v_merchant_id,v_import_id,v_provider,v_external_reference,
       v_transaction_at,v_posted_at,v_direction,v_amount,v_fee,v_net,
-      upper(coalesce(nullif(trim(v_line->>'currency'),''),v_currency)),
+      v_line_currency,
       nullif(trim(v_line->>'counterparty_name'),''),nullif(trim(v_line->>'counterparty_phone'),''),
       nullif(trim(v_line->>'description'),''),nullif(trim(v_line->>'provider_status'),''),
       coalesce(v_line->'raw_payload',v_line),md5(v_line::text)
@@ -643,8 +653,9 @@ BEGIN
     v_match_method:='amount_date';
   ELSE v_match_method:='manual'; END IF;
   v_reason:=nullif(trim(p_reason),'');
-  IF v_match_method='manual' AND coalesce(length(v_reason),0)<3 THEN
-    RAISE EXCEPTION 'A reason is required for a manual reconciliation match';
+  IF (v_match_method='manual' OR abs(v_difference)>greatest(v_line.fee_amount,1))
+     AND coalesce(length(v_reason),0)<3 THEN
+    RAISE EXCEPTION 'A reason is required for a manual match or material amount variance';
   END IF;
   IF v_reason IS NULL THEN
     v_reason:=CASE WHEN v_match_method='exact_reference'
