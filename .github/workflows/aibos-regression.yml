@@ -19,7 +19,7 @@ jobs:
 
   localization-browser-failure-injection:
     if: github.ref == 'refs/heads/feature/atomic-localization-release-2026-12-12' || (github.event_name == 'pull_request' && github.base_ref == 'roadmap/rwanda-competitive-build-2026-12-12')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
