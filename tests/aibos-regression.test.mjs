@@ -451,13 +451,16 @@ test("preview localization covers recently identified navigation, payments and s
   ]) assert.ok(previewHtml.includes(value), "Missing preview translation: "+value);
 });
 
-test("preview locale runtime exposes an atomic language gate and only activates validated bundles", () => {
-  assert.match(previewHtml, /<option value="en">English<\/option><option value="rw" disabled>/);
-  assert.match(previewHtml, /<option value="fr" disabled>/);
-  assert.match(previewHtml, /<option value="sw" disabled>/);
-  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'3',getLanguage:.*?setLanguage:applyLanguage/s);
+test("preview locale runtime exposes an atomic language gate and an isolated draft-review path", () => {
+  assert.match(previewHtml, /<option value="en">English<\\/option><option value="rw">Ikinyarwanda<\\/option><option value="fr">Français<\\/option><option value="sw">Kiswahili<\\/option>/);
+  assert.match(previewHtml, /isIsolatedLocaleReviewPreview/);
+  assert.match(previewHtml, /reviewAvailable:reviewOnly/);
+  assert.match(previewHtml, /aibos_locale_review/);
+  assert.match(previewHtml, /option\\.disabled=option\\.value!=='en'&&!supported\\.includes\\(option\\.value\\)/);
+  assert.match(previewHtml, /window\\.AIBOS_I18N=\\{version:'3',getLanguage:.*?setLanguage:applyLanguage/s);
   assert.match(previewHtml, /getLocaleStatus:/);
-  assert.match(previewHtml, /window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
+  assert.match(previewHtml, /window\\.dispatchEvent\\(new CustomEvent\\('aibos:languagechange'/);
+});
 });
 
 test("invoice and payment receipt PDFs also load the PDF engine before use", () => {
