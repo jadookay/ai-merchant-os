@@ -146,3 +146,18 @@ test('device authorization requires an active Auth session and non-revoked devic
   assert.ok(teamSql.includes('ds.revoked_at is null'));
   assert.ok(teamSql.includes("mm.status='active'"));
 });
+
+
+const ownerAuthzMigration = await readFile(new URL('../supabase/migrations/20261213143000_require_owner_device_session_for_rpc_access.sql', import.meta.url), 'utf8');
+
+test('owner RPC access requires the registered, active device session on the server', () => {
+  assert.ok(ownerAuthzMigration.includes('m.user_id=(select auth.uid())'));
+  assert.ok(ownerAuthzMigration.includes('public.merchant_device_sessions ds'));
+  assert.ok(ownerAuthzMigration.includes("ds.session_id=nullif(auth.jwt()->>'session_id','')::uuid"));
+  assert.ok(ownerAuthzMigration.includes('ds.revoked_at is null'));
+  assert.ok(ownerAuthzMigration.includes('a.id=ds.session_id'));
+  assert.ok(ownerAuthzMigration.includes('a.user_id=ds.user_id'));
+  assert.ok(ownerAuthzMigration.includes('REVOKE ALL ON FUNCTION private.user_can_access_merchant'));
+  assert.ok(ownerAuthzMigration.includes('TO authenticated'));
+  assert.ok(html.includes('if(!navigator.onLine)return true'), 'offline owner workspace access must remain available');
+});
