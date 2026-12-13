@@ -76,3 +76,5 @@ jobs:
         run: tests/browser/node_modules/.bin/playwright install --with-deps chromium
       - name: Run locale cache and offline failure-injection scenarios
         run: node tests/browser/localization-offline-failure-injection.mjs
+      - name: Simulate offline sale outbox restart and lost-response recovery
+        run: node tests/browser/offline-outbox-restart-recovery.mjs
