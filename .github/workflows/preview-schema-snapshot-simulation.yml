@@ -81,6 +81,35 @@ jobs:
           echo "Bytes: $(stat -c%s preview-schema.sql)"
           echo "SHA-256: $(sha256sum preview-schema.sql | cut -d ' ' -f 1)"
 
+      - name: Write forward-only baseline manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          checksum="$(sha256sum preview-schema.sql | cut -d ' ' -f 1)"
+          {
+            echo "baseline_type=forward-only"
+            echo "source_repository=${GITHUB_REPOSITORY}"
+            echo "source_branch=${GITHUB_REF_NAME}"
+            echo "source_commit=${GITHUB_SHA}"
+            echo "preview_project_ref=hicvgrkltwkqhnioakcg"
+            echo "schema_scope=public,private"
+            echo "generated_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "schema_sha256=${checksum}"
+            echo "contains_business_rows=false"
+            echo "historical_replay_proof=false"
+          } > preview-schema-baseline-manifest.txt
+          cat preview-schema-baseline-manifest.txt
+
+      - name: Retain verified schema-only baseline artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aibosx-forward-only-schema-baseline-${{ github.sha }}
+          path: |
+            preview-schema.sql
+            preview-schema-baseline-manifest.txt
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
