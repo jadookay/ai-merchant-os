@@ -452,14 +452,14 @@ test("preview localization covers recently identified navigation, payments and s
 });
 
 test("preview locale runtime exposes an atomic language gate and an isolated draft-review path", () => {
-  assert.match(previewHtml, /<option value="en">English<\\/option><option value="rw">Ikinyarwanda<\\/option><option value="fr">Français<\\/option><option value="sw">Kiswahili<\\/option>/);
-  assert.match(previewHtml, /isIsolatedLocaleReviewPreview/);
-  assert.match(previewHtml, /reviewAvailable:reviewOnly/);
-  assert.match(previewHtml, /aibos_locale_review/);
-  assert.match(previewHtml, /option\\.disabled=option\\.value!=='en'&&!supported\\.includes\\(option\\.value\\)/);
-  assert.match(previewHtml, /window\\.AIBOS_I18N=\\{version:'3',getLanguage:.*?setLanguage:applyLanguage/s);
-  assert.match(previewHtml, /getLocaleStatus:/);
-  assert.match(previewHtml, /window\\.dispatchEvent\\(new CustomEvent\\('aibos:languagechange'/);
+  assert.ok(previewHtml.includes('<option value="en">English</option><option value="rw">Ikinyarwanda</option><option value="fr">Français</option><option value="sw">Kiswahili</option>'));
+  assert.ok(previewHtml.includes('function isIsolatedLocaleReviewPreview(){'));
+  assert.ok(previewHtml.includes('reviewAvailable:reviewOnly'));
+  assert.ok(previewHtml.includes("new URLSearchParams(location.search).get('aibos_locale_review')==='1'"));
+  assert.ok(previewHtml.includes("option.disabled=option.value!=='en'&&!supported.includes(option.value);"));
+  assert.match(previewHtml,/window\.AIBOS_I18N=\{version:'3',getLanguage:.*?setLanguage:applyLanguage/s);
+  assert.match(previewHtml,/getLocaleStatus:/);
+  assert.match(previewHtml,/window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
 });
 });
 
