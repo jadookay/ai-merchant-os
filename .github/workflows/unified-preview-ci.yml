@@ -14,46 +14,51 @@ permissions:
   contents: read
 
 jobs:
-  static-regression-and-localization:
+  diagnostic-static-gates:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run established accounting, offline, inventory and release regressions
+      - name: AIBOS regression suite
         if: always()
-        run: >-
-          node --test
-          tests/aibos-regression.test.mjs
-          tests/index-inline-js-syntax.test.mjs
-          tests/payroll.test.mjs
-          tests/contractors.test.mjs
-          tests/pos-payment-summary.test.mjs
-          tests/full-legal-name.test.mjs
-          tests/preview-baseline.test.mjs
-          tests/two-device-sale-simulation.test.mjs
-          tests/prelaunch-static.test.mjs
-          tests/preview-reconciliation.test.mjs
-          tests/aibos-nine-client-lifecycle-simulation.test.mjs
-          tests/shericeri-multiclient-latency-simulation.test.mjs
-          tests/aibos-industry-release-gates.test.mjs
-          tests/aibos-safe-backup-restore.test.mjs
-      - name: Verify owner and staff phone/email authentication
+        run: node --test tests/aibos-regression.test.mjs
+      - name: Inline syntax on root entry
         if: always()
-        run: node --test tests/phone-auth.test.mjs
-      - name: Run localization inventory, document and review-workbench tests
+        run: node --test tests/index-inline-js-syntax.test.mjs
+      - name: Payroll, contractors and POS payment summaries
         if: always()
-        run: >-
-          node --test
-          tests/localization-release-gate.test.mjs
-          tests/localization-review-workbench.test.mjs
-          tests/localization-document-render-simulation.test.mjs
-      - name: Verify unified preview integration and inline JavaScript syntax
+        run: node --test tests/payroll.test.mjs tests/contractors.test.mjs tests/pos-payment-summary.test.mjs
+      - name: Full legal name and owner/staff authentication
+        if: always()
+        run: node --test tests/full-legal-name.test.mjs tests/phone-auth.test.mjs
+      - name: Preview baseline and two-device sale simulation
+        if: always()
+        run: node --test tests/preview-baseline.test.mjs tests/two-device-sale-simulation.test.mjs
+      - name: Prelaunch static and preview reconciliation
+        if: always()
+        run: node --test tests/prelaunch-static.test.mjs tests/preview-reconciliation.test.mjs
+      - name: Multi-client lifecycle and Shericeri latency
+        if: always()
+        run: node --test tests/aibos-nine-client-lifecycle-simulation.test.mjs tests/shericeri-multiclient-latency-simulation.test.mjs
+      - name: Industry release gates and fail-closed backup restore
+        if: always()
+        run: node --test tests/aibos-industry-release-gates.test.mjs tests/aibos-safe-backup-restore.test.mjs
+      - name: Localization release inventory and call-site tests
+        if: always()
+        run: node --test tests/localization-release-gate.test.mjs
+      - name: Read-only localization workbench tests
+        if: always()
+        run: node --test tests/localization-review-workbench.test.mjs
+      - name: Localized document-output simulation tests
+        if: always()
+        run: node --test tests/localization-document-render-simulation.test.mjs
+      - name: Unified app integration and preview JavaScript syntax
         if: always()
         run: node --test tests/unified-preview-integration.test.mjs tests/preview-inline-js-syntax.test.mjs
-      - name: Print source-aligned locale audit (draft packs remain blocked from production)
+      - name: Print source-aligned locale audit
         if: always()
         run: node scripts/localization-release-gate.mjs
 
