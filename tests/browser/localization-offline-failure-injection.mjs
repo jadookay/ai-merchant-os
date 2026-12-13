@@ -153,6 +153,37 @@ try {
     results.push('PASS: missing IndexedDB storage fails closed without partial language activation');
     await closePage(pair);
   }
+  // Draft packs are selectable only with an explicit review query on the isolated preview host.
+  {
+    const pair=await newPage(browser);
+    const reviewURL=baseURL+'/preview-live/index.html?aibos_locale_review=1';
+    await pair.page.goto(reviewURL,{waitUntil:'domcontentloaded'});
+    await waitForRuntime(pair.page);
+    await pair.page.waitForFunction(()=>window.AIBOS_I18N.getSupportedLanguages().length===4,{timeout:20000});
+    const state=await pair.page.evaluate(()=>({
+      supported:window.AIBOS_I18N.getSupportedLanguages(),
+      status:window.AIBOS_I18N.getLocaleStatus(),
+      banner:document.getElementById('aibosLocaleReviewNotice')?.textContent||'',
+      options:[...document.querySelectorAll('#aibosLanguageSelect option')].map(x=>({value:x.value,disabled:x.disabled}))
+    }));
+    assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr','sw']));
+    assert.ok(['rw','fr','sw'].every(code=>state.status[code].complete===false&&state.status[code].reviewAvailable===true));
+    assert.ok(state.banner.includes('PREVIEW REVIEW ONLY'));
+    assert.ok(state.options.every(option=>!option.disabled));
+    for(const locale of ['rw','fr','sw','en']){
+      await pair.page.selectOption('#aibosLanguageSelect',locale);
+      await pair.page.waitForFunction(code=>document.documentElement.lang===code,locale,{timeout:10000});
+    }
+    results.push('PASS: explicit isolated-preview review mode exposes all four languages without marking draft packs production-complete');
+    await pair.page.route('**/locales/manifest.v14.5.0-rc.6.json',route=>route.abort());
+    await pair.page.reload({waitUntil:'domcontentloaded'});
+    await pair.page.waitForFunction(()=>window.AIBOS_I18N.getSupportedLanguages().length===4,{timeout:20000});
+    const cached=await pair.page.evaluate(()=>window.AIBOS_I18N.getLocaleStatus());
+    assert.ok(['rw','fr','sw'].every(code=>cached[code].reviewAvailable===true&&cached[code].source==='isolated-preview-draft-review'));
+    results.push('PASS: isolated-preview draft review bundle remains available from atomic offline cache');
+    await closePage(pair);
+  }
+
 } finally {
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
