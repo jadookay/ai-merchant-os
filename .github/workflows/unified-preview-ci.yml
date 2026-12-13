@@ -16,13 +16,14 @@ permissions:
 jobs:
   static-regression-and-localization:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run existing AIBOS regression and release tests
+      - name: Run established accounting, offline, inventory and release regressions
+        if: always()
         run: >-
           node --test
           tests/aibos-regression.test.mjs
@@ -31,7 +32,6 @@ jobs:
           tests/contractors.test.mjs
           tests/pos-payment-summary.test.mjs
           tests/full-legal-name.test.mjs
-          tests/phone-auth.test.mjs
           tests/preview-baseline.test.mjs
           tests/two-device-sale-simulation.test.mjs
           tests/prelaunch-static.test.mjs
@@ -40,12 +40,21 @@ jobs:
           tests/shericeri-multiclient-latency-simulation.test.mjs
           tests/aibos-industry-release-gates.test.mjs
           tests/aibos-safe-backup-restore.test.mjs
+      - name: Verify owner and staff phone/email authentication
+        if: always()
+        run: node --test tests/phone-auth.test.mjs
+      - name: Run localization inventory, document and review-workbench tests
+        if: always()
+        run: >-
+          node --test
           tests/localization-release-gate.test.mjs
           tests/localization-review-workbench.test.mjs
           tests/localization-document-render-simulation.test.mjs
-          tests/unified-preview-integration.test.mjs
-          tests/preview-inline-js-syntax.test.mjs
+      - name: Verify unified preview integration and inline JavaScript syntax
+        if: always()
+        run: node --test tests/unified-preview-integration.test.mjs tests/preview-inline-js-syntax.test.mjs
       - name: Print source-aligned locale audit (draft packs remain blocked from production)
+        if: always()
         run: node scripts/localization-release-gate.mjs
 
   browser-offline-and-atomic-cache:
