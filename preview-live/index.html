@@ -1233,8 +1233,99 @@ async function sheriScheduleSyncRetry(){
     sheriSyncRetryTimer=setTimeout(()=>{sheriSyncRetryTimer=null;if(navigator.onLine)sherriSyncKick();},delay);
   }catch(e){console.warn('[Shericeri sync] retry scheduling failed',e);}
 }
+function sheriLocalDateKey(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function sheriBatchFefoOrder(a,b){
+  const ae=String(a.expiry_date||'9999-12-31'),be=String(b.expiry_date||'9999-12-31');
+  return ae.localeCompare(be)||String(a.received_at||a.created_at||'').localeCompare(String(b.received_at||b.created_at||''))||String(a.id).localeCompare(String(b.id));
+}
+async function sheriApplyLocalBatchOperation(op){
+  if(!state.merchant||!Array.isArray(state.productBatches))return;
+  const batches=state.productBatches,touched=new Set(),today=sheriLocalDateKey();
+  const persist=async batch=>{
+    batch.merchant_id=state.merchant.id;
+    await sheriPut('batches',batch.id,{merchant_id:state.merchant.id,record:{...batch}});
+    touched.add(batch.id);
+  };
+  const consume=async(productId,quantity,allowExpired,sourcePurchaseId=null)=>{
+    let remaining=Math.max(0,Number(quantity)||0),allocations=[];
+    let candidates=batches.filter(b=>b.product_id===productId&&Number(b.quantity_remaining||0)>0);
+    if(sourcePurchaseId){
+      const exact=candidates.find(b=>b.purchase_id===sourcePurchaseId);
+      if(exact)candidates=[exact];
+    }else{
+      candidates=candidates.filter(b=>allowExpired||!b.expiry_date||String(b.expiry_date)>=today).sort(sheriBatchFefoOrder);
+    }
+    for(const batch of candidates){
+      if(remaining<=0)break;
+      const take=Math.min(remaining,Number(batch.quantity_remaining||0));
+      if(take<=0)continue;
+      const before=Number(batch.quantity_remaining||0);
+      batch.quantity_remaining=before-take;
+      batch._pending=true;
+      await persist(batch);
+      allocations.push({batch_id:batch.id,batch_number:batch.batch_number,expiry_date:batch.expiry_date||null,quantity:take});
+      remaining-=take;
+    }
+    return {allocations,unallocated:remaining};
+  };
+
+  if(op.type==='purchase_upsert'&&op.record){
+    const r=op.record;
+    r.batch_id=r.batch_id||r.id;
+    r.batch_number=String(r.batch_number||('PURCHASE-'+String(r.id||'').slice(0,8))).slice(0,120);
+    r.expiry_date=r.expiry_date||null;
+    if(r.status==='received'&&r.product_id&&Number(r.qty)>0){
+      let batch=batches.find(b=>b.id===r.batch_id);
+      if(!batch){
+        batch={id:r.batch_id,merchant_id:state.merchant.id,product_id:r.product_id,purchase_id:r.id,
+          batch_number:r.batch_number,expiry_date:r.expiry_date,quantity_received:Number(r.qty),
+          quantity_remaining:Number(r.qty),unit_cost:Number(r.unit_cost||0),source_type:'purchase_receipt',
+          source_id:r.id,received_at:r.purchased_at||r.created_at||sheriNow(),_pending:true};
+        batches.push(batch);
+      }
+      await persist(batch);
+    }
+  }else if(op.type==='inventory_adjustment'&&op.product_id){
+    const delta=Math.trunc(Number(op.quantity_delta)||0),p=product(op.product_id);
+    if(delta>0){
+      const id=op.source_id||sheriUuid();op.source_id=id;
+      if(!batches.some(b=>b.id===id)){
+        const hasActive=batches.some(b=>b.product_id===op.product_id&&Number(b.quantity_remaining||0)>0);
+        const movementType=op.movement_type||'adjustment';
+        const batch={id,merchant_id:state.merchant.id,product_id:op.product_id,
+          batch_number:(movementType==='opening_balance'?'OPENING-':'ADJUST-')+String(id).slice(0,8),
+          expiry_date:movementType==='opening_balance'||!hasActive?(p?.expiry_date||null):null,
+          quantity_received:delta,quantity_remaining:delta,unit_cost:Number(op.unit_cost??p?.cost??0),
+          source_type:movementType,source_id:id,received_at:sheriNow(),_pending:true};
+        batches.push(batch);await persist(batch);
+      }
+    }else if(delta<0){
+      const result=await consume(op.product_id,-delta,true,op.movement_type==='supplier_return'?op.source_id:null);
+      op.local_batch_allocations=result.allocations;
+      op.local_batch_unallocated=result.unallocated;
+    }
+  }else if(op.type==='sale_cart_upsert'){
+    const records=op.records||op.sales||[],groups=new Map();
+    for(const row of records){
+      if(!row?.product_id)continue;
+      groups.set(row.product_id,(groups.get(row.product_id)||0)+Math.max(0,Number(row.qty)||0));
+    }
+    const allocations=[];
+    for(const [productId,qty] of groups){
+      if(!batches.some(b=>b.product_id===productId))continue;
+      const result=await consume(productId,qty,false);
+      allocations.push({product_id:productId,batches:result.allocations,unallocated:result.unallocated});
+    }
+    if(allocations.length)op.local_batch_allocations=allocations;
+  }
+  state.productBatches=batches;
+}
 async function sheriQueue(op){
   const key=sheriUuid();
+  await sheriApplyLocalBatchOperation(op);
   await sheriPut('outbox',key,{created_at:sheriNow(),op,attempts:0,blocked:false});
   await sheriQueueCount();
   sheriSetConnectivity(sheriConnectivity);
