@@ -22,7 +22,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: aibos-forward-only-migration-replay
+  group: aibos-forward-only-migration-replay-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -62,6 +62,7 @@ jobs:
           run-id: 49127450416
           artifact-ids: 16682090946
           path: baseline
+          merge-multiple: true
 
       - name: Verify baseline identity and checksum
         shell: bash
