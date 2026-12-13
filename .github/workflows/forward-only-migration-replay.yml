@@ -8,6 +8,8 @@ on:
       - 'supabase/migrations/**'
       - '.github/workflows/forward-only-migration-replay.yml'
       - 'tests/preview-schema-catalog-simulation.sql'
+      - 'tests/two-device-sale-cart.integration.sql'
+      - 'tests/two-device-sale-cart-concurrency.sh'
   pull_request:
     branches:
       - roadmap/rwanda-competitive-build-2026-12-12
@@ -247,6 +249,14 @@ jobs:
         run: |
           set -euo pipefail
           psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/preview-schema-catalog-simulation.sql
+
+      - name: Run real sale-cart RPC integration and replay assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/two-device-sale-cart.integration.sql
+          bash tests/two-device-sale-cart-concurrency.sh
+          echo 'PASS: real PostgreSQL sale-cart RPC replay and two-device concurrency simulations.'
 
       - name: Run application-behaviour simulations
         run: >-
