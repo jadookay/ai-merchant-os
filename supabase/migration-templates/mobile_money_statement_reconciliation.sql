@@ -366,7 +366,7 @@ AS $function$
 DECLARE
   v_merchant_id uuid; v_provider text; v_import_id uuid; v_existing_import_id uuid;
   v_file_hash text; v_file_name text; v_currency text; v_line jsonb; v_line_id uuid;
-  v_inserted_line_id uuid; v_external_reference text; v_direction text; v_amount numeric;
+  v_inserted_line_id uuid; v_inserted_import_id uuid; v_external_reference text; v_direction text; v_amount numeric;
   v_fee numeric; v_net numeric; v_transaction_at timestamptz; v_posted_at timestamptz;
   v_imported integer:=0; v_duplicates integer:=0; v_actor_name text;
   v_merchant_currency text; v_line_currency text;
@@ -401,10 +401,6 @@ BEGIN
      OR coalesce(v_opening_balance,0)<0 OR coalesce(v_closing_balance,0)<0 THEN
     RAISE EXCEPTION 'Opening and closing balances must both be supplied and non-negative, or both omitted';
   END IF;
-  SELECT id INTO v_existing_import_id FROM public.payment_statement_imports
-  WHERE merchant_id=v_merchant_id AND provider=v_provider AND source_file_sha256=v_file_hash;
-  IF FOUND THEN RETURN jsonb_build_object('ok',true,'already_imported',true,'import_id',v_existing_import_id); END IF;
-
   SELECT coalesce(nullif(u.raw_user_meta_data->>'full_name',''),
                   nullif(u.raw_user_meta_data->>'name',''),'Authorized user')
   INTO v_actor_name FROM auth.users u WHERE u.id=auth.uid();
@@ -417,7 +413,15 @@ BEGIN
     nullif(p_import->>'period_start','')::date,nullif(p_import->>'period_end','')::date,
     v_file_name,v_file_hash,v_currency,v_opening_balance,v_closing_balance,'imported',nullif(trim(p_import->>'notes'),''),
     auth.uid(),v_actor_name
-  );
+  )
+  ON CONFLICT (merchant_id,provider,source_file_sha256) DO NOTHING
+  RETURNING id INTO v_inserted_import_id;
+  IF v_inserted_import_id IS NULL THEN
+    SELECT id INTO v_existing_import_id FROM public.payment_statement_imports
+    WHERE merchant_id=v_merchant_id AND provider=v_provider AND source_file_sha256=v_file_hash;
+    RETURN jsonb_build_object('ok',true,'already_imported',true,'import_id',v_existing_import_id);
+  END IF;
+  v_import_id:=v_inserted_import_id;
 
   FOR v_line IN SELECT value FROM jsonb_array_elements(p_lines) AS x(value)
   LOOP
