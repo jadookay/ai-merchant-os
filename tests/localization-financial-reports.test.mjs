@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const inventory = JSON.parse(readFileSync(new URL('../locales/source-inventory.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+const packs = Object.fromEntries(['fr','rw','sw'].map(locale => [locale,
+  JSON.parse(readFileSync(new URL('../locales/' + locale + '.v14.5.0-rc.6.json', import.meta.url), 'utf8'))
+]));
+const normalize = value => String(value).normalize('NFKC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+const requiredReportLabels = [
+  'Reports',
+  'Choose a report to open it in a dedicated view.',
+  'Report period', 'View by', 'From', 'To', 'Apply dates', 'All recorded dates',
+  'All time', 'Daily', 'Weekly', 'Monthly', 'Yearly', 'Selected dates',
+  'Check ledger integrity', 'Review and repair ledger',
+  'Profit & Loss', 'Income, costs and net profit',
+  'Balance Sheet', 'Assets, liabilities and equity',
+  'Cash Flow', 'Operating, investing and financing',
+  'Trial Balance', 'Debit and credit balances',
+  'General Ledger', 'Account activity and balances',
+  'Audit Trail & Recent Activity', 'Recent activity and change history',
+  'Financial statement', 'All financial statements',
+  'Download Profit & Loss', 'Download Balance Sheet', 'Download Cash Flow', 'Download Trial Balance',
+  'Download', 'PDF', 'MS Word', 'Excel'
+];
+
+test('all financial report controls and headings are represented in the canonical inventory and all draft packs', () => {
+  const byKey = new Map(inventory.keys.map(row => [normalize(row.source || row.key), row]));
+  for (const source of requiredReportLabels) {
+    const row = byKey.get(normalize(source));
+    assert.ok(row, 'financial report source label missing from inventory: ' + source);
+    for (const locale of ['fr','rw','sw']) {
+      const translated = packs[locale].translations[row.key];
+      assert.equal(typeof translated, 'string', locale + ' missing translation: ' + source);
+      assert.ok(translated.trim().length > 0, locale + ' empty translation: ' + source);
+    }
+  }
+});
+
+test('financial report launcher exposes all six statement and audit destinations', () => {
+  const start = app.indexOf('<div id="statementLauncher"');
+  const end = app.indexOf('</div>', start);
+  assert.ok(start >= 0 && end > start, 'financial statement launcher must exist');
+  const launcher = app.slice(start, app.indexOf('<div id="statementDetailBarHome"', start));
+  for (const label of ['Profit &amp; Loss','Balance Sheet','Cash Flow','Trial Balance','General Ledger','Audit Trail']) {
+    assert.ok(launcher.includes(label), 'statement launcher missing ' + label);
+  }
+  assert.equal((launcher.match(/class="statement-tile"/g) || []).length, 6);
+});
+
+test('financial statement export controls retain all supported formats for the four primary statements', () => {
+  const start = app.indexOf('<div class="grid2 section statement-grid">');
+  const end = app.indexOf('<div class="card section statement-grid">', start);
+  assert.ok(start >= 0 && end > start, 'primary financial statement cards must exist');
+  const cards = app.slice(start, end);
+  for (const statement of ['accPL','accBS','accCF','accTB']) {
+    assert.ok(cards.includes("exportStatement('" + statement + "'"), statement + ' export action missing');
+  }
+  for (const format of ["'pdf'","'doc'","'xlsx'"]) {
+    assert.ok(cards.includes(format), 'financial export format missing: ' + format);
+  }
+});
