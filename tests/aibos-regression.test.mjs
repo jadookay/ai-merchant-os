@@ -12,6 +12,8 @@ const previewServiceWorker = readFileSync(new URL("../preview-live/shericeri_v14
 const batchInventoryMigration = readFileSync(new URL("../supabase/migrations/20261213155921_batch_inventory_fefo_and_expiry_tracking.sql", import.meta.url), "utf8");
 const batchInventorySimulation = readFileSync(new URL("./batch-inventory-fefo.integration.sql", import.meta.url), "utf8");
 const offlineOutboxSimulation = readFileSync(new URL("./browser/offline-outbox-restart-recovery.mjs", import.meta.url), "utf8");
+const mobileMoneyMigrationTemplate = readFileSync(new URL("../supabase/migration-templates/mobile_money_statement_reconciliation.sql", import.meta.url), "utf8");
+const mobileMoneySimulation = readFileSync(new URL("./mobile-money-reconciliation.integration.sql", import.meta.url), "utf8");
 const expenseAccrualMigration = readFileSync(new URL("../supabase/migrations/20261121230000_expense_payment_accrual_workflow.sql", import.meta.url), "utf8");
 const expenseStatusMigration = readFileSync(new URL("../supabase/migrations/20261121233000_expense_payment_status.sql", import.meta.url), "utf8");
 const supplierBillMigration = readFileSync(new URL("../supabase/migrations/20261121234500_supplier_bill_account_classification.sql", import.meta.url), "utf8");
@@ -1157,4 +1159,34 @@ test("batch inventory uses protected FEFO ledger, expiry enforcement and offline
   assert.match(batchInventorySimulation, /shericeri_void_sale/);
   assert.match(offlineOutboxSimulation, /offline sale must consume the earliest-expiring batch first/);
   assert.match(offlineOutboxSimulation, /offline batch depletion must survive restart/);
+});
+
+
+test("mobile money statement reconciliation is provider-aware, immutable and audit-only", () => {
+  assert.match(mobileMoneyMigrationTemplate, /payment_provider text/);
+  assert.match(mobileMoneyMigrationTemplate, /payment_reference text/);
+  assert.match(mobileMoneyMigrationTemplate, /payment_statement_imports/);
+  assert.match(mobileMoneyMigrationTemplate, /payment_statement_lines/);
+  assert.match(mobileMoneyMigrationTemplate, /payment_statement_matches/);
+  assert.match(mobileMoneyMigrationTemplate, /prevent_payment_statement_line_mutation/);
+  assert.match(mobileMoneyMigrationTemplate, /opening_balance numeric/);
+  assert.match(mobileMoneyMigrationTemplate, /closing_balance numeric/);
+  assert.match(mobileMoneyMigrationTemplate, /statement currency must match the merchant accounting currency/);
+  assert.match(mobileMoneyMigrationTemplate, /s\.payment_provider is not distinct from/);
+  assert.match(mobileMoneyMigrationTemplate, /s\.payment_reference is not distinct from/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_import_payment_statement/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_get_payment_statement_match_candidates/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_match_payment_statement_line/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_unmatch_payment_statement_line/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_complete_payment_statement_import/);
+  const reconciliationFunctions = mobileMoneyMigrationTemplate.slice(
+    mobileMoneyMigrationTemplate.indexOf("CREATE OR REPLACE FUNCTION public.shericeri_import_payment_statement")
+  );
+  assert.doesNotMatch(reconciliationFunctions, /INSERT INTO public\.journal_entries|INSERT INTO public\.journal_lines/);
+
+  assert.match(mobileMoneySimulation, /AIRTEL-REF-001/);
+  assert.match(mobileMoneySimulation, /already_recorded/);
+  assert.match(mobileMoneySimulation, /duplicate_count/);
+  assert.match(mobileMoneySimulation, /balance_variance/);
+  assert.match(mobileMoneySimulation, /journal count/);
 });
