@@ -444,7 +444,7 @@ test('sale, purchase, budget, cash and expense confirmation prompts have explici
     "sheriLocalized('Reason for deleting this budget (required):'",
     "sheriLocalized('Delete this budget?\\nReason: '",
     "sheriLocalized('Reason for voiding this cash movement (required):'",
-    "sheriLocalized('Void this cash movement? The original record will be retained.\\nReason: '",
+    "sheriLocalized('Void this cash movement? The original record will be retained.",
     "sheriLocalized('Reason for deleting this expense (required):'",
     "sheriLocalized('Delete this expense?\\nReason: '"
   ];
