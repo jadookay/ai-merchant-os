@@ -15,7 +15,7 @@ doc_audit = json.loads((ROOT / "locales/document-output-implementation-audit.v14
 
 keys = inventory["keys"]
 required = inventory["counts"]["requiredKeys"]
-assert len(keys) == required == 1276
+assert len(keys) == required, f"Source inventory declares {required} keys but contains {len(keys)}"
 for code, pack in packs.items():
     assert pack["locale"] == code and pack["status"] == "draft" and pack["complete"] is False
     assert pack["version"] == "14.5.0-rc.6" and len(pack["translations"]) == required
