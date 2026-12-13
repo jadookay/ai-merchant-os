@@ -1,5 +1,5 @@
 -- Disposable PostgreSQL integration test for batch inventory and FEFO.
--- Run only after restoring the schema-only checkpoint in CI.
+-- Run only after restoring the schema-only checkpoint in CI; all fixture rows are synthetic.
 
 ALTER TABLE auth.users
   ADD COLUMN IF NOT EXISTS raw_user_meta_data jsonb NOT NULL DEFAULT '{}'::jsonb;
