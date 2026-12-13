@@ -148,7 +148,7 @@ test('device authorization requires an active Auth session and non-revoked devic
 });
 
 
-const ownerAuthzMigration = await readFile(new URL('../supabase/migrations/20261213143000_require_owner_device_session_for_rpc_access.sql', import.meta.url), 'utf8');
+const ownerAuthzMigration = await readFile(new URL('../supabase/migrations/20261213142741_require_owner_device_session_for_rpc_access.sql', import.meta.url), 'utf8');
 
 test('owner RPC access requires the registered, active device session on the server', () => {
   assert.ok(ownerAuthzMigration.includes('m.user_id=(select auth.uid())'));
