@@ -288,10 +288,10 @@ const dynamicTranslationDraft = JSON.parse(readFileSync(new URL('../locales/dyna
 test('missing dynamic user-facing candidates are tracked and translated in bounded reviewable batches', () => {
   assert.equal(dynamicTranslationDraft.candidateCount, 149);
   assert.equal(dynamicTranslationDraft.records.length, 149);
-  assert.equal(dynamicTranslationDraft.translatedDraftCount, 30);
-  assert.equal(dynamicTranslationDraft.pendingContextualTranslationCount, 119);
-  assert.equal(dynamicTranslationDraft.records.filter(record => record.status === 'draft-machine-assisted-native-review-required').length, 30);
-  assert.equal(dynamicTranslationDraft.records.filter(record => record.status === 'awaiting-contextual-translation').length, 119);
+  assert.equal(dynamicTranslationDraft.translatedDraftCount, 149);
+  assert.equal(dynamicTranslationDraft.pendingContextualTranslationCount, 0);
+  assert.equal(dynamicTranslationDraft.records.filter(record => record.status === 'draft-machine-assisted-native-review-required').length, 149);
+  assert.equal(dynamicTranslationDraft.records.filter(record => record.status === 'awaiting-contextual-translation').length, 0);
   assert.ok(dynamicTranslationDraft.records.every(record => record.key && record.namespace && Array.isArray(record.sourceLocations)));
   assert.equal(dynamicTranslationDraft.records.filter(record => record.sourceLocations.length === 0).length, 4);
   assert.ok(dynamicTranslationDraft.records.filter(record => record.status.startsWith('draft')).every(record => record.fr && record.rw && record.sw));
