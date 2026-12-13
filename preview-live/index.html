@@ -3480,9 +3480,82 @@ function renderInventoryMovementReport(report){
 }
 function renderInventory(){
   const list=(state.products||[]).slice();renderInventoryMovementEntry();const search=document.getElementById('inventorySearchHost');if(search)search.innerHTML=sheriSearchControl('inventory','inventoryTable','Search products by name, category, barcode or user',list.flatMap(p=>[p.name,p.cat,p.barcode,sheriRecordActor(p)]));
-  document.getElementById('inventoryTable').innerHTML=list.length?`<table class="table"><tr><th></th><th>Product</th><th>Category</th><th>Cost</th><th>Price</th><th>Stock</th><th>User</th><th>Status</th><th>Actions</th></tr>${list.map(p=>`<tr><td>${p.image_url?`<img src="${esc(p.image_url)}" style="width:36px;height:36px;object-fit:cover;border-radius:6px">`:''}</td><td><b>${esc(p.name)}</b>${expiryPill(p)}</td><td>${esc(p.cat)}</td><td>${money(p.cost)}</td><td>${money(p.sell)}</td><td>${p.stock}</td><td>${esc(sheriRecordActor(p))}</td><td>${p.deleted?'<span class="pill">Inactive</span>':p.stock<=p.reorder?'<span class="pill" style="background:#fff7ed;color:#c2410c">Restock</span>':'<span class="pill">Healthy</span>'}</td><td><div class="actions">${sheriCan('manage_team')&&sheriCan('manage_inventory')?(!p.deleted?'<button class="btn small secondary" onclick="toggleProductFavorite(\''+p.id+'\')">'+(p.favorite?'★ Favorite':'☆ Favorite')+'</button>':'')+'<button class="btn small secondary" onclick="editProduct(\''+p.id+'\')">Edit</button><button class="btn small '+(p.deleted?'secondary':'danger')+'" onclick="toggleProductStatus(\''+p.id+'\')">'+(p.deleted?'Reactivate':'Deactivate')+'</button>':''}</div></td></tr>`).join('')}</table>`:'<div class="empty">No products yet. Add your first product above.</div>';
+  document.getElementById('inventoryTable').innerHTML=list.length?`<table class="table"><tr><th></th><th>Product</th><th>Category</th><th>Cost</th><th>Price</th><th>Stock</th><th>User</th><th>Status</th><th>Actions</th></tr>${list.map(p=>`<tr><td>${p.image_url?`<img src="${esc(p.image_url)}" style="width:36px;height:36px;object-fit:cover;border-radius:6px">`:''}</td><td><b>${esc(p.name)}</b>${expiryPill(p)}${(()=>{const n=(state.productBatches||[]).filter(b=>b.product_id===p.id&&Number(b.quantity_remaining||0)>0).length;return n?'<div class="sub">'+n+' active batch(es)</div>':''})()}</td><td>${esc(p.cat)}</td><td>${money(p.cost)}</td><td>${money(p.sell)}</td><td>${p.stock}</td><td>${esc(sheriRecordActor(p))}</td><td>${p.deleted?'<span class="pill">Inactive</span>':p.stock<=p.reorder?'<span class="pill" style="background:#fff7ed;color:#c2410c">Restock</span>':'<span class="pill">Healthy</span>'}</td><td><div class="actions">${sheriCan('view_inventory')?'<button class="btn small secondary" onclick="showProductBatches(\\''+p.id+'\\')">Batches</button>':''}${sheriCan('manage_team')&&sheriCan('manage_inventory')?(!p.deleted?'<button class="btn small secondary" onclick="toggleProductFavorite(\\''+p.id+'\\')">'+(p.favorite?'★ Favorite':'☆ Favorite')+'</button>':'')+'<button class="btn small secondary" onclick="editProduct(\\''+p.id+'\\')">Edit</button><button class="btn small '+(p.deleted?'secondary':'danger')+'" onclick="toggleProductStatus(\\''+p.id+'\\')">'+(p.deleted?'Reactivate':'Deactivate')+'</button>':''}</div></td></tr>`).join('')}</table>`:'<div class="empty">No products yet. Add your first product above.</div>';
   renderCategory();
 }
+
+async function showProductBatches(productId){
+  if(!sheriCan('view_inventory'))return sheriToast('You do not have permission to view inventory batches.','error');
+  const p=product(productId);if(!p)return;
+  selectedBatchProductId=productId;selectedProductBatchId=null;
+  const pending=await sheriGetAll('outbox');
+  const hasPending=pending.some(item=>{
+    const op=item.op||{};
+    return op.product_id===productId||op.record?.product_id===productId||
+      (Array.isArray(op.records)&&op.records.some(x=>x?.product_id===productId));
+  });
+  if(navigator.onLine&&!hasPending&&sb?.rpc){
+    try{
+      const {data,error}=await sb.rpc('shericeri_list_product_batches',{p_merchant_id:state.merchant.id,p_product_id:productId});
+      if(!error&&Array.isArray(data)){
+        state.productBatches=state.productBatches.filter(b=>b.product_id!==productId).concat(data);
+        await sheriBulkPut('batches',data.map(b=>({key:b.id,merchant_id:state.merchant.id,record:{...b}})));
+      }else if(error)console.warn('[Sheri batches] product batch refresh failed',error);
+    }catch(error){console.warn('[Sheri batches] product batch refresh failed',error)}
+  }
+  document.getElementById('productBatchOverlay').style.display='flex';
+  renderProductBatches();
+}
+function renderProductBatches(){
+  const p=product(selectedBatchProductId),host=document.getElementById('productBatchList');
+  if(!p||!host)return;
+  document.getElementById('productBatchTitle').textContent='Batches — '+p.name;
+  const rows=(state.productBatches||[]).filter(b=>b.product_id===p.id).slice().sort(sheriBatchFefoOrder);
+  if(!rows.length){host.innerHTML='<div class="empty">No batch details are cached for this product yet. Reconnect and refresh inventory to load the batch ledger.</div>';return;}
+  const today=sheriLocalDateKey();
+  host.innerHTML='<div class="sub" style="margin-bottom:10px">Remaining batch quantities reconcile to the product stock. Sales consume the earliest non-expired batch first. Product stock: <b>'+Number(p.stock||0)+'</b>.</div><div style="overflow-x:auto"><table class="table" style="min-width:700px"><tr><th>Batch / lot</th><th>Expiry</th><th>Received</th><th>Remaining</th><th>Unit cost</th><th>Source</th><th>Received date</th><th>Action</th></tr>'+rows.map(b=>{
+    const expired=!!b.expiry_date&&String(b.expiry_date)<today;
+    const expiry=b.expiry_date?'<span class="pill" style="'+(expired?'background:#fee2e2;color:#991b1b':'')+'">'+esc(b.expiry_date)+(expired?' · Expired':'')+'</span>':'<span class="sub">No expiry date</span>';
+    const source=String(b.source_type||'').replaceAll('_',' ');
+    const cost=b.unit_cost==null?'—':money(b.unit_cost);
+    const action=sheriCan('manage_inventory')&&navigator.onLine?'<button class="btn small secondary" onclick="editProductBatch(\\''+b.id+'\\')">Edit</button>':'—';
+    return '<tr><td><b>'+esc(b.batch_number||'—')+'</b></td><td>'+expiry+'</td><td>'+Number(b.quantity_received||0)+'</td><td>'+Number(b.quantity_remaining||0)+'</td><td>'+cost+'</td><td>'+esc(source)+'</td><td>'+esc(b.received_at?new Date(b.received_at).toLocaleDateString():'—')+'</td><td>'+action+'</td></tr>';
+  }).join('')+'</table></div>';
+}
+function editProductBatch(batchId){
+  if(!sheriCan('manage_inventory')||!navigator.onLine)return sheriToast('Connect to the internet and use an authorized inventory account to edit batch details.','warning');
+  const b=(state.productBatches||[]).find(x=>x.id===batchId&&x.product_id===selectedBatchProductId);if(!b)return;
+  selectedProductBatchId=batchId;
+  document.getElementById('batchEditNumber').value=b.batch_number||'';
+  document.getElementById('batchEditExpiry').value=b.expiry_date||'';
+  document.getElementById('batchEditReason').value='';
+  document.getElementById('productBatchEdit').style.display='block';
+  document.getElementById('batchEditNumber').focus();
+}
+function cancelProductBatchEdit(){selectedProductBatchId=null;document.getElementById('productBatchEdit').style.display='none'}
+async function saveProductBatchDetails(){
+  if(!selectedProductBatchId||!navigator.onLine||!sheriCan('manage_inventory'))return sheriToast('Connect to the internet and use an authorized inventory account to edit batch details.','warning');
+  const b=(state.productBatches||[]).find(x=>x.id===selectedProductBatchId);if(!b)return;
+  const batchNumber=document.getElementById('batchEditNumber').value.trim();
+  const expiryDate=document.getElementById('batchEditExpiry').value||null;
+  const reason=document.getElementById('batchEditReason').value.trim();
+  if(!batchNumber||reason.length<3)return sheriToast('Enter a batch number and a clear reason of at least 3 characters.','warning');
+  try{
+    const {data,error}=await sb.rpc('shericeri_update_product_batch',{
+      p_merchant_id:state.merchant.id,p_batch_id:b.id,p_batch_number:batchNumber,
+      p_expiry_date:expiryDate,p_reason:reason
+    });
+    if(error)throw error;
+    if(data?.ok!==true)throw new Error('The server did not confirm the batch update.');
+    b.batch_number=batchNumber;b.expiry_date=expiryDate;b._serverConfirmed=true;
+    await sheriPut('batches',b.id,{merchant_id:state.merchant.id,record:{...b}});
+    const p=product(b.product_id);
+    if(p)p.expiry_date=(state.productBatches||[]).filter(x=>x.product_id===p.id&&Number(x.quantity_remaining||0)>0&&x.expiry_date).map(x=>x.expiry_date).sort()[0]||null;
+    cancelProductBatchEdit();renderProductBatches();renderInventory();
+    sheriToast('Batch details updated and audit recorded.');
+  }catch(error){console.error('[Sheri batches] update failed',error);sheriToast(sheriSafeErrorMessage(error,'Batch details could not be updated. No changes were confirmed.'),'error')}
+}
+function closeProductBatches(){document.getElementById('productBatchOverlay').style.display='none';selectedBatchProductId=null;selectedProductBatchId=null;document.getElementById('productBatchEdit').style.display='none'}
 async function toggleProductFavorite(id){if(!sheriCan('manage_team'))return sheriToast('Only a Manager, Admin or Owner can change sales favorites.','error');const p=product(id);if(!p)return;p.favorite=!p.favorite;await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});await sheriQueue({type:'product_upsert',record:{...p}});render();sheriToast(p.favorite?'Added to sales favorites.':'Removed from sales favorites.')}
 function renderCategory(){const rows=categoryBreakdown();document.getElementById('categoryTable').innerHTML=rows.length?`<table class="table"><tr><th>Category</th><th>Revenue</th><th>Est. profit</th></tr>${rows.map(r=>`<tr><td>${esc(r.cat)}</td><td>${money(r.revenue)}</td><td>${money(r.profit)}</td></tr>`).join('')}</table>`:'<div class="empty">No sales yet.</div>'}
 
@@ -11560,5 +11633,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </style>
 
 
+
+<div id="productBatchOverlay" role="dialog" aria-modal="true" aria-labelledby="productBatchTitle" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.72);padding:18px;align-items:center;justify-content:center">
+  <div style="width:min(920px,100%);max-height:92vh;overflow:auto;background:var(--card,#fff);color:var(--text,#111827);border:1px solid var(--border,#d1d5db);border-radius:16px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.3)">
+    <div class="row" style="align-items:center;justify-content:space-between;gap:12px"><div><h2 id="productBatchTitle" style="margin:0">Product batches</h2><div class="sub">Traceable stock, expiry dates and FEFO rotation.</div></div><button class="btn secondary" onclick="closeProductBatches()">Close</button></div>
+    <div id="productBatchList" style="margin-top:14px"></div>
+    <div id="productBatchEdit" style="display:none;margin-top:16px;padding:14px;border:1px solid var(--border,#d1d5db);border-radius:12px">
+      <h3 style="margin-top:0">Edit batch details</h3>
+      <div class="formgrid"><div><label>Batch / lot number</label><input id="batchEditNumber" maxlength="120"></div><div><label>Expiry date</label><input id="batchEditExpiry" type="date"></div><div style="grid-column:1/-1"><label>Reason for change</label><textarea id="batchEditReason" rows="2" placeholder="Explain the correction for the audit trail"></textarea></div></div>
+      <div class="actions" style="margin-top:10px"><button class="btn" onclick="saveProductBatchDetails()">Save batch details</button><button class="btn secondary" onclick="cancelProductBatchEdit()">Cancel</button></div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
