@@ -27,7 +27,8 @@ BEGIN
   FROM unnest(ARRAY[
     'merchants','merchant_members','merchant_device_sessions',
     'products','sales','payments','purchases','inventory_movements',
-    'journal_entries','journal_lines','audit_log','product_batches','inventory_batch_movements'
+    'journal_entries','journal_lines','audit_log','product_batches','inventory_batch_movements',
+    'payment_statement_imports','payment_statement_lines','payment_statement_matches'
   ]) AS required(required_name)
   WHERE to_regclass('public.'||required_name) IS NULL;
 
@@ -59,6 +60,19 @@ BEGIN
      OR to_regprocedure('public.shericeri_update_product_batch(uuid,uuid,text,date,text)') IS NULL THEN
     RAISE EXCEPTION 'Batch list/update RPCs are missing.';
   END IF;
+  IF to_regprocedure('public.shericeri_import_payment_statement(jsonb,jsonb)') IS NULL
+     OR to_regprocedure('public.shericeri_list_payment_statement_imports(uuid)') IS NULL
+     OR to_regprocedure('public.shericeri_list_payment_statement_lines(uuid,uuid)') IS NULL
+     OR to_regprocedure('public.shericeri_get_payment_statement_match_candidates(uuid,uuid)') IS NULL
+     OR to_regprocedure('public.shericeri_match_payment_statement_line(uuid,uuid,text,uuid,numeric,text)') IS NULL
+     OR to_regprocedure('public.shericeri_unmatch_payment_statement_line(uuid,uuid,text)') IS NULL
+     OR to_regprocedure('public.shericeri_complete_payment_statement_import(uuid,uuid,text)') IS NULL THEN
+    RAISE EXCEPTION 'Mobile money statement import and reconciliation RPCs are missing.';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='sales' AND column_name='payment_provider')
+     OR NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='sales' AND column_name='payment_reference') THEN
+    RAISE EXCEPTION 'POS sales are missing mobile money provider/reference metadata columns.';
+  END IF;
   IF NOT EXISTS (
     SELECT 1 FROM pg_trigger t
     JOIN pg_class c ON c.oid=t.tgrelid
@@ -74,6 +88,14 @@ BEGIN
      OR has_table_privilege('authenticated','public.inventory_batch_movements','SELECT') THEN
     RAISE EXCEPTION 'Batch ledger tables unexpectedly expose direct client SELECT privileges.';
   END IF;
+  IF has_table_privilege('anon','public.payment_statement_imports','SELECT')
+     OR has_table_privilege('authenticated','public.payment_statement_imports','SELECT')
+     OR has_table_privilege('anon','public.payment_statement_lines','SELECT')
+     OR has_table_privilege('authenticated','public.payment_statement_lines','SELECT')
+     OR has_table_privilege('anon','public.payment_statement_matches','SELECT')
+     OR has_table_privilege('authenticated','public.payment_statement_matches','SELECT') THEN
+    RAISE EXCEPTION 'Payment statement reconciliation tables unexpectedly expose direct client SELECT privileges.';
+  END IF;
 
   IF has_function_privilege('anon','public.shericeri_sync_sale_cart(jsonb,jsonb)','EXECUTE') THEN
     RAISE EXCEPTION 'anon unexpectedly has sale-cart sync execution privilege.';
@@ -86,10 +108,29 @@ BEGIN
      OR has_function_privilege('anon','public.shericeri_update_product_batch(uuid,uuid,text,date,text)','EXECUTE') THEN
     RAISE EXCEPTION 'anon unexpectedly has batch RPC execution privilege.';
   END IF;
+
+  IF has_function_privilege('anon','public.shericeri_import_payment_statement(jsonb,jsonb)','EXECUTE')
+     OR has_function_privilege('anon','public.shericeri_list_payment_statement_imports(uuid)','EXECUTE')
+     OR has_function_privilege('anon','public.shericeri_list_payment_statement_lines(uuid,uuid)','EXECUTE')
+     OR has_function_privilege('anon','public.shericeri_get_payment_statement_match_candidates(uuid,uuid)','EXECUTE')
+     OR has_function_privilege('anon','public.shericeri_match_payment_statement_line(uuid,uuid,text,uuid,numeric,text)','EXECUTE')
+     OR has_function_privilege('anon','public.shericeri_unmatch_payment_statement_line(uuid,uuid,text)','EXECUTE')
+     OR has_function_privilege('anon','public.shericeri_complete_payment_statement_import(uuid,uuid,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'anon unexpectedly has mobile money reconciliation RPC execution privileges.';
+  END IF;
   IF NOT has_function_privilege('authenticated','public.shericeri_list_product_batches(uuid,uuid)','EXECUTE')
      OR NOT has_function_privilege('authenticated','public.shericeri_list_merchant_product_batches(uuid)','EXECUTE')
      OR NOT has_function_privilege('authenticated','public.shericeri_update_product_batch(uuid,uuid,text,date,text)','EXECUTE') THEN
     RAISE EXCEPTION 'authenticated is missing batch RPC execution privileges.';
+  END IF;
+  IF NOT has_function_privilege('authenticated','public.shericeri_import_payment_statement(jsonb,jsonb)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.shericeri_list_payment_statement_imports(uuid)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.shericeri_list_payment_statement_lines(uuid,uuid)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.shericeri_get_payment_statement_match_candidates(uuid,uuid)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.shericeri_match_payment_statement_line(uuid,uuid,text,uuid,numeric,text)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.shericeri_unmatch_payment_statement_line(uuid,uuid,text)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.shericeri_complete_payment_statement_import(uuid,uuid,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated is missing mobile money reconciliation RPC execution privileges.';
   END IF;
   IF NOT has_function_privilege('authenticated','public.shericeri_sync_sale_cart(jsonb,jsonb)','EXECUTE') THEN
     RAISE EXCEPTION 'authenticated is missing sale-cart sync execution privilege.';
