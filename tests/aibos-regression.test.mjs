@@ -1099,3 +1099,13 @@ test("anonymous clients cannot execute journal-posting RPCs while authenticated 
   assert.ok(migration.includes("has_function_privilege('anon'"));
   assert.ok(migration.includes("has_function_privilege('authenticated'"));
 });
+
+
+test("purchase creation RLS policy is limited to authenticated owners", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213141500_restrict_purchase_insert_to_authenticated.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes('ALTER POLICY "purchases_owner_insert"'));
+  assert.ok(migration.includes("ON public.purchases"));
+  assert.ok(migration.includes("TO authenticated"));
+  assert.ok(migration.includes("'anon' = ANY(roles)"));
+  assert.ok(migration.includes("'authenticated' = ANY(roles)"));
+});
