@@ -127,6 +127,10 @@ jobs:
           $$;
           GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
           GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO anon, authenticated, service_role;
+          -- Minimal identity key only; no real Auth users are copied into this disposable database.
+          CREATE TABLE IF NOT EXISTS auth.users (
+            id uuid PRIMARY KEY
+          );
           CREATE TABLE IF NOT EXISTS auth.sessions (
             id uuid PRIMARY KEY,
             user_id uuid,
