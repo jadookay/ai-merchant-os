@@ -107,7 +107,13 @@ try{
   assert.equal(queued.length,1);
   assert.equal(queued[0].key,key);
   assert.equal(queued[0].op.type,'sale_cart_upsert');
-  assert.equal(queued[0].op.local_batch_allocations[0].batches[0].batch_number,'LOT-EARLY','offline sale must consume the earliest-expiring batch first');
+  const batchDiagnostics=await page.evaluate(()=>({
+    merchantId:state.merchant?.id||null,
+    cachedBatches:(state.productBatches||[]).map(b=>({id:b.id,product_id:b.product_id,batch_number:b.batch_number,expiry_date:b.expiry_date,remaining:b.quantity_remaining})),
+    allocations:queued=>queued.local_batch_allocations||null
+  }));
+  console.log('Offline FEFO batch diagnostics:',JSON.stringify({batchDiagnostics,operation:queued[0].op.local_batch_allocations||null}));
+  assert.equal(queued[0].op.local_batch_allocations?.[0]?.batches?.[0]?.batch_number,'LOT-EARLY','offline sale must consume the earliest-expiring batch first');
   const batchAfterQueue=await page.evaluate(async()=>sheriGetAll('batches'));
   assert.equal(batchAfterQueue.find(x=>x.record?.batch_number==='LOT-EARLY')?.record?.quantity_remaining,0);
   assert.equal(batchAfterQueue.find(x=>x.record?.batch_number==='LOT-LATE')?.record?.quantity_remaining,2);
