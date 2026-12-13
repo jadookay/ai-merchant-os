@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "releaseLine": "V14.5.0-rc.6",
+  "status": "source-localized-awaiting-render-validation",
+  "sourceSnapshot": {
+    "path": "preview-live/index.html",
+    "blobSha": "c15f8146e1cd9a8fd3615736dbabed661fe8d002",
+    "lineCount": 11217
+  },
+  "documentCoverage": {
+    "activeSurfaces": 6,
+    "labelOccurrences": 75,
+    "uniqueSourceStrings": 67,
+    "uniqueNormalizedKeys": 66,
+    "additionalCanonicalKeys": 29,
+    "allThreeDraftLocalesCovered": true,
+    "inventoryKeyCount": 1266
+  },
+  "surfaces": [
+    {
+      "surface": "POS thermal receipt",
+      "functionName": "printLastReceipt=function(){",
+      "labelOccurrences": 17,
+      "localization": "Explicit English, French, Kinyarwanda and Kiswahili labels; locale-aware date/time and currency formatting; configured 58mm/80mm width preserved.",
+      "sourceLine": 11124,
+      "active": true,
+      "status": "source-localized"
+    },
+    {
+      "surface": "Invoice PDF",
+      "functionName": "async function accInvoicePdf(id){",
+      "labelOccurrences": 11,
+      "localization": "Explicit four-language labels; localized issue/due dates and currency formatting; jsPDF language metadata set.",
+      "sourceLine": 6715,
+      "active": true,
+      "status": "source-localized"
+    },
+    {
+      "surface": "Payment receipt PDF",
+      "functionName": "async function accReceiptPdf(id){",
+      "labelOccurrences": 5,
+      "localization": "Explicit four-language labels; localized date and currency formatting; jsPDF language metadata set.",
+      "sourceLine": 6731,
+      "active": true,
+      "status": "source-localized"
+    },
+    {
+      "surface": "Supplier bill PDF",
+      "functionName": "async function accBillPdf(id){",
+      "labelOccurrences": 9,
+      "localization": "Locale-aware label helper; Kiswahili fallback resolves through the complete draft locale dictionary; localized dates and money; includes generated-by footer.",
+      "sourceLine": 6747,
+      "active": true,
+      "status": "source-localized"
+    },
+    {
+      "surface": "Financial statement export",
+      "functionName": "async function exportStatement(id,title,kind){",
+      "labelOccurrences": 8,
+      "localization": "Dictionary-backed document labels; locale metadata for HTML/PDF; localized report headings and reporting period; CSV/XLSX/Word/PDF outputs retain source data.",
+      "sourceLine": 7095,
+      "active": true,
+      "status": "source-localized"
+    },
+    {
+      "surface": "Inventory movement report",
+      "functionName": "function renderInventoryMovementReport(report){",
+      "labelOccurrences": 25,
+      "localization": "Explicit four-language labels; locale-aware date/time and currency formatting; product/user-entered content remains unchanged.",
+      "sourceLine": 3173,
+      "active": true,
+      "status": "source-localized"
+    }
+  ],
+  "excludedSurfaces": [
+    {
+      "surface": "Legacy standard receipt",
+      "reason": "Overridden by active configured thermal receipt; not counted in the six active merchant-visible output surfaces."
+    }
+  ],
+  "validation": {
+    "sourceInspection": "passed",
+    "staticKeyCoverage": "passed",
+    "placeholderParity": "passed",
+    "jsPdfLanguageMetadata": "present",
+    "localeDateAndCurrencyHelpers": "present",
+    "renderedPdfValidation": "not-run",
+    "thermalPrinterValidation": "not-run",
+    "wordExcelCsvRoundTrip": "not-run",
+    "desktopAndroidVisualValidation": "not-run",
+    "nativeTerminologyReview": "not-started"
+  },
+  "releaseGate": {
+    "humanReview": "not-approved",
+    "voiceReview": "not-approved",
+    "documentOutputGate": "blocked-pending-render-and-native-review",
+    "languageEnablement": false,
+    "productionMerge": false,
+    "deployment": false
+  },
+  "safety": {
+    "transactionRecordingChanged": false,
+    "paymentAllocationChanged": false,
+    "inventoryPostingChanged": false,
+    "journalPostingChanged": false,
+    "accountingFormulaChanged": false,
+    "outboxSyncIdempotencyChanged": false
+  },
+  "runtimeChanged": true,
+  "implementation": "Locale-aware source implementation added to the isolated preview; translation drafts are promoted into the versioned packs but remain unapproved and fail-closed."
+}

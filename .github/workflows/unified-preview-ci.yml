@@ -1,0 +1,64 @@
+name: Unified AIBOSX preview release gates
+
+on:
+  push:
+    branches:
+      - integration/unified-preview-2026-12-13
+      - roadmap/rwanda-competitive-build-2026-12-12
+  pull_request:
+    branches:
+      - main
+      - roadmap/rwanda-competitive-build-2026-12-12
+
+permissions:
+  contents: read
+
+jobs:
+  static-regression-and-localization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run existing AIBOS regression and release tests
+        run: >-
+          node --test
+          tests/aibos-regression.test.mjs
+          tests/index-inline-js-syntax.test.mjs
+          tests/payroll.test.mjs
+          tests/contractors.test.mjs
+          tests/pos-payment-summary.test.mjs
+          tests/full-legal-name.test.mjs
+          tests/phone-auth.test.mjs
+          tests/preview-baseline.test.mjs
+          tests/two-device-sale-simulation.test.mjs
+          tests/prelaunch-static.test.mjs
+          tests/preview-reconciliation.test.mjs
+          tests/aibos-nine-client-lifecycle-simulation.test.mjs
+          tests/shericeri-multiclient-latency-simulation.test.mjs
+          tests/aibos-industry-release-gates.test.mjs
+          tests/aibos-safe-backup-restore.test.mjs
+          tests/localization-release-gate.test.mjs
+          tests/localization-review-workbench.test.mjs
+          tests/localization-document-render-simulation.test.mjs
+          tests/unified-preview-integration.test.mjs
+          tests/preview-inline-js-syntax.test.mjs
+      - name: Print source-aligned locale audit (draft packs remain blocked from production)
+        run: node scripts/localization-release-gate.mjs
+
+  browser-offline-and-atomic-cache:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: npm install --prefix tests/browser --no-audit --no-fund
+      - name: Install Chromium
+        run: tests/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run locale cache and offline failure-injection scenarios
+        run: node tests/browser/localization-offline-failure-injection.mjs

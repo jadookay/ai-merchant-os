@@ -18,10 +18,10 @@ These are engineering targets. No ISO, WCAG, OWASP, IFRS, RRA, payment-provider 
 | Gate | Required evidence | Current disposition |
 |---|---|---|
 | Transaction integrity | Automated regression plus isolated Supabase tests for duplicate requests, lost responses, concurrency, stock conflicts, payment allocation and balanced journal posting | Partial: static tests and in-memory simulations exist; live DB concurrency/failure injection remains open |
-| Offline durability | Browser reload/process termination, storage quota, unavailable IndexedDB, airplane mode, reconnect, conflict resolution and idempotent replay on supported devices | Partial: source/static tests; real browser/device recovery remains open |
+| Offline durability | Browser reload/process termination, storage quota, unavailable IndexedDB, airplane mode, reconnect, conflict resolution and idempotent replay on supported devices | Partial: atomic locale cache/rollback static tests pass; real browser/device recovery remains open |
 | Access control | Role/merchant/branch isolation tests at UI, API/RPC and database RLS layers; negative tests for cross-tenant access | Not certified: live RLS/Auth negative tests required |
 | Accounting | Reconciliation of trial balance, balance sheet, income statement, cash flow, subledgers and source records; decimal precision and period boundaries | Partial: existing regression coverage; independent accounting review and broader fixture reconciliation required |
-| Localization | Complete visible-string/attribute/dialog/report/receipt/export/error/offline/voice coverage; native-language review; no silent English fallback | Blocked: RW/FR dictionaries are incomplete; Kiswahili is not implemented as a product locale |
+| Localization | Complete visible-string/attribute/dialog/report/receipt/export/error/offline/voice coverage; native-language review; no silent English fallback | Blocked: RC6 has aligned 1,266-key draft packs and zero unresolved user-facing dynamic candidates; native/voice review and rendered-document/offline device validation remain open |
 | Voice | Per-locale real-device STT/TTS tests; first-text and first-audio p50/p95; playback failure, interruption, stale-turn, permission and offline tests | Blocked: synthetic timing simulation only; no measured device/provider benchmark |
 | Accessibility | Keyboard-only and screen-reader journeys, focus order, labels, contrast, zoom/reflow and WCAG 2.2 AA audit | Not verified |
 | Security/privacy | ASVS/MASVS control mapping, dependency review, secrets scan, threat model, data lifecycle and incident response evidence | Not verified end-to-end |
@@ -45,3 +45,15 @@ A gate can be marked **passed** only with a reproducible test result or review a
 
 ## QA instrumentation note — localization fallback measurement
 The preview localization runtime exposes `window.AIBOS_I18N.getCoverageReport()` for QA. It reports, per currently implemented non-English locale, the number of unique source strings observed, exact untranslated English fallbacks, and an exact-match coverage percentage. `resetCoverageReport()` resets the counters for a controlled QA pass. The diagnostic stores aggregate counts only and does not retain merchant text. This is a measurement aid, not a declaration of complete translation coverage: phrase-fragment substitutions may still leave mixed-language strings and must be reviewed separately.
+
+
+## Atomic localization release gate
+
+A non-English locale is not production-ready merely because a language selector or partial dictionary exists. The release candidate must include a versioned source inventory and locale pack, zero missing required keys, placeholder parity, non-empty required namespaces, matching pack/inventory versions, signed human review and signed voice review. Offline startup must use only a previously validated compatible pack. Runtime activation must validate the entire pack before mutating the active UI, voice selector or persisted preference. A failed validation must leave the current locale unchanged.
+
+The initial V14.5.0-rc.2 inventory and draft packs are engineering baselines only. Dynamic JavaScript/server-generated strings, generated documents, full Shericeri responses and real-device voice coverage remain open. Kinyarwanda, French and Kiswahili remain blocked in the product selector until the full locale release gate passes.
+
+
+## RC6 localization evidence update (13 Dec 2026)
+
+The isolated RC6 branch now has a versioned 1,266-key canonical inventory and matching Kinyarwanda, French and Kiswahili draft packs. Static CI passed 29 localization tests and the broader regression suite passed 313 tests. The release audit still returns releaseReady: false by design: human language approval, voice approval, rendered-document validation and browser/device offline failure injection have not been completed. The three non-English locales remain disabled. See locales/dynamic-surface-reconciliation.v14.5.0-rc.6.json for the evidence counts and remaining gates.

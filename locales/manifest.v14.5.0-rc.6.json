@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "version": "14.5.0-rc.6",
+  "inventoryVersion": "V14.5.0-rc.6",
+  "status": "draft",
+  "complete": false,
+  "defaultLocale": "en",
+  "requiredLocales": [
+    "rw",
+    "fr",
+    "sw"
+  ],
+  "requiredKeyCount": 1266,
+  "packFiles": {
+    "rw": "rw.v14.5.0-rc.6.json",
+    "fr": "fr.v14.5.0-rc.6.json",
+    "sw": "sw.v14.5.0-rc.6.json"
+  },
+  "atomicCache": {
+    "database": "aibos_locale_cache_v1",
+    "stores": [
+      "packs",
+      "meta"
+    ],
+    "commit": "single-indexeddb-readwrite-transaction",
+    "versionedKeys": true,
+    "rollback": "previous-manifest pointer is retained transactionally with versioned pack data; if in-memory activation fails, a rollback transaction restores the prior pointer; prior approved pack blobs remain stored"
+  },
+  "releaseGates": {
+    "dynamicTranslationDrafts": 148,
+    "existingTranslationCallsites": 102,
+    "exceptionPaths": 106,
+    "documentOutput": false,
+    "atomicOfflineTests": false,
+    "nativeLanguageReview": false,
+    "voiceReview": false
+  },
+  "activationPolicy": "fail-closed; no non-English locale is enabled until manifest and all three packs are complete, approved, version-compatible, key-aligned, and pass both human and voice review",
+  "sourceBlobSha": "c15f8146e1cd9a8fd3615736dbabed661fe8d002",
+  "exceptionTraceStatus": "all 106 exception paths statically traced; safe localized fallbacks in merchant-facing paths; raw exposure count 0; runtime failure injection pending",
+  "documentOutputDraft": {
+    "surfaceCount": 6,
+    "entryOccurrences": 75,
+    "uniqueSourceStrings": 67,
+    "uniqueNormalizedStrings": 66,
+    "additionalCanonicalKeys": 29,
+    "status": "source-localized-awaiting-render-validation-and-native-review"
+  },
+  "dynamicCoverage": {
+    "candidateCount": 251,
+    "newDynamicDrafts": 148,
+    "preExistingTranslationsVerified": 102,
+    "uniqueUserFacingCandidatesCovered": 250,
+    "unresolvedUserFacingCandidates": 0,
+    "excludedCompositeCandidates": 1,
+    "allThreeDraftPacksAligned": true,
+    "placeholderMismatches": 0,
+    "nativeReview": "pending"
+  },
+  "dialogLocalization": {
+    "localizedCallsites": 9,
+    "locales": [
+      "en",
+      "rw",
+      "fr",
+      "sw"
+    ],
+    "coverage": "sale confirmation plus cancellation/deletion reason prompts and confirmations for purchase, budget, cash movement and expense",
+    "nativeReview": "pending"
+  },
+  "previewReview": {
+    "enabled": true,
+    "scope": "isolated-preview-only",
+    "approvalNote": "User authorized making the current French, Kinyarwanda and Kiswahili draft packs selectable in the isolated preview. This is not production approval; translation review remains open for corrections.",
+    "productionEnablement": false,
+    "allowDraftPacks": true,
+    "requiredKeyCount": 1266
+  }
+}
