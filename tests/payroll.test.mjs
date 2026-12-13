@@ -16,7 +16,7 @@ test("Payroll is reachable from AIBOS Command Center navigation and hub", () => 
   assert.ok(html.includes("onclick=\"show('payroll')\">Payroll</button>"));
   assert.ok(html.includes("onclick=\"show('payroll')\"><h2>👥 Payroll</h2>"));
   assert.ok(html.includes("id=\"payroll\""));
-  assert.ok(html.includes("'businessInsight','actionCentre','payroll'"));
+  assert.ok(html.includes("'businessInsight','payroll'"));
   assert.ok(html.includes('src="payroll.js?v=1"'));
 });
 
@@ -259,7 +259,7 @@ test("isolated preview exposes Rwanda payroll in Command Center without losing c
   assert.ok(previewHtml.includes("onclick=\"show('payroll')\">Payroll</button>"));
   assert.ok(previewHtml.includes("onclick=\"show('payroll')\"><h2>👥 Payroll</h2>"));
   assert.ok(previewHtml.includes('id="payroll"'));
-  assert.ok(previewHtml.includes("businessInsight','payroll'"));
+  assert.ok(previewHtml.includes("businessInsight','actionCentre','payroll'"));
   assert.ok(previewHtml.includes('src="payroll.js?v=1"'));
   assert.ok(previewHtml.includes("aibos-credit-pos-v1"));
   assert.ok(previewPayroll.includes("ensureStatutoryReminders"));
