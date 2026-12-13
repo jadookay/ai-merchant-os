@@ -19,7 +19,7 @@ test('native review workbench is a separate read-only review surface, not locale
   assert.doesNotMatch(page, /AIBOS_I18N\.setLanguage|activateLocaleBundle|supabase\.from|createClient/);
 });
 
-test('review workbench loads the exact versioned 1,276-key inventory and three draft packs', () => {
+test('review workbench loads the exact versioned 1,286-key inventory and three draft packs', () => {
   assert.equal(inventory.releaseLine, 'V14.5.0-rc.6');
   assert.equal(inventory.keys.length, 1286);
   for (const locale of ['fr','rw','sw']) {
