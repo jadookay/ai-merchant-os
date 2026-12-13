@@ -1,0 +1,1496 @@
+{
+  "schemaVersion": 1,
+  "releaseLine": "V14.5.0-rc.2",
+  "sourceFile": "preview-live/index.html",
+  "sourceBlobSha": "2ad3159aac33c4f1a76432d49959c4bbc2a3a3cc",
+  "exceptionCandidateCount": 106,
+  "matchedSourceLineCount": 106,
+  "propagationStatus": "not-verified",
+  "policy": "A thrown Error literal is not automatically a merchant-facing translation key. Trace each throw through its catch boundary to determine whether it reaches a toast, dialog, inline error, API response, log only, or is swallowed. Do not promote internal-only diagnostics to user-facing inventory.",
+  "candidates": [
+    {
+      "key": "a previous receipt attempt for this invoice is still awaiting confirmation. retry it using the same amount and method before recording another receipt.",
+      "namespace": "shericeri",
+      "sourceLine": 10798,
+      "sourceExcerpt": "throw new Error('A previous receipt attempt for this invoice is still awaiting confirmation. Retry it using the same amount and method before recording another receipt.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "a single active cash-movement journal was not found. the cash record was not deleted; review the ledger first.",
+      "namespace": "accounting",
+      "sourceLine": 6943,
+      "sourceExcerpt": "if(cash.kind!=='transfer'&&originals.length!==1)throw new Error('A single active cash-movement journal was not found. The cash record was not deleted; review the ledger first.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "a single active source expense journal was not found. the expense was not deleted; review the ledger first.",
+      "namespace": "accounting",
+      "sourceLine": 6924,
+      "sourceExcerpt": "if(originals.length!==1)throw new Error('A single active source expense journal was not found. The expense was not deleted; review the ledger first.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "a valid accrued-expense payable and cash/bank account are required.",
+      "namespace": "parties",
+      "sourceLine": 6532,
+      "sourceExcerpt": "if(!payable||!cash||cash.type!=='asset')throw new Error('A valid accrued-expense payable and cash/bank account are required.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "a valid staff phone number is required. use +250… or an international number.",
+      "namespace": "people",
+      "sourceLine": 3693,
+      "sourceExcerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUs",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "accounting entry is not balanced. no ledger entry was saved.",
+      "namespace": "accounting",
+      "sourceLine": 6407,
+      "sourceExcerpt": "if(!Number.isFinite(debit)||!Number.isFinite(credit)||Math.abs(debit-credit)>0.005||debit<=0)throw new Error('Accounting entry is not balanced. No ledger entry was saved.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "accounting entry needs at least two ledger lines.",
+      "namespace": "accounting",
+      "sourceLine": 6404,
+      "sourceExcerpt": "if(!Array.isArray(lines)||lines.length<2)throw new Error('Accounting entry needs at least two ledger lines.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "accounting settings sync was stopped because the saved business id does not match the active business. refresh the active business before retrying.",
+      "namespace": "offline",
+      "sourceLine": 1614,
+      "sourceExcerpt": "if(!merchantId||merchantId!==String(state.merchant?.id||''))throw new Error('Accounting settings sync was stopped because the saved business ID does not match the active business. Refresh the active business before retry",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "atomic journal synchronization returned an unexpected entry id.",
+      "namespace": "offline",
+      "sourceLine": 1393,
+      "sourceExcerpt": "if(data!==entry.id)throw new Error('Atomic journal synchronization returned an unexpected entry ID.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "authentication library did not load.",
+      "namespace": "auth",
+      "sourceLine": 340,
+      "sourceExcerpt": "if(!window.supabase?.createClient)throw new Error('Authentication library did not load.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "authentication library timed out.",
+      "namespace": "auth",
+      "sourceLine": 338,
+      "sourceExcerpt": "new Promise((_,reject)=>setTimeout(()=>reject(new Error('Authentication library timed out.')),9000))",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "bad shape",
+      "namespace": "core",
+      "sourceLine": 3731,
+      "sourceExcerpt": "if(!parsed.products||!parsed.sales||!parsed.expenses)throw new Error('bad shape');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "browser did not open the selected physical microphone.",
+      "namespace": "shericeri",
+      "sourceLine": 4680,
+      "sourceExcerpt": "throw new Error('Browser did not open the selected physical microphone.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "browser returned a loopback or virtual audio input.",
+      "namespace": "shericeri",
+      "sourceLine": 4684,
+      "sourceExcerpt": "throw new Error('Browser returned a loopback or virtual audio input.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "business not loaded",
+      "namespace": "core",
+      "sourceLine": 6402,
+      "sourceExcerpt": "if(!state.merchant)throw new Error('Business not loaded');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "chart account is missing merchant_id or code",
+      "namespace": "core",
+      "sourceLine": 1307,
+      "sourceExcerpt": "if(!record?.merchant_id||!record?.code)return {error:new Error('Chart account is missing merchant_id or code')};",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "clipboard unavailable",
+      "namespace": "core",
+      "sourceLine": 6352,
+      "sourceExcerpt": "else{const area=document.createElement('textarea');area.value=message;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();i",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "cloudflare security check failed",
+      "namespace": "core",
+      "sourceLine": 366,
+      "sourceExcerpt": "'error-callback':(code)=>finish(reject,new Error('Cloudflare security check failed'+(code?' (code '+code+')':'')+'. Check that this Turnstile sitekey authorizes this website.')),",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "complete the security check above, then try again.",
+      "namespace": "core",
+      "sourceLine": 2076,
+      "sourceExcerpt": "if(!sheriTurnstileToken)throw new Error('Complete the security check above, then try again.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "could not load an export library. check your connection and try again.",
+      "namespace": "documents",
+      "sourceLine": 3209,
+      "sourceExcerpt": "script.onerror=()=>reject(new Error('Could not load an export library. Check your connection and try again.'));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "could not load the document reader. check your connection.",
+      "namespace": "documents",
+      "sourceLine": 3824,
+      "sourceExcerpt": "script.onerror=()=>reject(new Error('Could not load the document reader. Check your connection.'));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "could not load the pdf export library. check your connection and try again.",
+      "namespace": "documents",
+      "sourceLine": 3224,
+      "sourceExcerpt": "throw lastError||new Error('Could not load the PDF export library. Check your connection and try again.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "direct sale deletion is disabled; use the audited sale-void workflow.",
+      "namespace": "pos",
+      "sourceLine": 1715,
+      "sourceExcerpt": "else if(op.type==='sale_delete')throw new Error('Direct sale deletion is disabled; use the audited sale-void workflow.')",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "duplicate active cash journals exist. the cash record was not deleted.",
+      "namespace": "accounting",
+      "sourceLine": 6944,
+      "sourceExcerpt": "if(originals.length>1)throw new Error('Duplicate active cash journals exist. The cash record was not deleted.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "enter a 6–8 digit staff pin.",
+      "namespace": "people",
+      "sourceLine": 3693,
+      "sourceExcerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUs",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "enter a valid phone number.",
+      "namespace": "formatting",
+      "sourceLine": 2095,
+      "sourceExcerpt": "if(!normalized)throw new Error('Enter a valid phone number.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "enter the staff member’s full legal name as shown on official identification (at least two name parts).",
+      "namespace": "people",
+      "sourceLine": 3693,
+      "sourceExcerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUs",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "existing journal entry is incomplete. no safe repair could be identified.",
+      "namespace": "accounting",
+      "sourceLine": 6427,
+      "sourceExcerpt": "throw new Error('Existing journal entry is incomplete. No safe repair could be identified.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "existing journal lines conflict with the source transaction. no automatic change was made; review this entry manually.",
+      "namespace": "accounting",
+      "sourceLine": 6422,
+      "sourceExcerpt": "if(unexpected.length)throw new Error('Existing journal lines conflict with the source transaction. No automatic change was made; review this entry manually.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "expense or accrued-expense ledger account is missing.",
+      "namespace": "accounting",
+      "sourceLine": 3452,
+      "sourceExcerpt": "if(!ex||!payable)throw new Error('Expense or accrued-expense ledger account is missing.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "expense payment exceeds its outstanding balance.",
+      "namespace": "finance",
+      "sourceLine": 6533,
+      "sourceExcerpt": "if(amount<=0||amount>accExpenseOutstanding(expense)+0.005)throw new Error('Expense payment exceeds its outstanding balance.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "export library loaded but its api is unavailable.",
+      "namespace": "documents",
+      "sourceLine": 3208,
+      "sourceExcerpt": "script.onload=()=>ready()?resolve():reject(new Error('Export library loaded but its API is unavailable.'));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "google sign-in request timed out.",
+      "namespace": "auth",
+      "sourceLine": 415,
+      "sourceExcerpt": "new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google sign-in request timed out.')),12000))",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "image generation failed",
+      "namespace": "core",
+      "sourceLine": 2990,
+      "sourceExcerpt": "if(!res.ok)throw new Error('Image generation failed');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "invalid debit/credit line. no ledger entry was saved.",
+      "namespace": "accounting",
+      "sourceLine": 6405,
+      "sourceExcerpt": "for(const x of lines){const d=Number(x.debit||0),c=Number(x.credit||0);if(!x.accountId||!Number.isFinite(d)||!Number.isFinite(c)||d<0||c<0||((d===0)===(c===0))||(!d&&!c))throw new Error('Invalid debit/credit line. No led",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "inventory (1200) and accounts payable (2000) accounts must be active.",
+      "namespace": "inventory",
+      "sourceLine": 7120,
+      "sourceExcerpt": "if(!inv||!ap)throw new Error('Inventory (1200) and Accounts Payable (2000) accounts must be active.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "inventory adjustment is waiting for its product to sync.",
+      "namespace": "offline",
+      "sourceLine": 1433,
+      "sourceExcerpt": "if(!source)throw new Error('Inventory adjustment is waiting for its product to sync.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "inventory adjustment was not recorded.",
+      "namespace": "inventory",
+      "sourceLine": 1453,
+      "sourceExcerpt": "}else throw new Error('Inventory adjustment was not recorded.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "kinyarwanda tts audio playback failed (",
+      "namespace": "shericeri",
+      "sourceLine": 5424,
+      "sourceExcerpt": "audio.onerror=()=>reject(new Error('Kinyarwanda TTS audio playback failed ('+(audio.error?.code||'MEDIA_ERR_UNKNOWN')+')'));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "kinyarwanda tts native bridge is not installed",
+      "namespace": "shericeri",
+      "sourceLine": 5671,
+      "sourceExcerpt": "if(/^rw/i.test(lang))throw new Error('Kinyarwanda TTS native bridge is not installed');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "ledger account is missing. no ledger entry was saved.",
+      "namespace": "accounting",
+      "sourceLine": 6405,
+      "sourceExcerpt": "for(const x of lines){const d=Number(x.debit||0),c=Number(x.credit||0);if(!x.accountId||!Number.isFinite(d)||!Number.isFinite(c)||d<0||c<0||((d===0)===(c===0))||(!d&&!c))throw new Error('Invalid debit/credit line. No led",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "local cache batch write failed",
+      "namespace": "core",
+      "sourceLine": 1029,
+      "sourceExcerpt": "tx.onerror=()=>finish(reject,tx.error||new Error('Local cache batch write failed'));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "local cache batch write was aborted",
+      "namespace": "core",
+      "sourceLine": 1030,
+      "sourceExcerpt": "tx.onabort=()=>finish(reject,tx.error||new Error('Local cache batch write was aborted'));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "locale bundle is incomplete or unavailable:",
+      "namespace": "core",
+      "sourceLine": 8990,
+      "sourceExcerpt": "if(!localeBundleStatus[lang]?.complete)throw new Error('Locale bundle is incomplete or unavailable: '+String(lang));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "mediarecorder/getusermedia unavailable",
+      "namespace": "core",
+      "sourceLine": 4104,
+      "sourceExcerpt": "if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('MediaRecorder/getUserMedia unavailable');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "missing required translation key for",
+      "namespace": "core",
+      "sourceLine": 8994,
+      "sourceExcerpt": "throw new Error('Missing required translation key for '+String(lang)+': '+key);",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "more than one supplier matches this purchase. select the correct supplier before retrying.",
+      "namespace": "offline",
+      "sourceLine": 1529,
+      "sourceExcerpt": "throw new Error('More than one supplier matches this purchase. Select the correct supplier before retrying.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "no clear speech was recognized. please try again.",
+      "namespace": "shericeri",
+      "sourceLine": 4006,
+      "sourceExcerpt": "const transcript=String(out?.transcript||'').trim();if(!transcript)throw new Error('No clear speech was recognized. Please try again.');return transcript;",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "no native/local stt bridge installed",
+      "namespace": "shericeri",
+      "sourceLine": 72,
+      "sourceExcerpt": "throw new Error('No native/local STT bridge installed');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "no native/local tts bridge installed",
+      "namespace": "shericeri",
+      "sourceLine": 76,
+      "sourceExcerpt": "throw new Error('No native/local TTS bridge installed');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "no readable text was found in this file.",
+      "namespace": "core",
+      "sourceLine": 3863,
+      "sourceExcerpt": "if(!textContent)throw new Error('No readable text was found in this file.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "no valid supabase session",
+      "namespace": "core",
+      "sourceLine": 4172,
+      "sourceExcerpt": "if(error||!refreshedSession?.access_token)throw error||new Error('No valid Supabase session');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "no valid supabase session. please sign in again.",
+      "namespace": "auth",
+      "sourceLine": 4235,
+      "sourceExcerpt": "throw refreshError||new Error('No valid Supabase session. Please sign in again.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "offline database not initialized",
+      "namespace": "offline",
+      "sourceLine": 1003,
+      "sourceExcerpt": "function sheriTx(store,mode='readonly'){if(!sheriOfflineDb)throw new Error('Offline database not initialized');return sheriOfflineDb.transaction(store,mode).objectStore(store);}",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "phone verification succeeded but no sign-in session was returned. please sign in with your phone number and password.",
+      "namespace": "auth",
+      "sourceLine": 2169,
+      "sourceExcerpt": "if(!data?.session)throw new Error('Phone verification succeeded but no sign-in session was returned. Please sign in with your phone number and password.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "please sign in again before using voice entry.",
+      "namespace": "shericeri",
+      "sourceLine": 3999,
+      "sourceExcerpt": "if(!currentSession?.access_token){const refreshed=await sb.auth.refreshSession();currentSession=refreshed?.data?.session;if(!currentSession?.access_token)throw new Error('Please sign in again before using voice entry.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "purchase is waiting for its product to sync. no purchase or stock change was posted.",
+      "namespace": "offline",
+      "sourceLine": 1501,
+      "sourceExcerpt": "if(!source)throw new Error('Purchase is waiting for its product to sync. No purchase or stock change was posted.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "purchase is waiting for its supplier to sync. no purchase was posted.",
+      "namespace": "offline",
+      "sourceLine": 1535,
+      "sourceExcerpt": "if(!verify.data)throw new Error('Purchase is waiting for its supplier to sync. No purchase was posted.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "purchase is waiting for the selected supplier to sync. no purchase was posted.",
+      "namespace": "offline",
+      "sourceLine": 1517,
+      "sourceExcerpt": "if(!local||local.merchant_id!==merchantId)throw new Error('Purchase is waiting for the selected supplier to sync. No purchase was posted.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "purchase journal is waiting for the matching received purchase and stock movement to be confirmed on the server.",
+      "namespace": "accounting",
+      "sourceLine": 1355,
+      "sourceExcerpt": "throw new Error('Purchase journal is waiting for the matching received purchase and stock movement to be confirmed on the server.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "purchase record exists but the server has not confirmed its stock receipt. the operation remains queued for review.",
+      "namespace": "offline",
+      "sourceLine": 1575,
+      "sourceExcerpt": "throw new Error('Purchase record exists but the server has not confirmed its stock receipt. The operation remains queued for review.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "purchase stock conflict — manual review is required. the purchase remains preserved for review.",
+      "namespace": "purchases",
+      "sourceLine": 1558,
+      "sourceExcerpt": "const conflict=new Error('Purchase stock conflict — manual review is required. The purchase remains preserved for review.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "purchase sync was acknowledged but the purchase record is missing. it remains queued for safe retry and review.",
+      "namespace": "offline",
+      "sourceLine": 1569,
+      "sourceExcerpt": "if(!confirmed)throw new Error('Purchase sync was acknowledged but the purchase record is missing. It remains queued for safe retry and review.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "queued journal account",
+      "namespace": "offline",
+      "sourceLine": 1378,
+      "sourceExcerpt": "if(!replacement||!replacement.active)throw new Error('Queued journal account '+String(knownCode||line.account_id)+' cannot be matched to an active server ledger account. No entry was posted.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "reconnect to use speech recognition. offline speech recognition is not installed on this device.",
+      "namespace": "shericeri",
+      "sourceLine": 4016,
+      "sourceExcerpt": "if(!navigator.onLine&&!window.SHERICERI_VOICE_BRIDGE?.transcribeBlob)throw new Error('Reconnect to use speech recognition. Offline speech recognition is not installed on this device.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "recording did not produce a valid audio data url. header:",
+      "namespace": "shericeri",
+      "sourceLine": 4226,
+      "sourceExcerpt": "throw new Error('Recording did not produce a valid audio Data URL. Header: '+dataUrlHeader);",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "secure session could not be established.",
+      "namespace": "core",
+      "sourceLine": 3693,
+      "sourceExcerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUs",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "security check could not be loaded within 8 seconds.",
+      "namespace": "core",
+      "sourceLine": 2054,
+      "sourceExcerpt": "const timer=setTimeout(()=>reject(new Error('Security check could not be loaded within 8 seconds.')),8000);",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "security check could not be loaded.",
+      "namespace": "core",
+      "sourceLine": 352,
+      "sourceExcerpt": "const t=setTimeout(()=>reject(new Error('Security check could not be loaded.')),8000);",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "security check is unavailable.",
+      "namespace": "core",
+      "sourceLine": 357,
+      "sourceExcerpt": "if(!window.turnstile||!host)throw new Error('Security check is unavailable.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "security check timed out.",
+      "namespace": "formatting",
+      "sourceLine": 367,
+      "sourceExcerpt": "'timeout-callback':()=>finish(reject,new Error('Security check timed out.')),",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "session refresh failed after 401",
+      "namespace": "core",
+      "sourceLine": 4182,
+      "sourceExcerpt": "if(error||!refreshedSession?.access_token)throw error||new Error('Session refresh failed after 401');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "session refresh failed after audio probe 401.",
+      "namespace": "shericeri",
+      "sourceLine": 4262,
+      "sourceExcerpt": "throw refreshError||new Error('Session refresh failed after audio probe 401.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "session refresh failed after kinyarwanda tts 401",
+      "namespace": "shericeri",
+      "sourceLine": 5454,
+      "sourceExcerpt": "if(error||!refreshedSession?.access_token)throw error||new Error('Session refresh failed after Kinyarwanda TTS 401');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "session refresh failed after whisper 401",
+      "namespace": "core",
+      "sourceLine": 5028,
+      "sourceExcerpt": "if(refreshError||!refreshedSession?.access_token) throw refreshError||new Error('Session refresh failed after Whisper 401');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "shericeri session expired — please sign in again.",
+      "namespace": "shericeri",
+      "sourceLine": 5875,
+      "sourceExcerpt": "throw new Error('Shericeri session expired — please sign in again.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "sign-in request timed out.",
+      "namespace": "auth",
+      "sourceLine": 388,
+      "sourceExcerpt": "new Promise((_,reject)=>setTimeout(()=>reject(new Error('Sign-in request timed out.')),12000))",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "speech synthesis is not supported",
+      "namespace": "shericeri",
+      "sourceLine": 4080,
+      "sourceExcerpt": "if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw new Error('Speech synthesis is not supported');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "supabase authentication library could not be loaded.",
+      "namespace": "auth",
+      "sourceLine": 39,
+      "sourceExcerpt": "throw new Error('Supabase authentication library could not be loaded.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "supabase authentication library timed out",
+      "namespace": "auth",
+      "sourceLine": 870,
+      "sourceExcerpt": "new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase authentication library timed out')),10000))",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "supabase cdn load failed",
+      "namespace": "core",
+      "sourceLine": 33,
+      "sourceExcerpt": "script.onerror=()=>finish(reject,new Error('Supabase CDN load failed'));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "supabase cdn timeout",
+      "namespace": "formatting",
+      "sourceLine": 30,
+      "sourceExcerpt": "const timer=setTimeout(()=>finish(reject,new Error('Supabase CDN timeout')),7000);",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "supported files: pdf, word docx, excel xls/xlsx, csv, txt, markdown and json.",
+      "namespace": "documents",
+      "sourceLine": 3860,
+      "sourceExcerpt": "throw new Error('Supported files: PDF, Word DOCX, Excel XLS/XLSX, CSV, TXT, Markdown and JSON.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the accounting settings update was not confirmed by the server.",
+      "namespace": "accounting",
+      "sourceLine": 1626,
+      "sourceExcerpt": "if(!data)throw new Error('The accounting settings update was not confirmed by the server.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the business review service returned no report.",
+      "namespace": "reports",
+      "sourceLine": 6189,
+      "sourceExcerpt": "if(error||!data?.answer)throw error||new Error('The business review service returned no report.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the complete chart of accounts is not cached. reconnect and refresh accounting before recording this transaction.",
+      "namespace": "offline",
+      "sourceLine": 6259,
+      "sourceExcerpt": "if(missing.length)throw new Error('The complete chart of accounts is not cached. Reconnect and refresh accounting before recording this transaction.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the complete sale cart was not synchronized.",
+      "namespace": "offline",
+      "sourceLine": 1422,
+      "sourceExcerpt": "if(data?.ok!==true)throw new Error('The complete sale cart was not synchronized.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the device session could not be revoked.",
+      "namespace": "core",
+      "sourceLine": 3598,
+      "sourceExcerpt": "if(error||!data?.ok)throw error||new Error('The device session could not be revoked.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the document reader did not initialize.",
+      "namespace": "documents",
+      "sourceLine": 3823,
+      "sourceExcerpt": "script.onload=()=>ready()?resolve():reject(new Error('The document reader did not initialize.'));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the end date cannot be earlier than the start date.",
+      "namespace": "formatting",
+      "sourceLine": 3143,
+      "sourceExcerpt": "if(start&&end&&end<start)throw new Error('The end date cannot be earlier than the start date.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the original cash journal is incomplete. the cash record was not deleted.",
+      "namespace": "accounting",
+      "sourceLine": 6947,
+      "sourceExcerpt": "if(lines.length<2)throw new Error('The original cash journal is incomplete. The cash record was not deleted.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the original expense journal is incomplete. the expense was not deleted.",
+      "namespace": "accounting",
+      "sourceLine": 6926,
+      "sourceExcerpt": "if(lines.length<2)throw new Error('The original expense journal is incomplete. The expense was not deleted.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the pdf library did not initialize correctly.",
+      "namespace": "documents",
+      "sourceLine": 6619,
+      "sourceExcerpt": "async function accInvoicePdf(id){const i=(state.invoices||[]).find(x=>x.id===id);if(!i){alert(sheriLocalized('This invoice could not be found. Refresh and try again.','Cette facture est introuvable. Actualisez et réessay",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the product has not reached the server yet; its stock movement remains pending.",
+      "namespace": "offline",
+      "sourceLine": 1438,
+      "sourceExcerpt": "if(!verify.data)throw new Error('The product has not reached the server yet; its stock movement remains pending.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the selected product belongs to another business. its stock was not changed.",
+      "namespace": "inventory",
+      "sourceLine": 1428,
+      "sourceExcerpt": "if(serverProduct&&serverProduct.merchant_id!==merchantId)throw new Error('The selected product belongs to another business. Its stock was not changed.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the selected product belongs to another business. the purchase was not posted.",
+      "namespace": "purchases",
+      "sourceLine": 1496,
+      "sourceExcerpt": "if(serverProduct&&serverProduct.merchant_id!==merchantId)throw new Error('The selected product belongs to another business. The purchase was not posted.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the selected supplier belongs to another business. the purchase was not posted.",
+      "namespace": "purchases",
+      "sourceLine": 1512,
+      "sourceExcerpt": "if(serverSupplier&&serverSupplier.merchant_id!==merchantId)throw new Error('The selected supplier belongs to another business. The purchase was not posted.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the server chart of accounts is incomplete (",
+      "namespace": "accounting",
+      "sourceLine": 6252,
+      "sourceExcerpt": "if(missing.length)throw new Error('The server chart of accounts is incomplete ('+missing.map(x=>x[0]).join(', ')+'). No journal entry was created.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the server did not confirm that this purchase was recorded.",
+      "namespace": "purchases",
+      "sourceLine": 1562,
+      "sourceExcerpt": "if(data?.ok!==true)throw new Error('The server did not confirm that this purchase was recorded.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "the server did not confirm the purchase void.",
+      "namespace": "purchases",
+      "sourceLine": 6083,
+      "sourceExcerpt": "if(data?.ok!==true)throw new Error('The server did not confirm the purchase void.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "this date is inside a locked accounting period. unlock the period before editing it.",
+      "namespace": "accounting",
+      "sourceLine": 6403,
+      "sourceExcerpt": "if(accPeriodLocked(date))throw new Error('This date is inside a locked accounting period. Unlock the period before editing it.');",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "unexpected advisor response: audio_probe branch was not reached. response:",
+      "namespace": "shericeri",
+      "sourceLine": 4287,
+      "sourceExcerpt": "throw new Error('Unexpected advisor response: audio_probe branch was not reached. Response: '+responseText.slice(0,500));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "unsupported sync operation:",
+      "namespace": "offline",
+      "sourceLine": 1735,
+      "sourceExcerpt": "else throw new Error('Unsupported sync operation: '+String(op.type||'unknown'));",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "verified sign-in request timed out.",
+      "namespace": "auth",
+      "sourceLine": 395,
+      "sourceExcerpt": "new Promise((_,reject)=>setTimeout(()=>reject(new Error('Verified sign-in request timed out.')),12000))",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "voice transcription is unavailable offline on this device. reconnect or enter the details manually.",
+      "namespace": "shericeri",
+      "sourceLine": 3997,
+      "sourceExcerpt": "if(!navigator.onLine){const local=await sheriLocalStt(blob,(typeof currentShericeriLang==='function'?currentShericeriLang():'en-US'));if(local)return local;throw new Error('Voice transcription is unavailable offline on t",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    },
+    {
+      "key": "your session expired. please sign in again.",
+      "namespace": "auth",
+      "sourceLine": 4003,
+      "sourceExcerpt": "let res=await call();if(res.status===401){const refreshed=await sb.auth.refreshSession();currentSession=refreshed?.data?.session;if(!currentSession?.access_token)throw new Error('Your session expired. Please sign in agai",
+      "propagationStatus": "unverified",
+      "requiredChecks": [
+        "identify enclosing function and throw branch",
+        "identify all callers and catch boundaries",
+        "determine merchant-visible versus internal-only output",
+        "if visible, assign user-facing surface and placeholder contract",
+        "if internal-only, exclude from merchant translation inventory but retain diagnostics review"
+      ]
+    }
+  ]
+}

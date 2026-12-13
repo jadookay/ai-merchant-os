@@ -3307,22 +3307,33 @@ function renderInventoryMovementReport(report){
   const summary=document.getElementById('inventoryMovementSummary');
   const details=document.getElementById('inventoryMovementDetails');
   if(!summary||!details)return;
+  const tr=(en,fr,rw,sw)=>esc(sheriDocumentText(en,fr,rw,sw));
   const allItems=Array.isArray(report.items)?report.items:[];
   const selectedProduct=document.getElementById('inventoryMovementFilterProduct')?.value||'';
   const direction=document.getElementById('inventoryMovementFilterDirection')?.value||'all';
   const items=selectedProduct?allItems.filter(p=>p.product_id===selectedProduct):allItems;
   const costs=report.can_view_costs===true;
-  if(!items.length){summary.innerHTML='<div class="empty">No inventory movement data for this product and period.</div>';details.innerHTML='';return;}
-  const headers=['Product','Opening','Stock in','Stock out','Closing','Receipts','Sales','Returns','Void reversals','Adjustments','Write-offs'];
-  if(costs)headers.push('Unit cost','Stock value','COGS');
+  if(!items.length){
+    summary.innerHTML='<div class="empty">'+tr('No inventory movement data for this product and period.','Aucun mouvement de stock pour ce produit et cette période.','Nta ihinduka ry’ububiko ryabonetse kuri iki gicuruzwa no muri iki gihe.','Hakuna mabadiliko ya bidhaa hii katika kipindi hiki.')+'</div>';
+    details.innerHTML='';return;
+  }
+  const headers=[
+    tr('Product','Produit','Igicuruzwa','Bidhaa'),tr('Opening','Solde initial','Umubare watangiyeho','Salio la mwanzo'),
+    tr('Stock in','Entrées','Ibyinjiye','Vilivyoingia'),tr('Stock out','Sorties','Ibyasohotse','Vilivyotoka'),
+    tr('Closing','Solde final','Umubare usigaye','Salio la mwisho'),tr('Receipts','Réceptions','Ibicuruzwa byakiriwe','Vilivyopokelewa'),
+    tr('Sales','Ventes','Ibyagurishijwe','Mauzo'),tr('Returns','Retours','Ibicuruzwa byagaruwe','Vilivyorudishwa'),
+    tr('Void reversals','Contrepassations d’annulations','Ibyahinduwe nyuma yo gutesha agaciro','Marekebisho ya miamala iliyobatilishwa'),
+    tr('Adjustments','Ajustements','Ibyahinduwe','Marekebisho'),tr('Write-offs','Sorties pour pertes','Ibicuruzwa byanditswe nk’ibyangiritse cyangwa byatakaye','Bidhaa zilizoondolewa kama hasara')
+  ];
+  if(costs)headers.push(tr('Unit cost','Coût unitaire','Ikiguzi cya kimwe','Gharama ya kipande'),tr('Stock value','Valeur du stock','Agaciro k’ububiko','Thamani ya bidhaa zilizopo'),tr('COGS','Coût des marchandises vendues','Ikiguzi cy’ibicuruzwa byagurishijwe','Gharama ya bidhaa zilizouzwa'));
   summary.innerHTML='<table class="table" style="min-width:1050px"><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+
     items.map(p=>'<tr><td>'+esc(p.product_name||'Product')+'</td><td>'+(p.opening_history_complete===false?'—':Number(p.opening_quantity||0))+'</td><td>'+Number(p.stock_in||0)+'</td><td>'+Number(p.stock_out||0)+'</td><td><b>'+(p.history_complete===false?'—':Number(p.closing_quantity||0))+'</b></td><td>'+Number(p.receipts||0)+'</td><td>'+Number(p.sales||0)+'</td><td>'+Number(p.returns||0)+'</td><td>'+Number(p.void_reversals||0)+'</td><td>'+Number(p.adjustments||0)+'</td><td>'+Number(p.writeoffs||0)+'</td>'+
-    (costs?'<td>'+(p.history_complete===false?'—':money(p.unit_cost||0))+'</td><td>'+(p.history_complete===false?'—':money(p.stock_value||0))+'</td><td>'+money(p.cogs||0)+'</td>':'')+'</tr>').join('')+'</table>';
+    (costs?'<td>'+(p.history_complete===false?'—':sheriDocumentMoney(p.unit_cost||0))+'</td><td>'+(p.history_complete===false?'—':sheriDocumentMoney(p.stock_value||0))+'</td><td>'+sheriDocumentMoney(p.cogs||0)+'</td>':'')+'</tr>').join('')+'</table>';
   const moves=items.flatMap(p=>(p.movements||[]).map(m=>({...m,product_name:p.product_name})))
     .filter(m=>direction==='in'?Number(m.quantity_delta)>0:direction==='out'?Number(m.quantity_delta)<0:true)
     .sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
-  details.innerHTML='<h3>Movement details</h3>'+(moves.length?'<table class="table" style="min-width:1100px"><tr><th>Date</th><th>Product</th><th>Movement</th><th>Change</th><th>Before</th><th>After</th><th>Source</th><th>Reason</th><th>User</th>'+(costs?'<th>Unit cost</th>':'')+'</tr>'+
-    moves.map(m=>'<tr><td>'+esc(m.created_at?new Date(m.created_at).toLocaleString():'—')+'</td><td>'+esc(m.product_name||'')+'</td><td>'+esc(m.movement_type||'')+'</td><td>'+Number(m.quantity_delta||0)+'</td><td>'+Number(m.quantity_before||0)+'</td><td>'+Number(m.quantity_after||0)+'</td><td>'+esc(m.source_type||'')+'</td><td>'+esc(m.reason||'')+'</td><td>'+esc(m.actor_name||sheriActorNameForId(m.actor_user_id))+'</td>'+(costs?'<td>'+money(m.unit_cost||0)+'</td>':'')+'</tr>').join('')+'</table>':'<div class="empty">No movements match the selected direction in this period.</div>');
+  details.innerHTML='<h3>'+tr('Movement details','Détails des mouvements','Ibisobanuro by’ihinduka ry’ububiko','Maelezo ya mabadiliko ya bidhaa')+'</h3>'+(moves.length?'<table class="table" style="min-width:1100px"><tr><th>'+tr('Date','Date','Itariki','Tarehe')+'</th><th>'+tr('Product','Produit','Igicuruzwa','Bidhaa')+'</th><th>'+tr('Movement','Mouvement','Ihinduka','Mabadiliko')+'</th><th>'+tr('Change','Variation','Ihinduka','Mabadiliko')+'</th><th>'+tr('Before','Avant','Mbere','Kabla')+'</th><th>'+tr('After','Après','Nyuma','Baada')+'</th><th>'+tr('Source','Source','Inkomoko','Chanzo')+'</th><th>'+tr('Reason','Motif','Impamvu','Sababu')+'</th><th>'+tr('User','Utilisateur','Uwakoresheje','Mtumiaji')+'</th>'+(costs?'<th>'+tr('Unit cost','Coût unitaire','Ikiguzi cya kimwe','Gharama ya kipande')+'</th>':'')+'</tr>'+
+    moves.map(m=>'<tr><td>'+esc(m.created_at?sheriDocumentDateTime(m.created_at):'—')+'</td><td>'+esc(m.product_name||'')+'</td><td>'+esc(sheriDocumentAutoText(m.movement_type||''))+'</td><td>'+Number(m.quantity_delta||0)+'</td><td>'+Number(m.quantity_before||0)+'</td><td>'+Number(m.quantity_after||0)+'</td><td>'+esc(sheriDocumentAutoText(m.source_type||''))+'</td><td>'+esc(m.reason||'')+'</td><td>'+esc(m.actor_name||sheriActorNameForId(m.actor_user_id))+'</td>'+(costs?'<td>'+sheriDocumentMoney(m.unit_cost||0)+'</td>':'')+'</tr>').join('')+'</table>':'<div class="empty">'+tr('No movements match the selected direction in this period.','Aucun mouvement ne correspond au sens sélectionné pour cette période.','Nta ihinduka rihuye n’icyerekezo cyatoranyijwe muri iki gihe.','Hakuna mabadiliko yanayolingana na mwelekeo uliochaguliwa katika kipindi hiki.')+'</div>');
 }
 function renderInventory(){
   const list=(state.products||[]).slice();renderInventoryMovementEntry();const search=document.getElementById('inventorySearchHost');if(search)search.innerHTML=sheriSearchControl('inventory','inventoryTable','Search products by name, category, barcode or user',list.flatMap(p=>[p.name,p.cat,p.barcode,sheriRecordActor(p)]));
@@ -3377,42 +3388,44 @@ function downloadBlob(blob,filename){
   // Revoke only after the browser has had time to start the download.
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+function sheriInventoryExportHeaders(){
+  return [
+    sheriDocumentAutoText('Name'),sheriDocumentAutoText('Category'),sheriDocumentAutoText('Cost'),
+    sheriDocumentAutoText('Sell Price'),sheriDocumentAutoText('Stock'),sheriDocumentAutoText('Reorder Level'),
+    sheriDocumentAutoText('Barcode'),sheriDocumentAutoText('Expiry Date')
+  ];
+}
 function exportCSV(){
-  const rows=[EXPORT_HEADERS,...exportRows()];
+  const rows=[sheriInventoryExportHeaders(),...exportRows()];
   const csv=rows.map(r=>r.map(v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n');
-  downloadBlob(new Blob([csv],{type:'text/csv'}),`inventory-${new Date().toISOString().slice(0,10)}.csv`);
+  downloadBlob(new Blob([csv],{type:'text/csv'}),'inventory-'+new Date().toISOString().slice(0,10)+'.csv');
 }
 async function exportExcel(){
   try{
     await sheriEnsureXlsx();
-    const rows=[EXPORT_HEADERS,...exportRows()];
-    const ws=XLSX.utils.aoa_to_sheet(rows);
-    const wb=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb,ws,'Inventory');
-    XLSX.writeFile(wb,`inventory-${new Date().toISOString().slice(0,10)}.xlsx`);
-  }catch(error){console.error('[AIBOS export] Excel failed',error);alert(error?.message||'Excel export failed. Please try again.')}
+    const rows=[sheriInventoryExportHeaders(),...exportRows()];
+    const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,sheriDocumentAutoText('Inventory').slice(0,31));
+    XLSX.writeFile(wb,'inventory-'+new Date().toISOString().slice(0,10)+'.xlsx');
+  }catch(error){console.error('[AIBOS export] Excel failed',error);alert(sheriLocalizedErrorMessage(error,'Excel export failed. Please try again.','L’exportation Excel a échoué. Veuillez réessayer.','Kohereza muri Excel ntibyashobotse. Ongera ugerageze.','Uhamishaji wa Excel umeshindwa. Tafadhali jaribu tena.'))}
 }
 function exportWord(){
-  const rows=exportRows();
-  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-  <head><meta charset="utf-8"><title>Inventory</title></head>
-  <body><h2>${esc(state.merchant.name)} — Inventory</h2><table border="1" cellpadding="4" style="border-collapse:collapse">
-  <tr>${EXPORT_HEADERS.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>
-  ${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}
-  </table></body></html>`;
-  downloadBlob(new Blob(['\ufeff',html],{type:'application/msword'}),`inventory-${new Date().toISOString().slice(0,10)}.doc`);
+  const rows=exportRows(),headers=sheriInventoryExportHeaders(),locale=sheriDocumentLocale(),title=sheriDocumentAutoText('Inventory');
+  const html='<html lang="'+esc(locale)+'" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(title)+'</title></head><body><h2>'+esc(state.merchant.name)+' — '+esc(title)+'</h2><table border="1" cellpadding="4" style="border-collapse:collapse"><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
+  downloadBlob(new Blob(['\ufeff',html],{type:'application/msword'}),'inventory-'+new Date().toISOString().slice(0,10)+'.doc');
 }
 async function exportPDF(){
   try{
     await sheriEnsurePdf();
-    const doc=new window.jspdf.jsPDF();
+    const doc=new window.jspdf.jsPDF(),locale=sheriDocumentLocale(),title=sheriDocumentAutoText('Inventory');
+    if(typeof doc.setLanguage==='function')doc.setLanguage(locale);
+    doc.setProperties({title});
     doc.setFontSize(14);
-    doc.text(`${state.merchant.name} — Inventory`,14,15);
-    doc.autoTable({startY:22,head:[EXPORT_HEADERS],body:exportRows(),styles:{fontSize:8}});
-    doc.save(`inventory-${new Date().toISOString().slice(0,10)}.pdf`);
-  }catch(error){console.error('[AIBOS export] PDF failed',error);alert(error?.message||'PDF export failed. Please try again.')}
+    doc.text(String(state.merchant.name)+' — '+title,14,15);
+    doc.autoTable({startY:22,head:[sheriInventoryExportHeaders()],body:exportRows(),styles:{fontSize:8}});
+    doc.save('inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
+  }catch(error){console.error('[AIBOS export] PDF failed',error);alert(sheriLocalizedErrorMessage(error,'PDF export failed. Please try again.','L’exportation PDF a échoué. Veuillez réessayer.','Kohereza muri PDF ntibyashobotse. Ongera ugerageze.','Uhamishaji wa PDF umeshindwa. Tafadhali jaribu tena.'))}
 }
-
 // ── Import ───────────────────────────────────────────────────────────────
 async function handleImportFile(input){
   const file=input.files[0];if(!file)return;
@@ -4643,6 +4656,20 @@ function heroShericeriTalk(){
 function sheriLangCode(){ return currentShericeriLang().slice(0,2).toLowerCase(); }
 function sheriIsKinyarwanda(){ return sheriLangCode()==='rw'; }
 function sheriLocalized(en,fr,rw){ const c=sheriLangCode(); return c==='rw'?rw:(c==='fr'?fr:en); }
+function sheriUiLangCode(){const c=String(document.documentElement?.lang||'en').slice(0,2).toLowerCase();return ['en','rw','fr','sw'].includes(c)?c:'en';}
+function sheriDocumentText(en,fr,rw,sw){
+  const c=sheriUiLangCode(),value=c==='rw'?rw:c==='fr'?fr:c==='sw'?sw:en;
+  if(value!=null&&value!=='')return value;
+  try{return c==='en'?en:(window.AIBOS_I18N?.translate?.(en)||en)}catch(_){return en}
+}
+function sheriDocumentAutoText(value){const raw=String(value??'');if(sheriUiLangCode()==='en')return raw;try{return window.AIBOS_I18N?.translate?.(raw)||raw}catch(_){return raw}}
+function sheriDocumentLocale(){const c=sheriUiLangCode();return c==='rw'?'rw-RW':c==='fr'?'fr-FR':c==='sw'?'sw-TZ':'en-US';}
+function sheriDocumentDate(value,options){if(!value)return '—';const date=value instanceof Date?value:(/^\d{4}-\d{2}-\d{2}$/.test(String(value))?new Date(String(value)+'T12:00:00'):new Date(value));if(Number.isNaN(date.getTime()))return String(value);try{return new Intl.DateTimeFormat(sheriDocumentLocale(),options||{year:'numeric',month:'short',day:'numeric'}).format(date)}catch(_){return date.toLocaleDateString()}}
+function sheriDocumentDateTime(value){return sheriDocumentDate(value,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+function sheriDocumentReceiptDateTime(value){if(!value)return '—';const date=value instanceof Date?value:new Date(value);if(Number.isNaN(date.getTime()))return String(value);try{return new Intl.DateTimeFormat(sheriDocumentLocale(),{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Kigali'}).format(date)}catch(_){return sheriDocumentDateTime(date)}}
+function sheriDocumentMoney(value){try{return new Intl.NumberFormat(sheriDocumentLocale(),{style:'currency',currency:String(state.merchant?.currency||'RWF'),maximumFractionDigits:20}).format(Number(value)||0)}catch(_){return money(value)}}
+function sheriDocumentPdfText(value){return String(value??'').replace(/[’‘]/g,"'").replace(/[–—]/g,'-');}
+
 function sheriSyncLangSelectors(source){
   const page=document.getElementById('shericeriLang'), hero=document.getElementById('sheriHeroLang');
   const value=source?.value||currentShericeriLang();
@@ -6697,39 +6724,71 @@ async function accCreateAdjustment(){
 function accInvoicePdfClick(id){accInvoicePdf(id).catch(error=>{console.error('Invoice PDF failed:',error);alert(error?.message||'Could not create the invoice PDF. Please try again.');});}
 function accBillPdfClick(id){accBillPdf(id).catch(error=>{console.error('Bill PDF failed:',error);alert(error?.message||'Could not create the supplier bill PDF. Please try again.');});}
 function accReceiptPdfClick(id){accReceiptPdf(id).catch(error=>{console.error('Receipt PDF failed:',error);alert(error?.message||'Could not create the receipt PDF. Please try again.');});}
-async function accInvoicePdf(id){const i=(state.invoices||[]).find(x=>x.id===id);if(!i){alert(sheriLocalized('This invoice could not be found. Refresh and try again.','Cette facture est introuvable. Actualisez et réessayez.','Iyi fagitire ntibonetse. Ongera uvugurure ugerageze nanone.'));return false;}await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};if(typeof jsPDF!=='function')throw new Error('The PDF library did not initialize correctly.');const d=new jsPDF();d.text(state.merchant.name||'Business',20,20);d.text(i.invoice_number,150,20);d.text('Customer: '+(accCustomer(i.customer_id)?.name||'Walk-in'),20,32);d.text('Issue: '+i.issue_date+'  Due: '+i.due_date,20,40);d.autoTable({startY:50,head:[['Description','Qty','Unit','Total']],body:(i.items||[]).map(x=>[x.description,x.qty,money(x.unit_price),money(x.qty*x.unit_price)]).concat([['','','Subtotal',money(i.subtotal)],['','','Tax',money(i.tax_amount)],['','','Total',money(i.total)]] )});d.save(i.invoice_number+'.pdf');return true;}
-async function accReceiptPdf(id){const p=(state.payments||[]).find(x=>x.id===id);if(!p){alert(sheriLocalized('This payment could not be found. Refresh and try again.','Ce paiement est introuvable. Actualisez et réessayez.','Ubu bwishyu ntibubonetse. Ongera uvugurure ugerageze nanone.'));return false;}await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};if(typeof jsPDF!=='function')throw new Error('The PDF library did not initialize correctly.');const d=new jsPDF();d.text(state.merchant.name||'Business',20,20);d.text('PAYMENT RECEIPT',20,32);d.text('Date: '+p.payment_date,20,42);d.text('Amount: '+money(p.amount),20,52);d.text('Type: '+p.direction,20,62);d.text('Reference: '+(p.reference||'—'),20,72);d.save('receipt-'+p.id+'.pdf');return true;}
+async function accInvoicePdf(id){
+  const i=(state.invoices||[]).find(x=>x.id===id);
+  if(!i){alert(sheriDocumentText('This invoice could not be found. Refresh and try again.','Cette facture est introuvable. Actualisez et réessayez.','Iyi fagitire ntibonetse. Ongera uvugurure ugerageze nanone.','Ankara hii haikupatikana. Onyesha upya kisha ujaribu tena.'));return false;}
+  await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};
+  if(typeof jsPDF!=='function')throw new Error(sheriDocumentText('The PDF library did not initialize correctly.','La bibliothèque PDF ne s’est pas initialisée correctement.','Porogaramu ikora PDF ntiyatangije neza.','Maktaba ya PDF haikuanza ipasavyo.'));
+  const locale=sheriDocumentLocale(),tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)),d=new jsPDF();
+  if(typeof d.setLanguage==='function')d.setLanguage(locale);
+  d.setProperties({title:tr('Customer invoice','Facture client','Inyemezabuguzi y’umukiriya','Ankara ya mteja')+' '+String(i.invoice_number||'')});
+  d.text(tr('Business','Entreprise','Ubucuruzi','Biashara')+': '+String(state.merchant.name||''),20,20);
+  d.text(String(i.invoice_number||''),150,20);
+  d.text(tr('Customer','Client','Umukiriya','Mteja')+': '+String(accCustomer(i.customer_id)?.name||tr('Walk-in','Client de passage','Umukiriya utanditswe','Mteja wa moja kwa moja')),20,32);
+  d.text(tr('Issue date','Date d’émission','Itariki byatangiweho','Tarehe ya kutolewa')+': '+sheriDocumentDate(i.issue_date),20,40);
+  d.text(tr('Due date','Date d’échéance','Itariki ntarengwa','Tarehe ya mwisho')+': '+sheriDocumentDate(i.due_date),110,40);
+  d.autoTable({startY:50,head:[[tr('Description','Description','Ibisobanuro','Maelezo'),tr('Qty','Qté','Umubare','Idadi'),tr('Unit price','Prix unitaire','Igiciro kuri kimwe','Bei ya kipande'),tr('Total','Total','Igiteranyo','Jumla')]],body:(i.items||[]).map(x=>[x.description,x.qty,sheriDocumentMoney(x.unit_price),sheriDocumentMoney(x.qty*x.unit_price)]).concat([['','',tr('Subtotal','Sous-total','Igiteranyo mbere y’imisoro','Jumla ndogo'),sheriDocumentMoney(i.subtotal)],['','',tr('Tax','Taxe','Umusoro','Kodi'),sheriDocumentMoney(i.tax_amount)],['','',tr('Total','Total','Igiteranyo','Jumla'),sheriDocumentMoney(i.total)]])});
+  d.save(i.invoice_number+'.pdf');return true;
+}
+async function accReceiptPdf(id){
+  const p=(state.payments||[]).find(x=>x.id===id);
+  if(!p){alert(sheriDocumentText('This payment could not be found. Refresh and try again.','Ce paiement est introuvable. Actualisez et réessayez.','Ubu bwishyu ntibubonetse. Ongera uvugurure ugerageze nanone.','Malipo haya hayakupatikana. Onyesha upya kisha ujaribu tena.'));return false;}
+  await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};
+  if(typeof jsPDF!=='function')throw new Error(sheriDocumentText('The PDF library did not initialize correctly.','La bibliothèque PDF ne s’est pas initialisée correctement.','Porogaramu ikora PDF ntiyatangije neza.','Maktaba ya PDF haikuanza ipasavyo.'));
+  const tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)),d=new jsPDF(),locale=sheriDocumentLocale();
+  if(typeof d.setLanguage==='function')d.setLanguage(locale);
+  d.setProperties({title:tr('Payment receipt','Reçu de paiement','Inyemezabuguzi y’ubwishyu','Risiti ya malipo')});
+  d.text(String(state.merchant.name||tr('Business','Entreprise','Ubucuruzi','Biashara')),20,20);
+  d.text(tr('PAYMENT RECEIPT','REÇU DE PAIEMENT','INYEMEZABUGUZI Y’UBWISHYU','RISITI YA MALIPO'),20,32);
+  d.text(tr('Date','Date','Itariki','Tarehe')+': '+sheriDocumentDate(p.payment_date),20,42);
+  d.text(tr('Amount','Montant','Amafaranga','Kiasi')+': '+sheriDocumentMoney(p.amount),20,52);
+  d.text(tr('Type','Type','Ubwoko','Aina')+': '+sheriDocumentAutoText(p.direction),20,62);
+  d.text(tr('Reference','Référence','Nomero iranga ubwishyu','Rejea')+': '+String(p.reference||'—'),20,72);
+  d.save('receipt-'+p.id+'.pdf');return true;
+}
 async function accBillPdf(id){
   const b=(state.bills||[]).find(x=>x.id===id);
   if(!b){alert(sheriLocalized('This bill could not be found. Refresh the bills list and try again.','Cette facture fournisseur est introuvable. Actualisez la liste et réessayez.','Iyi fagitire y’utanga ibicuruzwa ntibonetse. Ongera uvugurure urutonde ugerageze nanone.'));return false;}
   await sheriEnsurePdf();
   const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriLocalized('The PDF library did not initialize correctly. Please try again.','La bibliothèque PDF ne s’est pas initialisée correctement. Veuillez réessayer.','Porogaramu ikora PDF ntiyatangije neza. Ongera ugerageze.'));
-  const d=new jsPDF({unit:'mm',format:'a4'}),tr=(en,fr,rw)=>sheriLocalized(en,fr,rw);
+  const d=new jsPDF({unit:'mm',format:'a4'}),tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw));
   const supplier=accSupplier(b.supplier_id)?.name||tr('Supplier','Fournisseur','Utanga ibicuruzwa');
   const items=Array.isArray(b.items)?b.items:[];
   const paid=Number(accBillPaid(b)||0),outstanding=Math.max(0,Number(b.total||0)-paid);
   const typeLabel=({inventory:tr('Inventory / stock','Stock / marchandises','Ibicuruzwa byo mu bubiko'),operating_expense:tr('Operating expense','Charge d’exploitation','Ikiguzi cy’imikorere'),service:tr('Service / professional fees','Services / honoraires','Serivisi / amafaranga y’abanyamwuga'),other_purchase:tr('Other purchase','Autre achat','Ikindi cyaguzwe')})[b.bill_type]||tr('Supplier bill','Facture fournisseur','Inyemezabuguzi y’utanga ibicuruzwa');
+  if(typeof d.setLanguage==='function')d.setLanguage(sheriDocumentLocale());
+  d.setProperties({title:tr('SUPPLIER BILL','FACTURE FOURNISSEUR','INYEMEZABUGUZI Y’UTANGA IBICURUZWA','BILI YA MSAMBAZAJI')+' '+String(b.bill_number||'')});
   d.setFont('helvetica','bold');d.setFontSize(16);d.text(String(state.merchant?.name||tr('Business','Entreprise','Ubucuruzi')),14,18);
   d.setFontSize(13);d.text(tr('SUPPLIER BILL','FACTURE FOURNISSEUR','INYEMEZABUGUZI Y’UTANGA IBICURUZWA'),14,29);
   d.setFontSize(10);d.setFont('helvetica','normal');
   d.text(tr('Bill number','Numéro de facture','Nimero ya fagitire')+': '+String(b.bill_number||''),14,39);
   d.text(tr('Supplier','Fournisseur','Utanga ibicuruzwa')+': '+String(supplier),14,46);
   d.text(tr('Bill type','Type de facture','Ubwoko bwa fagitire')+': '+typeLabel,14,53);
-  d.text(tr('Issue date','Date de facture','Itariki ya fagitire')+': '+String(b.issue_date||'—'),14,60);
-  d.text(tr('Due date','Date d’échéance','Itariki ntarengwa')+': '+String(b.due_date||'—'),110,60);
-  const body=items.map(x=>[String(x.description||'—'),String(Number(x.qty||0)),money(x.unit_cost),money(x.discount||0),money(Math.max(0,Number(x.qty||0)*Number(x.unit_cost||0)-Number(x.discount||0)))]);
-  body.push(['','','',tr('Subtotal','Sous-total','Igiteranyo mbere y’imisoro'),money(b.subtotal)]);
-  body.push(['','','',tr('Tax','Taxe','Umusoro'),money(b.tax_amount)]);
-  body.push(['','','',tr('Total','Total','Igiteranyo'),money(b.total)]);
+  d.text(tr('Issue date','Date de facture','Itariki ya fagitire')+': '+sheriDocumentDate(b.issue_date),14,60);
+  d.text(tr('Due date','Date d’échéance','Itariki ntarengwa')+': '+sheriDocumentDate(b.due_date),110,60);
+  const body=items.map(x=>[String(x.description||'—'),String(Number(x.qty||0)),sheriDocumentMoney(x.unit_cost),sheriDocumentMoney(x.discount||0),sheriDocumentMoney(Math.max(0,Number(x.qty||0)*Number(x.unit_cost||0)-Number(x.discount||0)))]);
+  body.push(['','','',tr('Subtotal','Sous-total','Igiteranyo mbere y’imisoro'),sheriDocumentMoney(b.subtotal)]);
+  body.push(['','','',tr('Tax','Taxe','Umusoro'),sheriDocumentMoney(b.tax_amount)]);
+  body.push(['','','',tr('Total','Total','Igiteranyo'),sheriDocumentMoney(b.total)]);
   d.autoTable({startY:68,head:[[tr('Description','Description','Ibisobanuro'),tr('Qty','Qté','Umubare'),tr('Unit cost','Coût unitaire','Igiciro kuri kimwe'),tr('Discount','Remise','Igabanyirizwa'),tr('Line total','Total ligne','Igiteranyo cy’umurongo')]],body,theme:'grid',styles:{font:'helvetica',fontSize:8,cellPadding:2.5,overflow:'linebreak'},headStyles:{fontStyle:'bold'},columnStyles:{0:{cellWidth:65},1:{cellWidth:15},2:{cellWidth:27},3:{cellWidth:25},4:{cellWidth:35}},margin:{left:14,right:14}});
   let y=(d.lastAutoTable?.finalY||100)+9;
   if(y>260){d.addPage();y=20;}
   d.setFont('helvetica','bold');d.text(tr('Payment summary','Résumé du paiement','Incamake y’ubwishyu'),14,y);
   d.setFont('helvetica','normal');
   d.text(tr('Status','Statut','Imiterere')+': '+String(accBillStatus(b)),14,y+7);
-  d.text(tr('Paid','Payé','Yishyuwe')+': '+money(paid),14,y+14);
-  d.text(tr('Outstanding','Solde dû','Asigaye kwishyurwa')+': '+money(outstanding),14,y+21);
+  d.text(tr('Paid','Payé','Yishyuwe')+': '+sheriDocumentMoney(paid),14,y+14);
+  d.text(tr('Outstanding','Solde dû','Asigaye kwishyurwa')+': '+sheriDocumentMoney(outstanding),14,y+21);
   if(b.notes){const noteY=y+30;if(noteY>270){d.addPage();d.text(tr('Notes','Notes','Icyitonderwa')+': '+String(b.notes),14,20,{maxWidth:180});}else d.text(tr('Notes','Notes','Icyitonderwa')+': '+String(b.notes),14,noteY,{maxWidth:180});}
   const pages=d.internal.getNumberOfPages();
   for(let page=1;page<=pages;page++){d.setPage(page);d.setFontSize(8);d.setTextColor(110);d.text(tr('Generated by AI Business OS','Généré par AI Business OS','Byakozwe na AI Business OS'),14,287);d.text(page+'/'+pages,196,287,{align:'right'});}
@@ -7079,28 +7138,35 @@ function toggleExportMenu(btn){document.querySelectorAll('.export-wrap.open').fo
 document.addEventListener('click',e=>{if(!e.target.closest('.export-wrap'))document.querySelectorAll('.export-wrap.open').forEach(x=>x.classList.remove('open'))});
 async function exportStatement(id,title,kind){
   const el=document.getElementById(id);if(!el)return;
-  const filename=(title||'report').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-'+new Date().toISOString().slice(0,10);
-  const rows=[['Business',state.merchant?.name||'Business'],['Statement',title],['Reporting period',(sheriReportStart||'Beginning')+' – '+(sheriReportEnd||sheriLocalDateKey(new Date()))],['Currency',state.merchant?.currency||''],...Array.from(el.querySelectorAll('.row')).map(r=>Array.from(r.children).map(c=>c.textContent.trim()))];
+  const locale=sheriDocumentLocale(),docTitle=sheriDocumentAutoText(title||'Report');
+  const filename=(docTitle||'report').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-'+new Date().toISOString().slice(0,10);
+  const rows=[
+    [sheriDocumentAutoText('Business'),state.merchant?.name||sheriDocumentAutoText('Business')],
+    [sheriDocumentAutoText('Statement'),docTitle],
+    [sheriDocumentAutoText('Reporting period'),(sheriReportStart||sheriDocumentAutoText('Beginning'))+' – '+(sheriReportEnd||sheriDocumentDate(new Date()))],
+    [sheriDocumentAutoText('Currency'),state.merchant?.currency||''],
+    ...Array.from(el.querySelectorAll('.row')).map(r=>Array.from(r.children).map(c=>c.textContent.trim()))
+  ];
   try{
     if(kind==='xlsx'){
       await sheriEnsureXlsx();
       const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb,ws,title.slice(0,31));
+      XLSX.utils.book_append_sheet(wb,ws,docTitle.slice(0,31));
       XLSX.writeFile(wb,filename+'.xlsx');return;
     }
     if(kind==='doc'){
-      const html=`<html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body><h2>${esc(state.merchant?.name||'Business')} — ${esc(title)}</h2>${el.innerHTML}</body></html>`;
-      downloadBlob(new Blob(['\\ufeff',html],{type:'application/msword'}),filename+'.doc');return;
+      const html='<html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+esc(docTitle)+'</title></head><body><h2>'+esc(state.merchant?.name||sheriDocumentAutoText('Business'))+' — '+esc(docTitle)+'</h2>'+el.innerHTML+'</body></html>';
+      downloadBlob(new Blob(['\ufeff',html],{type:'application/msword'}),filename+'.doc');return;
     }
     if(kind==='pdf'){
       await sheriEnsurePdf();
-      const d=new window.jspdf.jsPDF();
-      d.text(`${state.merchant?.name||'Business'} — ${title}`,14,15);
+      const d=new window.jspdf.jsPDF();if(typeof d.setLanguage==='function')d.setLanguage(locale);d.setProperties({title:docTitle});
+      d.text(String(state.merchant?.name||sheriDocumentAutoText('Business'))+' — '+docTitle,14,15);
       const body=rows.slice(1);
-      d.autoTable({startY:22,head:[['Item','Amount']],body:body.length?body:[['','No data']],styles:{fontSize:9}});
+      d.autoTable({startY:22,head:[[sheriDocumentAutoText('Item'),sheriDocumentAutoText('Amount')]],body:body.length?body:[['',sheriDocumentAutoText('No data')]],styles:{fontSize:9}});
       d.save(filename+'.pdf');return;
     }
-  }catch(error){console.error('[AIBOS export] Statement export failed',error);alert(error?.message||'Could not export this statement. Please try again.');}
+  }catch(error){console.error('[AIBOS export] Statement export failed',error);alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuhamisha taarifa hii. Tafadhali jaribu tena.'));}
 }
 function accCashFlowForPeriod(startDate,endDate){
   const cashIds=new Set((state.accounts||[]).filter(a=>['1000','1010','1020'].includes(String(a.code))||(state.bankAccounts||[]).some(b=>b.account_id===a.id)).map(a=>a.id));
@@ -7406,7 +7472,7 @@ addOSPurchase=async function(){
    account settings, currency, dates, or Shericeri's separate voice-language setting. */
 (function(){
   'use strict';
-  if(window.AIBOS_I18N&&window.AIBOS_I18N.version==='2')return;
+  if(window.AIBOS_I18N&&window.AIBOS_I18N.version==='3')return;
   const dictionaries={
     rw:{
       'good morning,':'Mwaramutse,',
@@ -7676,7 +7742,7 @@ addOSPurchase=async function(){
     'ai business insight':'Amakuru n’inama za AI ku bucuruzi','invoices, bills, payments, cash, tax and bookkeeping.':'Inyemezabuguzi, imyenda, ubwishyu, amafaranga, imisoro n’ibaruramari.',
     'sales trends, stock risk and practical forecasts.':'Uko igurisha rigenda, ibicuruzwa bishobora gushira n’iteganyagihe.',
     'financial statements and management reports.':'Raporo z’imari n’iz’ubuyobozi.','returns, refunds and discounts.':'Ibyagaruwe, gusubiza amafaranga no kugabanya ibiciro.',
-    'ask shერiceri what needs attention in your business.':'Baza Shericeri ibikeneye kwitabwaho mu bucuruzi bwawe.',
+    'ask shericeri what needs attention in your business.':'Baza Shericeri ibikeneye kwitabwaho mu bucuruzi bwawe.',
     'aibos is working from your records.':'AIBOS ikoresha amakuru wanditse.',
     'the numbers shown across the app come from the same business data, whether recorded online or offline.':'Imibare ubona muri porogaramu yose iva ku makuru amwe y’ubucuruzi, yaba yaranditswe internet ihari cyangwa idahari.',
     'procurement & suppliers':'Kugura ibicuruzwa n’abagemura','supplier name':'Izina ry’utanga ibicuruzwa',
@@ -8645,7 +8711,7 @@ addOSPurchase=async function(){
     ['Delete this expense?\\nReason: ','Siba aya mafaranga yakoreshejwe?\\nImpamvu: '],
     ['Delete this ordered purchase?\\nReason: ','Siba ibyo wari watumije?\\nImpamvu: '],
     ['Delete this cash movement?\\nReason: ','Siba iki gikorwa cy’amafaranga?\\nImpamvu: '],
-    ['Delete this budget?\\nReason: ','Siba iyi ngengo y’imari?\\nImpamvu: '],
+    ['Delete this budget?\nReason: ','Siba iyi ngengo y’imari?\\nImpamvu: '],
     ['Delete "','Siba "'],
     ['"? Past sales stay in your history, but you won\'t be able to sell it again.','"? Ibyagurishijwe mbere bizaguma mu mateka, ariko ntuzongera kugurisha iki gicuruzwa.'],
     ['Live barcode scanning isn\'t supported in this browser. Try Chrome or Edge, or type the barcode number in manually.','Gusikana kode y’ibicuruzwa ukoresheje kamera ntibishoboka muri iyi browser. Gerageza Chrome cyangwa Edge, cyangwa wandike kode y’igicuruzwa.'],
@@ -8873,12 +8939,158 @@ addOSPurchase=async function(){
     'inventory':'Stock','operating expense':'Charge d’exploitation','service':'Service','other purchase':'Autre achat',
     'bill number':'Numéro de facture','issue date':'Date de facture','due date':'Date d’échéance','unit cost':'Coût unitaire','discount':'Remise','line total':'Total de ligne','subtotal':'Sous-total','tax':'Taxe','payment summary':'Résumé du paiement','outstanding':'Solde dû','notes':'Notes','supplier bill':'Facture fournisseur'
   });
-  const localeBundleStatus={en:{complete:true,version:'1'},rw:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},fr:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},sw:{complete:false,reason:'Kiswahili product translation is not implemented'}};
-  const supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete);
+  const localeBundleStatus={en:{complete:true,version:'1'},rw:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},fr:{complete:false,reason:'Full application and Shericeri translation audit is not complete'},sw:{complete:false,reason:'Kiswahili application and voice release gates are pending'}};
+  let supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete);
   let current='en';
   // QA-only aggregate coverage counters; retain counts, never merchant text.
   const coverageSeen={rw:new Set(),fr:new Set(),sw:new Set()};
   const coverageMissing={rw:new Set(),fr:new Set(),sw:new Set()};
+  const coveragePrefixHits={rw:new Set(),fr:new Set(),sw:new Set()};
+  const coverageUnknown={rw:new Set(),fr:new Set(),sw:new Set()};
+  let requiredLocaleKeys=new Set();
+
+  const AIBOS_LOCALE_RELEASE_VERSION='14.5.0-rc.6';
+  const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1266;
+  const AIBOS_LOCALE_CODES=['rw','fr','sw'];
+  const AIBOS_LOCALE_CACHE_DB='aibos_locale_cache_v1';
+  function isIsolatedLocaleReviewPreview(){
+    const host=String(location.hostname||'').toLowerCase(),path=String(location.pathname||'');
+    const previewHost=/^deploy-preview-\d+--/.test(host)||
+      (host==='jadookay.github.io'&&path.includes('/preview-live/'))||
+      ((host==='localhost'||host==='127.0.0.1')&&path.includes('/preview-live/'));
+    return previewHost&&new URLSearchParams(location.search).get('aibos_locale_review')==='1';
+  }
+  function idbRequestResult(request){
+    return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Locale cache request failed.'));});
+  }
+  function idbTransactionDone(transaction){
+    return new Promise((resolve,reject)=>{transaction.oncomplete=()=>resolve(true);transaction.onerror=()=>reject(transaction.error||new Error('Locale cache transaction failed.'));transaction.onabort=()=>reject(transaction.error||new Error('Locale cache transaction was aborted.'));});
+  }
+  function openLocaleCacheDb(){
+    if(!window.indexedDB)return Promise.reject(new Error('Offline language-pack storage is unavailable.'));
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open(AIBOS_LOCALE_CACHE_DB,1);
+      request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('packs'))db.createObjectStore('packs');if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta');};
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error||new Error('Could not open the offline language-pack cache.'));
+      request.onblocked=()=>reject(new Error('The offline language-pack cache is busy. Close other AIBOSX tabs and retry.'));
+    });
+  }
+  function validateLocalePackSet(manifest,packs,options={}){
+    const draftReview=options.allowDraftReview===true&&isIsolatedLocaleReviewPreview()&&manifest?.previewReview?.enabled===true&&manifest.previewReview.scope==='isolated-preview-only';
+    const approvedRelease=manifest?.status==='approved'&&manifest?.complete===true;
+    if(!manifest||manifest.version!==AIBOS_LOCALE_RELEASE_VERSION||manifest.inventoryVersion!=='V14.5.0-rc.6')throw new Error('Language-pack version does not match this application build.');
+    if(!approvedRelease&&!draftReview)throw new Error('The complete language-pack release has not been approved.');
+    if(!Array.isArray(manifest.requiredLocales)||AIBOS_LOCALE_CODES.some(code=>!manifest.requiredLocales.includes(code)))throw new Error('The language-pack manifest is incomplete.');
+    let referenceKeys=null;
+    for(const locale of AIBOS_LOCALE_CODES){
+      const pack=packs[locale],approvedPack=pack?.status==='approved'&&pack?.complete===true;
+      const draftPack=draftReview&&pack?.status==='draft'&&pack?.complete===false;
+      if(!pack||pack.schemaVersion!==1||pack.locale!==locale||pack.version!==manifest.version||pack.inventoryVersion!==manifest.inventoryVersion||(!approvedPack&&!draftPack))throw new Error('The '+locale+' language pack is incomplete or incompatible.');
+      if(approvedPack&&(pack.humanReview?.status!=='approved'||pack.voiceReview?.status!=='approved'))throw new Error('The '+locale+' language pack has not passed language and voice review.');
+      const entries=pack.translations||{},keys=Object.keys(entries).sort();
+      if(keys.length!==AIBOS_LOCALE_REQUIRED_KEY_COUNT||keys.length!==Number(manifest.requiredKeyCount)||keys.some(key=>typeof entries[key]!=='string'||!entries[key].trim()))throw new Error('The '+locale+' language pack has missing or empty translations.');
+      if(referenceKeys&&keys.join('\n')!==referenceKeys.join('\n'))throw new Error('The four-language release has inconsistent translation keys.');
+      referenceKeys=keys;
+    }
+    return true;
+  }
+  async function readCachedLocaleBundle(){
+    const db=await openLocaleCacheDb(),tx=db.transaction(['packs','meta'],'readonly'),done=idbTransactionDone(tx);
+    try{
+      const meta=tx.objectStore('meta'),manifest=await idbRequestResult(meta.get('active-manifest'));
+      if(!manifest){await done;return null;}
+      const store=tx.objectStore('packs');
+      const requests=AIBOS_LOCALE_CODES.map(locale=>idbRequestResult(store.get(locale+'@'+manifest.version)));
+      const values=await Promise.all(requests),packs={};
+      AIBOS_LOCALE_CODES.forEach((locale,index)=>{packs[locale]=values[index]});
+      await done;
+      if(AIBOS_LOCALE_CODES.some(locale=>!packs[locale]))return null;
+      return{manifest,packs};
+    }finally{db.close();}
+  }
+  async function writeLocaleBundleAtomic(manifest,packs){
+    const db=await openLocaleCacheDb();
+    try{
+      const tx=db.transaction(['packs','meta'],'readwrite'),done=idbTransactionDone(tx);
+      const meta=tx.objectStore('meta'),store=tx.objectStore('packs');
+      // Preserve the previous active manifest pointer in the same transaction.
+      // If any pack write or pointer update fails, IndexedDB aborts the entire set.
+      const priorRequest=meta.get('active-manifest');
+      priorRequest.onsuccess=()=>{
+        if(priorRequest.result)meta.put(priorRequest.result,'previous-manifest');
+        else meta.delete('previous-manifest');
+        for(const locale of AIBOS_LOCALE_CODES)store.put(packs[locale],locale+'@'+manifest.version);
+        meta.put(manifest,'active-manifest');
+      };
+      priorRequest.onerror=()=>{try{tx.abort()}catch(_){}};
+      await done;
+    }finally{db.close();}
+  }
+  async function rollbackLocaleBundleAtomic(){
+    const db=await openLocaleCacheDb();
+    try{
+      const tx=db.transaction(['meta'],'readwrite'),done=idbTransactionDone(tx),meta=tx.objectStore('meta');
+      const prior=meta.get('previous-manifest');
+      prior.onsuccess=()=>{
+        if(prior.result)meta.put(prior.result,'active-manifest');
+        else meta.delete('active-manifest');
+        meta.delete('previous-manifest');
+      };
+      prior.onerror=()=>{try{tx.abort()}catch(_){}};
+      await done;
+    }finally{db.close();}
+  }
+  function activateLocaleBundle(manifest,packs){
+    const next={rw:{...dictionaries.rw,...packs.rw.translations},fr:{...dictionaries.fr,...packs.fr.translations},sw:{...dictionaries.sw,...packs.sw.translations}};
+    dictionaries.rw=next.rw;dictionaries.fr=next.fr;dictionaries.sw=next.sw;
+    requiredLocaleKeys=new Set(Object.keys(packs.rw.translations||{}));
+    const reviewOnly=manifest.status!=='approved'||manifest.complete!==true;
+    for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={
+      complete:!reviewOnly,reviewAvailable:reviewOnly,version:manifest.version,
+      source:reviewOnly?'isolated-preview-draft-review':'validated-atomic-offline-cache'
+    };
+    supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete||localeBundleStatus[code].reviewAvailable);
+    return true;
+  }
+  async function loadLocalePacks(){
+    let manifest=null;
+    try{
+      const manifestUrl=new URL('../locales/manifest.v14.5.0-rc.6.json',document.baseURI);
+      const response=await fetch(manifestUrl.href,{cache:'no-store'});
+      if(!response.ok)throw new Error('Language-pack manifest request failed: '+response.status);
+      manifest=await response.json();
+      if(manifest.version!==AIBOS_LOCALE_RELEASE_VERSION)throw new Error('Language-pack manifest version mismatch.');
+      const allowDraftReview=isIsolatedLocaleReviewPreview()&&manifest.previewReview?.enabled===true&&manifest.previewReview.scope==='isolated-preview-only'&&manifest.previewReview.productionEnablement===false;
+      if((manifest.status!=='approved'||manifest.complete!==true)&&!allowDraftReview){
+        for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest.version,reason:'Language-pack release gates are still pending.'};
+        supported=['en'];return false;
+      }
+      const loaded=await Promise.all(AIBOS_LOCALE_CODES.map(async locale=>{
+        const filename=manifest.packFiles?.[locale];if(!filename)throw new Error('Missing '+locale+' pack path in manifest.');
+        const url=new URL('../locales/'+filename,document.baseURI),res=await fetch(url.href,{cache:'no-store'});
+        if(!res.ok)throw new Error(locale+' language-pack request failed: '+res.status);
+        return[locale,await res.json()];
+      }));
+      const packs={};for(const [locale,pack] of loaded)packs[locale]=pack;
+      validateLocalePackSet(manifest,packs,{allowDraftReview});
+      await writeLocaleBundleAtomic(manifest,packs);
+      try{return activateLocaleBundle(manifest,packs);}
+      catch(activationError){await rollbackLocaleBundleAtomic();throw activationError;}
+    }catch(networkError){
+      try{
+        const cached=await readCachedLocaleBundle();
+        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){
+          const allowDraftReview=isIsolatedLocaleReviewPreview()&&cached.manifest.previewReview?.enabled===true&&cached.manifest.previewReview.scope==='isolated-preview-only'&&cached.manifest.previewReview.productionEnablement===false;
+          validateLocalePackSet(cached.manifest,cached.packs,{allowDraftReview});
+          return activateLocaleBundle(cached.manifest,cached.packs);
+        }
+      }catch(cacheError){}
+      for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest?.version||null,reason:'No complete, approved and compatible online or offline language pack is available.'};
+      supported=['en'];return false;
+    }
+  }
+
   Object.assign(dictionaries.rw,{
     'pending activities on this device':'Ibikorwa bitegereje koherezwa kuri iki gikoresho',
     'waiting to sync':'Birategereje koherezwa','waiting for retry':'Birategereje kongera kugeragezwa',
@@ -9095,19 +9307,62 @@ addOSPurchase=async function(){
     'select a supplier so this purchase can be tracked and settled through accounts payable.':'Sélectionnez un fournisseur afin de suivre cet achat et de régler la dette dans les comptes fournisseurs.'
   });
   const normalize=s=>String(s||'').replace(/\s+/g,' ').trim().toLocaleLowerCase();
+
+  const dynamicPrefixKeys=[
+    'a new verification code was sent to','cart quantity exceeds available stock for',
+    'cash movement saved, but its accounting entry could not be posted:','confirm sale?',
+    'cancel this ordered purchase? reason:','delete this budget? reason:',
+    'delete this cash movement? reason:','delete this expense? reason:','deactivate',
+    'expense deleted, but the accounting reversal could not be posted:','not enough stock for',
+    'outstanding:','payment exceeds the outstanding balance of',
+    'payment exceeds the outstanding expense balance of','payment exceeds the outstanding supplier balance of',
+    'phone:','purchase saved and stock updated, but its accounting journal needs attention:',
+    'purchase was not recorded because its accounting setup is unavailable:','reason to',
+    'record this','retry','set a new 6–8 digit pin for','this invoice will exceed the customer credit limit of'
+  ].sort((a,b)=>b.length-a.length);
+  function normalizeWithMap(value){
+    const original=String(value??'');let text='',positions=[];
+    for(let i=0;i<original.length;i++){
+      const ch=original[i];
+      if(/\s/.test(ch)){if(text&&!text.endsWith(' ')){text+=' ';positions.push(i);}continue;}
+      const lower=ch.toLocaleLowerCase();
+      for(let j=0;j<lower.length;j++){text+=lower[j];positions.push(i);}
+    }
+    if(text.endsWith(' ')){text=text.slice(0,-1);positions.pop();}
+    return{text,positions};
+  }
+
   function translateString(original,lang){
     if(lang==='en')return original;
     const key=normalize(original);
-    const tracked=coverageSeen[lang]&&key&&/[a-zA-Z]/.test(key);
+    if(!key||!/[a-zA-Z]/.test(key))return original;
+    const tracked=coverageSeen[lang]&&key;
     if(tracked)coverageSeen[lang].add(key);
-    if(!localeBundleStatus[lang]?.complete)throw new Error('Locale bundle is incomplete or unavailable: '+String(lang));
+    if(!localeBundleStatus[lang]?.complete&&!localeBundleStatus[lang]?.reviewAvailable)throw new Error('Locale bundle is incomplete or unavailable: '+String(lang));
     const dict=dictionaries[lang]||{};
     if(Object.prototype.hasOwnProperty.call(dict,key))return dict[key];
-    if(tracked)coverageMissing[lang].add(key);
-    throw new Error('Missing required translation key for '+String(lang)+': '+key);
+    const mapped=normalizeWithMap(original);
+    for(const prefix of dynamicPrefixKeys){
+      if(!mapped.text.startsWith(prefix+' '))continue;
+      if(!Object.prototype.hasOwnProperty.call(dict,prefix)){
+        if(requiredLocaleKeys.has(prefix))throw new Error('Required dynamic translation prefix is missing for '+String(lang)+': '+prefix);
+        continue;
+      }
+      const suffixStart=mapped.positions[prefix.length];
+      if(suffixStart===undefined)continue;
+      if(coveragePrefixHits[lang])coveragePrefixHits[lang].add(prefix);
+      return String(dict[prefix]).replace(/[ \t]+$/,'')+String(original).slice(suffixStart);
+    }
+    if(requiredLocaleKeys.has(key)){
+      if(tracked)coverageMissing[lang].add(key);
+      throw new Error('Required translation key is missing for '+String(lang)+': '+key);
+    }
+    if(tracked&&coverageUnknown[lang])coverageUnknown[lang].add(key);
+    return original;
   }
   function translateNode(node){
     if(!node||node.nodeType!==Node.TEXT_NODE)return;
+    if(node.parentElement?.closest('script,style,noscript,textarea,pre,code,[data-no-translate]'))return;
     let record=originals.get(node);
     if(!record){record={source:node.nodeValue,lastTranslated:null};originals.set(node,record);}
     else if(node.nodeValue!==record.lastTranslated){record.source=node.nodeValue;}
@@ -9117,7 +9372,7 @@ addOSPurchase=async function(){
   }
   const attrs=['placeholder','title','aria-label'];
   function translateElement(el){
-    if(!el||el.nodeType!==Node.ELEMENT_NODE)return;
+    if(!el||el.nodeType!==Node.ELEMENT_NODE||el.closest('script,style,noscript,[data-no-translate]'))return;
     attrs.forEach(attr=>{
       if(!el.hasAttribute(attr))return;
       const key='data-aibos-original-'+attr,lastKey='data-aibos-last-'+attr;
@@ -9145,28 +9400,80 @@ addOSPurchase=async function(){
     let node;while((node=walker.nextNode()))translateNode(node);
     if(root.querySelectorAll)root.querySelectorAll('*').forEach(translateElement);
   }
+  function preflightLanguage(root,lang){
+    if(lang==='en')return true;
+    const checkText=node=>{
+      if(node.parentElement?.closest('script,style,noscript,textarea,pre,code,[data-no-translate]'))return;
+      const record=originals.get(node),source=record&&node.nodeValue===record.lastTranslated?record.source:node.nodeValue;
+      translateString(source,lang);
+    };
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+    while((node=walker.nextNode()))checkText(node);
+    const elements=[];if(root.nodeType===Node.ELEMENT_NODE)elements.push(root);
+    if(root.querySelectorAll)elements.push(...root.querySelectorAll('*'));
+    for(const el of elements){
+      if(el.closest('script,style,noscript,[data-no-translate]'))continue;
+      attrs.forEach(attr=>{
+        if(!el.hasAttribute(attr))return;
+        const originalKey='data-aibos-original-'+attr;
+        const value=el.hasAttribute(originalKey)?el.getAttribute(originalKey):el.getAttribute(attr);
+        translateString(value,lang);
+      });
+      if(el.tagName==='INPUT'&&el.type==='submit'){
+        const value=el.getAttribute('data-aibos-original-value')??el.value;
+        translateString(value,lang);
+      }
+    }
+    return true;
+  }
+  function captureLanguageSnapshot(root){
+    const texts=[],walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+    while((node=walker.nextNode())){const record=originals.get(node);texts.push({node,value:node.nodeValue,record,source:record?.source,lastTranslated:record?.lastTranslated});}
+    const elements=[];if(root.nodeType===Node.ELEMENT_NODE)elements.push(root);
+    if(root.querySelectorAll)elements.push(...root.querySelectorAll('*'));
+    const attrs=elements.map(el=>({el,attributes:Array.from(el.attributes).map(a=>[a.name,a.value]),value:('value'in el)?el.value:undefined}));
+    return{texts,attrs,htmlLang:document.documentElement.lang};
+  }
+  function restoreLanguageSnapshot(snapshot){
+    for(const item of snapshot.texts){item.node.nodeValue=item.value;if(item.record){item.record.source=item.source;item.record.lastTranslated=item.lastTranslated;}}
+    for(const item of snapshot.attrs){
+      const el=item.el,keep=new Set(item.attributes.map(a=>a[0]));
+      Array.from(el.attributes).forEach(a=>{if(!keep.has(a.name))el.removeAttribute(a.name);});
+      item.attributes.forEach(([name,value])=>el.setAttribute(name,value));
+      if(item.value!==undefined)el.value=item.value;
+    }
+    document.documentElement.lang=snapshot.htmlLang;
+  }
   function applyLanguage(lang){
-    const requested=String(lang||'en').toLowerCase();
+    const requested=String(lang||'en').toLowerCase(),picker=document.getElementById('aibosLanguageSelect');
     if(!supported.includes(requested)){
-      const picker=document.getElementById('aibosLanguageSelect');
       if(picker)picker.value=current;
       const message='That language is not available yet because its complete translation pack has not passed validation. Your current language has been kept.';
       if(typeof sheriToast==='function')sheriToast(message,'warning');else console.warn(message);
       return false;
     }
-    current=requested;
-    try{window.localStorage.setItem('aibos_language',current)}catch(_){try{window.sessionStorage.setItem('aibos_language',current)}catch(__){}}
-    document.documentElement.lang=current;
-    walk(document.body);
-    const label=document.getElementById('aibosLanguageLabel');
-    const picker=document.getElementById('aibosLanguageSelect');
-    if(picker&&picker.value!==current)picker.value=current;
-    const voiceValue=current==='rw'?'rw-RW':current==='fr'?'fr-FR':'en-US';
-    ['shericeriLang','sheriHeroLang'].forEach(id=>{const voice=document.getElementById(id);if(voice)voice.value=voiceValue;});
-    window.dispatchEvent(new CustomEvent('aibos:languagechange',{detail:{language:current}}));
-    return true;
+    try{preflightLanguage(document.body,requested);}catch(error){
+      if(picker)picker.value=current;
+      const message='The language change was stopped because a required translation is missing. Your current language has been kept.';
+      if(typeof sheriToast==='function')sheriToast(message,'warning');else console.warn(message,error);
+      return false;
+    }
+    const snapshot=captureLanguageSnapshot(document.body),previous=current;
+    try{
+      current=requested;document.documentElement.lang=current;walk(document.body);
+      if(picker&&picker.value!==current)picker.value=current;
+      try{window.localStorage.setItem('aibos_language',current)}catch(_){try{window.sessionStorage.setItem('aibos_language',current)}catch(__){}}
+      window.dispatchEvent(new CustomEvent('aibos:languagechange',{detail:{language:current}}));
+      return true;
+    }catch(error){
+      restoreLanguageSnapshot(snapshot);current=previous;
+      if(picker)picker.value=previous;
+      const message='The language change could not be completed. Your previous language has been restored.';
+      if(typeof sheriToast==='function')sheriToast(message,'warning');else console.warn(message,error);
+      return false;
+    }
   }
-  function init(){
+    async function init(){
     const picker=document.getElementById('aibosLanguageSelect');
     if(!picker)return;
     let saved='en';try{saved=window.localStorage.getItem('aibos_language')||'en'}catch(_){try{saved=window.sessionStorage.getItem('aibos_language')||'en'}catch(__){}}
@@ -9178,19 +9485,37 @@ addOSPurchase=async function(){
       window.prompt=(message,defaultValue)=>nativePrompt(translateString(String(message??''),current),defaultValue);
       window.__AIBOS_I18N_DIALOGS=true;
     }
+    try{await loadLocalePacks()}catch(_){supported=['en'];}
+    Array.from(picker.options).forEach(option=>{option.disabled=option.value!=='en'&&!supported.includes(option.value);});
+    if(isIsolatedLocaleReviewPreview()&&AIBOS_LOCALE_CODES.some(code=>localeBundleStatus[code]?.reviewAvailable)){
+      const notice=document.createElement('div');
+      notice.id='aibosLocaleReviewNotice';
+      notice.textContent='PREVIEW REVIEW ONLY — These language packs are drafts. Production languages remain disabled; submit corrections through the language review process.';
+      notice.setAttribute('role','status');
+      notice.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:1300;padding:10px 14px;border:1px solid #d6b25e;border-radius:9px;background:#fff8e6;color:#513d12;font:12px/1.45 system-ui,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.12)';
+      document.body.appendChild(notice);
+    }
     if(!applyLanguage(saved)){
       try{window.localStorage.setItem('aibos_language','en')}catch(_){try{window.sessionStorage.setItem('aibos_language','en')}catch(__){}}
       current='en';
     }
     const observer=new MutationObserver(records=>{
-      for(const record of records){
-        if(record.type==='characterData')translateNode(record.target);
-        for(const node of record.addedNodes||[])walk(node);
-        if(record.type==='attributes')translateElement(record.target);
+      try{
+        for(const record of records){
+          if(record.type==='characterData')translateNode(record.target);
+          for(const node of record.addedNodes||[])walk(node);
+          if(record.type==='attributes')translateElement(record.target);
+        }
+      }catch(error){
+        console.error('[AIBOS locale mutation]',error);
+        if(current!=='en'&&supported.includes('en')){
+          applyLanguage('en');
+          if(typeof sheriToast==='function')sheriToast('The display returned to English because a new interface item was missing a required translation.','warning');
+        }
       }
     });
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
-    window.AIBOS_I18N={version:'2',getLanguage:()=>current,setLanguage:applyLanguage,getLocaleStatus:()=>JSON.parse(JSON.stringify(localeBundleStatus)),translate:(s,lang)=>translateString(s,lang||current),getCoverageReport:()=>Object.keys(coverageSeen).map(lang=>({language:lang,uniqueStrings:coverageSeen[lang].size,exactEnglishFallbacks:coverageMissing[lang].size,exactCoveragePercent:coverageSeen[lang].size?Math.round((1-coverageMissing[lang].size/coverageSeen[lang].size)*10000)/100:100})),resetCoverageReport:()=>{Object.values(coverageSeen).forEach(set=>set.clear());Object.values(coverageMissing).forEach(set=>set.clear());}};
+    window.AIBOS_I18N={version:'3',getLanguage:()=>current,setLanguage:applyLanguage,loadPacks:loadLocalePacks,getSupportedLanguages:()=>supported.slice(),getLocaleStatus:()=>JSON.parse(JSON.stringify(localeBundleStatus)),getPackVersion:()=>AIBOS_LOCALE_RELEASE_VERSION,translate:(s,lang)=>translateString(s,lang||current),getCoverageReport:()=>Object.keys(coverageSeen).map(lang=>({language:lang,uniqueStrings:coverageSeen[lang].size,exactEnglishFallbacks:coverageMissing[lang].size,prefixTranslations:coveragePrefixHits[lang].size,unknownDynamicStrings:coverageUnknown[lang].size,exactCoveragePercent:Math.max(0,coverageSeen[lang].size-coverageUnknown[lang].size)?Math.round((1-coverageMissing[lang].size/Math.max(1,coverageSeen[lang].size-coverageUnknown[lang].size))*10000)/100:100})),resetCoverageReport:()=>{Object.values(coverageSeen).forEach(set=>set.clear());Object.values(coverageMissing).forEach(set=>set.clear());Object.values(coveragePrefixHits).forEach(set=>set.clear());Object.values(coverageUnknown).forEach(set=>set.clear());}};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
@@ -10901,13 +11226,23 @@ recordSale=async function(){
  catch(e){sheriToast('Sale is visible on this device, but saving or sync needs attention. Check Pending Sync.','error');}
 };
 printLastReceipt=function(){
- const r=window.__lastReceipt;if(!r?.items?.length)return sheriToast('No completed receipt is available yet.','warning');
+ const r=window.__lastReceipt;
+ if(!r?.items?.length)return sheriToast(sheriDocumentText('No completed receipt is available yet.','Aucun reçu finalisé n’est disponible.','Nta nyemezabuguzi yuzuye iraboneka.','Hakuna risiti ya mauzo iliyokamilika.'),'warning');
  const width=r.paperWidth==='80mm'?'80mm':'58mm',inner=width==='80mm'?'76mm':'54mm',w=window.open('','_blank','width=420,height=720');
- if(!w)return sheriToast('Allow pop-ups to print the receipt.','warning');
- const rows=r.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td style="text-align:right">'+x.qty+'</td><td style="text-align:right">'+money(x.price)+'</td><td style="text-align:right">'+money(x.qty*x.price)+'</td></tr>').join('');
- const dt=new Date(r.createdAt).toLocaleString('en-RW',{timeZone:'Africa/Kigali',hour12:false});
- w.document.write('<!doctype html><html><head><title>'+esc(r.invoice)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:'+width+' auto;margin:2mm}*{box-sizing:border-box}html,body{width:'+inner+';margin:0;padding:0;background:#fff;color:#000;font:10px/1.35 Arial}body{padding:1mm}h2,p{text-align:center;margin:3px 0}h2{font-size:14px}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}td,th{padding:3px 1px;border-bottom:1px dotted #aaa;font-size:9px;overflow-wrap:anywhere}.total{text-align:right;font-weight:bold;font-size:12px;margin-top:8px}.rule{border-top:1px dashed #000;margin:6px 0}</style></head><body><h2>'+esc(r.business)+'</h2>'+(r.shopPhone?'<p>Tel: '+esc(r.shopPhone)+'</p>':'')+'<p>SALES RECEIPT</p><div class="rule"></div><p>Receipt: '+esc(r.invoice)+'</p><p>Date: '+esc(dt)+'</p><p>Cashier: '+esc(r.cashier||'—')+'</p><p>Payment: '+esc(r.method)+'</p>'+(r.customerName?'<p>Customer: '+esc(r.customerName)+'</p>':'')+(r.customerPhone?'<p>Phone: '+esc(r.customerPhone)+'</p>':'')+'<div class="rule"></div><table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>'+rows+'</table><div class="total">TOTAL: '+money(r.total)+'</div>'+(r.method==='On credit'?'<p>Amount due: '+money(r.total)+'</p><p>Due date: '+esc(r.dueDate||'')+'</p>':'')+(r.note?'<div class="rule"></div><p>Note: '+esc(r.note)+'</p>':'')+'<div class="rule"></div><p><b>Thank you for doing business with us!<br>Please come back!</b></p></body></html>');
- let printed=false;const doPrint=()=>{if(printed||w.closed)return;printed=true;w.focus();w.print();};w.onload=()=>setTimeout(doPrint,150);w.document.close();setTimeout(doPrint,700);
+ if(!w)return sheriToast(sheriDocumentText('Allow pop-ups to print the receipt.','Autorisez les fenêtres contextuelles pour imprimer le reçu.','Emera pop-up kugira ngo ucapishe inyemezabuguzi.','Ruhusu madirisha ibukizi ili kuchapisha risiti.'),'warning');
+ const locale=sheriDocumentLocale(),tr=(en,fr,rw,sw)=>esc(sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)));
+ const rows=r.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td style="text-align:right">'+x.qty+'</td><td style="text-align:right">'+sheriDocumentMoney(x.price)+'</td><td style="text-align:right">'+sheriDocumentMoney(x.qty*x.price)+'</td></tr>').join('');
+ const dt=esc(sheriDocumentReceiptDateTime(r.createdAt)),method=esc(sheriDocumentAutoText(r.method||'Cash'));
+ const phoneLine=r.shopPhone?'<p>'+tr('Tel','Tél.','Telefone','Simu')+': '+esc(r.shopPhone)+'</p>':'';
+ const customerLine=r.customerName?'<p>'+tr('Customer','Client','Umukiriya','Mteja')+': '+esc(r.customerName)+'</p>':'';
+ const customerPhoneLine=r.customerPhone?'<p>'+tr('Phone','Téléphone','Telefone','Simu')+': '+esc(r.customerPhone)+'</p>':'';
+ const isCredit=['On credit','À crédit','Ku nguzanyo','Kwa mkopo'].includes(r.method);
+ const creditLines=isCredit?'<p>'+tr('Amount due','Montant dû','Amafaranga asigaye','Kiasi kinachodaiwa')+': '+sheriDocumentMoney(r.total)+'</p><p>'+tr('Due date','Date d’échéance','Itariki ntarengwa','Tarehe ya mwisho')+': '+esc(sheriDocumentDate(r.dueDate))+'</p>':'';
+ const noteLine=r.note?'<div class="rule"></div><p>'+tr('Note','Note','Icyitonderwa','Dokezo')+': '+esc(r.note)+'</p>':'';
+ let printed=false;const doPrint=()=>{if(printed||w.closed)return;printed=true;w.focus();w.print();};
+ w.onload=()=>setTimeout(doPrint,150);
+ w.document.write('<!doctype html><html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+tr('Sales receipt','Reçu de vente','Inyemezabuguzi y’igurisha','Risiti ya mauzo')+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:'+width+' auto;margin:2mm}*{box-sizing:border-box}html,body{width:'+inner+';margin:0;padding:0;background:#fff;color:#000;font:10px/1.35 Arial}body{padding:1mm}h2,p{text-align:center;margin:3px 0}h2{font-size:14px}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}td,th{padding:3px 1px;border-bottom:1px dotted #aaa;font-size:9px;overflow-wrap:anywhere}.total{text-align:right;font-weight:bold;font-size:12px;margin-top:8px}.rule{border-top:1px dashed #000;margin:6px 0}</style></head><body><h2>'+esc(r.business)+'</h2>'+phoneLine+'<p>'+tr('SALES RECEIPT','REÇU DE VENTE','INYEMEZABUGUZI Y’IGURISHA','RISITI YA MAUZO')+'</p><div class="rule"></div><p>'+tr('Receipt','Reçu','Inyemezabuguzi','Risiti')+': '+esc(r.invoice)+'</p><p>'+tr('Date','Date','Itariki','Tarehe')+': '+dt+'</p><p>'+tr('Cashier','Caissier','Uwakiriye ubwishyu','Mpokeaji')+': '+esc(r.cashier||'—')+'</p><p>'+tr('Payment','Paiement','Uburyo bwo kwishyura','Malipo')+': '+method+'</p>'+customerLine+customerPhoneLine+'<div class="rule"></div><table><tr><th>'+tr('Item','Article','Igicuruzwa','Bidhaa')+'</th><th>'+tr('Qty','Qté','Umubare','Idadi')+'</th><th>'+tr('Price','Prix','Igiciro','Bei')+'</th><th>'+tr('Total','Total','Igiteranyo','Jumla')+'</th></tr>'+rows+'</table><div class="total">'+tr('TOTAL','TOTAL','IGITERANYO','JUMLA')+': '+sheriDocumentMoney(r.total)+'</div>'+creditLines+noteLine+'<div class="rule"></div><p><b>'+tr('Thank you for doing business with us! Please come back!','Merci pour votre confiance. À bientôt !','Murakoze gukorana natwe. Muzongere mutugane!','Asante kwa kufanya biashara nasi. Karibu tena!')+'</b></p></body></html>');
+ w.document.close();setTimeout(doPrint,700);
 };
 printSaleTransaction=function(transactionId){
  const rows=state.sales.filter(x=>(x.transaction_id||x.id)===transactionId);

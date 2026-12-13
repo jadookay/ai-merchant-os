@@ -1,0 +1,32 @@
+name: Localization Release Gate
+
+on:
+  pull_request:
+    branches:
+      - roadmap/rwanda-competitive-build-2026-12-12
+  push:
+    branches:
+      - integration/unified-preview-localization-2026-12-13
+      - roadmap/rwanda-competitive-build-2026-12-12
+
+jobs:
+  localization-release-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run localization and document-render simulations
+        run: node --test tests/localization-release-gate.test.mjs tests/localization-document-render-simulation.test.mjs
+      - name: Print locale release audit
+        run: node scripts/localization-release-gate.mjs
+      - name: Install browser-test dependencies
+        run: npm install --prefix tests/browser --no-audit --no-fund
+      - name: Install Chromium for offline failure injection
+        run: tests/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run browser offline failure-injection scenarios
+        run: node tests/browser/localization-offline-failure-injection.mjs
