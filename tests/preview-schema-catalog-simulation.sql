@@ -1,0 +1,103 @@
+\echo 'AIBOSX isolated preview schema simulation: catalog and access-control assertions'
+
+DO $$
+DECLARE
+  v_public_tables integer;
+  v_rls_tables integer;
+  v_missing text[];
+  v_has_rows boolean;
+  r record;
+BEGIN
+  SELECT count(*) INTO v_public_tables
+  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public' AND c.relkind='r';
+
+  SELECT count(*) INTO v_rls_tables
+  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public' AND c.relkind='r' AND c.relrowsecurity;
+
+  IF v_public_tables < 35 THEN
+    RAISE EXCEPTION 'Expected the current AIBOS public schema (at least 35 base tables); found %.', v_public_tables;
+  END IF;
+  IF v_public_tables <> v_rls_tables THEN
+    RAISE EXCEPTION 'RLS coverage mismatch: % public base tables, % with RLS.', v_public_tables, v_rls_tables;
+  END IF;
+
+  SELECT array_agg(required_name) INTO v_missing
+  FROM unnest(ARRAY[
+    'merchants','merchant_members','merchant_device_sessions',
+    'products','sales','payments','purchases','inventory_movements',
+    'journal_entries','journal_lines','audit_log'
+  ]) AS required(required_name)
+  WHERE to_regclass('public.'||required_name) IS NULL;
+
+  IF coalesce(array_length(v_missing,1),0) > 0 THEN
+    RAISE EXCEPTION 'Required financial/operations tables missing: %', array_to_string(v_missing, ', ');
+  END IF;
+
+  IF to_regprocedure('private.user_can_access_merchant(uuid,text)') IS NULL THEN
+    RAISE EXCEPTION 'Owner/staff merchant authorization function is missing.';
+  END IF;
+  IF to_regprocedure('public.shericeri_sync_sale_cart(jsonb,jsonb)') IS NULL THEN
+    RAISE EXCEPTION 'Idempotent sale-cart sync RPC is missing.';
+  END IF;
+  IF to_regprocedure('public.shericeri_sync_sale_stock(jsonb,uuid,integer,integer)') IS NULL THEN
+    RAISE EXCEPTION 'Sale-stock sync RPC is missing.';
+  END IF;
+  IF to_regprocedure('public.shericeri_void_sale(uuid,uuid,uuid,text,uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Audited sale-void RPC is missing.';
+  END IF;
+
+  IF has_function_privilege('anon','public.shericeri_sync_sale_cart(jsonb,jsonb)','EXECUTE') THEN
+    RAISE EXCEPTION 'anon unexpectedly has sale-cart sync execution privilege.';
+  END IF;
+  IF has_function_privilege('anon','public.shericeri_sync_sale_stock(jsonb,uuid,integer,integer)','EXECUTE') THEN
+    RAISE EXCEPTION 'anon unexpectedly has sale-stock sync execution privilege.';
+  END IF;
+  IF NOT has_function_privilege('authenticated','public.shericeri_sync_sale_cart(jsonb,jsonb)','EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated is missing sale-cart sync execution privilege.';
+  END IF;
+  IF NOT has_function_privilege('authenticated','public.shericeri_sync_sale_stock(jsonb,uuid,integer,integer)','EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated is missing sale-stock sync execution privilege.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname IN ('sales','journal_entries','journal_lines')
+      AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Expected append-only/audit protection triggers on financial records.';
+  END IF;
+
+  -- A schema-only snapshot must not contain merchant/business records.
+  FOR r IN
+    SELECT schemaname, tablename
+    FROM pg_tables
+    WHERE schemaname='public'
+  LOOP
+    EXECUTE format('SELECT EXISTS (SELECT 1 FROM %I.%I LIMIT 1)',r.schemaname,r.tablename)
+      INTO v_has_rows;
+    IF v_has_rows THEN
+      RAISE EXCEPTION 'Schema-only simulation unexpectedly contains rows in %.%.',r.schemaname,r.tablename;
+    END IF;
+  END LOOP;
+
+  RAISE NOTICE 'PASS: % public base tables; all have RLS; core financial tables and protected RPCs exist; anon/authenticated grants are constrained; no public business rows were exported.',
+    v_public_tables;
+END $$;
+
+-- Simulate an authenticated database role without an Auth identity/session.
+SET ROLE authenticated;
+DO $$
+BEGIN
+  IF private.user_can_access_merchant('00000000-0000-0000-0000-000000000000'::uuid,'view_dashboard')
+       IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Unauthenticated role unexpectedly passed merchant authorization.';
+  END IF;
+  RAISE NOTICE 'PASS: authenticated database role without a verified Auth/device session is denied merchant access.';
+END $$;
+RESET ROLE;
+
+\echo 'PASS: disposable schema/catalog simulation completed'
