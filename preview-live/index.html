@@ -9442,6 +9442,7 @@ addOSPurchase=async function(){
       window.__AIBOS_I18N_DIALOGS=true;
     }
     try{await loadLocalePacks()}catch(_){supported=['en'];}
+    Array.from(picker.options).forEach(option=>{option.disabled=option.value!=='en'&&!supported.includes(option.value);});
     if(isIsolatedLocaleReviewPreview()&&AIBOS_LOCALE_CODES.some(code=>localeBundleStatus[code]?.reviewAvailable)){
       const notice=document.createElement('div');
       notice.id='aibosLocaleReviewNotice';
