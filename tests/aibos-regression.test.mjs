@@ -452,11 +452,15 @@ test("preview localization covers recently identified navigation, payments and s
   ]) assert.ok(previewHtml.includes(value), "Missing preview translation: "+value);
 });
 
-test("preview locale runtime exposes an atomic language gate and only activates validated bundles", () => {
-  assert.match(previewHtml, /<option value="en">English<\/option><option value="rw" disabled>/);
-  assert.match(previewHtml, /<option value="fr" disabled>/);
-  assert.match(previewHtml, /<option value="sw" disabled>/);
-  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'2',getLanguage:.*?setLanguage:applyLanguage/s);
+test("preview locale runtime exposes an atomic draft-review gate without enabling production languages", () => {
+  assert.match(previewHtml, /const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1276/);
+  assert.match(previewHtml, /function isIsolatedLocaleReviewPreview\(\)/);
+  assert.match(previewHtml, /function validateLocalePackSet\(manifest,packs,options=\{\}\)/);
+  assert.match(previewHtml, /async function writeLocaleBundleAtomic\(manifest,packs\)/);
+  assert.match(previewHtml, /async function rollbackLocaleBundleAtomic\(\)/);
+  assert.match(previewHtml, /const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true/);
+  assert.match(previewHtml, /manifest\.previewReview\.productionEnablement===false/);
+  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'3',getLanguage:/);
   assert.match(previewHtml, /getLocaleStatus:/);
   assert.match(previewHtml, /window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
 });
@@ -504,7 +508,8 @@ test("language switching translates dynamically rendered nodes, form attributes 
   assert.ok(previewHtml.includes("function renderReports()"));
   assert.ok(previewHtml.includes("sheriLocalized('Historical inventory valuation is not available"));
   assert.ok(previewHtml.includes("function sheriSyncLangSelectors(source)"));
-  assert.ok(previewHtml.includes("window.AIBOS_I18N?.setLanguage?.(appLang)"));
+  assert.ok(previewHtml.includes("window.AIBOS_I18N={version:'3',getLanguage:()=>current,setLanguage:applyLanguage"));
+  assert.ok(previewHtml.includes("loadPacks:loadLocalePacks"));
 });
 
 test("received purchases require a supplier and linked purchase payments roll into the matched bill balance", () => {
