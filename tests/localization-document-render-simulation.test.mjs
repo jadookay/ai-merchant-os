@@ -41,7 +41,7 @@ function renderReceipt(locale, paperWidth) {
     'let printLastReceipt;\n'+source+'\nreturn printLastReceipt;'
   );
   const print = factory(
-    window, () => {}, () => locale,
+    window, () => {}, () => ({en:'en-US',fr:'fr-FR',rw:'rw-RW',sw:'sw-TZ'}[locale]),
     (en,fr,rw,sw) => select(locale,en,fr,rw,sw),
     value => String(value), value => 'RWF '+Number(value).toFixed(2),
     () => '13 Dec 2026, 10:30', value => value, esc
@@ -65,7 +65,7 @@ function renderInventoryReport(locale) {
   const factory = new Function(
     'document','sheriDocumentText','sheriDocumentMoney','sheriDocumentDateTime',
     'sheriDocumentAutoText','sheriActorNameForId','esc',
-    'let renderInventoryMovementReport;\n'+source+'\nreturn renderInventoryMovementReport;'
+    '\n'+source+'\nreturn renderInventoryMovementReport;'
   );
   const render = factory(
     document,
