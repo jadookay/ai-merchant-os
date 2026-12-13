@@ -64,6 +64,25 @@ jobs:
           path: baseline
           merge-multiple: true
 
+      - name: Normalize downloaded artifact paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          schema_source="$(find baseline -type f -name preview-schema.sql -print -quit)"
+          manifest_source="$(find baseline -type f -name preview-schema-baseline-manifest.txt -print -quit)"
+          if [[ -z "$schema_source" || -z "$manifest_source" ]]; then
+            echo "::error::The pinned artifact does not contain both expected files."
+            find baseline -maxdepth 4 -type f -print
+            exit 1
+          fi
+          if [[ "$schema_source" != "baseline/preview-schema.sql" ]]; then
+            cp "$schema_source" baseline/preview-schema.sql
+          fi
+          if [[ "$manifest_source" != "baseline/preview-schema-baseline-manifest.txt" ]]; then
+            cp "$manifest_source" baseline/preview-schema-baseline-manifest.txt
+          fi
+          ls -lh baseline/preview-schema.sql baseline/preview-schema-baseline-manifest.txt
+
       - name: Verify baseline identity and checksum
         shell: bash
         run: |
