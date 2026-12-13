@@ -140,7 +140,7 @@ BEGIN
   END IF;
 
   -- Reusing the same transaction and line IDs with a changed amount must not be
-  -- accepted as an exact replay. This assertion is expected to expose the current gap.
+  -- accepted as an exact replay. The RPC must reject it with the explicit replay-conflict error.
   v_sales:=jsonb_set(v_sales,'{0,price}','31'::jsonb);
   BEGIN
     v_result:=public.shericeri_sync_sale_cart(v_sales,v_checks);
