@@ -9,6 +9,9 @@ const previewFixtures = readFileSync(new URL("../supabase/functions/preview-test
 const serviceWorker = readFileSync(new URL("../shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
 const previewHtml = readFileSync(new URL("../preview-live/index.html", import.meta.url), "utf8");
 const previewServiceWorker = readFileSync(new URL("../preview-live/shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
+const batchInventoryMigration = readFileSync(new URL("../supabase/migrations/20261213155921_batch_inventory_fefo_and_expiry_tracking.sql", import.meta.url), "utf8");
+const batchInventorySimulation = readFileSync(new URL("./batch-inventory-fefo.integration.sql", import.meta.url), "utf8");
+const offlineOutboxSimulation = readFileSync(new URL("./browser/offline-outbox-restart-recovery.mjs", import.meta.url), "utf8");
 const expenseAccrualMigration = readFileSync(new URL("../supabase/migrations/20261121230000_expense_payment_accrual_workflow.sql", import.meta.url), "utf8");
 const expenseStatusMigration = readFileSync(new URL("../supabase/migrations/20261121233000_expense_payment_status.sql", import.meta.url), "utf8");
 const supplierBillMigration = readFileSync(new URL("../supabase/migrations/20261121234500_supplier_bill_account_classification.sql", import.meta.url), "utf8");
@@ -1126,4 +1129,32 @@ test("sale sync RPCs preserve idempotency and reject inactive products", () => {
   assert.ok(migration.includes("REVOKE ALL ON FUNCTION public.shericeri_sync_sale_cart"));
   assert.ok(migration.includes("REVOKE ALL ON FUNCTION public.shericeri_sync_sale_stock"));
   assert.ok(migration.includes("TO authenticated"));
+});
+
+
+test("batch inventory uses protected FEFO ledger, expiry enforcement and offline cache", () => {
+  assert.match(batchInventoryMigration, /CREATE TABLE IF NOT EXISTS public\.product_batches/);
+  assert.match(batchInventoryMigration, /CREATE TABLE IF NOT EXISTS public\.inventory_batch_movements/);
+  assert.match(batchInventoryMigration, /ORDER BY b\.expiry_date ASC NULLS LAST/);
+  assert.match(batchInventoryMigration, /Expired inventory cannot be sold/);
+  assert.match(batchInventoryMigration, /'sale_void'/);
+  assert.match(batchInventoryMigration, /batch_id=coalesce\(batch_id,v_batch_id\)/);
+  assert.match(batchInventoryMigration, /ENABLE ROW LEVEL SECURITY/);
+  assert.match(batchInventoryMigration, /REVOKE ALL ON TABLE public\.product_batches/);
+  assert.match(batchInventoryMigration, /shericeri_list_merchant_product_batches/);
+  assert.match(batchInventoryMigration, /shericeri_update_product_batch/);
+
+  assert.match(previewHtml, /SHERI_LOCAL_DB_VERSION=15/);
+  assert.match(previewHtml, /sheriApplyLocalBatchOperation/);
+  assert.match(previewHtml, /shericeri_list_merchant_product_batches/);
+  assert.match(previewHtml, /shericeri_update_product_batch/);
+  assert.match(previewHtml, /async function receiveOSPurchase/);
+  assert.match(previewHtml, /Expired stock cannot be sold/);
+  assert.match(previewHtml, /showProductBatches/);
+
+  assert.match(batchInventorySimulation, /LOT-EARLY/);
+  assert.match(batchInventorySimulation, /Expired inventory cannot be sold/);
+  assert.match(batchInventorySimulation, /sale_void/);
+  assert.match(offlineOutboxSimulation, /offline sale must consume the earliest-expiring batch first/);
+  assert.match(offlineOutboxSimulation, /offline batch depletion must survive restart/);
 });
