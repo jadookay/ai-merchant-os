@@ -55,7 +55,7 @@ begin
     raise exception 'Sale invoice contains an invalid or mismatched line';
   end if;
 
-  if (select count(distinct (s.value->>'id')::uuid from jsonb_array_elements(p_sales) as s(value))<>v_line_count then
+  if (select count(distinct (s.value->>'id')::uuid) from jsonb_array_elements(p_sales) as s(value))<>v_line_count then
     raise exception 'Sale invoice contains duplicate line identifiers';
   end if;
 
