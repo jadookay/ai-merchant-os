@@ -1,0 +1,37 @@
+name: AIBOSX localization browser failure injection
+on:
+  push:
+    branches:
+      - feature/atomic-localization-release-2026-12-12
+    paths:
+      - 'preview-live/index.html'
+      - 'locales/**'
+      - 'tests/browser/**'
+      - '.github/workflows/localization-browser-failure-injection.yml'
+  pull_request:
+    branches:
+      - roadmap/rwanda-competitive-build-2026-12-12
+    paths:
+      - 'preview-live/index.html'
+      - 'locales/**'
+      - 'tests/browser/**'
+      - '.github/workflows/localization-browser-failure-injection.yml'
+permissions:
+  contents: read
+jobs:
+  browser-failure-injection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        working-directory: tests/browser
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        working-directory: tests/browser
+        run: npx playwright install --with-deps chromium
+      - name: Run locale cache and offline failure-injection scenarios
+        run: node tests/browser/localization-offline-failure-injection.mjs
