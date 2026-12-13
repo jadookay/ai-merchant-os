@@ -30,7 +30,7 @@ jobs:
         run: node --test tests/index-inline-js-syntax.test.mjs
       - name: Payroll, contractors and POS payment summaries
         if: always()
-        run: node --test tests/payroll.test.mjs tests/contractors.test.mjs tests/pos-payment-summary.test.mjs
+        run: node --test tests/payroll.test.mjs tests/contractors.test.mjs tests/pos-payment-summary.test.mjs tests/mobile-money-csv-parser.test.mjs
       - name: Full legal name and owner/staff authentication
         if: always()
         run: node --test tests/full-legal-name.test.mjs tests/phone-auth.test.mjs
