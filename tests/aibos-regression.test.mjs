@@ -14,6 +14,7 @@ const batchInventorySimulation = readFileSync(new URL("./batch-inventory-fefo.in
 const offlineOutboxSimulation = readFileSync(new URL("./browser/offline-outbox-restart-recovery.mjs", import.meta.url), "utf8");
 const mobileMoneyMigrationTemplate = readFileSync(new URL("../supabase/migration-templates/mobile_money_statement_reconciliation.sql", import.meta.url), "utf8");
 const mobileMoneySimulation = readFileSync(new URL("./mobile-money-reconciliation.integration.sql", import.meta.url), "utf8");
+const mobileMoneyHardeningTemplate = readFileSync(new URL("../supabase/migration-templates/mobile_money_statement_reconciliation_hardening.sql", import.meta.url), "utf8");
 const expenseAccrualMigration = readFileSync(new URL("../supabase/migrations/20261121230000_expense_payment_accrual_workflow.sql", import.meta.url), "utf8");
 const expenseStatusMigration = readFileSync(new URL("../supabase/migrations/20261121233000_expense_payment_status.sql", import.meta.url), "utf8");
 const supplierBillMigration = readFileSync(new URL("../supabase/migrations/20261121234500_supplier_bill_account_classification.sql", import.meta.url), "utf8");
@@ -1189,4 +1190,10 @@ test("mobile money statement reconciliation is provider-aware, immutable and aud
   assert.match(mobileMoneySimulation, /duplicate_count/);
   assert.match(mobileMoneySimulation, /balance_variance/);
   assert.match(mobileMoneySimulation, /journal count/);
+  assert.match(mobileMoneyHardeningTemplate, /opening_balance numeric/);
+  assert.match(mobileMoneyHardeningTemplate, /payment_statement_lines_immutable/);
+  assert.match(mobileMoneyHardeningTemplate, /v_merchant_currency/);
+  assert.match(mobileMoneyHardeningTemplate, /ON CONFLICT \(merchant_id,provider,source_file_sha256\)/);
+  assert.match(mobileMoneyHardeningTemplate, /phone_amount_date/);
+  assert.match(mobileMoneyHardeningTemplate, /balance_variance/);
 });
