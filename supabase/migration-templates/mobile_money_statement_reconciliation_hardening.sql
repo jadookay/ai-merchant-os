@@ -474,13 +474,13 @@ BEGIN
   JOIN public.payment_statement_matches m
     ON m.merchant_id=l.merchant_id AND m.statement_line_id=l.id
   WHERE l.merchant_id=p_merchant_id AND l.import_id=p_import_id AND m.match_status='matched';
-  IF v_total=0 OR v_matched<>v_total THEN
-    RETURN jsonb_build_object('ok',false,'unmatched_count',greatest(v_total-v_matched,0),
-      'message','Every imported statement line must be matched before completing reconciliation');
-  END IF;
   IF coalesce(v_duplicates,0)>0 THEN
     RETURN jsonb_build_object('ok',false,'duplicate_count',v_duplicates,
       'message','Duplicate provider references must be resolved by correcting and reimporting the statement');
+  END IF;
+  IF v_total=0 OR v_matched<>v_total THEN
+    RETURN jsonb_build_object('ok',false,'unmatched_count',greatest(v_total-v_matched,0),
+      'message','Every imported statement line must be matched before completing reconciliation');
   END IF;
   IF v_opening IS NOT NULL AND v_closing IS NOT NULL THEN
     SELECT coalesce(sum(CASE WHEN direction='in' THEN net_amount ELSE -net_amount END),0)
