@@ -1235,7 +1235,7 @@ async function sheriScheduleSyncRetry(){
     sheriSyncRetryTimer=setTimeout(()=>{sheriSyncRetryTimer=null;if(navigator.onLine)sherriSyncKick();},delay);
   }catch(e){console.warn('[Shericeri sync] retry scheduling failed',e);}
 }
-function sheriLocalDateKey(){
+function sheriBatchLocalTodayKey(){
   const d=new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
@@ -1245,7 +1245,7 @@ function sheriBatchFefoOrder(a,b){
 }
 async function sheriApplyLocalBatchOperation(op){
   if(!state.merchant||!Array.isArray(state.productBatches))return;
-  const batches=state.productBatches,touched=new Set(),touchedProducts=new Set(),today=sheriLocalDateKey();
+  const batches=state.productBatches,touched=new Set(),touchedProducts=new Set(),today=sheriBatchLocalTodayKey();
   const persist=async batch=>{
     batch.merchant_id=state.merchant.id;
     await sheriPut('batches',batch.id,{merchant_id:state.merchant.id,record:{...batch}});
@@ -3031,7 +3031,7 @@ async function recordSale(){
       }
     }catch(batchRefreshError){console.warn('[Sheri batches] pre-sale batch refresh failed; using local cache',batchRefreshError)}
   }
-  const today=sheriLocalDateKey();
+  const today=sheriBatchLocalTodayKey();
   for(const productId of saleProductIds){
     const rows=(state.productBatches||[]).filter(b=>b.product_id===productId);
     if(!rows.length)continue;
@@ -3547,7 +3547,7 @@ function renderProductBatches(){
   document.getElementById('productBatchTitle').textContent='Batches — '+p.name;
   const rows=(state.productBatches||[]).filter(b=>b.product_id===p.id).slice().sort(sheriBatchFefoOrder);
   if(!rows.length){host.innerHTML='<div class="empty">No batch details are cached for this product yet. Reconnect and refresh inventory to load the batch ledger.</div>';return;}
-  const today=sheriLocalDateKey();
+  const today=sheriBatchLocalTodayKey();
   host.innerHTML='<div class="sub" style="margin-bottom:10px">Remaining batch quantities reconcile to the product stock. Sales consume the earliest non-expired batch first. Product stock: <b>'+Number(p.stock||0)+'</b>.</div><div style="overflow-x:auto"><table class="table" style="min-width:700px"><tr><th>Batch / lot</th><th>Expiry</th><th>Received</th><th>Remaining</th><th>Unit cost</th><th>Source</th><th>Received date</th><th>Action</th></tr>'+rows.map(b=>{
     const expired=!!b.expiry_date&&String(b.expiry_date)<today;
     const expiry=b.expiry_date?'<span class="pill" style="'+(expired?'background:#fee2e2;color:#991b1b':'')+'">'+esc(b.expiry_date)+(expired?' · Expired':'')+'</span>':'<span class="sub">No expiry date</span>';
