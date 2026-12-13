@@ -66,7 +66,9 @@ The workflow `.github/workflows/forward-only-migration-replay.yml` restores this
 Initial automation verification:
 - Push run: [49128288497](https://github.com/jadookay/ai-merchant-os/actions/runs/49128288497) — passed.
 - Pull-request run: [49128293945](https://github.com/jadookay/ai-merchant-os/actions/runs/49128293945) — passed.
+- Latest smoke-enabled push run: [49128471970](https://github.com/jadookay/ai-merchant-os/actions/runs/49128471970) — passed.
 - Newly added migrations detected in this validation: 0 (no new migration files had been introduced since the checkpoint).
+- Disposable migration-file executor smoke test: passed; created, queried, and removed its isolated test schema.
 - Schema/access-control assertions: 40 public tables, all with RLS; required financial RPCs and grants passed; no public business rows.
 - Application simulations: 149 passed, 0 failed.
 
