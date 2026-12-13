@@ -105,7 +105,6 @@ test('preview localization audit keeps draft packs visibly separate from product
   assert.ok(app.includes('<option value="en">English</option><option value="rw">Ikinyarwanda</option><option value="fr">Français</option><option value="sw">Kiswahili</option>'));
   assert.ok(app.includes("option.disabled=option.value!=='en'&&!supported.includes(option.value);"));
 });
-});
 
 test('the real app retains the existing offline durable-write guard and cross-tab sync lock', () => {
   assert.match(app,/Saving is paused because durable local storage is unavailable/);
