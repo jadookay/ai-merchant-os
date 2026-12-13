@@ -1088,7 +1088,7 @@ test("merchant RLS uses action-specific policies rather than broad ALL policies"
 
 
 test("anonymous clients cannot execute journal-posting RPCs while authenticated access remains", () => {
-  const migration = readFileSync(new URL("../supabase/migrations/20261213141000_revoke_anon_journal_posting_rpc.sql", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../supabase/migrations/20261213141225_revoke_anon_journal_posting_rpc.sql", import.meta.url), "utf8");
   for (const rpc of [
     "public.shericeri_post_journal_entry(uuid,date,text,text,uuid,jsonb)",
     "public.shericeri_post_journal_entry_v2(uuid,uuid,date,text,text,uuid,jsonb)"
@@ -1102,7 +1102,7 @@ test("anonymous clients cannot execute journal-posting RPCs while authenticated 
 
 
 test("purchase creation RLS policy is limited to authenticated owners", () => {
-  const migration = readFileSync(new URL("../supabase/migrations/20261213141500_restrict_purchase_insert_to_authenticated.sql", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../supabase/migrations/20261213141439_restrict_purchase_insert_to_authenticated.sql", import.meta.url), "utf8");
   assert.ok(migration.includes('ALTER POLICY "purchases_owner_insert"'));
   assert.ok(migration.includes("ON public.purchases"));
   assert.ok(migration.includes("TO authenticated"));
