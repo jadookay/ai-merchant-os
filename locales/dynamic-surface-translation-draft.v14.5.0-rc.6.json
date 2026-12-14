@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "releaseLine": "V14.5.0-rc.5",
-  "capturedAt": "2026-12-12",
+  "releaseLine": "V14.5.0-rc.6",
+  "capturedAt": "2026-12-14",
   "status": "translation-draft-complete-source-reconciled-native-review-required",
   "sourceAudit": {
     "sourcePath": "preview-live/index.html",
-    "sourceRef": "feature/atomic-localization-release-2026-12-12",
-    "sourceBlobSha": "f22e18451785232e6eb66b51da3f745fcc462f14",
-    "sourceLineCount": 11217,
+    "sourceRef": "feature/rendered-document-validation-ci-2026-12-14",
+    "sourceBlobSha": "b98c25684d08d0bcfecd576473793ad9e55a2b72",
+    "sourceLineCount": 11992,
     "dictionaryStartLine": 7419,
     "i18nRuntimeEndLine": 9403,
     "verifiedAt": "2026-12-12",
     "method": "Current-source literal/context callsite reconciliation excluding the locale dictionary and runtime implementation block."
   },
-  "purpose": "Translation worklist for the 149 user-facing dynamic strings absent from all three current draft packs. Source context is retained for review. This file is not loaded at runtime.",
-  "candidateCount": 148,
-  "translatedDraftCount": 148,
+  "purpose": "Translation worklist for 172 user-facing dynamic strings absent from the canonical source inventory before the latest POS and inventory source reconciliation. This file is not loaded at runtime.",
+  "candidateCount": 172,
+  "translatedDraftCount": 172,
   "pendingContextualTranslationCount": 0,
   "localeStatus": {
     "fr": "draft",
@@ -23,9 +23,9 @@
     "sw": "draft"
   },
   "translationBatch": {
-    "batch": 5,
-    "scope": "source reconciliation, dynamic prefix line-break correction and composite false-positive exclusion",
-    "count": 148,
+    "batch": 6,
+    "scope": "post-integration POS, credit sales, mobile-money provider, inventory batch-safety and receipt-control surfaces",
+    "count": 172,
     "method": "Updated source keys against the current app source; no runtime enablement."
   },
   "records": [
@@ -102,6 +102,30 @@
       ]
     },
     {
+      "key": "— select provider —",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11805,
+          "excerpt": "if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div id='saleMobileMoneyFields' style='display:none'><label>Mobile Money"
+        }
+      ],
+      "fr": "— Sélectionner un fournisseur —",
+      "rw": "— Hitamo umuyoboro —",
+      "sw": "— Chagua mtoa huduma —",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11805
+      ]
+    },
+    {
       "key": "— select supplier —",
       "namespace": "parties",
       "surfaces": [
@@ -171,6 +195,54 @@
       ],
       "sourceCallsiteLines": [
         6781
+      ]
+    },
+    {
+      "key": "58 mm thermal paper",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11810,
+          "excerpt": "if(settings&&!$('setShopPhone'))settings.insertAdjacentHTML('beforeend',\"<div><label>Shop phone number (printed on receipts)</label><input id='setShopPhone' type='tel' placeholder='+250...'></div><div><label>POS receipt paper width</label><select id='setReceiptWidth'><option value='58mm'>58 mm thermal paper</option><option value='80mm'>80 mm thermal paper</o"
+        }
+      ],
+      "fr": "Papier thermique 58 mm",
+      "rw": "Impapuro z’ubushyuhe za mm 58",
+      "sw": "Karatasi ya joto ya mm 58",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11810
+      ]
+    },
+    {
+      "key": "80 mm thermal paper",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11810,
+          "excerpt": "if(settings&&!$('setShopPhone'))settings.insertAdjacentHTML('beforeend',\"<div><label>Shop phone number (printed on receipts)</label><input id='setShopPhone' type='tel' placeholder='+250...'></div><div><label>POS receipt paper width</label><select id='setReceiptWidth'><option value='58mm'>58 mm thermal paper</option><option value='80mm'>80 mm thermal paper</o"
+        }
+      ],
+      "fr": "Papier thermique 80 mm",
+      "rw": "Impapuro z’ubushyuhe za mm 80",
+      "sw": "Karatasi ya joto ya mm 80",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11810
       ]
     },
     {
@@ -419,6 +491,30 @@
       ]
     },
     {
+      "key": "airtel money",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 10,
+      "sourceLocations": [
+        {
+          "line": 7368,
+          "excerpt": "const providerLabel=p=>p==='airtel_money'?'Airtel Money':'MTN MoMo';"
+        }
+      ],
+      "fr": "Airtel Money",
+      "rw": "Airtel Money",
+      "sw": "Airtel Money",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        7368
+      ]
+    },
+    {
       "key": "an active tax rate with this name, rate and type already exists.",
       "namespace": "finance",
       "surfaces": [
@@ -552,6 +648,30 @@
       ],
       "sourceCallsiteLines": [
         6092
+      ]
+    },
+    {
+      "key": "batch details are not available for this product. reconnect and refresh inventory before selling; no stock was changed.",
+      "namespace": "inventory",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 3045,
+          "excerpt": "'Batch details are not available for this product. Reconnect and refresh inventory before selling; no stock was changed.',"
+        }
+      ],
+      "fr": "Les détails des lots ne sont pas disponibles pour ce produit. Reconnectez-vous et actualisez le stock avant de le vendre ; aucun stock n’a été modifié.",
+      "rw": "Ibisobanuro by’icyiciro cy’iki gicuruzwa ntibiboneka. Ongera uhuze na interineti kandi uvugurure ububiko mbere yo kugurisha; nta bubiko bwahinduwe.",
+      "sw": "Maelezo ya kundi la bidhaa hii hayapatikani. Unganisha tena na uonyeshe upya hesabu kabla ya kuuza; hakuna hisa iliyobadilishwa.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        3045
       ]
     },
     {
@@ -847,6 +967,54 @@
       ]
     },
     {
+      "key": "choose mtn momo or airtel money as the payment provider.",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11843,
+          "excerpt": "if(method==='momo'&&!['mtn_momo','airtel_money'].includes(provider))return sheriToast('Choose MTN MoMo or Airtel Money as the payment provider.','error');"
+        }
+      ],
+      "fr": "Choisissez MTN MoMo ou Airtel Money comme fournisseur de paiement.",
+      "rw": "Hitamo MTN MoMo cyangwa Airtel Money nk’umuyoboro wo kwishyura.",
+      "sw": "Chagua MTN MoMo au Airtel Money kama mtoa huduma wa malipo.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11843
+      ]
+    },
+    {
+      "key": "choose mtn or airtel as the provider.",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11921,
+          "excerpt": "if(!provider)return sheriToast(sheriDocumentText('Choose MTN or Airtel as the provider.','Choisissez MTN ou Airtel comme fournisseur.','Hitamo MTN cyangwa Airtel nk’umuyoboro.','Chagua MTN au Airtel kama mtoa huduma.'),'error');"
+        }
+      ],
+      "fr": "Choisissez MTN ou Airtel comme fournisseur.",
+      "rw": "Hitamo MTN cyangwa Airtel nk’umuyoboro.",
+      "sw": "Chagua MTN au Airtel kama mtoa huduma.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11921
+      ]
+    },
+    {
       "key": "choose the cash or bank account used to pay this expense.",
       "namespace": "finance",
       "surfaces": [
@@ -929,6 +1097,78 @@
       "sourceCallsiteLines": [
         2151,
         2233
+      ]
+    },
+    {
+      "key": "confirm cash sale?",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11850,
+          "excerpt": "const confirmTitle=method==='momo'?sheriDocumentText('Confirm MoMo sale?','Confirmer la vente par MoMo ?','Emeza igurisha ryishyuwe na MoMo?','Thibitisha mauzo ya MoMo?'):method==='credit'?sheriDocumentText('Confirm sale on credit?','Confirmer la vente à crédit ?','Emeza igurisha ryo ku nguzanyo?','Thibitisha mauzo ya mkopo?'):sheriDocumentText('Confirm cash"
+        }
+      ],
+      "fr": "Confirmer la vente en espèces ?",
+      "rw": "Emeza igurisha ryishyuwe mu mafaranga?",
+      "sw": "Thibitisha mauzo ya pesa taslimu?",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11850
+      ]
+    },
+    {
+      "key": "confirm momo sale?",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11850,
+          "excerpt": "const confirmTitle=method==='momo'?sheriDocumentText('Confirm MoMo sale?','Confirmer la vente par MoMo ?','Emeza igurisha ryishyuwe na MoMo?','Thibitisha mauzo ya MoMo?'):method==='credit'?sheriDocumentText('Confirm sale on credit?','Confirmer la vente à crédit ?','Emeza igurisha ryo ku nguzanyo?','Thibitisha mauzo ya mkopo?'):sheriDocumentText('Confirm cash"
+        }
+      ],
+      "fr": "Confirmer la vente par MoMo ?",
+      "rw": "Emeza igurisha ryishyuwe na MoMo?",
+      "sw": "Thibitisha mauzo ya MoMo?",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11850
+      ]
+    },
+    {
+      "key": "confirm sale on credit?",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11850,
+          "excerpt": "const confirmTitle=method==='momo'?sheriDocumentText('Confirm MoMo sale?','Confirmer la vente par MoMo ?','Emeza igurisha ryishyuwe na MoMo?','Thibitisha mauzo ya MoMo?'):method==='credit'?sheriDocumentText('Confirm sale on credit?','Confirmer la vente à crédit ?','Emeza igurisha ryo ku nguzanyo?','Thibitisha mauzo ya mkopo?'):sheriDocumentText('Confirm cash"
+        }
+      ],
+      "fr": "Confirmer la vente à crédit ?",
+      "rw": "Emeza igurisha ryo ku nguzanyo?",
+      "sw": "Thibitisha mauzo ya mkopo?",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11850
       ]
     },
     {
@@ -1194,6 +1434,54 @@
       ]
     },
     {
+      "key": "customer credit reminders",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11808,
+          "excerpt": "if(home&&!$('aibosCreditReminders'))home.insertAdjacentHTML('afterend',\"<div class='card section' id='aibosCreditReminders'><h2>Customer credit reminders</h2><div id='aibosCreditReminderList'></div></div>\");"
+        }
+      ],
+      "fr": "Rappels de crédit client",
+      "rw": "Ibyibutsa ibyerekeye amadeni y’abakiriya",
+      "sw": "Vikumbusho vya mikopo ya wateja",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11808
+      ]
+    },
+    {
+      "key": "customer name",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 3137,
+          "excerpt": "async function editCustomer(id){if(!sheriCan('manage_team')||!sheriCan('manage_customers'))return sheriToast('You do not have permission to edit customers.','error');const c=customer(id);if(!c)return;const reason=prompt('Reason for editing this customer (required):');if(!reason||reason.trim().length<3)return sheriToast('A clear reason is required.','error');"
+        }
+      ],
+      "fr": "Nom du client",
+      "rw": "Izina ry’umukiriya",
+      "sw": "Jina la mteja",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        3137
+      ]
+    },
+    {
       "key": "customer name:",
       "namespace": "parties",
       "surfaces": [
@@ -1213,6 +1501,30 @@
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
       "sourceCallsiteLines": [
         2838
+      ]
+    },
+    {
+      "key": "customer phone",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11805,
+          "excerpt": "if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div id='saleMobileMoneyFields' style='display:none'><label>Mobile Money"
+        }
+      ],
+      "fr": "Téléphone du client",
+      "rw": "Telefoni y’umukiriya",
+      "sw": "Nambari ya simu ya mteja",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11805
       ]
     },
     {
@@ -1901,6 +2213,102 @@
       ]
     },
     {
+      "key": "mobile money provider",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 3,
+      "sourceLocations": [
+        {
+          "line": 11805,
+          "excerpt": "if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div id='saleMobileMoneyFields' style='display:none'><label>Mobile Money"
+        }
+      ],
+      "fr": "Fournisseur Mobile Money",
+      "rw": "Umuyoboro wa Mobile Money",
+      "sw": "Mtoa huduma wa Mobile Money",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11805
+      ]
+    },
+    {
+      "key": "mobile money provider: mtn or airtel",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11917,
+          "excerpt": "const choice=prompt(sheriDocumentText('Mobile Money provider: MTN or Airtel','Fournisseur Mobile Money : MTN ou Airtel','Umuyoboro wa Mobile Money: MTN cyangwa Airtel','Mtoa huduma wa Mobile Money: MTN au Airtel'),'MTN');"
+        }
+      ],
+      "fr": "Fournisseur Mobile Money : MTN ou Airtel",
+      "rw": "Umuyoboro wa Mobile Money: MTN cyangwa Airtel",
+      "sw": "Mtoa huduma wa Mobile Money: MTN au Airtel",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11917
+      ]
+    },
+    {
+      "key": "momo",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 23,
+      "sourceLocations": [
+        {
+          "line": 7368,
+          "excerpt": "const providerLabel=p=>p==='airtel_money'?'Airtel Money':'MTN MoMo';"
+        }
+      ],
+      "fr": "MoMo",
+      "rw": "MoMo",
+      "sw": "MoMo",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        7368
+      ]
+    },
+    {
+      "key": "mtn momo",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 10,
+      "sourceLocations": [
+        {
+          "line": 7368,
+          "excerpt": "const providerLabel=p=>p==='airtel_money'?'Airtel Money':'MTN MoMo';"
+        }
+      ],
+      "fr": "MTN MoMo",
+      "rw": "MTN MoMo",
+      "sw": "MTN MoMo",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        7368
+      ]
+    },
+    {
       "key": "new owner accounts must use email registration so the full legal name can be recorded. google/apple sign-in remains available for existing accounts.",
       "namespace": "auth",
       "surfaces": [
@@ -2003,6 +2411,30 @@
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
       "sourceCallsiteLines": [
         2034
+      ]
+    },
+    {
+      "key": "on credit",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 4,
+      "sourceLocations": [
+        {
+          "line": 11805,
+          "excerpt": "if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div id='saleMobileMoneyFields' style='display:none'><label>Mobile Money"
+        }
+      ],
+      "fr": "À crédit",
+      "rw": "Ku ideni",
+      "sw": "Kwa mkopo",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11805
       ]
     },
     {
@@ -2188,6 +2620,30 @@
       "sourceCallsiteLines": [
         2122,
         2237
+      ]
+    },
+    {
+      "key": "payment due date",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11805,
+          "excerpt": "if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div id='saleMobileMoneyFields' style='display:none'><label>Mobile Money"
+        }
+      ],
+      "fr": "Date d’échéance du paiement",
+      "rw": "Itariki ntarengwa yo kwishyura",
+      "sw": "Tarehe ya mwisho ya malipo",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11805
       ]
     },
     {
@@ -2609,6 +3065,30 @@
       ]
     },
     {
+      "key": "pos receipt paper width",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11810,
+          "excerpt": "if(settings&&!$('setShopPhone'))settings.insertAdjacentHTML('beforeend',\"<div><label>Shop phone number (printed on receipts)</label><input id='setShopPhone' type='tel' placeholder='+250...'></div><div><label>POS receipt paper width</label><select id='setReceiptWidth'><option value='58mm'>58 mm thermal paper</option><option value='80mm'>80 mm thermal paper</o"
+        }
+      ],
+      "fr": "Largeur du papier du reçu POS",
+      "rw": "Ubugari bw’impapuro za fagitire ya POS",
+      "sw": "Upana wa karatasi ya risiti ya POS",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11810
+      ]
+    },
+    {
       "key": "print this pos receipt now?",
       "namespace": "pos",
       "surfaces": [
@@ -2628,6 +3108,30 @@
       "reviewNotes": "Contextual translation batch 3; financial, security and operational meaning retained; native/professional review required.",
       "sourceCallsiteLines": [
         11070
+      ]
+    },
+    {
+      "key": "provider transaction reference (optional)",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 3,
+      "sourceLocations": [
+        {
+          "line": 11805,
+          "excerpt": "if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div id='saleMobileMoneyFields' style='display:none'><label>Mobile Money"
+        }
+      ],
+      "fr": "Référence de transaction du fournisseur (facultatif)",
+      "rw": "Nomero y’ikorwa rya Mobile Money (si ngombwa)",
+      "sw": "Rejea ya muamala wa mtoa huduma (si lazima)",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11805
       ]
     },
     {
@@ -2831,6 +3335,30 @@
         2845,
         3506,
         4947
+      ]
+    },
+    {
+      "key": "receipt note (optional)",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11805,
+          "excerpt": "if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div id='saleMobileMoneyFields' style='display:none'><label>Mobile Money"
+        }
+      ],
+      "fr": "Note sur le reçu (facultatif)",
+      "rw": "Icyitonderwa ku nyemezabwishyu (si ngombwa)",
+      "sw": "Maelezo ya risiti (si lazima)",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11805
       ]
     },
     {
@@ -3929,6 +4457,30 @@
       ]
     },
     {
+      "key": "shop phone number (printed on receipts)",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11810,
+          "excerpt": "if(settings&&!$('setShopPhone'))settings.insertAdjacentHTML('beforeend',\"<div><label>Shop phone number (printed on receipts)</label><input id='setShopPhone' type='tel' placeholder='+250...'></div><div><label>POS receipt paper width</label><select id='setReceiptWidth'><option value='58mm'>58 mm thermal paper</option><option value='80mm'>80 mm thermal paper</o"
+        }
+      ],
+      "fr": "Téléphone de la boutique (imprimé sur les reçus)",
+      "rw": "Nimero ya telefoni y’iduka (igaragara ku nyemezabwishyu)",
+      "sw": "Nambari ya simu ya duka (huchapishwa kwenye risiti)",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11810
+      ]
+    },
+    {
       "key": "signed in. loading your business…",
       "namespace": "core",
       "surfaces": [
@@ -4211,6 +4763,30 @@
       "sourceCallsiteLines": [
         7036,
         7055
+      ]
+    },
+    {
+      "key": "the mobile money reference cannot exceed 160 characters.",
+      "namespace": "pos",
+      "surfaces": [
+        "post-integration-runtime-ui"
+      ],
+      "occurrences": 2,
+      "sourceLocations": [
+        {
+          "line": 11844,
+          "excerpt": "if(paymentReference&&paymentReference.length>160)return sheriToast('The Mobile Money reference cannot exceed 160 characters.','error');"
+        }
+      ],
+      "fr": "La référence Mobile Money ne peut pas dépasser 160 caractères.",
+      "rw": "Nomero y’ikorwa rya Mobile Money ntishobora kurenza ibimenyetso 160.",
+      "sw": "Rejea ya Mobile Money haiwezi kuzidi vibambo 160.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Added after the latest POS/inventory source snapshot; verify wording in the actual screen and confirm Rwanda/EAC business terminology with native reviewers."
+      ],
+      "sourceCallsiteLines": [
+        11844
       ]
     },
     {
