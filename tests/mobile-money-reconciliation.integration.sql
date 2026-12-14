@@ -230,6 +230,15 @@ BEGIN
     RAISE EXCEPTION 'Completed reconciliation was rejected: %',v_result;
   END IF;
 
+  BEGIN
+    PERFORM public.shericeri_unmatch_payment_statement_line(
+      v_merchant_id,v_line_id,'Negative test: completed statements must be read-only'
+    );
+    RAISE EXCEPTION 'Unmatching a completed statement unexpectedly succeeded';
+  EXCEPTION WHEN others THEN
+    IF position('completed statement imports are read-only' IN lower(SQLERRM))=0 THEN RAISE; END IF;
+  END;
+
   -- Import and reconcile the MTN MoMo statement independently.
   v_result:=public.shericeri_import_payment_statement(
     jsonb_build_object(
