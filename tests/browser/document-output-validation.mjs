@@ -172,11 +172,13 @@ test('inventory CSV and Word exports produce readable files', async () => {
       window.state={merchant:{name:'AIBOSX Demo Merchant'}};
       window.sheriDocumentAutoText=value=>String(value);
       window.sheriDocumentLocale=()=> 'en';
+      window.sheriEnsureXlsx=async()=>{};
       window.exportRows=()=>[['Rice','Food',500,650,10,2,'RICE-001','2027-01-01']];
       window.esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       ${downloadSource}
       ${inventoryHeadersSource}
       ${csvSource}
+      ${excelSource}
       ${wordSource}
     `});
     const csvPending=page.waitForEvent('download',{timeout:30000});
@@ -185,6 +187,20 @@ test('inventory CSV and Word exports produce readable files', async () => {
     const csv=readFileSync(await csvDownload.path(),'utf8');
     assert.ok(csv.includes('Rice'));
     assert.ok(csv.includes('RICE-001'));
+
+    const excelPending=page.waitForEvent('download',{timeout:30000});
+    await page.evaluate(()=>exportExcel());
+    const excelDownload=await excelPending;
+    const excelBytes=readFileSync(await excelDownload.path());
+    const inventoryWorkbook=await page.evaluate(base64=>{
+      const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+      const workbook=XLSX.read(bytes,{type:'array'});
+      const name=workbook.SheetNames[0];
+      return {name,rows:XLSX.utils.sheet_to_json(workbook.Sheets[name],{header:1})};
+    },excelBytes.toString('base64'));
+    assert.ok(inventoryWorkbook.name);
+    assert.ok(JSON.stringify(inventoryWorkbook.rows).includes('Rice'));
+    assert.ok(JSON.stringify(inventoryWorkbook.rows).includes('RICE-001'));
 
     const wordPending=page.waitForEvent('download',{timeout:30000});
     await page.evaluate(()=>exportWord());
