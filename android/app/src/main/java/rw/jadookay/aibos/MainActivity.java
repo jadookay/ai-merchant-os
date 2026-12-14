@@ -130,6 +130,7 @@ public class MainActivity extends Activity {
                     if (relative.isEmpty()) relative = "index.html";
                     try {
                         java.io.InputStream stream = getAssets().open(relative);
+                        Log.i(TAG, "LOCAL_ASSET_INTERCEPT path=" + relative);
                         String lower = relative.toLowerCase(Locale.ROOT);
                         String mime = "application/octet-stream";
                         if (lower.endsWith(".html")) mime = "text/html";
@@ -618,21 +619,10 @@ public class MainActivity extends Activity {
         loadInProgress = true;
         handler.removeCallbacks(startupTimeout);
         handler.postDelayed(startupTimeout, 18000);
-        try (java.io.InputStream input = getAssets().open("index.html");
-             java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-            String html = new String(output.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
-            webView.loadDataWithBaseURL(APP_URL, html, "text/html", "UTF-8", null);
-        } catch (IOException error) {
-            loadInProgress = false;
-            pageLoadFailed = true;
-            handler.removeCallbacks(startupTimeout);
-            Log.e(TAG, "LOCAL_ASSET_NOT_FOUND path=index.html", error);
-            showRecovery("AIBOSX could not open its bundled app",
-                    "The local app files could not be read. Reinstall the latest verified APK and try again.");
-        }
+        // The HTTPS navigation is intercepted by shouldInterceptRequest and
+        // served from APK assets. Keeping the original URL preserves WebView
+        // storage and the secure origin required by IndexedDB and service workers.
+        webView.loadUrl(APP_URL);
     }
 
     @Override protected void onResume() {
