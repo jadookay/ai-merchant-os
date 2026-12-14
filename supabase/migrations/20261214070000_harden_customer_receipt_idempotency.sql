@@ -29,7 +29,7 @@ declare
 begin
   if p_payment_id is null or p_merchant_id is null or p_transaction_id is null
      or p_amount is null or p_amount<=0 or p_payment_date is null
-     or p_method not in ('cash','momo') then
+     or p_method is null or p_method not in ('cash','momo') then
     raise exception 'Customer receipt details are invalid';
   end if;
   if not (
