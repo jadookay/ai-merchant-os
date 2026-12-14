@@ -20,6 +20,14 @@ test("POS payment module parses and supports English, French and Kinyarwanda",()
     assert.ok(module.includes(key),"Missing POS payment UI support: "+key);
 });
 
+test("MoMo checkout captures the MTN/Airtel provider and optional transaction reference",()=>{
+  for(const value of ["saleMobileMoneyFields","salePaymentProvider","mtn_momo","airtel_money","salePaymentReference","maxlength=\"160\"","provider:'Mobile Money provider'","reference:'Provider transaction reference (optional)'"])
+    assert.ok(module.includes(value)||html.includes(value),"Missing Mobile Money checkout control: "+value);
+  for(const value of ["payment_provider:provider","payment_reference:paymentReference||null","paymentProvider:first.payment_provider","paymentReference:first.payment_reference"])
+    assert.ok(html.includes(value),"Sale or receipt does not preserve Mobile Money metadata: "+value);
+  assert.ok(html.includes("Choose MTN MoMo or Airtel Money as the payment provider."));
+});
+
 test("payment summary supports daily, weekly, monthly and selected date ranges",()=>{
   for(const value of ["daily","weekly","monthly","custom","aibosPayFrom","aibosPayTo","aibosPayApply"])
     assert.ok(module.includes(value),"Missing payment summary filter: "+value);
