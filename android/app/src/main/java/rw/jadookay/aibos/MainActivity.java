@@ -47,7 +47,8 @@ public class MainActivity extends Activity {
     private static final int FILE_PICKER = 4102;
     private static final int MIC_PERMISSION = 4103;
     private static final int FILE_SAVE = 4104;
-    private static final String APP_URL = "https://appassets.androidplatform.net/index.html";
+    private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
+    private static final String APP_PATH_PREFIX = "/ai-merchant-os-locale-preview/preview-live/";
 
     private WebView webView;
     // A dedicated print-only WebView prevents the entire dashboard from being paginated.
@@ -118,10 +119,15 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if ("appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())) {
-                    String assetPath = uri.getPath();
-                    if (assetPath == null || "/".equals(assetPath)) assetPath = "/index.html";
-                    String relative = assetPath.startsWith("/") ? assetPath.substring(1) : assetPath;
+                // Preserve APK8/9's GitHub Pages origin while serving the
+                // bundled APK10 files locally. This keeps the same WebView
+                // localStorage and IndexedDB origin so existing sessions and
+                // offline merchant snapshots survive the APK update.
+                if ("jadookay.github.io".equalsIgnoreCase(uri.getHost())
+                        && uri.getPath() != null
+                        && uri.getPath().startsWith(APP_PATH_PREFIX)) {
+                    String relative = uri.getPath().substring(APP_PATH_PREFIX.length());
+                    if (relative.isEmpty()) relative = "index.html";
                     try {
                         java.io.InputStream stream = getAssets().open(relative);
                         String lower = relative.toLowerCase(Locale.ROOT);
@@ -606,13 +612,27 @@ public class MainActivity extends Activity {
 
     private void loadAppUrl() {
         if (webView == null) return;
-        Log.i(TAG, "LOAD_URL " + APP_URL);
+        Log.i(TAG, "LOAD_BUNDLED_URL " + APP_URL + " preservingOrigin=true");
         startupVerified = false;
         pageLoadFailed = false;
         loadInProgress = true;
         handler.removeCallbacks(startupTimeout);
         handler.postDelayed(startupTimeout, 18000);
-        webView.loadUrl(APP_URL);
+        try (java.io.InputStream input = getAssets().open("index.html");
+             java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+            String html = new String(output.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+            webView.loadDataWithBaseURL(APP_URL, html, "text/html", "UTF-8", null);
+        } catch (IOException error) {
+            loadInProgress = false;
+            pageLoadFailed = true;
+            handler.removeCallbacks(startupTimeout);
+            Log.e(TAG, "LOCAL_ASSET_NOT_FOUND path=index.html", error);
+            showRecovery("AIBOSX could not open its bundled app",
+                    "The local app files could not be read. Reinstall the latest verified APK and try again.");
+        }
     }
 
     @Override protected void onResume() {
