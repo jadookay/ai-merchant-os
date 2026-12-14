@@ -159,10 +159,10 @@ test('dashboard refresh requests share one in-flight data load',()=>{
 });
 
 test('production-connected APK rewrites both early and main Supabase clients and rejects preview credentials',()=>{
- assert.match(productionBuildWorkflow,/const URL='\[\^'\]\+';/);
- assert.match(productionBuildWorkflow,/const KEY='\[\^'\]\+';/);
- assert.match(productionBuildWorkflow,/const SUPABASE_URL = '\[\^'\]\+';/);
- assert.match(productionBuildWorkflow,/const SUPABASE_ANON_KEY = '\[\^'\]\+';/);
+ assert.ok(productionBuildWorkflow.includes("const URL='[^']+';"),'early auth client URL is rewritten');
+ assert.ok(productionBuildWorkflow.includes("const KEY='[^']+';"),'early auth client key is rewritten');
+ assert.ok(productionBuildWorkflow.includes("const SUPABASE_URL = '[^']+';"),'main client URL is rewritten');
+ assert.ok(productionBuildWorkflow.includes("const SUPABASE_ANON_KEY = '[^']+';"),'main client key is rewritten');
  assert.match(productionBuildWorkflow,/Preview backend configuration remains in the production-connected build/);
  assert.match(productionBuildWorkflow,/Preview URL remains in packaged APK/);
  assert.match(productionBuildWorkflow,/Preview key remains in packaged APK/);
