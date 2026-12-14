@@ -176,3 +176,24 @@ test('authentication completion is single-flight when SDK events and team login 
  assert.match(html,/sheriLastAuthedSessionKey===sessionKey&&state\.merchant\?\.id/);
  assert.match(html,/sheriLastAuthedSessionKey=null/);
 });
+
+test('concurrent auth callbacks for the same account initialize the workspace once',async()=>{
+ const start=html.indexOf('let sheriOnAuthedInFlight=null;');
+ const end=html.indexOf('function showSignIn(){',start);
+ assert.ok(start>=0&&end>start,'single-flight auth wrapper is present');
+ let calls=0;
+ const context={
+  state:{merchant:null},
+  sheriOnAuthedInternal:async sess=>{
+   calls++;
+   await new Promise(resolve=>setTimeout(resolve,5));
+   context.state.merchant={id:'merchant-1'};
+  }
+ };
+ runInNewContext(html.slice(start,end)+'globalThis.__onAuthed=onAuthed;',context);
+ const sess={user:{id:'user-1'},access_token:'token-1'};
+ await Promise.all([context.__onAuthed(sess),context.__onAuthed(sess),context.__onAuthed(sess)]);
+ assert.equal(calls,1,'concurrent auth callbacks share one initialization');
+ await context.__onAuthed(sess);
+ assert.equal(calls,1,'the already-initialized session is not initialized again');
+});
