@@ -45,6 +45,11 @@ test('Shericeri does not mistake the compatibility shim for an installed TTS eng
  assert.match(html,/UtteranceCtor\?new UtteranceCtor\(next\):\{\}/);
  assert.match(html,/Kinyarwanda TTS fallback/);
  assert.match(html,/Habari! Mimi ni Shericeri/);
+ assert.match(html,/AIBOSXNativeVoice/);
+ assert.match(html,/android-native-tts-complete/);
+ assert.match(android,/class ShericeriTtsBridge/);
+ assert.match(android,/TextToSpeech\.QUEUE_FLUSH/);
+ assert.match(android,/NATIVE_TTS_READY/);
 });
 test('dashboard language picker has white background and navy text',()=>{
  assert.match(html,/#appRoot #aibosLanguageSwitcher\{background:#fff!important/);
