@@ -1,8 +1,9 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
 const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v101';
 const APP='./index.html';
+const BACKEND_CONFIG='./backend-config.js';
 const BRAND_LOGO='./assets/aibosx-logo.webp';
-const RELEASE='V14.4.101';
+const RELEASE='V14.4.102';
 
 async function patchAppResponse(response){
   if(!response||!response.ok)return response;
@@ -47,6 +48,9 @@ self.addEventListener('install',event=>{
           const patched=await patchAppResponse(response);
           if(patched&&patched.ok)await cache.put(APP,patched);
         }catch(_){}
+        // Keep the selected backend identity available offline. Falling back to
+        // a hard-coded preview URL would route queued production writes wrongly.
+        try{const config=await fetch(BACKEND_CONFIG,{cache:'reload'});if(config&&config.ok)await cache.put(BACKEND_CONFIG,config.clone());}catch(_){}
         // Pre-cache the official AIBOSX logo so the app remains branded offline.
         try{const logo=await fetch(BRAND_LOGO,{cache:'reload'});if(logo&&logo.ok)await cache.put(BRAND_LOGO,logo.clone());}catch(_){}
         // The application boot requires supabase-js even when the merchant is
