@@ -48,6 +48,8 @@ public class MainActivity extends Activity {
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
 
     private WebView webView;
+    // A dedicated print-only WebView prevents the entire dashboard from being paginated.
+    private WebView receiptPrintWebView;
     private FrameLayout root;
     private LinearLayout recoveryPanel;
     private TextView recoveryTitle;
@@ -235,7 +237,7 @@ public class MainActivity extends Activity {
 
     private final class ReceiptPrintBridge {
         @JavascriptInterface
-        public void printReceipt(String mode, String paperWidth) {
+        public void printReceipt(String mode, String paperWidth, String receiptHtml) {
             runOnUiThread(() -> {
                 if (webView == null) return;
                 String currentUrl = webView.getUrl();
@@ -244,6 +246,16 @@ public class MainActivity extends Activity {
                         || current.getPath() == null
                         || !current.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/")) {
                     Log.w(TAG, "PRINT_BLOCKED_UNTRUSTED_ORIGIN url=" + currentUrl);
+                    return;
+                }
+                if (receiptHtml == null || receiptHtml.length() > 250000) {
+                    Log.w(TAG, "PRINT_BLOCKED_INVALID_RECEIPT_HTML");
+                    return;
+                }
+                String lowered = receiptHtml.toLowerCase(Locale.ROOT);
+                if (lowered.contains("<script") || lowered.contains("<iframe")
+                        || lowered.contains("<object") || lowered.contains("<embed")) {
+                    Log.w(TAG, "PRINT_BLOCKED_ACTIVE_RECEIPT_CONTENT");
                     return;
                 }
                 PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
@@ -265,16 +277,49 @@ public class MainActivity extends Activity {
                 String jobName = "pdf".equalsIgnoreCase(mode)
                         ? "AIBOSX Receipt PDF" : "AIBOSX Receipt";
                 try {
-                    manager.print(jobName, webView.createPrintDocumentAdapter(jobName), attributes);
-                    Log.i(TAG, "RECEIPT_PRINT_DIALOG_OPEN width=" + width + " mode=" + mode);
+                    if (receiptPrintWebView != null) {
+                        receiptPrintWebView.stopLoading();
+                        receiptPrintWebView.destroy();
+                    }
+                    WebView printView = new WebView(MainActivity.this);
+                    receiptPrintWebView = printView;
+                    printView.setBackgroundColor(Color.WHITE);
+                    WebSettings printSettings = printView.getSettings();
+                    printSettings.setJavaScriptEnabled(false);
+                    printSettings.setDomStorageEnabled(false);
+                    printSettings.setLoadsImagesAutomatically(true);
+                    printView.setWebViewClient(new WebViewClient() {
+                        @Override public void onPageFinished(WebView view, String url) {
+                            if (view != receiptPrintWebView) return;
+                            try {
+                                manager.print(jobName, view.createPrintDocumentAdapter(jobName), attributes);
+                                Log.i(TAG, "RECEIPT_PRINT_DIALOG_OPEN width=" + width + " mode=" + mode + " isolated=true");
+                            } catch (Exception error) {
+                                Log.e(TAG, "RECEIPT_PRINT_FAILED", error);
+                            }
+                        }
+                        @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                            if (request.isForMainFrame()) Log.e(TAG, "RECEIPT_RENDER_FAILED " + error.getDescription());
+                        }
+                    });
+                    String printDocument = "<!doctype html><html><head><meta charset='utf-8'>"
+                            + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+                            + "<style>@page{size:" + width + " 279mm;margin:0}"
+                            + "html,body{margin:0!important;padding:0!important;width:" + width + "!important;background:#fff!important}"
+                            + "body{font-family:Arial,sans-serif;color:#111}"
+                            + "#aibosx-print-receipt{width:" + width + ";box-sizing:border-box;margin:0;padding:0}"
+                            + "#aibosReceiptPaper{width:100%!important;max-width:100%!important;margin:0!important;box-shadow:none!important;box-sizing:border-box!important}"
+                            + "img{max-width:100%;height:auto}table{break-inside:auto}tr{break-inside:avoid;page-break-inside:avoid}"
+                            + "</style></head><body><main id='aibosx-print-receipt'>" + receiptHtml + "</main></body></html>";
+                    printView.loadDataWithBaseURL(
+                            "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/",
+                            printDocument, "text/html", "UTF-8", null);
                 } catch (Exception error) {
                     Log.e(TAG, "RECEIPT_PRINT_FAILED", error);
                 }
             });
         }
     }
-
-
 
     private void initializeNativeTts() {
         nativeTts = new TextToSpeech(getApplicationContext(), status -> {
@@ -572,6 +617,11 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         if (fileCallback != null) fileCallback.onReceiveValue(null);
+        if (receiptPrintWebView != null) {
+            receiptPrintWebView.stopLoading();
+            receiptPrintWebView.destroy();
+            receiptPrintWebView = null;
+        }
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();
