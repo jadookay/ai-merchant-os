@@ -15,6 +15,11 @@ import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.util.Log;
 import android.util.Base64;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
+import org.json.JSONObject;
+import java.util.Locale;
 import android.widget.Toast;
 import java.io.OutputStream;
 import java.io.IOException;
@@ -50,6 +55,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private byte[] pendingSaveBytes;
     private String pendingSaveMime = "application/octet-stream";
+    private TextToSpeech nativeTts;
+    private volatile boolean nativeTtsReady = false;
     private PermissionRequest pendingWebPermission;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean startupVerified = false;
@@ -67,6 +74,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(0xFF010080);
         getWindow().setNavigationBarColor(0xFF010080);
+        initializeNativeTts();
         createWebView();
         showLoading();
         loadAppUrl();
@@ -98,6 +106,7 @@ public class MainActivity extends Activity {
         // WebView instead of navigating the Activity to a popup receipt window.
         webView.addJavascriptInterface(new ReceiptPrintBridge(), "AIBOSXNativePrint");
         webView.addJavascriptInterface(new FileSaveBridge(), "AIBOSXNativeFiles");
+        webView.addJavascriptInterface(new ShericeriTtsBridge(), "AIBOSXNativeVoice");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -265,6 +274,103 @@ public class MainActivity extends Activity {
         }
     }
 
+
+
+    private void initializeNativeTts() {
+        nativeTts = new TextToSpeech(getApplicationContext(), status -> {
+            nativeTtsReady = status == TextToSpeech.SUCCESS;
+            if (nativeTtsReady && nativeTts != null) {
+                nativeTts.setSpeechRate(1.0f);
+                nativeTts.setPitch(1.06f);
+                Log.i(TAG, "NATIVE_TTS_READY");
+            } else {
+                Log.w(TAG, "NATIVE_TTS_UNAVAILABLE status=" + status);
+            }
+        });
+        if (nativeTts != null) {
+            nativeTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String utteranceId) {
+                    Log.i(TAG, "NATIVE_TTS_START id=" + utteranceId);
+                }
+                @Override public void onDone(String utteranceId) {
+                    notifyNativeTts(utteranceId, null);
+                }
+                @Override public void onError(String utteranceId) {
+                    notifyNativeTts(utteranceId, "Android speech playback failed");
+                }
+                @Override public void onError(String utteranceId, int errorCode) {
+                    notifyNativeTts(utteranceId, "Android speech playback failed (" + errorCode + ")");
+                }
+            });
+        }
+    }
+
+    private void notifyNativeTts(String utteranceId, String error) {
+        runOnUiThread(() -> {
+            if (webView == null || utteranceId == null) return;
+            String id = JSONObject.quote(utteranceId);
+            String errorValue = error == null ? "null" : JSONObject.quote(error);
+            webView.evaluateJavascript(
+                    "window.__aibosNativeTtsDone && window.__aibosNativeTtsDone(" + id + "," + errorValue + ")",
+                    null);
+        });
+    }
+
+    private final class ShericeriTtsBridge {
+        @JavascriptInterface
+        public void speak(String text, String language, String utteranceId) {
+            runOnUiThread(() -> {
+                if (nativeTts == null || !nativeTtsReady || text == null || text.trim().isEmpty()) {
+                    notifyNativeTts(utteranceId, "Android speech engine is not ready");
+                    return;
+                }
+                String code = language == null ? "en" : language.toLowerCase(Locale.ROOT);
+                if (code.startsWith("rw")) {
+                    notifyNativeTts(utteranceId, "Kinyarwanda uses Shericeri's dedicated voice route");
+                    return;
+                }
+                Locale locale = code.startsWith("fr") ? Locale.FRANCE
+                        : code.startsWith("sw") ? new Locale("sw", "TZ")
+                        : Locale.US;
+                int availability = nativeTts.setLanguage(locale);
+                if (availability == TextToSpeech.LANG_MISSING_DATA
+                        || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    if (code.startsWith("sw")) availability = nativeTts.setLanguage(new Locale("sw"));
+                }
+                if (availability == TextToSpeech.LANG_MISSING_DATA
+                        || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    notifyNativeTts(utteranceId, "No installed Android voice supports " + code);
+                    return;
+                }
+                try {
+                    Voice preferred = null;
+                    if (nativeTts.getVoices() != null) {
+                        for (Voice voice : nativeTts.getVoices()) {
+                            if (!voice.getLocale().getLanguage().equalsIgnoreCase(locale.getLanguage())) continue;
+                            String name = voice.getName().toLowerCase(Locale.ROOT);
+                            if (name.contains("female") || name.contains("woman")) {
+                                preferred = voice;
+                                break;
+                            }
+                        }
+                    }
+                    if (preferred != null) nativeTts.setVoice(preferred);
+                    nativeTts.setSpeechRate(1.0f);
+                    nativeTts.setPitch(1.06f);
+                    Bundle params = new Bundle();
+                    int result = nativeTts.speak(text, TextToSpeech.QUEUE_FLUSH, params, utteranceId);
+                    if (result == TextToSpeech.ERROR) notifyNativeTts(utteranceId, "Android could not start speech playback");
+                } catch (Exception error) {
+                    Log.e(TAG, "NATIVE_TTS_SPEAK_FAILED", error);
+                    notifyNativeTts(utteranceId, "Android speech playback could not start");
+                }
+            });
+        }
+        @JavascriptInterface
+        public void stop() {
+            runOnUiThread(() -> { if (nativeTts != null) nativeTts.stop(); });
+        }
+    }
 
     private final class FileSaveBridge {
         @JavascriptInterface
