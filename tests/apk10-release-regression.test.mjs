@@ -74,3 +74,20 @@ test('merchant receipt settings labels are localized across all four languages',
  for(const phrase of ['Identité AIBOSX sur les reçus','Ikirango cya AIBOSX ku nyemezabuguzi','Nembo ya AIBOSX kwenye risiti','Business address (shown on receipts)'])assert.ok(businessSettings.includes(phrase));
  assert.match(html,/src="business-settings-localization\.js\?v=1"/);
 });
+
+test('Android receipt printing renders an isolated receipt document instead of paginating the app WebView',()=>{
+ assert.match(receipt,/printReceipt\(mode,activeReceipt\.paperWidth\|\|'58mm',buildReceipt\(activeReceipt\)\)/);
+ assert.match(android,/private WebView receiptPrintWebView/);
+ assert.match(android,/loadDataWithBaseURL/);
+ assert.match(android,/isolated=true/);
+ assert.match(android,/PRINT_BLOCKED_ACTIVE_RECEIPT_CONTENT/);
+});
+test('credit payment flow verifies the exact persisted receipt before clearing the pending identity',()=>{
+ assert.match(credit,/from\('payments'\)\.select\('\*'\)\.eq\('merchant_id',merchantId\)\.eq\('id',pending\.payment_id\)\.maybeSingle\(\)/);
+ assert.match(credit,/posted receipt could not yet be verified/);
+ assert.match(credit,/state\.payments=\[\.\.\.\(state\.payments\|\|\[\]\)\.filter\(p=>p\.id!==postedPayment\.id\),postedPayment\]/);
+});
+test('staff duty presets include POS, payment verification, credit collection, returns and reconciliation without changing permissions',()=>{
+ for(const marker of ['POS checkout and receipt handling','Mobile Money reference checks and payment confirmation','Customer credit follow-up and collection reminders','Returns, exchanges and refund requests intake','Daily sales, cash and stock reconciliation'])assert.ok(staff.includes(marker));
+ assert.match(staff,/access permissions above still control/);
+});
