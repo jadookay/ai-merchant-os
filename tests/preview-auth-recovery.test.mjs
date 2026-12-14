@@ -22,7 +22,9 @@ test('merchant owners can read their own merchant profile without widening team 
 
 test('Android wrapper displays a retry surface instead of a blank page on main-frame load failure', () => {
   const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
-  assert.ok(activity.includes('ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1'));
+  assert.ok(activity.includes('https://appassets.androidplatform.net/index.html'));
+  assert.ok(activity.includes('shouldInterceptRequest'));
+  assert.ok(activity.includes('getAssets().open(relative)'));
   assert.match(activity, /Retry AIBOSX/);
   assert.match(activity, /onReceivedHttpError/);
 });
@@ -41,5 +43,30 @@ test('Android CI includes a real emulator launch and requires the login surface 
   const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
   assert.match(workflow, /reactivecircus\/android-emulator-runner@v2/);
   assert.match(workflow, /DOM_ENTRY_SURFACE_VISIBLE=true/);
-  assert.match(workflow, /aibosx-android-startup\.png/);
+  assert.match(workflow, /assets\/index\.html/);
+  assert.match(workflow, /AIBOSX-APK10-Package-Evidence/);
+  assert.match(workflow, /aibosx-android-\$\{\{ matrix\.label \}\}\.png/);
+  assert.match(workflow, /profile: pixel_2[\s\S]*?memory_mb: 2048/);
+  assert.match(workflow, /profile: pixel_4[\s\S]*?memory_mb: 3072/);
+  assert.match(workflow, /memory_mb: 1024[\s\S]*?label: low-memory/);
+  assert.match(workflow, /am set-process-limit 2/);
+  assert.match(workflow, /am send-trim-memory rw\.jadookay\.aibos\.preview RUNNING_CRITICAL/);
+  assert.match(workflow, /pidof rw\.jadookay\.aibos\.preview/);
+  assert.match(workflow, /android-device-matrix:[\s\S]*?needs: build/);
+  assert.equal((workflow.match(/api-level: 34/g)||[]).length,1);
+  assert.match(workflow, /target: default/);
+  assert.match(workflow, /emulator-boot-timeout: 900/);
+  assert.doesNotMatch(workflow,/api-level: 35/);
+});
+
+test('startup races authentication CDNs and prepares local storage before waiting for the auth SDK', () => {
+  assert.match(app, /Promise\.any\(sources\.map\(load\)\)/);
+  assert.match(app, /const offlineReady=sheriWithTimeout\(sheriOfflineInit\(\)/);
+  assert.ok(app.indexOf('const offlineReady=sheriWithTimeout(sheriOfflineInit()') < app.indexOf('try{await sheriInitSupabase();}'));
+});
+
+test('logout returns to the sign-in screen without reloading the full application', () => {
+  assert.match(app, /async function signOut\(\)[\s\S]*?showSignIn\(\)/);
+  assert.match(app, /if\(event==='SIGNED_OUT'\)\{session=null;showSignIn\(\);\}/);
+  assert.doesNotMatch(app, /if\(event==='SIGNED_OUT'\)location\.reload\(\)/);
 });

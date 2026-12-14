@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- APK10 preview asset bundle build marker: 2026-12-14 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
@@ -10,7 +11,13 @@
 <title>AIBOSX — AI Business Operating System</title>
 <meta name="app-version" content="V14.4.100 durable offline writes">
 <link rel="preconnect" href="https://api.pindo.io" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://hicvgrkltwkqhnioakcg.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//api.pindo.io">
+<link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="//unpkg.com">
+<link rel="dns-prefetch" href="//hicvgrkltwkqhnioakcg.supabase.co">
 <script>
 /* Non-blocking Supabase loader with CDN fallback.
    A stalled CDN must never prevent the login screen from rendering. */
@@ -21,22 +28,21 @@
   ];
   window.__SHERI_SUPABASE_READY=(async function(){
     if(window.supabase?.createClient)return true;
-    for(const src of sources){
-      try{
-        await new Promise((resolve,reject)=>{
-          const script=document.createElement('script');
-          let settled=false;
-          const finish=(fn,v)=>{if(settled)return;settled=true;clearTimeout(timer);fn(v)};
-          const timer=setTimeout(()=>finish(reject,new Error('Supabase CDN timeout')),7000);
-          script.src=src;script.async=true;script.defer=true;
-          script.onload=()=>finish(resolve,true);
-          script.onerror=()=>finish(reject,new Error('Supabase CDN load failed'));
-          document.head.appendChild(script);
-        });
-        if(window.supabase?.createClient)return true;
-      }catch(_){}
-    }
-    throw new Error('Supabase authentication library could not be loaded.');
+    // Race the two equivalent CDNs instead of waiting up to 7 seconds on each.
+    // This keeps sign-in responsive on low-cost phones and congested networks.
+    const load=src=>new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      let settled=false;
+      const finish=(fn,v)=>{if(settled)return;settled=true;clearTimeout(timer);fn(v)};
+      const timer=setTimeout(()=>finish(reject,new Error('Supabase CDN timeout')),5000);
+      script.src=src;script.async=true;
+      script.onload=()=>finish(resolve,true);
+      script.onerror=()=>finish(reject,new Error('Supabase CDN load failed'));
+      document.head.appendChild(script);
+    });
+    try{await Promise.any(sources.map(load));}catch(_){}
+    if(window.supabase?.createClient)return true;
+    throw new Error('Authentication service could not be loaded. Check your connection and retry.');
   })();
 })();
 </script>
@@ -84,6 +90,20 @@ window.ensurePdfJs=async function(){
   // Keep legacy names pointing at the normalized contract so existing V14.3 code works.
   if(!window.SHERPA_ONNX_STT_BRIDGE) window.SHERPA_ONNX_STT_BRIDGE={transcribeBlob:(b,l)=>window.SHERICERI_VOICE_BRIDGE.transcribeBlob(b,l)};
   if(!window.SHERPA_ONNX_TTS_BRIDGE) window.SHERPA_ONNX_TTS_BRIDGE={speak:(t,l)=>window.SHERICERI_VOICE_BRIDGE.speak(t,l)};
+})();
+</script>
+<script>
+/* Android native TTS adapter. The browser remains the fallback; Kinyarwanda
+   continues to use the dedicated online voice route first. */
+(function(){
+ const native=window.AIBOSXNativeVoice,bridge=window.SHERICERI_VOICE_BRIDGE;
+ if(!native||typeof native.speak!=='function'||!bridge)return;
+ let sequence=0;const waiters=new Map();
+ window.__aibosNativeTtsStarted=function(id){const p=waiters.get(id);if(!p)return;p.started=true;if(p.timer)clearTimeout(p.timer);p.timer=setTimeout(()=>{if(waiters.get(id)===p){waiters.delete(id);p.reject(new Error('Android speech playback did not finish'))}},90000)};
+ window.__aibosNativeTtsDone=function(id,error){const p=waiters.get(id);if(!p)return;waiters.delete(id);if(p.timer)clearTimeout(p.timer);if(error)p.reject(new Error(String(error)));else p.resolve(true)};
+ bridge.speak=function(text,lang){return new Promise((resolve,reject)=>{const id='sheri-native-'+(++sequence)+'-'+Date.now();const p={resolve,reject,started:false,timer:null};p.timer=setTimeout(()=>{if(waiters.get(id)===p){waiters.delete(id);reject(new Error('Android speech engine did not start in time'))}},8000);waiters.set(id,p);try{native.speak(String(text||''),String(lang||'en-US'),id)}catch(e){clearTimeout(p.timer);waiters.delete(id);reject(e)}})};
+ bridge.hasTtsBridge=true;bridge.capabilities=bridge.capabilities||{};bridge.capabilities.tts=true;
+ const oldStatus=bridge.getStatus;bridge.getStatus=async function(lang){const base=typeof oldStatus==='function'?await oldStatus.call(this,lang):{};const stt=!!(base?.stt||base?.capabilities?.stt);return {...base,tts:true,nativeTts:true,ready:stt,source:'android-native-tts'}};
 })();
 </script>
 <style>
@@ -269,8 +289,8 @@ window.ensurePdfJs=async function(){
  #appRoot .side .nav>button:nth-child(5){grid-column:4 / span 2!important;grid-row:2!important}
  #appRoot .side .nav>button:nth-child(6){grid-column:3 / span 2!important;grid-row:3!important}
  #appRoot .side .nav>button[data-nav-shericeri="1"]{gap:5px!important}
- #appRoot #aibosLanguageSwitcher{background:#010080!important;border:1px solid #F7EB5B!important;border-radius:10px!important}
- #appRoot #aibosLanguageSwitcher select{background:#010080!important;color:#F7EB5B!important;border:1px solid #F7EB5B!important}
+ #appRoot #aibosLanguageSwitcher{background:#fff!important;border:1px solid #cbd5e1!important;border-radius:10px!important;color:#010080!important;box-shadow:0 2px 10px rgba(15,23,42,.10)!important}
+ #appRoot #aibosLanguageSwitcher select{background:#fff!important;color:#010080!important;border:1px solid #cbd5e1!important}
 }
 </style>
 <style id="aibosx-official-branding-v1">
@@ -866,7 +886,7 @@ window.ensurePdfJs=async function(){
   <div class="top"><div><h1>Merchant settings</h1><div class="sub">Your data is stored in your Supabase account, synced across devices.</div></div></div>
   <div class="card">
     <div class="sub" style="margin-bottom:10px">Your Shericeri ID: <b id="setMerchantCode">—</b> <span style="opacity:.7">(say this number if you contact support)</span></div>
-    <div class="formgrid"><div><label>Business / merchant name</label><input id="setName"></div><div><label>Primary category</label><select id="setCat"><option>Food & Grocery</option><option>Cosmetics & Beauty</option><option>Clothing & Shoes</option><option>Phone Accessories</option><option>Other</option></select></div><div><label>TIN number <span class="sub">(optional)</span></label><input id="setTin"></div><div><label>Fiscal year <span class="sub">(optional)</span></label><select id="setFiscalYear"></select></div><div><label>Country</label><select id="setCountry"></select></div><div><label>Currency</label><select id="setCurrency"></select></div></div>
+    <div class="formgrid"><div style="grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff"><img src="assets/aibosx-logo.webp" alt="AIBOSX logo" style="width:112px;height:64px;object-fit:contain"><div><b id="aibosReceiptBrandingTitle"></b><div class="sub" id="aibosReceiptBrandingHelp"></div></div></div><div style="grid-column:1/-1"><label id="setBusinessAddressLabel" for="setBusinessAddress"></label><input id="setBusinessAddress" maxlength="240" autocomplete="street-address" placeholder=""></div><div><label>Business / merchant name</label><input id="setName"></div><div><label>Primary category</label><select id="setCat"><option>Food & Grocery</option><option>Cosmetics & Beauty</option><option>Clothing & Shoes</option><option>Phone Accessories</option><option>Other</option></select></div><div><label>TIN number <span class="sub">(optional)</span></label><input id="setTin"></div><div><label>Fiscal year <span class="sub">(optional)</span></label><select id="setFiscalYear"></select></div><div><label>Country</label><select id="setCountry"></select></div><div><label>Currency</label><select id="setCurrency"></select></div></div>
     <div class="actions" style="margin-top:14px">
       <button class="btn" onclick="saveSettings()">Save</button><button class="btn secondary" type="button" onclick="showSignIn()">Sign in</button>
       <div class="export-wrap"><button class="icon-btn" onclick="toggleExportMenu(this)">⇩ Data</button><div class="export-menu">
@@ -2601,7 +2621,12 @@ async function onAuthed(sess){
   }else showOnboarding()
 }
 function showSignIn(){const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
-async function signOut(){sheriStopMerchantRealtime();await sb.auth.signOut({scope:'local'});session=null;location.reload()}
+async function signOut(){
+  sheriStopMerchantRealtime();
+  try{if(sb)await sb.auth.signOut({scope:'local'});}catch(e){console.warn('[Shericeri sign out]',e);}
+  session=null;
+  showSignIn();
+}
 
 // ── Data loading ─────────────────────────────────────────────────────────
 let sheriAccountingRefreshError=null;
@@ -2963,6 +2988,7 @@ function render(){
   renderShericeriActionCentre();
   accEnsureBase().then(()=>{renderMoney();renderReports()}).catch(e=>console.warn('[Sheri accounting render]',e));
   document.getElementById('setName').value=state.merchant.name;
+  const businessAddressEl=document.getElementById('setBusinessAddress');if(businessAddressEl)businessAddressEl.value=state.merchant.business_address||'';
   document.getElementById('setCat').value=state.merchant.category;
   const tinEl=document.getElementById('setTin');if(tinEl)tinEl.value=state.merchant.tin||'';
   populateFiscalYear('setFiscalYear',state.merchant.fiscal_year);populateCountrySelect('setCountry',state.merchant.country||'RW');populateCurrencySelect('setCurrency',state.merchant.currency||'RWF');
@@ -4113,7 +4139,7 @@ async function toggleTeamMemberStatus(id){
  }catch(e){const statusEl=document.getElementById('teamStatus');if(statusEl)statusEl.textContent=e?.message||'Could not update staff status.';}
 }
 async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUsername').value.trim(),email=document.getElementById('teamEmail').value.trim(),phone=sheriNormalizeAuthPhone(document.getElementById('teamPhone').value),pin=document.getElementById('teamPin').value.trim(),role=document.getElementById('teamRole').value,responsibility=document.getElementById('teamResponsibility').value.trim();if(!full_name)throw new Error('Enter the staff member’s full legal name as shown on official identification (at least two name parts).');if(!phone)throw new Error('A valid staff phone number is required. Use +250… or an international number.');if(!/^\d{6,8}$/.test(pin))throw new Error('Enter a 6–8 digit staff PIN.');const sales=document.getElementById('teamSales').checked,inventory=document.getElementById('teamInventory').checked,expenses=document.getElementById('teamExpenses').checked,reports=document.getElementById('teamReports').checked,finance=document.getElementById('teamFinance').checked,customers=document.getElementById('teamCustomers').checked,suppliers=document.getElementById('teamSuppliers').checked,audit=document.getElementById('teamAudit').checked;const permissions={view_sales:sales,create_sale:sales,manage_sales:role==='manager'||document.getElementById('teamSalesManage').checked,view_inventory:sales||inventory,manage_inventory:inventory,view_inventory_costs:document.getElementById('teamInventoryCosts').checked,view_expenses:expenses,manage_expenses:expenses,view_financial_reports:reports,manage_finance:finance,view_customers:customers,manage_customers:customers,view_suppliers:suppliers,manage_suppliers:suppliers,view_audit_log:role==='manager'||audit,manage_team:role==='manager'||document.getElementById('teamManage').checked};status.textContent='Creating secure team login…';const {data,error}=await sb.functions.invoke('team-access',{body:{action:'create_member',merchant_id:state.merchant.id,full_name,username,email,phone,pin,role,permissions,responsibility}});if(error||!data?.ok)throw await sheriTeamFunctionError(error,data,'Could not create member.');status.textContent=data.reused_existing_auth_user?'Existing account linked to this business. The employee can use their existing phone number and the new staff PIN.':'Team member created. They can sign in using their phone number and PIN.';['teamFullName','teamUsername','teamEmail','teamPhone','teamPin','teamResponsibility'].forEach(id=>document.getElementById(id).value='');await loadTeamMembers(true)}catch(e){status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','Imeshindwa kuunda mfanyakazi. Kagua maelezo kisha ujaribu tena.')}}async function signInWithTeamPin(){try{if(!sb)await sheriInitSupabase();const merchant_code=document.getElementById('staffMerchantCode').value.trim(),rawIdentifier=document.getElementById('staffIdentifier').value.trim(),identifier=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawIdentifier)?rawIdentifier.toLowerCase():sheriNormalizeAuthPhone(rawIdentifier),pin=document.getElementById('staffPin').value.trim();if(!/^\d{1,6}$/.test(merchant_code)||!identifier||pin.length<6||pin.length>8||!/^[0-9]+$/.test(pin))return setAuthStatus('Enter your business ID, valid phone number or email address, and 6–8 digit PIN.',true);setAuthStatus('Verifying team access…');const {data,error}=await sb.functions.invoke('team-access',{body:{action:'login_with_pin',merchant_code,identifier,pin}});if(error||!data?.token_hash)throw error||new Error(data?.error||'Sign-in failed');const credentials={token_hash:data.token_hash,type:'email'};const {data:authData,error:authError}=await sb.auth.verifyOtp(credentials);if(authError)throw authError;if(!authData?.session)throw new Error('Secure session could not be established.');window.__teamLoginMerchantId=data.merchant_id;setAuthStatus('Signed in. Loading your workspace…');await onAuthed(authData.session)}catch(e){setAuthStatus(e?.message||'Team sign-in failed.',true)}}
-async function saveSettings(){const name=document.getElementById('setName').value.trim()||'Merchant',category=document.getElementById('setCat').value,tin=document.getElementById('setTin').value.trim()||null,fiscalYear=document.getElementById('setFiscalYear').value||null,country=document.getElementById('setCountry').value,currency=document.getElementById('setCurrency').value;if(!country||!currency)return alert('Country and currency are required.');const oldCurrency=state.merchant.currency||'RWF';Object.assign(state.merchant,{name,category,tin,fiscal_year:fiscalYear?Number(fiscalYear):null,country,currency,updated_at:sheriNow()});await sheriSaveSnapshot();await sheriQueue({type:'merchant_upsert',record:{...state.merchant}});if(navigator.onLine)await sheriSyncOutbox();render();alert(oldCurrency!==currency?'Settings saved. Existing numeric amounts were not converted; the new currency is now used for display and new transactions.':(navigator.onLine?'Settings saved.':'Settings saved offline — they will sync automatically.'));}
+async function saveSettings(){const name=document.getElementById('setName').value.trim()||'Merchant',category=document.getElementById('setCat').value,tin=document.getElementById('setTin').value.trim()||null,fiscalYear=document.getElementById('setFiscalYear').value||null,country=document.getElementById('setCountry').value,currency=document.getElementById('setCurrency').value,businessAddress=document.getElementById('setBusinessAddress')?.value.trim()||null;if(!country||!currency)return alert('Country and currency are required.');if(businessAddress&&businessAddress.length>240)return alert('Business address must be 240 characters or fewer.');const oldCurrency=state.merchant.currency||'RWF';Object.assign(state.merchant,{name,category,tin,business_address:businessAddress,fiscal_year:fiscalYear?Number(fiscalYear):null,country,currency,updated_at:sheriNow()});await sheriSaveSnapshot();await sheriQueue({type:'merchant_upsert',record:{...state.merchant}});if(navigator.onLine)await sheriSyncOutbox();render();alert(oldCurrency!==currency?'Settings saved. Existing numeric amounts were not converted; the new currency is now used for display and new transactions.':(navigator.onLine?'Settings saved.':'Settings saved offline — they will sync automatically.'));}
 async function seedDemoData(){
   if(!confirm('Add sample products so you can test the app? This will not remove existing data.'))return;
   const items=[
@@ -5540,17 +5566,17 @@ function sheriIsGoodbyePhrase(q){
 }
 function sheriLanguageKey(){
   const l=currentShericeriLang();
-  return /^fr/i.test(l)?'fr':/^rw/i.test(l)?'rw':'en';
+  return /^fr/i.test(l)?'fr':/^rw/i.test(l)?'rw':/^sw/i.test(l)?'sw':'en';
 }
 function sheriTapGreeting(){
   const k=sheriLanguageKey();
-  return k==='fr'?'Bonjour ! Je suis Shericeri. Dites-moi, que puis-je faire pour vous ?':k==='rw'?'Muraho! Ndi Shericeri. Mbwira, uyu munsi ngufashe iki?':'Hello! I’m Shericeri. What can I help you with today?';
+  return k==='fr'?'Bonjour ! Je suis Shericeri. Dites-moi, que puis-je faire pour vous ?':k==='rw'?'Muraho! Ndi Shericeri. Mbwira, uyu munsi ngufashe iki?':k==='sw'?'Habari! Mimi ni Shericeri. Nikusaidie nini leo?':'Hello! I’m Shericeri. What can I help you with today?';
 }
 function sheriLocalizeConversationResponse(kind){
   const k=sheriLanguageKey();
-  if(kind==='greeting') return k==='fr'?'Bonjour ! Sur quoi travaillons-nous aujourd’hui ?':k==='rw'?'Muraho! Ni iki twakoraho uyu munsi?':'Hello! What are we working on today?';
-  if(kind==='thanks') return k==='fr'?'Avec plaisir ! Je suis là pour vous aider.':k==='rw'?'Nta kibazo rwose, ndi hano ngo ngufashe.':'Anytime! I\'m here to help.';
-  if(kind==='goodbye') return k==='fr'?'Au revoir ! Prenez soin de vous.':k==='rw'?'Murabeho! Uzakomeze ugire umunsi mwiza.':'Bye! Take care and keep those sales moving.';
+  if(kind==='greeting') return k==='fr'?'Bonjour ! Sur quoi travaillons-nous aujourd’hui ?':k==='rw'?'Muraho! Ni iki twakoraho uyu munsi?':k==='sw'?'Habari! Leo tunashughulikia nini?':'Hello! What are we working on today?';
+  if(kind==='thanks') return k==='fr'?'Avec plaisir ! Je suis là pour vous aider.':k==='rw'?'Nta kibazo rwose, ndi hano ngo ngufashe.':k==='sw'?'Karibu! Niko hapa kukusaidia.':'Anytime! I\'m here to help.';
+  if(kind==='goodbye') return k==='fr'?'Au revoir ! Prenez soin de vous.':k==='rw'?'Murabeho! Uzakomeze ugire umunsi mwiza.':k==='sw'?'Kwaheri! Uwe na siku njema.':'Bye! Take care and keep those sales moving.';
   return '';
 }
 function sheriTranslateBusinessFast(answer){
@@ -5781,7 +5807,7 @@ function sheriEnqueueSpeech(text,turnId=sheriTurnId){
     sheriDiagSet('TTS turn ID',String(turnId));
   }
   if(/^rw/i.test(queuedLang) && !window.SHERICERI_VOICE_BRIDGE?.speak && !navigator.onLine){setSheriStatus('Kinyarwanda offline voice is not installed on this device.');sheriDiagSet('TTS','Kinyarwanda native bridge NOT INSTALLED');return;}
-  if(!window.speechSynthesis&&!window.SHERICERI_VOICE_BRIDGE?.speak){
+  if(!window.speechSynthesis&&!window.SHERICERI_VOICE_BRIDGE?.hasTtsBridge){
     setSheriStatus('(Text-to-speech not supported in this browser — reading only.)');
     if((sheriSleepAfterTtsTurnId!==0 && sheriSleepAfterTtsTurnId===turnId)){
       sheriSleepAfterTtsTurnId=0;
@@ -5965,7 +5991,8 @@ function sheriDrainSpeakQueue(){
   setSheriStatus('Shericeri is speaking…');
   sheriDiagSet('TTS','starting');
   const lang=currentShericeriLang();
-  const utt=new SpeechSynthesisUtterance(next);
+  const UtteranceCtor=window.SpeechSynthesisUtterance||(typeof SpeechSynthesisUtterance==='function'?SpeechSynthesisUtterance:null);
+  const utt=UtteranceCtor?new UtteranceCtor(next):{};
   utt.lang=lang;
   const isAndroid=/Android/i.test(navigator.userAgent||'');
   const voice=pickVoice(lang);
@@ -6101,21 +6128,25 @@ function sheriDrainSpeakQueue(){
       if(turnId!==sheriTurnId)return;
       let selectedVoice=null;
       selectedVoice=pickVoice(lang);
-      if(selectedVoice && utt.voice!==selectedVoice) utt.voice=selectedVoice;
+      if(selectedVoice && utt && utt.voice!==selectedVoice) utt.voice=selectedVoice;
       if(typeof sheriDiagSet==='function')sheriDiagSet('TTS selected voice',/^rw/i.test(lang)&&navigator.onLine?'Not used — Kinyarwanda uses generated online audio':(selectedVoice?`${selectedVoice.name} (${selectedVoice.lang})`:(isAndroid?'Android platform/OS default voice':'none for requested language')));
       if(/^rw/i.test(lang) && navigator.onLine){
         sheriDiagSet('Kinyarwanda TTS route','ONLINE Pindo VoiceAI public — provider default voice; gender not guaranteed');
         const onlineOk=await sheriOnlineKinyaTts(next,lang,turnId,finish);
         if(onlineOk)return;
-        // Never silently switch to an unverified Android/browser voice.
-        // Keep the written answer available and continue the conversation.
-        sheriDiagSet('Kinyarwanda TTS fallback','NONE — text-only; no unverified voice substitution');
-        setSheriStatus('Igisubizo kiri hano mu nyandiko. Ijwi ry’Ikinyarwanda ntiriboneka ubu.');
-        finish('text-only-voice-unavailable');
-        return;
+        if(!window.speechSynthesis||!UtteranceCtor){
+          sheriDiagSet('Kinyarwanda TTS fallback','TEXT ONLY — no local speech engine');
+          setSheriStatus('Igisubizo kiri hano mu nyandiko. Ijwi ry’Ikinyarwanda ntiriboneka ubu.');
+          finish('text-only-voice-unavailable');return;
+        }
+        sheriDiagSet('Kinyarwanda TTS fallback','ANDROID / BROWSER SYSTEM VOICE');
       }
-      if(window.SHERICERI_VOICE_BRIDGE?.hasTtsBridge){await window.SHERICERI_VOICE_BRIDGE.speak(next,lang);finish('local-bridge-complete');return;}
-      if(/^rw/i.test(lang))throw new Error('Kinyarwanda TTS native bridge is not installed');
+      if(window.SHERICERI_VOICE_BRIDGE?.hasTtsBridge&&!/^rw/i.test(lang)){
+        try{await window.SHERICERI_VOICE_BRIDGE.speak(next,lang);finish('android-native-tts-complete');return;}
+        catch(nativeTtsError){sheriDiagSet('Native TTS fallback',String(nativeTtsError?.message||nativeTtsError).slice(0,160));if(!window.speechSynthesis||!UtteranceCtor)throw nativeTtsError;}
+      }
+      if(/^rw/i.test(lang)&&!window.speechSynthesis)throw new Error('Kinyarwanda TTS native bridge is not installed');
+      if(!window.speechSynthesis||!UtteranceCtor)throw new Error('No browser speech synthesis engine is available');
       // A new turn already cancels the previous utterance in sheriResetSpeechState().
       // Cancelling again immediately before speak() can interrupt this fresh utterance
       // on Android Chrome; resume and enqueue without a second cancel.
@@ -6453,7 +6484,12 @@ async function shericeriRespond(transcript){
     ensureVoicesLoaded(350).catch(()=>{});
   }
 })();
-(async function boot(){try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Please wait a few seconds and refresh once.',true);console.error('[Shericeri auth init]',e);return;}sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out').catch(e=>console.warn('[Shericeri boot]',e));initProfileSelectors();initRecoveryForm();probeAuthProviders().catch(()=>{});try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT')location.reload()});})();
+(async function boot(){
+  // Prepare the local workspace and visible auth controls while the auth SDK loads.
+  const offlineReady=sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out').catch(e=>console.warn('[Shericeri boot]',e));
+  initProfileSelectors();initRecoveryForm();probeAuthProviders().catch(()=>{});
+  try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Check your connection and retry sign-in.',true);console.error('[Shericeri auth init]',e);return;}
+  await offlineReady;try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT'){session=null;showSignIn();}});})();
 
 function sheriDiagAudioIntegrity(body){try{if(!body||typeof body!=='object')return;if(body.first_bytes)sheriDiagSet('Whisper first bytes',String(body.first_bytes));if(body.webm_signature)sheriDiagSet('Whisper WebM signature',String(body.webm_signature));if(body.audio_bytes!=null)sheriDiagSet('Whisper audio bytes',String(body.audio_bytes));if(body.audio_mime)sheriDiagSet('Whisper audio MIME',String(body.audio_mime));}catch(_){}}
 
@@ -11855,11 +11891,13 @@ recordSale=async function(){
  if(!confirm(confirmLines.join('\n')))return;
  const rows=checked.map(x=>({id:sheriUuid(),merchant_id:state.merchant.id,transaction_id:transactionId,invoice_number:invoice,product_id:x.product.id,product_name_snapshot:x.product.name,customer_id:custId,qty:x.qty,price:x.price,cost:x.product.cost,created_at:createdAt,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),payment_method:method,payment_provider:provider,payment_reference:paymentReference||null,credit_due_date:dueDate,customer_name_snapshot:customerName||null,customer_phone_snapshot:customerPhone||null,receipt_note:$('saleReceiptNote')?.value.trim()||null}));
  checked.forEach(x=>{x.product.stock-=x.qty;});state.sales.push(...rows);
- window.__lastReceipt={business:state.merchant.name,shopPhone:state.merchant.phone||'',paperWidth:state.merchant.receipt_paper_width||'58mm',cashier:sheriCurrentActor(),invoice,createdAt,total,method:label,paymentProvider:provider,paymentReference,customerName,customerPhone,dueDate,note:$('saleReceiptNote')?.value.trim()||'',items:checked.map(x=>({name:x.product.name,qty:x.qty,price:x.price}))};
- if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');if(confirm('Print this POS receipt now?'))printLastReceipt();
+ window.__lastReceipt={business:state.merchant.name,businessAddress:state.merchant.business_address||'',shopPhone:state.merchant.phone||'',paperWidth:state.merchant.receipt_paper_width||'58mm',cashier:sheriCurrentActor(),invoice,createdAt,total,method:label,paymentProvider:provider,paymentReference,customerName,customerPhone,dueDate,note:$('saleReceiptNote')?.value.trim()||'',items:checked.map(x=>({name:x.product.name,qty:x.qty,price:x.price}))};
+ if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');
  const stockChecks=[...new Map(checked.map(x=>[x.product.id,x.product])).values()].map(p=>({product_id:p.id,expected_server_stock:Number(p.stock||0)+checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0),local_stock:Number(p.stock||0),qty:checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0)}));
  try{await sheriSaveSnapshot();await sheriQueue({type:'sale_cart_upsert',records:rows,stockChecks});if(navigator.onLine)Promise.resolve().then(()=>sheriSyncOutbox()).catch(e=>console.warn('[AIBOS] sale sync',e));}
  catch(e){sheriToast('Sale is visible on this device, but saving or sync needs attention. Check Pending Sync.','error');}
+ // Show the receipt only after the local snapshot and outbox write have been attempted.
+ printLastReceipt();
 };
 printLastReceipt=function(){
  const r=window.__lastReceipt;
@@ -11965,6 +12003,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="payroll.js?v=1"></script>
 <script src="contractors.js?v=1"></script>
 <script src="pos-payment-summary.js?v=3"></script>
+<script src="credit-payment-workflow.js?v=1"></script>
+<script src="staff-responsibility-presets.js?v=1"></script>
+<script src="performance-fastpath.js?v=1"></script>
+<script src="document-workflow.js?v=1"></script>
+<script src="business-settings-localization.js?v=1"></script>
 <style id="aibos-inventory-table-fit-v1">
 /* Give product names and headings room; on narrow screens scroll the table,
    rather than squeezing every column until names become unreadable. */
@@ -11989,5 +12032,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     </div>
   </div>
 </div>
+<script src="receipt-workflow.js?v=1"></script>
 </body>
 </html>
