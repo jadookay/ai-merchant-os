@@ -114,3 +114,37 @@ test('Android Shericeri waits briefly for native TTS startup and reports start b
  assert.match(html,/Android speech engine did not start in time/);
  assert.match(html,/ready:stt/);
 });
+
+const previewBackend=readFileSync(new URL('../preview-live/backend-config.js',import.meta.url),'utf8');
+const productionBackend=readFileSync(new URL('../android/config/production-backend-config.js',import.meta.url),'utf8');
+const androidWorkflow=readFileSync(new URL('../.github/workflows/build-android-apk.yml',import.meta.url),'utf8');
+test('APK10 loads its backend target before either authentication client is initialized',()=>{
+ assert.ok(html.indexOf('<script src="./backend-config.js"></script>')>=0);
+ assert.ok(html.indexOf('<script src="./backend-config.js"></script>')<html.indexOf('SHERI AUTH SAFETY NET'));
+ assert.match(html,/window\.AIBOSX_BACKEND_CONFIG\?\.url/);
+ assert.match(html,/window\.AIBOSX_BACKEND_CONFIG\?\.publishableKey/);
+});
+test('preview backend remains isolated and production client config is separate from preview web assets',()=>{
+ assert.match(previewBackend,/target:'preview'/);
+ assert.match(previewBackend,/hicvgrkltwkqhnioakcg\.supabase\.co/);
+ assert.match(productionBackend,/target:'production'/);
+ assert.match(productionBackend,/bhtodxjhgucgwarpaqzy\.supabase\.co/);
+ assert.doesNotMatch(previewBackend,/bhtodxjhgucgwarpaqzy/);
+});
+test('device authorization checks are single-flight and cached briefly rather than writing on every refresh',()=>{
+ assert.match(html,/sheriDeviceSessionVerifiedAt/);
+ assert.match(html,/now-sheriDeviceSessionVerifiedAt<60000/);
+ assert.match(html,/sheriDeviceSessionVerification\?\.key===key/);
+ assert.match(html,/sheriResetDeviceSessionVerification\(\)/);
+});
+test('realtime refresh cannot subscribe to the audit records created by device authorization',()=>{
+ const realtime=html.slice(html.indexOf('function sheriSubscribeMerchantRealtime'),html.indexOf('async function onAuthed'));
+ assert.doesNotMatch(realtime,/['"]audit_log['"]/);
+ assert.match(realtime,/audit_log is intentionally not a realtime trigger/);
+});
+test('Android workflow can build preview or production-connected candidates without changing production data',()=>{
+ assert.match(androidWorkflow,/backend_target/);
+ assert.match(androidWorkflow,/production-backend-config\.js/);
+ assert.match(androidWorkflow,/preview-live\/backend-config\.js/);
+ assert.match(androidWorkflow,/workflow_dispatch/);
+});
