@@ -79,6 +79,10 @@ jobs:
           fs.writeFileSync(path, html);
           console.log('Production backend configured for validation APK; repository source remains unchanged.');
           NODE
+      - name: Use a separate install identity to preserve the existing APK and its local data
+        run: |
+          sed -i "s/applicationId 'rw.jadookay.aibos.recovery'/applicationId 'rw.jadookay.aibos.recovery'/" android/app/build.gradle
+          grep -Fq "applicationId 'rw.jadookay.aibos.recovery'" android/app/build.gradle
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -108,7 +112,7 @@ jobs:
           grep -Fq "$AIBOSX_PRODUCTION_SUPABASE_ANON_KEY" packaged-index.html
           if grep -Fq 'https://hicvgrkltwkqhnioakcg.supabase.co' packaged-index.html; then echo "::error::Preview URL remains in packaged APK"; exit 1; fi
           if grep -Fq 'sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk' packaged-index.html; then echo "::error::Preview key remains in packaged APK"; exit 1; fi
-          grep -Fq 'rw.jadookay.aibos.preview' android/app/build.gradle
+          grep -Fq 'rw.jadookay.aibos.recovery' android/app/build.gradle
           sha256sum "$APK"
       - name: Upload production-connected validation APK
         uses: actions/upload-artifact@v4
@@ -164,7 +168,7 @@ jobs:
           script: |
             adb install -r validation-apk/app-debug.apk
             adb shell am force-stop rw.jadookay.aibos.preview
-            adb shell am start -n rw.jadookay.aibos.preview/rw.jadookay.aibos.MainActivity
+            adb shell am start -n rw.jadookay.aibos.recovery/rw.jadookay.aibos.MainActivity
             if [ "${{ matrix.label }}" = "low-memory" ]; then adb shell am set-process-limit 2; adb shell am send-trim-memory rw.jadookay.aibos.preview RUNNING_CRITICAL; fi
             sleep 35
             adb logcat -d | grep AIBOSX_STARTUP > production-startup-${{ matrix.label }}.log
