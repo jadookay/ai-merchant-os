@@ -27,7 +27,7 @@ test('cold startup renders branded sign-in quickly and auth navigation responds 
   console.log('AIBOSX cold sign-in surface visible:', coldStartMs, 'ms');
   expect(coldStartMs).toBeLessThan(10000);
 
-  const logo = page.locator('.aibosx-brand-logo');
+  const logo = page.locator('#authScreen .aibosx-brand-logo');
   await expect(logo).toBeVisible();
   await expect.poll(() => logo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
 
