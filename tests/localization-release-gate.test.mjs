@@ -339,13 +339,21 @@ test('rc.6 locale packs have one identical 1375-key inventory and remain draft-o
 
 test('rc.6 editorial cleanup is applied without representing native approval', () => {
   assert.equal(editorialQa.status, 'editorial-cleanup-applied-native-review-pending');
-  assert.equal(editorialQa.summary.total, 23);
-  assert.deepEqual(editorialQa.summary, { rw: 11, fr: 11, sw: 1, total: 23 });
+  assert.equal(editorialQa.summary.total, 75);
+  assert.deepEqual(editorialQa.summary, { rw: 63, fr: 11, sw: 1, total: 75 });
   assert.equal(rc6Packs.rw.translations['+250... or you@example.com'], '+250... cyangwa you@example.com');
   assert.equal(rc6Packs.fr.translations['+250... or you@example.com'], '+250... ou you@example.com');
   assert.equal(rc6Packs.sw.translations['vat 18%'], 'Kodi ya Ongezeko la Thamani (VAT) 18%');
   assert.equal(rc6Packs.rw.translations['français — pack in progress'], 'Igifaransa — kiracyategurwa');
   assert.equal(rc6Packs.fr.translations['kinyarwanda — pack in progress'], 'Kinyarwanda — en cours de préparation');
+  assert.equal(rc6Packs.rw.translations['supplier'], 'Umuranguza');
+  assert.equal(rc6Packs.rw.translations['suppliers'], 'Abaranguza');
+  assert.equal(rc6Packs.rw.translations['view suppliers'], 'Reba abaranguza');
+  assert.equal(rc6Packs.rw.translations['restock'], 'Rangura');
+  assert.equal(rc6Packs.rw.translations['record purchase / restock'], 'Andika ibyo uguze / Rangura');
+  assert.equal(rc6Packs.rw.translations['▦ stock'], '▦ Ibicuruzwa / Stock');
+  assert.equal(rc6Packs.rw.translations['low stock items'], 'Ibicuruzwa bike mu bubiko');
+  assert.equal(rc6Packs.rw.translations['no suppliers yet.'], 'Nta muranguza uraboneka.');
   for (const locale of ['rw','fr','sw']) {
     assert.equal(rc6Packs[locale].status, 'draft');
     assert.equal(rc6Packs[locale].complete, false);
