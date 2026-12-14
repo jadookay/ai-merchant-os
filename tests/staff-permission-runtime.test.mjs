@@ -40,7 +40,7 @@ test('permission-gated UI elements are omitted when the active membership lacks 
 });
 
 test('server-side team access requires an active device session and prevents manager privilege escalation',()=>{
-  assert.match(teamAccess,/hasActiveDeviceSession\(admin,merchantId,callerData\.user\.id,bearer\)/);
+  assert.match(teamAccess,/hasActiveDeviceSession\(admin,\s*merchantId,\s*callerData\.user\.id,\s*bearer\)/);
   assert.match(teamAccess,/membership\.role === "admin" \|\| \(membership\.role === "manager" && callerPermissions\.manage_team === true\)/);
   assert.match(teamAccess,/callerPermissions\[permission\] !== true/);
   assert.match(teamAccess,/Only the owner or an existing administrator may create an administrator/);
