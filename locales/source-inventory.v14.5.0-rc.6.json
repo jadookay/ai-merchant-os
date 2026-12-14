@@ -7,16 +7,17 @@
     "canonicalBaseline": "locales/source-inventory.v14.5.0-rc.2.json",
     "dynamicTranslationDraft": "locales/dynamic-surface-translation-draft.v14.5.0-rc.6.json",
     "sourcePath": "preview-live/index.html",
-    "sourceBlobSha": "15261caddfaa92f48584cb9d3dae5282ce4a21dc",
-    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, 29 document/report labels, and 10 additional static financial-statement labels introduced by the latest PR98 preview app; excludes one non-callsite composite.; adds 10 static batch-inventory labels introduced in the unified preview; adds 18 audited financial report output labels",
-    "documentOutputDraft": "locales/document-output-translation-draft.v14.5.0-rc.4.json"
+    "sourceBlobSha": "b98c25684d08d0bcfecd576473793ad9e55a2b72",
+    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, 29 document/report labels, and 10 additional static financial-statement labels introduced by the latest PR98 preview app; excludes one non-callsite composite.; adds 10 static batch-inventory labels introduced in the unified preview; adds 18 audited financial report output labels; adds 24 post-integration POS/inventory dynamic labels and prompts, 3 receipt-output labels, and 1 customer-receipt exception message from the current source snapshot.",
+    "documentOutputDraft": "locales/document-output-translation-draft.v14.5.0-rc.4.json",
+    "sourceRef": "feature/rendered-document-validation-ci-2026-12-14"
   },
   "counts": {
-    "requiredKeys": 1346,
+    "requiredKeys": 1374,
     "canonicalBaselineKeys": 1088,
-    "dynamicCandidateRecords": 148,
+    "dynamicCandidateRecords": 172,
     "excludedCompositeCandidates": 1,
-    "documentOutputUniqueKeysAdded": 29,
+    "documentOutputUniqueKeysAdded": 32,
     "mergedPreviewStaticReportKeysAdded": 30
   },
   "requiredNamespaces": [
@@ -89,6 +90,15 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "— select provider —",
+      "source": "— Select provider —",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -770,11 +780,29 @@
       ]
     },
     {
+      "key": "58 mm thermal paper",
+      "source": "58 mm thermal paper",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "6-digit business id",
       "source": "6-digit business ID",
       "namespace": "core",
       "origins": [
         "static-placeholder"
+      ]
+    },
+    {
+      "key": "80 mm thermal paper",
+      "source": "80 mm thermal paper",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -809,6 +837,15 @@
       "namespace": "auth",
       "origins": [
         "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "a previous receipt attempt is still awaiting confirmation. retry it using the same provider and reference before recording another receipt.",
+      "source": "A previous receipt attempt is still awaiting confirmation. Retry it using the same provider and reference before recording another receipt.",
+      "namespace": "pos",
+      "origins": [
+        "exception-path-audit",
         "source-callsite"
       ]
     },
@@ -1372,6 +1409,15 @@
       ]
     },
     {
+      "key": "airtel money",
+      "source": "Airtel Money",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "alice uwase",
       "source": "Alice Uwase",
       "namespace": "core",
@@ -1811,6 +1857,15 @@
       "namespace": "inventory",
       "origins": [
         "static-html"
+      ]
+    },
+    {
+      "key": "batch details are not available for this product. reconnect and refresh inventory before selling; no stock was changed.",
+      "source": "Batch details are not available for this product. Reconnect and refresh inventory before selling; no stock was changed.",
+      "namespace": "inventory",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -2403,6 +2458,24 @@
       ]
     },
     {
+      "key": "choose mtn momo or airtel money as the payment provider.",
+      "source": "Choose MTN MoMo or Airtel Money as the payment provider.",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "choose mtn or airtel as the provider.",
+      "source": "Choose MTN or Airtel as the provider.",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "choose the cash or bank account used to pay this expense.",
       "source": "choose the cash or bank account used to pay this expense.",
       "namespace": "finance",
@@ -2572,12 +2645,30 @@
       ]
     },
     {
+      "key": "confirm cash sale?",
+      "source": "Confirm cash sale?",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "confirm import",
       "source": "Confirm import",
       "namespace": "core",
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "confirm momo sale?",
+      "source": "Confirm MoMo sale?",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -2605,6 +2696,15 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "confirm sale on credit?",
+      "source": "Confirm sale on credit?",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -3054,6 +3154,15 @@
       ]
     },
     {
+      "key": "customer credit reminders",
+      "source": "Customer credit reminders",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "customer details, balances and purchase history.",
       "source": "Customer details, balances and purchase history.",
       "namespace": "parties",
@@ -3081,6 +3190,15 @@
       ]
     },
     {
+      "key": "customer name",
+      "source": "Customer name",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "customer name:",
       "source": "customer name:",
       "namespace": "parties",
@@ -3096,6 +3214,15 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "customer phone",
+      "source": "Customer phone",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -5498,6 +5625,33 @@
       ]
     },
     {
+      "key": "mobile money provider",
+      "source": "Mobile Money provider",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "mobile money provider: mtn or airtel",
+      "source": "Mobile Money provider: MTN or Airtel",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "momo",
+      "source": "MoMo",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "money",
       "source": "Money",
       "namespace": "finance",
@@ -5581,6 +5735,15 @@
       "namespace": "core",
       "origins": [
         "static-html"
+      ]
+    },
+    {
+      "key": "mtn momo",
+      "source": "MTN MoMo",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -5974,6 +6137,15 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "on credit",
+      "source": "On credit",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -6554,6 +6726,15 @@
       ]
     },
     {
+      "key": "payment due date",
+      "source": "Payment due date",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "payment exceeds the outstanding balance of",
       "source": "payment exceeds the outstanding balance of",
       "namespace": "core",
@@ -7012,6 +7193,15 @@
       ]
     },
     {
+      "key": "pos receipt paper width",
+      "source": "POS receipt paper width",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "post opening balance",
       "source": "Post opening balance",
       "namespace": "core",
@@ -7195,6 +7385,24 @@
       "namespace": "core",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "provider",
+      "source": "Provider",
+      "namespace": "documents",
+      "origins": [
+        "document-output-audit",
+        "document-output-translation-draft"
+      ]
+    },
+    {
+      "key": "provider transaction reference (optional)",
+      "source": "Provider transaction reference (optional)",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -7498,6 +7706,15 @@
       "namespace": "pos",
       "origins": [
         "static-placeholder"
+      ]
+    },
+    {
+      "key": "receipt note (optional)",
+      "source": "Receipt note (optional)",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -9045,6 +9262,15 @@
       ]
     },
     {
+      "key": "shop phone number (printed on receipts)",
+      "source": "Shop phone number (printed on receipts)",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "sign in",
       "source": "Sign in",
       "namespace": "auth",
@@ -9783,6 +10009,15 @@
       ]
     },
     {
+      "key": "thank you for doing business with us! please come back!",
+      "source": "Thank you for doing business with us! Please come back!",
+      "namespace": "documents",
+      "origins": [
+        "document-output-audit",
+        "document-output-translation-draft"
+      ]
+    },
+    {
       "key": "that file does not look like a valid ai business os backup, or the database migration is not installed yet.",
       "source": "that file does not look like a valid ai business os backup, or the database migration is not installed yet.",
       "namespace": "core",
@@ -9856,6 +10091,15 @@
       "namespace": "accounting",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "the mobile money reference cannot exceed 160 characters.",
+      "source": "The Mobile Money reference cannot exceed 160 characters.",
+      "namespace": "pos",
+      "origins": [
+        "post-integration-source-scan",
+        "source-callsite"
       ]
     },
     {
@@ -10443,6 +10687,15 @@
       "namespace": "core",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "transaction reference",
+      "source": "Transaction reference",
+      "namespace": "documents",
+      "origins": [
+        "document-output-audit",
+        "document-output-translation-draft"
       ]
     },
     {
