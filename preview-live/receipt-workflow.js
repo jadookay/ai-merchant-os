@@ -33,7 +33,7 @@
     if($('aibosReceiptWorkflowStyles')) return;
     const style=document.createElement('style');
     style.id='aibosReceiptWorkflowStyles';
-    style.textContent=\`
+    style.textContent=`
 #aibosReceiptModal{position:fixed;inset:0;z-index:20000;background:rgba(2,6,23,.76);display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 #aibosReceiptModal.open{display:flex}
 #aibosReceiptDialog{display:flex;flex-direction:column;width:min(560px,100%);max-height:min(94dvh,900px);background:#fff;color:#111827;border:1px solid #d4af37;border-radius:16px;box-shadow:0 24px 70px #0006;overflow:hidden}
@@ -71,7 +71,7 @@
   #aibosReceiptPaper{width:var(--aibos-receipt-width,80mm)!important;max-width:none!important;margin:0 auto!important;padding:2mm!important;box-shadow:none!important;font-size:10px!important}
   #aibosReceiptPaper th,#aibosReceiptPaper td{font-size:9px!important;padding:2px 1px!important}
 }
-\`;
+`;
     document.head.appendChild(style);
   }
 
@@ -83,7 +83,7 @@
     modal.setAttribute('role','dialog');
     modal.setAttribute('aria-modal','true');
     modal.setAttribute('aria-labelledby','aibosReceiptTitle');
-    modal.innerHTML=\`
+    modal.innerHTML=`
       <div id="aibosReceiptDialog">
         <div id="aibosReceiptHeader">
           <h2 id="aibosReceiptTitle">Sale completed · Receipt</h2>
@@ -97,7 +97,7 @@
           <button type="button" id="aibosReceiptDashboard">Back to dashboard</button>
           <div id="aibosReceiptHint">Your sale is already recorded. Printing or closing this receipt will not create another sale. For PDF, choose “Save as PDF” in the print destination.</div>
         </div>
-      </div>\`;
+      </div>`;
     document.body.appendChild(modal);
     $('aibosReceiptClose').addEventListener('click',closeReceipt);
     $('aibosReceiptCancel').addEventListener('click',closeReceipt);
@@ -114,34 +114,34 @@
   }
 
   function buildReceipt(r){
-    const rows=(r.items||[]).map(item=>\`
-      <tr><td>\${esc(item.name||'')}</td><td>\${esc(item.qty)}</td><td>\${esc(money(item.price))}</td><td>\${esc(money(Number(item.qty||0)*Number(item.price||0)))}</td></tr>
-    \`).join('');
+    const rows=(r.items||[]).map(item=>`
+      <tr><td>${esc(item.name||'')}</td><td>${esc(item.qty)}</td><td>${esc(money(item.price))}</td><td>${esc(money(Number(item.qty||0)*Number(item.price||0)))}</td></tr>
+    `).join('');
     const label=(en,fr,rw,sw)=>t(en,fr,rw,sw);
-    const phone=r.shopPhone?\`<p class="receipt-center">\${label('Tel','Tél.','Telefone','Simu')}: \${esc(r.shopPhone)}</p>\`:'';
-    const customer=r.customerName?\`<p>\${label('Customer','Client','Umukiriya','Mteja')}: \${esc(r.customerName)}</p>\`:'';
-    const customerPhone=r.customerPhone?\`<p>\${label('Phone','Téléphone','Telefone','Simu')}: \${esc(r.customerPhone)}</p>\`:'';
-    const provider=r.paymentProvider?\`<p>\${label('Provider','Fournisseur','Umuyoboro','Mtoa huduma')}: \${r.paymentProvider==='airtel_money'?'Airtel Money':'MTN MoMo'}</p>\`:'';
-    const reference=r.paymentReference?\`<p>\${label('Transaction reference','Référence de transaction','Nomero y’ikorwa','Rejea ya muamala')}: \${esc(r.paymentReference)}</p>\`:'';
+    const phone=r.shopPhone?`<p class="receipt-center">${label('Tel','Tél.','Telefone','Simu')}: ${esc(r.shopPhone)}</p>`:'';
+    const customer=r.customerName?`<p>${label('Customer','Client','Umukiriya','Mteja')}: ${esc(r.customerName)}</p>`:'';
+    const customerPhone=r.customerPhone?`<p>${label('Phone','Téléphone','Telefone','Simu')}: ${esc(r.customerPhone)}</p>`:'';
+    const provider=r.paymentProvider?`<p>${label('Provider','Fournisseur','Umuyoboro','Mtoa huduma')}: ${r.paymentProvider==='airtel_money'?'Airtel Money':'MTN MoMo'}</p>`:'';
+    const reference=r.paymentReference?`<p>${label('Transaction reference','Référence de transaction','Nomero y’ikorwa','Rejea ya muamala')}: ${esc(r.paymentReference)}</p>`:'';
     const credit=['On credit','À crédit','Ku nguzanyo','Kwa mkopo'].includes(r.method);
-    const creditInfo=credit?\`<p>\${label('Amount due','Montant dû','Amafaranga asigaye','Kiasi kinachodaiwa')}: \${esc(money(r.total))}</p><p>\${label('Due date','Date d’échéance','Itariki ntarengwa','Tarehe ya mwisho')}: \${esc(dateOnly(r.dueDate))}</p>\`:'';
-    const note=r.note?\`<div class="receipt-rule"></div><p>\${label('Note','Note','Icyitonderwa','Dokezo')}: \${esc(r.note)}</p>\`:'';
-    return \`
-      <h3>\${esc(r.business||'AIBOSX')}</h3>\${phone}
-      <p class="receipt-center"><b>\${label('SALES RECEIPT','REÇU DE VENTE','INYEMEZABUGUZI Y’IGURISHA','RISITI YA MAUZO')}</b></p>
+    const creditInfo=credit?`<p>${label('Amount due','Montant dû','Amafaranga asigaye','Kiasi kinachodaiwa')}: ${esc(money(r.total))}</p><p>${label('Due date','Date d’échéance','Itariki ntarengwa','Tarehe ya mwisho')}: ${esc(dateOnly(r.dueDate))}</p>`:'';
+    const note=r.note?`<div class="receipt-rule"></div><p>${label('Note','Note','Icyitonderwa','Dokezo')}: ${esc(r.note)}</p>`:'';
+    return `
+      <h3>${esc(r.business||'AIBOSX')}</h3>${phone}
+      <p class="receipt-center"><b>${label('SALES RECEIPT','REÇU DE VENTE','INYEMEZABUGUZI Y’IGURISHA','RISITI YA MAUZO')}</b></p>
       <div class="receipt-rule"></div>
-      <p>\${label('Receipt','Reçu','Inyemezabuguzi','Risiti')}: \${esc(r.invoice||'—')}</p>
-      <p>\${label('Date','Date','Itariki','Tarehe')}: \${esc(dateTime(r.createdAt))}</p>
-      <p>\${label('Cashier','Caissier','Uwakiriye ubwishyu','Mpokeaji')}: \${esc(r.cashier||'—')}</p>
-      <p>\${label('Payment','Paiement','Uburyo bwo kwishyura','Malipo')}: \${esc(typeof window.sheriDocumentAutoText==='function'?window.sheriDocumentAutoText(r.method||'Cash'):(r.method||'Cash'))}</p>
-      \${provider}\${reference}\${customer}\${customerPhone}
+      <p>${label('Receipt','Reçu','Inyemezabuguzi','Risiti')}: ${esc(r.invoice||'—')}</p>
+      <p>${label('Date','Date','Itariki','Tarehe')}: ${esc(dateTime(r.createdAt))}</p>
+      <p>${label('Cashier','Caissier','Uwakiriye ubwishyu','Mpokeaji')}: ${esc(r.cashier||'—')}</p>
+      <p>${label('Payment','Paiement','Uburyo bwo kwishyura','Malipo')}: ${esc(typeof window.sheriDocumentAutoText==='function'?window.sheriDocumentAutoText(r.method||'Cash'):(r.method||'Cash'))}</p>
+      ${provider}${reference}${customer}${customerPhone}
       <div class="receipt-rule"></div>
-      <table><thead><tr><th>\${label('Item','Article','Igicuruzwa','Bidhaa')}</th><th>\${label('Qty','Qté','Umubare','Idadi')}</th><th>\${label('Price','Prix','Igiciro','Bei')}</th><th>\${label('Total','Total','Igiteranyo','Jumla')}</th></tr></thead><tbody>\${rows}</tbody></table>
-      <div class="receipt-total">\${label('TOTAL','TOTAL','IGITERANYO','JUMLA')}: \${esc(money(r.total))}</div>
-      \${creditInfo}\${note}
+      <table><thead><tr><th>${label('Item','Article','Igicuruzwa','Bidhaa')}</th><th>${label('Qty','Qté','Umubare','Idadi')}</th><th>${label('Price','Prix','Igiciro','Bei')}</th><th>${label('Total','Total','Igiteranyo','Jumla')}</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="receipt-total">${label('TOTAL','TOTAL','IGITERANYO','JUMLA')}: ${esc(money(r.total))}</div>
+      ${creditInfo}${note}
       <div class="receipt-rule"></div>
-      <p class="receipt-center"><b>\${label('Thank you for doing business with us! Please come back!','Merci pour votre confiance. À bientôt !','Murakoze gukorana natwe. Muzongere mutugane!','Asante kwa kufanya biashara nasi. Karibu tena!')}</b></p>
-      <p class="receipt-small">\${esc(r.invoice||'')}</p>\`;
+      <p class="receipt-center"><b>${label('Thank you for doing business with us! Please come back!','Merci pour votre confiance. À bientôt !','Murakoze gukorana natwe. Muzongere mutugane!','Asante kwa kufanya biashara nasi. Karibu tena!')}</b></p>
+      <p class="receipt-small">${esc(r.invoice||'')}</p>`;
   }
 
   let activeReceipt=null;
