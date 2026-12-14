@@ -26,7 +26,7 @@ The canonical source commit SHA is the release identity. The fallback has its ow
 - The preview app references the dedicated preview Supabase project, not production. Production credentials, service-role keys and customer data must never be mirrored to GitHub Pages.
 - Supabase migrations and Edge Function source retained in the fallback repository are reference-only; GitHub Pages does not deploy or apply them.
 - Financial transaction recording, payment allocation, inventory posting, journal posting, accounting formulas, offline outbox, synchronization, idempotency and backup-restore safeguards are protected regression areas.
-- French, Kinyarwanda and Kiswahili remain draft-only and can be selected solely through the isolated preview review flag. Production enablement remains false until human, voice, document and full release gates are approved.
+- French and Kinyarwanda are selectable only in the isolated preview/Android review build through the explicit `aibos_locale_review=1` flag, and remain review-only drafts. Kiswahili remains disabled in this APK pending approval. Production enablement remains false until human, voice, document and full release gates are approved.
 
 ## Operational limitations
 

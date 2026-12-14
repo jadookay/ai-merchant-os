@@ -160,7 +160,7 @@ try {
     const reviewURL=baseURL+'/preview-live/index.html?aibos_locale_review=1';
     await pair.page.goto(reviewURL,{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
-    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===4,{timeout:20000});
+    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===3,{timeout:20000});
     const state=await pair.page.evaluate(()=>({
       supported:window.AIBOS_I18N.getSupportedLanguages(),
       status:window.AIBOS_I18N.getLocaleStatus(),
