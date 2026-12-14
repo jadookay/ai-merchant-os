@@ -11804,7 +11804,10 @@ function toggleMobileMoney(){
  const on=$('salePaymentMethod')?.value==='momo';
  if($('saleMobileMoneyFields'))$('saleMobileMoneyFields').style.display=on?'block':'none';
  if($('saleMobileMoneyReferenceField'))$('saleMobileMoneyReferenceField').style.display=on?'block':'none';
-
+ const providerLabel=$('salePaymentProvider')?.previousElementSibling;
+ if(providerLabel)providerLabel.textContent=sheriDocumentText('Mobile Money provider','Fournisseur Mobile Money','Umuyoboro wa Mobile Money','Mtoa huduma wa Mobile Money');
+ const referenceLabel=$('salePaymentReference')?.previousElementSibling;
+ if(referenceLabel)referenceLabel.textContent=sheriDocumentText('Provider transaction reference (optional)','Référence de transaction (facultatif)','Nomero y’ikorwa rya Mobile Money (si ngombwa)','Rejea ya muamala wa Mobile Money (si lazima)');
 }
 function toggleCredit(){
  const on=$('salePaymentMethod')?.value==='credit';
