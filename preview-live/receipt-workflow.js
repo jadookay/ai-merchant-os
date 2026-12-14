@@ -62,6 +62,7 @@
 @media print{
   @page{size:80mm auto;margin:0}
   html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
+  body>*:not(#aibosReceiptModal){display:none!important}
   body *{visibility:hidden!important}
   #aibosReceiptModal,#aibosReceiptModal *{visibility:visible!important}
   #aibosReceiptModal{display:block!important;position:static!important;inset:auto!important;padding:0!important;margin:0!important;background:#fff!important}
