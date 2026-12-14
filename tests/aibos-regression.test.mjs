@@ -459,7 +459,7 @@ test("preview localization covers recently identified navigation, payments and s
 });
 
 test("preview locale runtime exposes an atomic draft-review gate without enabling production languages", () => {
-  assert.match(previewHtml, /const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1286/);
+  assert.match(previewHtml, /const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1344/);
   assert.match(previewHtml, /function isIsolatedLocaleReviewPreview\(\)/);
   assert.match(previewHtml, /function validateLocalePackSet\(manifest,packs,options=\{\}\)/);
   assert.match(previewHtml, /async function writeLocaleBundleAtomic\(manifest,packs\)/);
