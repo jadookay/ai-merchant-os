@@ -267,12 +267,12 @@ test('all six active document outputs use locale-aware labels and formatting whi
     const key=normalizeDocumentKey(entry.source);
     for (const locale of ['rw','fr','sw']) assert.ok(rc6Packs[locale].translations[key], locale+': '+entry.source);
   }
-  assert.equal(documentImplementationAudit.validation.renderedPdfValidation, 'partial-financial-statement-pdf-passed; invoice-payment-receipt-supplier-bill-pdfs-pending');
+  assert.equal(documentImplementationAudit.validation.renderedPdfValidation, 'invoice-payment-receipt-supplier-bill-and-financial-statement-pdf-browser-generation-passed');
   assert.equal(documentImplementationAudit.validation.thermalPrinterValidation, '58mm-and-80mm-print-pdf-simulation-passed; physical-printer-not-tested');
-  assert.equal(documentImplementationAudit.validation.wordExcelCsvRoundTrip, 'file-generation-and-content-check-passed; Word-compatible-HTML-DOC-only; DOCX-not-generated');
+  assert.equal(documentImplementationAudit.validation.wordExcelCsvRoundTrip, 'financial-statement-and-inventory-doc-xlsx-csv-generation-content-check-passed; Word-compatible-HTML-DOC-only; DOCX-not-generated');
   assert.equal(documentImplementationAudit.validation.desktopAndroidVisualValidation, 'not-run');
   assert.equal(documentImplementationAudit.validation.nativeTerminologyReview, 'not-started');
-  assert.equal(documentImplementationAudit.releaseGate.documentOutputGate, 'blocked-pending-render-and-native-review');
+  assert.equal(documentImplementationAudit.releaseGate.documentOutputGate, 'blocked-pending-device-visual-and-native-review');
   assert.equal(documentImplementationAudit.releaseGate.languageEnablement, false);
   assert.equal(documentImplementationAudit.releaseGate.productionMerge, false);
   assert.equal(documentImplementationAudit.safety.transactionRecordingChanged, false);
