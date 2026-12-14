@@ -21,8 +21,8 @@ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
 DECLARE v_existing_provider text; v_result jsonb;
 BEGIN
-  IF p_method NOT IN ('cash','momo')
-     OR (p_method='momo' AND p_provider NOT IN ('mtn_momo','airtel_money'))
+  IF p_method IS NULL OR p_method NOT IN ('cash','momo')
+     OR (p_method='momo' AND (p_provider IS NULL OR p_provider NOT IN ('mtn_momo','airtel_money')))
      OR (p_method='cash' AND p_provider IS NOT NULL) THEN
     RAISE EXCEPTION 'Customer receipt payment method or provider is invalid';
   END IF;
