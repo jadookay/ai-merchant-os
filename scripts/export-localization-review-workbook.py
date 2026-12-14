@@ -16,6 +16,7 @@ reconciliation = json.loads((ROOT / "locales/dynamic-surface-reconciliation.v14.
 dynamic = reconciliation["userFacingReconciliation"]
 exceptions = reconciliation["exceptionPaths"]
 callsite = reconciliation["existingTranslationCallsites"]
+editorial_qa = json.loads((ROOT / "locales/editorial-qa-log.v14.5.0-rc.6.json").read_text(encoding="utf-8"))
 
 keys = inventory["keys"]
 required = inventory["counts"]["requiredKeys"]
@@ -43,13 +44,14 @@ overview_rows = [
     ["Kiswahili pack", f'{len(packs["sw"]["translations"]):,} draft translations; complete=false; native and voice review pending'],
     ["Production activation", "English only. Draft French, Kinyarwanda and Kiswahili packs are selectable only in the isolated review preview; not enabled in production."],
     ["Document surfaces", f'{doc_audit["documentCoverage"]["activeSurfaces"]} active surfaces; {doc_audit["documentCoverage"]["labelOccurrences"]} label occurrences'],
+    ["Editorial cleanup", f'{editorial_qa["summary"]["total"]} conservative wording/casing fixes logged; native review still required'],
     ["Dynamic reconciliation", f'{dynamic["uniqueCovered"]}/{dynamic["candidateCount"]} unique candidates covered; {dynamic["excludedCompositeCandidates"]} composite excluded; {dynamic["unresolvedUserFacingCandidates"]} unresolved'],
     ["Existing translation callsites", f'{callsite["candidateCount"]} checked: {callsite["sourceCallsiteFound"]} exact matches, {callsite["candidateCount"]-callsite["sourceCallsiteFound"]} contextual-only; 0 placeholder mismatches'],
     ["Exception propagation", f'{exceptions["candidateCount"]} statically traced; {exceptions["rawMessageExposureCount"]} raw merchant-facing exposures; runtime failure injection pending'],
     ["Offline packs", "Versioned IndexedDB cache and atomic rollback; 8 browser failure-injection scenarios and offline outbox restart recovery passed; physical-device offline validation pending."],
     ["Document rendering", "Chromium PDF, Word-compatible HTML .doc, Excel, CSV and 58/80 mm receipt-PDF simulations passed; physical-printer and desktop/Android checks remain pending."],
     ["Safety", "No production merge/deploy. No transaction, payment, inventory, journal, accounting formula or sync/idempotency logic changed."],
-    ["Workbook contents", f'Complete {required:,}-key English/French/Kinyarwanda/Kiswahili inventory, document-output occurrences, namespace summary and release gates.'],
+    ["Workbook contents", f'Complete {required:,}-key English/French/Kinyarwanda/Kiswahili inventory, document-output occurrences, namespace summary, editorial QA log and release gates.'],
 ]
 for row in overview_rows:
     overview.append(row)
@@ -75,6 +77,18 @@ for surface in documents.get("surfaces", []):
     for entry in surface.get("entries", []):
         doc_review.append([surface["surface"], entry["source"], entry.get("fr", ""), entry.get("rw", ""), entry.get("sw", ""), "Pending", "Pending", "Pending", ""])
 
+qa_sheet = wb.create_sheet("Editorial QA Notes")
+qa_sheet.append(["Locale", "English source key", "Previous draft", "Editorial revision", "Reason", "Review status", "Native reviewer", "Native reviewer notes"])
+for change in editorial_qa["changes"]:
+    qa_sheet.append([change["locale"], change["key"], change["before"], change["after"], change["reason"], "Native review required", "", ""])
+qa_sheet.freeze_panes = "F2"
+qa_sheet.auto_filter.ref = qa_sheet.dimensions
+for i, width in enumerate([14, 48, 48, 52, 70, 24, 24, 55], 1):
+    qa_sheet.column_dimensions[get_column_letter(i)].width = width
+for r in range(2, qa_sheet.max_row + 1):
+    qa_sheet.row_dimensions[r].height = 42
+    qa_sheet.cell(r, 6).fill = PatternFill("solid", fgColor=pale)
+
 gates = wb.create_sheet("Release Gates")
 gates.append(["Gate", "Current status", "Evidence / remaining work"])
 for row in [
@@ -95,6 +109,7 @@ readme.append(["Step", "Instructions"])
 for row in [
     ["1. Review the complete inventory", f"Use 'All {required:,} Translations'. Filter by namespace or search the English source."],
     ["2. Review each language independently", "Choose Approved or Needs revision in each locale decision column. Check meaning and screen context, not just literal wording."],
+    ["2a. Check editorial QA notes", "Review every item in Editorial QA Notes. These conservative edits are not native-speaker approvals; accept or revise them in context."],
     ["3. Record corrections", "Enter suggested wording and context in Reviewer notes. Preserve placeholders, amounts, dates, identifiers and merchant-entered content."],
     ["4. Review documents separately", "Use 'Document Output Review' for receipts, invoices, payment receipts, supplier bills, statements and inventory reports."],
     ["5. Check context in preview", "Open preview-live/language-review.html on the isolated preview. It loads draft packs side-by-side without enabling them in the merchant app."],
