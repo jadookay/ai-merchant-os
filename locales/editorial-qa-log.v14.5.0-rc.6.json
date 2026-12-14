@@ -3,12 +3,12 @@
   "version": "14.5.0-rc.6",
   "date": "2026-12-14",
   "status": "editorial-cleanup-applied-native-review-pending",
-  "scope": "Conservative editorial cleanup of the three draft locale packs. Changes are limited to short language-status labels, common input connectors, proper-name/product casing, currency/document acronyms, and the Swahili VAT label.",
+  "scope": "Conservative editorial cleanup of the three draft locale packs. Changes are limited to short language-status labels, common input connectors, proper-name/product casing, currency/document acronyms, and the Swahili VAT label. A further Kinyarwanda glossary pass aligned supplier terminology to Abaranguza/Umuranguza and stock/restock labels to Ibicuruzwa/Rangura.",
   "summary": {
-    "rw": 11,
+    "rw": 62,
     "fr": 11,
     "sw": 1,
-    "total": 23
+    "total": 74
   },
   "changes": [
     {
@@ -171,6 +171,363 @@
       "before": "VAT 18%",
       "after": "Kodi ya Ongezeko la Thamani (VAT) 18%",
       "reason": "Spell out the tax concept for Swahili readers while retaining the familiar VAT acronym."
+    },
+    {
+      "locale": "rw",
+      "key": "— select a supplier bill or received purchase —",
+      "before": "— Hitamo fagitire y’utanga ibicuruzwa cyangwa igurwa ryakiriwe —",
+      "after": "— Hitamo fagitire y’umuranguza cyangwa igurwa ryakiriwe —",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "— select supplier —",
+      "before": "— Hitamo utanga ibicuruzwa —",
+      "after": "— Hitamo umuranguza —",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "— supplier —",
+      "before": "— Utanga ibicuruzwa —",
+      "after": "— Umuranguza —",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "▦ stock",
+      "before": "▦ Ububiko",
+      "after": "▦ Ibicuruzwa / Stock",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "abaranguza, supplier details, purchases and restocking.",
+      "before": "Abaranguza, amakuru yabo, ibyo waguze no kongera ibicuruzwa mu bubiko.",
+      "after": "Abaranguza, amakuru yabo, ibyo waguze no kurangura ibicuruzwa.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "bank deposit, rent, supplier payment...",
+      "before": "Amafaranga yashyizwe muri banki, ubukode, ubwishyu bw’utanga ibicuruzwa...",
+      "after": "Amafaranga yashyizwe muri banki, ubukode, ubwishyu bw’umuranguza...",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "comma-separated permission keys. available: view_sales, create_sale, manage_sales, view_inventory, manage_inventory, view_expenses, manage_expenses, view_financial_reports, manage_finance, view_customers, manage_customers, view_suppliers, manage_suppliers, view_audit_log, manage_team",
+      "before": "Andika urufunguzo rw’uburenganzira utandukanyije koma. Zishoboka: kureba ibyagurishijwe, kwandika igurisha, gucunga igurisha, kureba ububiko, gucunga ububiko, kureba amafaranga yakoreshejwe, gucunga amafaranga yakoreshejwe, kureba raporo z’imari, gucunga imari, kureba abakiriya, gucunga abakiriya, kureba abagemura, gucunga abagemura, kureba amateka y’ibikorwa no gucunga abakozi.",
+      "after": "Andika urufunguzo rw’uburenganzira utandukanyije koma. Zishoboka: kureba ibyagurishijwe, kwandika igurisha, gucunga igurisha, kureba ububiko, gucunga ububiko, kureba amafaranga yakoreshejwe, gucunga amafaranga yakoreshejwe, kureba raporo z’imari, gucunga imari, kureba abakiriya, gucunga abakiriya, kureba abaranguza, gucunga abaranguza, kureba amateka y’ibikorwa no gucunga abakozi.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "enter a supplier name.",
+      "before": "Andika izina ry’ugemura ibicuruzwa.",
+      "after": "Andika izina ry’umuranguza.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "for stock received into inventory, use record purchase / restock. do not record the same stock receipt in both places; that would duplicate inventory and supplier payable balances.",
+      "before": "Ku bicuruzwa byinjiye mu bubiko, koresha Andika ibyo waranguye / Ongera ububiko. Ntukandike ibyinjijwe mu bubiko ahantu hombi kuko byatuma ububiko n’amadeni y’utanga ibicuruzwa byikuba kabiri.",
+      "after": "Ku bicuruzwa byakiriwe mu bubiko, koresha Andika ibyo waranguye / Rangura. Ntukandike kwakira ibyo bicuruzwa ahantu hombi, kuko byakuba kabiri ibicuruzwa byo mu bubiko n’amadeni tugomba kwishyura abaranguza.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "link the supplier bill to a purchase already recorded in stock. this prevents a second inventory and payable journal.",
+      "before": "Huza fagitire y’utanga ibicuruzwa n’igurwa ryanditswe mbere mu bubiko. Ibi birinda kongera kwandika ububiko n’umwenda w’utanga ibicuruzwa.",
+      "after": "Huza fagitire y’umuranguza n’igurwa ryamaze kwandikwa mu bubiko. Ibi birinda kongera kwandika ibicuruzwa byo mu bubiko n’umwenda tugomba kwishyura umuranguza.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "low stock items",
+      "before": "Sitoke nke",
+      "after": "Ibicuruzwa bike mu bubiko",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "manage supplier details, record purchases and restock products.",
+      "before": "Cunga amakuru y’abaranguza, andika ibyo uguze kandi wongere ibicuruzwa mu bubiko.",
+      "after": "Cunga amakuru y’abaranguza, andika ibyo uguze kandi urangure ibicuruzwa.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "manage suppliers",
+      "before": "Genzura abatanga ibicuruzwa",
+      "after": "Gucunga abaranguza",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "manage suppliers and purchases",
+      "before": "Gucunga abagemura n’ibyaguzwe",
+      "after": "Gucunga abaranguza n’ibyaguzwe",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "only a manager, admin or owner with supplier access can remove suppliers.",
+      "before": "Gukuraho abagemura ibicuruzwa byemewe gusa ku muyobozi, admin cyangwa nyir’ubucuruzi ufite ubwo burenganzira.",
+      "after": "Gukuraho abaranguza byemewe gusa ku muyobozi, admin cyangwa nyir’ubucuruzi ufite uburenganzira bwo kubacunga.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "payment exceeds the outstanding supplier balance of",
+      "before": "Ubwishyu burenze amafaranga asigaye kwishyurwa utanga ibicuruzwa:",
+      "after": "Ubwishyu burenze amafaranga asigaye tugomba kwishyura umuranguza:",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "purchase / restock",
+      "before": "Kugura / kongera ibicuruzwa mu bubiko",
+      "after": "Kugura / Rangura",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "reason for editing this supplier (required):",
+      "before": "Impamvu yo guhindura amakuru y’utanga ibicuruzwa (ni ngombwa):",
+      "after": "Impamvu yo guhindura amakuru y’uyu muranguza (ni ngombwa):",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "reason for removing this supplier (required):",
+      "before": "Impamvu yo gukuraho uyu mugemura (birakenewe):",
+      "after": "Impamvu yo gukuraho uyu muranguza (ni ngombwa):",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "record purchase / restock",
+      "before": "Andika ibyo uguze cyangwa wongere ibicuruzwa mu bubiko",
+      "after": "Andika ibyo uguze / Rangura",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "reorder",
+      "before": "Kongera ibicuruzwa mu bubiko",
+      "after": "Rangura nanone",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "reorder level",
+      "before": "Umubare ntarengwa usaba kongera ibicuruzwa",
+      "after": "Umubare ugaragaza igihe cyo kongera kurangura",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "restock priority:",
+      "before": "Ibyo ugomba kongera mu bubiko ni:",
+      "after": "Ibyo ugomba kurangura mbere:",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "restock soon (based on how fast items are actually selling)",
+      "before": "Ibicuruzwa ugomba kongera vuba (hashingiwe ku muvuduko bigurishwaho)",
+      "after": "Rangura vuba (hashingiwe ku muvuduko ibicuruzwa bigurishwaho)",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "search bills by number or supplier",
+      "before": "Shakisha fagitire ukoresheje nimero cyangwa umugemura",
+      "after": "Shakisha fagitire ukoresheje nimero cyangwa umuranguza",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "search bills by number, supplier or date",
+      "before": "Shakisha fagitire ukoresheje nimero, umugemura cyangwa itariki",
+      "after": "Shakisha fagitire ukoresheje nimero, umuranguza cyangwa itariki",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "select a supplier so this purchase can be tracked and settled through accounts payable.",
+      "before": "Hitamo utanga ibicuruzwa kugira ngo igurwa rikurikiranwe kandi umwenda wishyurwe muri Konti z’Abishyuzwa.",
+      "after": "Hitamo umuranguza kugira ngo iri gurwa rikurikiranwe kandi umwenda ugomba kwishyurwa umuranguza ubarurwe neza.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "select a supplier to view saved contact details.",
+      "before": "Hitamo utanga ibicuruzwa kugira ngo urebe amakuru ye y’itumanaho.",
+      "after": "Hitamo umuranguza kugira ngo urebe amakuru ye y’itumanaho yabitswe.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "select the supplier for this bill.",
+      "before": "Hitamo utanga ibicuruzwa kuri iyi fagitire.",
+      "after": "Hitamo umuranguza w’iyi fagitire.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier",
+      "before": "Utanga ibicuruzwa",
+      "after": "Umuranguza",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier / expense payments recorded",
+      "before": "Amafaranga yishyuwe abaranguza cyangwa ajyanye n’ibikorwa yanditswe",
+      "after": "Ubwishyu bw’abaranguza n’amafaranga yakoreshejwe byanditswe",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier / wholesaler",
+      "before": "Utanga ibicuruzwa / Uranguza",
+      "after": "Umuranguza / uranguza ku bwinshi",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier batch number",
+      "before": "Nimero ya batch y’utanga ibicuruzwa",
+      "after": "Nimero y’icyiciro cy’ibicuruzwa by’umuranguza",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier bill",
+      "before": "Inyemezabuguzi y’utanga ibicuruzwa",
+      "after": "Fagitire y’umuranguza",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier name",
+      "before": "Izina ry’uwuranguza",
+      "after": "Izina ry’umuranguza",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier name:",
+      "before": "Izina ry’utanga ibicuruzwa:",
+      "after": "Izina ry’umuranguza:",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier payment",
+      "before": "Amafaranga yishyuwe utanga ibicuruzwa",
+      "after": "Ubwishyu bw’umuranguza",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier records, supplier bills and restocking.",
+      "before": "Amakuru y’abaranguza, fagitire zabo no kongera ububiko.",
+      "after": "Amakuru y’abaranguza, fagitire zabo no kurangura ibicuruzwa.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "supplier return (stock out)",
+      "before": "Ibyasubijwe ku mugetura (bisohoka mu bubiko)",
+      "after": "Ibyasubijwe ku muranguza (bisohotse mu bubiko)",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "suppliers",
+      "before": "Abagemura",
+      "after": "Abaranguza",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "the selected purchase does not belong to this supplier or is not received.",
+      "before": "Iri gurwa wahisemo si iry’uyu mutanga ibicuruzwa cyangwa ntirirakirwa.",
+      "after": "Iri gurwa wahisemo si iry’uyu muranguza cyangwa ntirirakirwa.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "the selected supplier document could not be found.",
+      "before": "Dosiye y’utanga ibicuruzwa wahisemo ntiyabonetse.",
+      "after": "Inyandiko y’umuranguza wahisemo ntiyabonetse.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "this purchase is already linked to another supplier bill.",
+      "before": "Iri gurwa risanzwe rifitanye isano n’indi fagitire y’utanga ibicuruzwa.",
+      "after": "Iri gurwa risanzwe rifitanye isano n’indi fagitire y’umuranguza.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "top restock priority:",
+      "before": "Ibyo ugomba kongera mu bubiko mbere ni:",
+      "after": "Icyihutirwa kurangurwa mbere:",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "track stock and see what needs attention.",
+      "before": "Kurikirana ibiri mu bubiko n’ibikeneye kongerwa.",
+      "after": "Kurikirana ibicuruzwa biri mu bubiko n’ibikeneye kwitabwaho.",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "view suppliers",
+      "before": "Reba abatanga ibicuruzwa",
+      "after": "Reba abaranguza",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "what should i restock?",
+      "before": "Ni ibihe bicuruzwa nkwiye kongera?",
+      "after": "Ni ibihe bicuruzwa nkwiye kurangura?",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "what should i restock? ,",
+      "before": "Ni ibihe bicuruzwa ngomba kongera mu bubiko? ,",
+      "after": "Ni ibihe bicuruzwa nkwiye kurangura? ,",
+      "reason": "Align stock and restocking UI wording to the established Ibicuruzwa / Rangura glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "you do not have permission to add suppliers.",
+      "before": "Ntabwo wemerewe kongeraho abagemura ibicuruzwa.",
+      "after": "Ntabwo wemerewe kongeraho abaranguza.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "you do not have permission to change supplier status.",
+      "before": "Ntabwo wemerewe guhindura uko utanga ibicuruzwa ahagaze.",
+      "after": "Ntabwo wemerewe guhindura imiterere y’umuranguza.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "you do not have permission to edit suppliers.",
+      "before": "Ntabwo wemerewe guhindura amakuru y’abatanga ibicuruzwa.",
+      "after": "Ntabwo wemerewe guhindura amakuru y’abaranguza.",
+      "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
     }
   ],
   "constraints": [
@@ -178,5 +535,12 @@
     "All locale packs remain draft-only and releaseEnabled=false.",
     "Human terminology review, in-context UI review, and voice/pronunciation review remain required.",
     "No production branch, deployment, database, transaction, accounting, or posting logic was changed."
-  ]
+  ],
+  "glossary": {
+    "rw": {
+      "supplier": "Abaranguza (plural); Umuranguza (singular)",
+      "stock": "Ibicuruzwa / ububiko bw’ibicuruzwa, depending on context",
+      "restock": "Rangura"
+    }
+  }
 }
