@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {Script} from 'node:vm';
+const html=readFileSync(new URL('../preview-live/index.html',import.meta.url),'utf8');
+const credit=readFileSync(new URL('../preview-live/credit-payment-workflow.js',import.meta.url),'utf8');
+const staff=readFileSync(new URL('../preview-live/staff-responsibility-presets.js',import.meta.url),'utf8');
+const fast=readFileSync(new URL('../preview-live/performance-fastpath.js',import.meta.url),'utf8');
+const receipt=readFileSync(new URL('../preview-live/receipt-workflow.js',import.meta.url),'utf8');
+test('APK10 preview modules parse as JavaScript',()=>{for(const source of [credit,staff,fast,receipt])assert.doesNotThrow(()=>new Script(source));});
+test('merchant settings persist address and display AIBOSX logo',()=>{
+ assert.match(html,/id="setBusinessAddress"/);
+ assert.match(html,/id="setBusinessAddress"\)\?\.value\.trim\(\)/);
+ assert.match(html,/business_address:businessAddress/);
+ assert.match(html,/assets\/aibosx-logo\.webp/);
+ assert.match(html,/businessAddress:state\.merchant\.business_address/);
+});
+test('customer repayments use the protected receipt RPC without unsupported provider arguments',()=>{
+ assert.match(credit,/shericeri_record_customer_receipt/);
+ assert.match(credit,/p_payment_id:pending\.payment_id/);
+ assert.match(credit,/p_reference:pending\.reference/);
+ assert.doesNotMatch(credit,/p_provider:/);
+ assert.match(credit,/pending_customer_receipt:/);
+ assert.match(credit,/sheriLoadAccountingSnapshot\(merchantId\)/);
+ assert.match(credit,/loadAll\(true\)/);
+ assert.match(credit,/amount>active\.balance\+0\.005/);
+});
+test('credit modal labels cover English, French, Kinyarwanda and Kiswahili',()=>{
+ for(const marker of ['Enregistrer le paiement du client','Andika ubwishyu bw’umukiriya','Rekodi malipo ya mteja','Airtel Money','MTN MoMo'])assert.ok(credit.includes(marker));
+});
+test('staff responsibilities are composable without granting additional permissions',()=>{
+ for(const marker of ['Daily cash and MoMo closing','Receive and verify stock','Supplier orders and purchasing','delivery confirmation','Shift supervision'])assert.ok(staff.includes(marker));
+ assert.match(staff,/access permissions above still control/);
+});
+test('receipt print layout suppresses unrelated app pages and supports compact receipt media',()=>{
+ assert.match(receipt,/@page\{size:80mm auto;margin:0\}/);
+ assert.match(receipt,/page-break-inside:avoid/);
+ assert.match(receipt,/assets\/aibosx-logo\.webp/);
+});
+test('Shericeri does not mistake the compatibility shim for an installed TTS engine',()=>{
+ assert.match(html,/!window\.SHERICERI_VOICE_BRIDGE\?\.hasTtsBridge/);
+ assert.match(html,/UtteranceCtor\?new UtteranceCtor\(next\):\{\}/);
+ assert.match(html,/Kinyarwanda TTS fallback/);
+ assert.match(html,/Habari! Mimi ni Shericeri/);
+});
+test('dashboard language picker has white background and navy text',()=>{
+ assert.match(html,/#appRoot #aibosLanguageSwitcher\{background:#fff!important/);
+ assert.match(html,/#appRoot #aibosLanguageSwitcher select\{background:#fff!important;color:#010080!important/);
+});
