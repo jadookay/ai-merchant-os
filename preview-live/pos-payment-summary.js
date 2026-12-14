@@ -3,9 +3,9 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const copy={
-    en:{method:'Payment method',cash:'Cash',momo:'MoMo',credit:'On credit',note:'Receipt note (optional)',customer:'Customer name',phone:'Customer phone',due:'Payment due date',amountDue:'Amount due',summary:'Sales by payment method',period:'Period',daily:'Daily',weekly:'Weekly',monthly:'Monthly',custom:'Selected dates',from:'From',to:'To',apply:'Apply',methodCol:'Payment method',transactions:'Transactions',total:'Total',allTotal:'Total sales',outstanding:'Outstanding credit',empty:'No sales recorded for this period.',cashHelp:'Paid in cash',momoHelp:'Paid through Mobile Money',creditHelp:'Sold on credit'},
-    fr:{method:'Mode de paiement',cash:'Espèces',momo:'MoMo',credit:'À crédit',note:'Note du reçu (facultatif)',customer:'Nom du client',phone:'Téléphone du client',due:'Date limite de paiement',amountDue:'Montant dû',summary:'Ventes par mode de paiement',period:'Période',daily:'Quotidien',weekly:'Hebdomadaire',monthly:'Mensuel',custom:'Dates sélectionnées',from:'Du',to:'Au',apply:'Appliquer',methodCol:'Mode de paiement',transactions:'Transactions',total:'Total',allTotal:'Total des ventes',outstanding:'Crédit restant',empty:'Aucune vente pour cette période.',cashHelp:'Payé en espèces',momoHelp:'Payé par Mobile Money',creditHelp:'Vendu à crédit'},
-    rw:{method:'Uburyo bwo kwishyura',cash:'Amafaranga mu ntoki',momo:'MoMo',credit:'Ku ideni',note:'Icyitonderwa ku nyemezabuguzi (si ngombwa)',customer:'Amazina y’umukiriya',phone:'Telefoni y’umukiriya',due:'Itariki ntarengwa yo kwishyura',amountDue:'Amafaranga agomba kwishyurwa',summary:'Ibyagurishijwe hakurikijwe uburyo bwo kwishyura',period:'Igihe',daily:'Buri munsi',weekly:'Buri cyumweru',monthly:'Buri kwezi',custom:'Itariki wahisemo',from:'Kuva',to:'Kugeza',apply:'Shyira mu bikorwa',methodCol:'Uburyo bwo kwishyura',transactions:'Ibikorwa',total:'Igiteranyo',allTotal:'Igiteranyo cy’ibyagurishijwe',outstanding:'Ideni risigaye',empty:'Nta byagurishijwe muri iki gihe.',cashHelp:'Byishyuwe mu ntoki',momoHelp:'Byishyuwe hakoreshejwe Mobile Money',creditHelp:'Byagurishijwe ku ideni'}
+    en:{method:'Payment method',cash:'Cash',momo:'MoMo',credit:'On credit',provider:'Mobile Money provider',reference:'Provider transaction reference (optional)',note:'Receipt note (optional)',customer:'Customer name',phone:'Customer phone',due:'Payment due date',amountDue:'Amount due',summary:'Sales by payment method',period:'Period',daily:'Daily',weekly:'Weekly',monthly:'Monthly',custom:'Selected dates',from:'From',to:'To',apply:'Apply',methodCol:'Payment method',transactions:'Transactions',total:'Total',allTotal:'Total sales',outstanding:'Outstanding credit',empty:'No sales recorded for this period.',cashHelp:'Paid in cash',momoHelp:'Paid through Mobile Money',creditHelp:'Sold on credit'},
+    fr:{method:'Mode de paiement',cash:'Espèces',momo:'MoMo',credit:'À crédit',provider:'Fournisseur Mobile Money',reference:'Référence de transaction (facultatif)',note:'Note du reçu (facultatif)',customer:'Nom du client',phone:'Téléphone du client',due:'Date limite de paiement',amountDue:'Montant dû',summary:'Ventes par mode de paiement',period:'Période',daily:'Quotidien',weekly:'Hebdomadaire',monthly:'Mensuel',custom:'Dates sélectionnées',from:'Du',to:'Au',apply:'Appliquer',methodCol:'Mode de paiement',transactions:'Transactions',total:'Total',allTotal:'Total des ventes',outstanding:'Crédit restant',empty:'Aucune vente pour cette période.',cashHelp:'Payé en espèces',momoHelp:'Payé par Mobile Money',creditHelp:'Vendu à crédit'},
+    rw:{method:'Uburyo bwo kwishyura',cash:'Amafaranga mu ntoki',momo:'MoMo',credit:'Ku ideni',provider:'Umuyoboro wa Mobile Money',reference:'Nomero y’ikorwa rya Mobile Money (si ngombwa)',note:'Icyitonderwa ku nyemezabuguzi (si ngombwa)',customer:'Amazina y’umukiriya',phone:'Telefoni y’umukiriya',due:'Itariki ntarengwa yo kwishyura',amountDue:'Amafaranga agomba kwishyurwa',summary:'Ibyagurishijwe hakurikijwe uburyo bwo kwishyura',period:'Igihe',daily:'Buri munsi',weekly:'Buri cyumweru',monthly:'Buri kwezi',custom:'Itariki wahisemo',from:'Kuva',to:'Kugeza',apply:'Shyira mu bikorwa',methodCol:'Uburyo bwo kwishyura',transactions:'Ibikorwa',total:'Igiteranyo',allTotal:'Igiteranyo cy’ibyagurishijwe',outstanding:'Ideni risigaye',empty:'Nta byagurishijwe muri iki gihe.',cashHelp:'Byishyuwe mu ntoki',momoHelp:'Byishyuwe hakoreshejwe Mobile Money',creditHelp:'Byagurishijwe ku ideni'}
   };
   const lang=()=>typeof sheriLanguageKey==='function'?sheriLanguageKey():'en';
   const tr=k=>(copy[lang()]||copy.en)[k]||copy.en[k]||k;
@@ -20,7 +20,7 @@
       block.id='aibosPosPaymentControls';
       block.className='formgrid section';
       block.style.marginTop='12px';
-      block.innerHTML='<div><label for="salePaymentMethod">'+tr('method')+'</label><select id="salePaymentMethod"><option value="cash">'+tr('cash')+'</option><option value="momo">'+tr('momo')+'</option><option value="credit">'+tr('credit')+'</option></select></div><div><label for="saleReceiptNote">'+tr('note')+'</label><input id="saleReceiptNote" maxlength="180"></div><div id="saleCreditFields" style="display:none;grid-column:1/-1"><div class="formgrid"><div><label for="saleCreditName">'+tr('customer')+'</label><input id="saleCreditName"></div><div><label for="saleCreditPhone">'+tr('phone')+'</label><input id="saleCreditPhone" type="tel" placeholder="+250..."></div><div><label for="saleCreditDue">'+tr('due')+'</label><input id="saleCreditDue" type="date"></div><div><label for="saleCreditAmount">'+tr('amountDue')+'</label><input id="saleCreditAmount" readonly></div></div></div>';
+      block.innerHTML='<div><label for="salePaymentMethod">'+tr('method')+'</label><select id="salePaymentMethod"><option value="cash">'+tr('cash')+'</option><option value="momo">'+tr('momo')+'</option><option value="credit">'+tr('credit')+'</option></select></div><div id="saleMobileMoneyFields" style="display:none"><label for="salePaymentProvider">'+tr('provider')+'</label><select id="salePaymentProvider"><option value="mtn_momo">MTN MoMo</option><option value="airtel_money">Airtel Money</option></select></div><div id="saleMobileMoneyReferenceField" style="display:none"><label for="salePaymentReference">'+tr('reference')+'</label><input id="salePaymentReference" maxlength="160" autocomplete="off"></div><div><label for="saleReceiptNote">'+tr('note')+'</label><input id="saleReceiptNote" maxlength="180"></div><div id="saleCreditFields" style="display:none;grid-column:1/-1"><div class="formgrid"><div><label for="saleCreditName">'+tr('customer')+'</label><input id="saleCreditName"></div><div><label for="saleCreditPhone">'+tr('phone')+'</label><input id="saleCreditPhone" type="tel" placeholder="+250..."></div><div><label for="saleCreditDue">'+tr('due')+'</label><input id="saleCreditDue" type="date"></div><div><label for="saleCreditAmount">'+tr('amountDue')+'</label><input id="saleCreditAmount" readonly></div></div></div>';
       form.insertAdjacentElement('afterend',block);
     }
     if($('salePaymentMethod')){
@@ -29,7 +29,8 @@
       if(label)label.textContent=tr('method');
       const options=Array.from(sel.options);
       if(options.length>=3){options[0].textContent=tr('cash');options[1].textContent=tr('momo');options[2].textContent=tr('credit');}
-      sel.onchange=toggleCredit;
+      sel.onchange=()=>{toggleCredit();
+      toggleMobileMoney();toggleMobileMoney();};
       if($('saleReceiptNote')?.previousElementSibling)$('saleReceiptNote').previousElementSibling.textContent=tr('note');
       const credit=$('saleCreditFields');
       if(credit){
@@ -48,6 +49,16 @@
       $('aibosPayTo').onchange=()=>{$('aibosPayPeriod').value='custom';};
       applyPeriod();
     }
+  }
+  function toggleMobileMoney(){
+    const on=$('salePaymentMethod')?.value==='momo';
+    if($('saleMobileMoneyFields'))$('saleMobileMoneyFields').style.display=on?'block':'none';
+    if($('saleMobileMoneyReferenceField'))$('saleMobileMoneyReferenceField').style.display=on?'block':'none';
+    if(on&&$('salePaymentProvider')&&!$('salePaymentProvider').value)$('salePaymentProvider').value='mtn_momo';
+    const providerLabel=$('salePaymentProvider')?.previousElementSibling;
+    if(providerLabel)providerLabel.textContent=tr('provider');
+    const referenceLabel=$('salePaymentReference')?.previousElementSibling;
+    if(referenceLabel)referenceLabel.textContent=tr('reference');
   }
   function toggleCredit(){
     const on=$('salePaymentMethod')?.value==='credit';
