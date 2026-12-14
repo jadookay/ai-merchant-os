@@ -60,16 +60,16 @@
 #aibosReceiptHint{flex:1 1 100%;font-size:11px;color:#6b7280;text-align:center}
 @media(max-width:420px){#aibosReceiptModal{padding:5px}#aibosReceiptDialog{max-height:96dvh;border-radius:12px}#aibosReceiptScroll{padding:8px}#aibosReceiptPaper{padding:4mm}}
 @media print{
-  @page{size:auto;margin:5mm}
-  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  @page{size:80mm auto;margin:0}
+  html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
   body *{visibility:hidden!important}
   #aibosReceiptModal,#aibosReceiptModal *{visibility:visible!important}
   #aibosReceiptModal{display:block!important;position:static!important;inset:auto!important;padding:0!important;margin:0!important;background:#fff!important}
   #aibosReceiptDialog{display:block!important;width:auto!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
   #aibosReceiptHeader,#aibosReceiptActions{display:none!important}
   #aibosReceiptScroll{overflow:visible!important;padding:0!important;background:#fff!important}
-  #aibosReceiptPaper{width:var(--aibos-receipt-width,80mm)!important;max-width:none!important;margin:0 auto!important;padding:2mm!important;box-shadow:none!important;font-size:10px!important}
-  #aibosReceiptPaper th,#aibosReceiptPaper td{font-size:9px!important;padding:2px 1px!important}
+  #aibosReceiptPaper{width:var(--aibos-receipt-width,80mm)!important;max-width:none!important;margin:0 auto!important;padding:2mm!important;box-shadow:none!important;font-size:10px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  #aibosReceiptPaper th,#aibosReceiptPaper td{font-size:9px!important;padding:2px 1px!important}#aibosReceiptPaper table,#aibosReceiptPaper tr{break-inside:avoid!important;page-break-inside:avoid!important}
 }
 `;
     document.head.appendChild(style);
@@ -125,6 +125,8 @@
       <tr><td>${esc(item.name||'')}</td><td>${esc(item.qty)}</td><td>${esc(money(item.price))}</td><td>${esc(money(Number(item.qty||0)*Number(item.price||0)))}</td></tr>
     `).join('');
     const label=(en,fr,rw,sw)=>t(en,fr,rw,sw);
+    const address=r.businessAddress?'<p class="receipt-center">'+label('Address','Adresse','Aderesi','Anwani')+': '+esc(r.businessAddress)+'</p>':'';
+    const logo='<div class="receipt-center"><img src="assets/aibosx-logo.webp" alt="AIBOSX" style="width:110px;height:54px;object-fit:contain"></div>';
     const phone=r.shopPhone?`<p class="receipt-center">${label('Tel','Tél.','Telefone','Simu')}: ${esc(r.shopPhone)}</p>`:'';
     const customer=r.customerName?`<p>${label('Customer','Client','Umukiriya','Mteja')}: ${esc(r.customerName)}</p>`:'';
     const customerPhone=r.customerPhone?`<p>${label('Phone','Téléphone','Telefone','Simu')}: ${esc(r.customerPhone)}</p>`:'';
@@ -134,7 +136,7 @@
     const creditInfo=credit?`<p>${label('Amount due','Montant dû','Amafaranga asigaye','Kiasi kinachodaiwa')}: ${esc(money(r.total))}</p><p>${label('Due date','Date d’échéance','Itariki ntarengwa','Tarehe ya mwisho')}: ${esc(dateOnly(r.dueDate))}</p>`:'';
     const note=r.note?`<div class="receipt-rule"></div><p>${label('Note','Note','Icyitonderwa','Dokezo')}: ${esc(r.note)}</p>`:'';
     return `
-      <h3>${esc(r.business||'AIBOSX')}</h3>${phone}
+      ${logo}<h3>${esc(r.business||'AIBOSX')}</h3>${address}${phone}
       <p class="receipt-center"><b>${label('SALES RECEIPT','REÇU DE VENTE','INYEMEZABUGUZI Y’IGURISHA','RISITI YA MAUZO')}</b></p>
       <div class="receipt-rule"></div>
       <p>${label('Receipt','Reçu','Inyemezabuguzi','Risiti')}: ${esc(r.invoice||'—')}</p>
