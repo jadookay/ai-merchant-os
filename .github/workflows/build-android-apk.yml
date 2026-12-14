@@ -67,17 +67,6 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Select isolated preview or production-connected backend
-        shell: bash
-        env:
-          BACKEND_TARGET: ${{ inputs.backend_target || 'preview' }}
-        run: |
-          if [ "$BACKEND_TARGET" = "production" ]; then
-            cp android/config/production-backend-config.js preview-live/backend-config.js
-            echo "Building a production-connected candidate. No production schema or data changes are performed."
-          else
-            echo "Building against the isolated preview backend."
-          fi
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
