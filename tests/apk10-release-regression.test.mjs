@@ -170,7 +170,7 @@ test('existing business users cannot accidentally create a second merchant durin
  assert.match(html,/Already had an AIBOSX business\?/);
  assert.match(html,/onboardNewBusinessConfirm/);
  assert.match(html,/Before creating a business, confirm that this is a new business/);
- assert.match(html,/onclick="signOut\(\)">Back to sign in/);
+ assert.match(html,/id="onboardBackToSignIn"[^>]*onclick="signOut\(\)"/);
  const ensureBlock=html.slice(html.indexOf('async function ensureMerchant'),html.indexOf('async function completeOnboarding'));
  assert.doesNotMatch(ensureBlock,/\.insert\(/);
 });
