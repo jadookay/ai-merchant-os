@@ -78,6 +78,13 @@ test('partial repayment records exact amount and recomputes remaining customer b
   assert.equal(h.state.payments.reduce((n,p)=>n+(p.source_id==='invoice-1'?Number(p.amount):0),0),250);
   h.open();
   assert.equal(h.el('aibosCreditAmount').value,'250.00');
+  h.el('aibosCreditAmount').value='250';
+  h.el('aibosCreditMethod').value='cash';
+  await h.submit();
+  assert.equal(h.rpcCalls.length,2);
+  assert.equal(h.rpcCalls[1].p_amount,250);
+  assert.equal(h.state.payments.reduce((n,p)=>n+(p.source_id==='invoice-1'?Number(p.amount):0),0),500);
+
 });
 
 test('overpayment and offline attempts do not call the accounting receipt RPC',async()=>{
