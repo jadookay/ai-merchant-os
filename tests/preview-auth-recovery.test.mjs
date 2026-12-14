@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
-const migration = readFileSync(new URL('../supabase/migrations/20261214153000_restore_owner_select_on_merchants.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../supabase/migrations/20261214130801_restore_owner_select_on_merchants.sql', import.meta.url), 'utf8');
 
 test('preview auth callback stays on the exact preview origin and preserves locale-review mode', () => {
   assert.match(app, /const REDIRECT=window\.location\.origin\+window\.location\.pathname\+window\.location\.search;/);
@@ -23,6 +23,7 @@ test('merchant owners can read their own merchant profile without widening team 
 test('Android wrapper displays a retry surface instead of a blank page on main-frame load failure', () => {
   const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
   assert.match(activity, /showLoadFailure\(view\)/);
+  assert.ok(activity.includes('ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1'));
   assert.match(activity, /Retry AIBOSX/);
   assert.match(activity, /onReceivedHttpError/);
 });
