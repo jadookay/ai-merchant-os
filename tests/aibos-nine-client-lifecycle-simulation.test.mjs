@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const localeManifest = JSON.parse(readFileSync(new URL('../locales/manifest.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 
 const clients = [
   ...['owner','cashier','manager'].map(role => ({ id:'android-'+role, os:'Android', browser:'Chrome/PWA', role })),
@@ -97,7 +98,7 @@ test('preview localization audit exposes draft-only four-language review without
   assert.match(localeBlock,/rw:\{complete:false/);
   assert.match(localeBlock,/fr:\{complete:false/);
   assert.match(localeBlock,/sw:\{complete:false/);
-  assert.match(localeBlock,/const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1286/);
+  assert.match(localeBlock,new RegExp('const AIBOS_LOCALE_REQUIRED_KEY_COUNT='+localeManifest.requiredKeyCount+';'));
   assert.match(localeBlock,/function isIsolatedLocaleReviewPreview\(\)/);
   assert.match(localeBlock,/const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true/);
   assert.match(localeBlock,/manifest\.previewReview\.productionEnablement===false/);
