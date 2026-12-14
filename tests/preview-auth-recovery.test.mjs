@@ -42,6 +42,10 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(workflow, /reactivecircus\/android-emulator-runner@v2/);
   assert.match(workflow, /DOM_ENTRY_SURFACE_VISIBLE=true/);
   assert.match(workflow, /aibosx-android-startup\.png/);
+  assert.match(workflow, /profile: pixel_2[\\s\\S]*?memory_mb: 2048/);
+  assert.match(workflow, /profile: pixel_4[\\s\\S]*?memory_mb: 3072/);
+  assert.match(workflow, /label: low-memory[\\s\\S]*?memory_mb: 768/);
+  assert.match(workflow, /android-device-matrix:[\\s\\S]*?needs: build/);
 });
 
 test('startup races authentication CDNs and prepares local storage before waiting for the auth SDK', () => {
