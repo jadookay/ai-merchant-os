@@ -423,10 +423,10 @@ test('receipt, invoice, supplier bill, statement and inventory output use locali
 
 
 test('all dynamic merchant-facing candidates reconcile to draft packs without unresolved text', () => {
-  assert.equal(reconciliation.userFacingReconciliation.candidateCount, 251);
+  assert.equal(reconciliation.userFacingReconciliation.candidateCount, 268);
   assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 165);
   assert.equal(reconciliation.userFacingReconciliation.preExistingTranslations, 102);
-  assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 250);
+  assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 267);
   assert.equal(reconciliation.userFacingReconciliation.excludedCompositeCandidates, 1);
   assert.equal(reconciliation.userFacingReconciliation.unresolvedUserFacingCandidates, 0);
   assert.equal(reconciliation.userFacingReconciliation.packKeyParity, true);
