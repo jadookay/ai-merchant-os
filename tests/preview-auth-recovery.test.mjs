@@ -43,7 +43,9 @@ test('Android CI includes a real emulator launch and requires the login surface 
   const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
   assert.match(workflow, /reactivecircus\/android-emulator-runner@v2/);
   assert.match(workflow, /DOM_ENTRY_SURFACE_VISIBLE=true/);
-  assert.match(workflow, /aibosx-android-startup\.png/);
+  assert.match(workflow, /assets\/index\.html/);
+  assert.match(workflow, /AIBOSX-APK10-Package-Evidence/);
+  assert.match(workflow, /aibosx-android-\$\{\{ matrix\.label \}\}\.png/);
   assert.match(workflow, /profile: pixel_2[\s\S]*?memory_mb: 2048/);
   assert.match(workflow, /profile: pixel_4[\s\S]*?memory_mb: 3072/);
   assert.match(workflow, /memory_mb: 768[\s\S]*?label: low-memory/);
@@ -51,7 +53,9 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(workflow, /am send-trim-memory rw\.jadookay\.aibos\.preview RUNNING_CRITICAL/);
   assert.match(workflow, /pidof rw\.jadookay\.aibos\.preview/);
   assert.match(workflow, /android-device-matrix:[\s\S]*?needs: build/);
-  assert.equal((workflow.match(/api-level: 34/g)||[]).length,2);
+  assert.equal((workflow.match(/api-level: 34/g)||[]).length,1);
+  assert.match(workflow, /target: default/);
+  assert.match(workflow, /emulator-boot-timeout: 900/);
   assert.doesNotMatch(workflow,/api-level: 35/);
 });
 
