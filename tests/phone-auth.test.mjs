@@ -177,9 +177,10 @@ const androidManifest = await readFile(new URL('../android/app/src/main/AndroidM
 const androidGradle = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 
 test('Android cold launch and foreground resume recover the known preview URL instead of restoring a blank WebView snapshot', () => {
-  assert.ok(androidMain.includes('Always bootstrap the known app entry point on a fresh Activity/process.'));
+  assert.match(androidMain, /onCreate\(Bundle state\)[\s\S]*?loadAppUrl\(\)/);
+  assert.match(androidMain, /DOM_ENTRY_SURFACE_VISIBLE=/);
   assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(APP_URL\)/);
-  assert.match(androidMain, /protected void onResume\(\)[\s\S]*?webView\.getUrl\(\) == null[\s\S]*?loadAppUrl\(\)/);
+  assert.match(androidMain, /protected void onResume\(\)[\s\S]*?\(!startupVerified && !loadInProgress\) \|\| pageLoadFailed[\s\S]*?loadAppUrl\(\)/);
   assert.match(androidMain, /onRenderProcessGone/);
   assert.ok(!androidMain.includes('webView.restoreState(state)'), 'cold launch must not restore a potentially blank renderer snapshot');
   assert.match(androidMain, /setDomStorageEnabled\(true\)/);
