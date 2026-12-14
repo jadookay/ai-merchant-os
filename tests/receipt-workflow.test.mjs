@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { Script } from 'node:vm';
 
 const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
@@ -38,4 +39,63 @@ test('receipt actions do not create, post or enqueue another sale', () => {
 test('completed POS sale opens the receipt workflow without a second blocking confirm prompt', () => {
   assert.match(app, /printLastReceipt\(\);\s*const stockChecks=/);
   assert.doesNotMatch(app, /if\(confirm\('Print this POS receipt now\?'\)\)printLastReceipt\(\)/);
+});
+
+test('receipt modal renders sample data and its actions never mutate the completed sale', () => {
+  const elements = new Map();
+  const makeElement = id => ({
+    id, style: { setProperty() {}, overflow: '' }, classList: {
+      values: new Set(),
+      add(value) { this.values.add(value); },
+      remove(value) { this.values.delete(value); },
+      contains(value) { return this.values.has(value); }
+    },
+    listeners: {}, setAttribute() {}, focus() {},
+    addEventListener(name, callback) { this.listeners[name] = callback; },
+    appendChild(child) { if (child.id) elements.set(child.id, child); }
+  });
+  const document = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, makeElement(id));
+      return elements.get(id);
+    },
+    createElement() { return makeElement(''); },
+    head: { appendChild(element) { if (element.id) elements.set(element.id, element); } },
+    body: { style: {}, appendChild(element) { if (element.id) elements.set(element.id, element); } }
+  };
+  let printCalls = 0;
+  let dashboard = '';
+  const sale = {
+    invoice: 'TEST-001', business: 'Demo Shop', createdAt: '2026-12-14T10:00:00Z',
+    total: 1250, method: 'Cash', paperWidth: '58mm', cashier: 'Demo Cashier',
+    items: [{ name: 'Soap', qty: 2, price: 625 }]
+  };
+  const window = {
+    __lastReceipt: sale,
+    sheriDocumentText: en => en,
+    sheriDocumentPdfText: value => value,
+    sheriDocumentMoney: value => 'RWF ' + value,
+    sheriDocumentReceiptDateTime: value => value,
+    sheriDocumentDate: value => value,
+    sheriDocumentAutoText: value => value,
+    addEventListener() {},
+    focus() {},
+    print() { printCalls++; },
+    show(view) { dashboard = view; }
+  };
+  runInNewContext(receipt, { window, document, JSON, Array, String, Number });
+  window.printLastReceipt();
+  assert.ok(elements.get('aibosReceiptModal').classList.contains('open'));
+  assert.match(elements.get('aibosReceiptPaper').innerHTML, /TEST-001/);
+  assert.match(elements.get('aibosReceiptPaper').innerHTML, /Soap/);
+  elements.get('aibosReceiptPrint').listeners.click();
+  elements.get('aibosReceiptSave').listeners.click();
+  assert.equal(printCalls, 2);
+  assert.ok(elements.get('aibosReceiptModal').classList.contains('open'));
+  elements.get('aibosReceiptCancel').listeners.click();
+  assert.equal(elements.get('aibosReceiptModal').classList.contains('open'), false);
+  window.printLastReceipt();
+  elements.get('aibosReceiptDashboard').listeners.click();
+  assert.equal(dashboard, 'dashboard');
+  assert.deepEqual(window.__lastReceipt, sale);
 });
