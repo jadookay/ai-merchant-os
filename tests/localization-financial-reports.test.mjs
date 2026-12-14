@@ -142,3 +142,17 @@ test('every rendered financial statement source string has French, Kinyarwanda a
     assert.ok(inventory.keys.some(row => normalize(row.key) === key), 'report source missing from canonical inventory: ' + key);
   }
 });
+
+test('opened report title and PDF, Word and Excel exports use the selected document locale', () => {
+  const openStart = app.indexOf('function sheriOpenStatement(');
+  const openEnd = app.indexOf('\nfunction sheriCloseStatement', openStart);
+  assert.ok(openStart >= 0 && openEnd > openStart);
+  assert.match(app.slice(openStart, openEnd), /statementDetailTitle'\)\.textContent=sheriDocumentAutoText\(title\)/);
+  const exportStart = app.indexOf('async function exportStatement(');
+  const exportEnd = app.indexOf('\nfunction accCashFlowForPeriod', exportStart);
+  assert.ok(exportStart >= 0 && exportEnd > exportStart);
+  const exporter = app.slice(exportStart, exportEnd);
+  for (const token of ['sheriDocumentLocale()','sheriDocumentAutoText(title||\'Report\')','<html lang=','sheriDocumentAutoText(\'Item\')','sheriDocumentAutoText(\'Amount\')','sheriEnsurePdf()','sheriEnsureXlsx()']) {
+    assert.ok(exporter.includes(token), 'localized document export missing ' + token);
+  }
+});
