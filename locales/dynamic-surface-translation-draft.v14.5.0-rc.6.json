@@ -6,16 +6,16 @@
   "sourceAudit": {
     "sourcePath": "preview-live/index.html",
     "sourceRef": "feature/rendered-document-validation-ci-2026-12-14",
-    "sourceBlobSha": "10dead1cacded940e9d3673f1d6a7186b298ce92",
+    "sourceBlobSha": "031e1098c972a96ce2014d174a0442287869814e",
     "sourceLineCount": 11992,
     "dictionaryStartLine": 7419,
     "i18nRuntimeEndLine": 9403,
     "verifiedAt": "2026-12-12",
     "method": "Current-source literal/context callsite reconciliation excluding the locale dictionary and runtime implementation block."
   },
-  "purpose": "Translation worklist for 172 user-facing dynamic strings absent from the canonical source inventory before the latest POS and inventory source reconciliation. This file is not loaded at runtime.",
-  "candidateCount": 172,
-  "translatedDraftCount": 172,
+  "purpose": "Translation worklist for 173 user-facing dynamic strings absent from the canonical source inventory before the latest POS/inventory reconciliation. This file is not loaded at runtime.",
+  "candidateCount": 173,
+  "translatedDraftCount": 173,
   "pendingContextualTranslationCount": 0,
   "localeStatus": {
     "fr": "draft",
@@ -25,7 +25,7 @@
   "translationBatch": {
     "batch": 6,
     "scope": "post-integration POS, credit sales, mobile-money provider, inventory batch-safety and receipt-control surfaces",
-    "count": 172,
+    "count": 173,
     "method": "Updated source keys against the current app source; no runtime enablement."
   },
   "records": [
@@ -4787,6 +4787,30 @@
       ],
       "sourceCallsiteLines": [
         11844
+      ]
+    },
+    {
+      "key": "the payment could not be confirmed. retry using the same pending payment details.",
+      "namespace": "pos",
+      "surfaces": [
+        "safe-localized-error-fallback"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11958,
+          "excerpt": "}catch(e){console.warn('[Customer receipt]',e);sheriToast(sheriSafeErrorMessage(e,'The payment could not be confirmed. Retry using the same pending payment details.','Le paiement n’a pas pu être confirmé. Réessayez avec les mêmes détails de paiement en attente.','Ubwishyu ntibwemejwe. Ongera ugerageze ukoresheje amakuru amwe y’ubwishyu butegereje.','Malipo h"
+        }
+      ],
+      "fr": "Le paiement n’a pas pu être confirmé. Réessayez avec les mêmes détails de paiement en attente.",
+      "rw": "Ubwishyu ntibwemejwe. Ongera ugerageze ukoresheje amakuru amwe y’ubwishyu butegereje.",
+      "sw": "Malipo hayakuweza kuthibitishwa. Jaribu tena kwa kutumia maelezo yale yale ya malipo yanayosubiri.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Safe customer-repayment fallback added with the MTN/Airtel receipt flow; native reviewers should confirm the wording for retry and pending-payment context."
+      ],
+      "sourceCallsiteLines": [
+        11958
       ]
     },
     {
