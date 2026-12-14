@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Script} from 'node:vm';
+import {Script, runInNewContext} from 'node:vm';
 const html=readFileSync(new URL('../preview-live/index.html',import.meta.url),'utf8');
 const credit=readFileSync(new URL('../preview-live/credit-payment-workflow.js',import.meta.url),'utf8');
 const staff=readFileSync(new URL('../preview-live/staff-responsibility-presets.js',import.meta.url),'utf8');
@@ -126,4 +126,33 @@ test('device authorization deduplicates concurrent checks and briefly caches suc
 test('periodic connectivity heartbeat does not poll device authorization every ten seconds',()=>{
  assert.match(html,/connectivity\/device heartbeat[\s\S]{0,180}setInterval\([\s\S]{0,180},60000\)/);
  assert.doesNotMatch(html,/setInterval\(\(\)=>\{if\(navigator\.onLine\)\{sherriSyncKick\(\);sheriServerHeartbeat\(\)\}\},10000\)/);
+});
+
+test('device authorization RPC is deduplicated across concurrent calls and expires safely',async()=>{
+ const start=html.indexOf('const SHERI_DEVICE_SESSION_CACHE_MS=30000;');
+ const end=html.indexOf('async function sheriVerifyActiveStaffMembership',start);
+ assert.ok(start>=0&&end>start,'device-session cache implementation is present');
+ const source=html.slice(start,end)+'globalThis.__verifyDevice=sheriRegisterDeviceSession;';
+ let now=1000,rpcCalls=0;
+ class FakeDate extends Date { static now(){return now;} }
+ const context={
+  Date:FakeDate,
+  session:{user:{id:'test-user'}},
+  sheriDeviceIdentity:()=>({id:'test-device',name:'Android Chrome device',platform:'Android'}),
+  sb:{rpc:async(name,args)=>{rpcCalls++;await Promise.resolve();return {data:{ok:true},error:null};}}
+ };
+ runInNewContext(source,context);
+ await Promise.all([context.__verifyDevice('merchant-1'),context.__verifyDevice('merchant-1'),context.__verifyDevice('merchant-1')]);
+ assert.equal(rpcCalls,1,'concurrent checks share a single server request');
+ await context.__verifyDevice('merchant-1');
+ assert.equal(rpcCalls,1,'successful verification is cached within its TTL');
+ now+=30001;
+ await context.__verifyDevice('merchant-1');
+ assert.equal(rpcCalls,2,'verification is refreshed after the short TTL');
+});
+test('dashboard refresh requests share one in-flight data load',()=>{
+ assert.match(html,/async function sheriLoadAllInternal\(silent=false\)/);
+ assert.match(html,/let sheriLoadAllInFlight=null;[\s\S]{0,450}function loadAll\(silent=false\)/);
+ assert.match(html,/if\(sheriLoadAllInFlight\)return sheriLoadAllInFlight/);
+ assert.match(html,/sheriLoadAllInFlight=request\.finally\(\(\)=>\{sheriLoadAllInFlight=null\}\)/);
 });
