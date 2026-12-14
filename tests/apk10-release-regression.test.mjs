@@ -114,3 +114,16 @@ test('Android Shericeri waits briefly for native TTS startup and reports start b
  assert.match(html,/Android speech engine did not start in time/);
  assert.match(html,/ready:stt/);
 });
+
+test('device authorization deduplicates concurrent checks and briefly caches successful verification',()=>{
+ assert.match(html,/SHERI_DEVICE_SESSION_CACHE_MS=30000/);
+ assert.match(html,/sheriDeviceSessionCache\.get\(cacheKey\)/);
+ assert.match(html,/sheriDeviceSessionInFlight\.get\(cacheKey\)/);
+ assert.match(html,/sheriDeviceSessionInFlight\.set\(cacheKey,request\)/);
+ assert.match(html,/sheriDeviceSessionCache\.set\(cacheKey,\{expiresAt:Date\.now\(\)\+SHERI_DEVICE_SESSION_CACHE_MS\}\)/);
+ assert.match(html,/sheriRegisterDeviceSession\(merchantId\)/);
+});
+test('periodic connectivity heartbeat does not poll device authorization every ten seconds',()=>{
+ assert.match(html,/connectivity\/device heartbeat[\s\S]{0,180}setInterval\([\s\S]{0,180},60000\)/);
+ assert.doesNotMatch(html,/setInterval\(\(\)=>\{if\(navigator\.onLine\)\{sherriSyncKick\(\);sheriServerHeartbeat\(\)\}\},10000\)/);
+});
