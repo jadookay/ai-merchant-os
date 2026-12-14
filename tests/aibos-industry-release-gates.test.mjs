@@ -70,7 +70,7 @@ test('roadmap continues to prohibit false claims of implemented or certified cap
 test('Kinyarwanda online TTS always releases temporary audio resources, including rejected playback', () => {
   assert.ok(serviceWorker.includes("try{await new Promise((resolve,reject)=>{audio.onended=resolve"));
   assert.ok(serviceWorker.includes("finally{audio.onended=null;audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();URL.revokeObjectURL(objectUrl);}"));
-  assert.ok(serviceWorker.includes("V14.4.101"));
+  assert.ok(serviceWorker.includes("V14.4.102"));
   assert.ok(serviceWorker.includes("aibos-sync-v101"));
 });
 
