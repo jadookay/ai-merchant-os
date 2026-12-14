@@ -33,3 +33,12 @@ The canonical source commit SHA is the release identity. The fallback has its ow
 - The fallback polls every five minutes, so it is near-real-time rather than instantaneous. It mirrors only after required source CI checks pass.
 - Netlify Deploy Previews depend on the connected Netlify Git integration and available deploy capacity. If Netlify credits pause deployment, GitHub Pages remains the free fallback; the release must not be described as synchronized on Netlify until its deployment is verified.
 - A Netlify deployment is a build of a Git commit, not a second commit. If an emergency dashboard-only change is made, export and commit that change to the canonical repository before the next release.
+
+## Android preview candidate — 14 December 2026
+
+- Package identity: `rw.jadookay.aibos.preview` (separate from the production Play Store package).
+- Candidate version: `14.5.0-rc.6-preview.3`, Android version code `8`.
+- Launch target: the GitHub Pages isolated preview with the explicit `aibos_locale_review=1` flag.
+- Enabled review languages: English, French and Kinyarwanda. Kiswahili remains disabled in this APK pending approval.
+- Authentication boundary: this APK remains connected to the isolated preview Supabase project. Native Supabase phone-provider login is disabled there; the app uses phone/password preview accounts. Existing production trial accounts and entitlements are not copied into this environment.
+- Evidence required before wider distribution: successful Android lint/build, regression and offline simulations, browser authentication checks, and a real-device sign-in plus close/reopen test. CI simulations do not substitute for physical Android verification.
