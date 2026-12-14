@@ -186,7 +186,7 @@
       :t('Choose your available printer in the print dialog.','Choisissez votre imprimante dans la boîte de dialogue d’impression.','Hitamo imashini yo gucapa muri iri dirishya.','Chagua kichapishi chako kwenye dirisha la kuchapisha.');
     try{
       if(window.AIBOSXNativePrint&&typeof window.AIBOSXNativePrint.printReceipt==='function'){
-        window.AIBOSXNativePrint.printReceipt(mode,activeReceipt.paperWidth||'58mm');
+        window.AIBOSXNativePrint.printReceipt(mode,activeReceipt.paperWidth||'58mm',buildReceipt(activeReceipt));
         return;
       }
       window.focus();
