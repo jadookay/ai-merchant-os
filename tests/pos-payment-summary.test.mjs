@@ -26,6 +26,7 @@ test("MoMo checkout captures the MTN/Airtel provider and optional transaction re
   for(const value of ["payment_provider:provider","payment_reference:paymentReference||null","paymentProvider:first.payment_provider","paymentReference:first.payment_reference"])
     assert.ok(html.includes(value),"Sale or receipt does not preserve Mobile Money metadata: "+value);
   assert.ok(html.includes("Choose MTN MoMo or Airtel Money as the payment provider."));
+  assert.ok(module.includes('<option value="">— Select provider —</option>')||html.includes("<option value=''>— Select provider —</option>"),"Provider must be explicitly selected to avoid misclassification.");
 });
 
 test("payment summary supports daily, weekly, monthly and selected date ranges",()=>{
