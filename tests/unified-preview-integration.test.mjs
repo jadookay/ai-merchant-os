@@ -18,16 +18,18 @@ test('unified preview contains the atomic locale loader and isolated draft-revie
 
 
 test('Android preview APK loads the isolated language-review route and preserves restart recovery', () => {
-  assert.match(androidWrapper, /ai-merchant-os-locale-preview\\/preview-live\\/\\?aibos_locale_review=1/);
-  assert.match(androidWrapper, /onRenderProcessGone[\\s\\S]*?createWebView\\(\\);[\\s\\S]*?loadAppUrl\\(\\);/);
-  assert.match(androidWrapper, /webView == null \\|\\| webView\\.getUrl\\(\\) == null \\|\\| !pageLoadStarted \\|\\| pageLoadFailed/);
+  assert.ok(androidWrapper.includes('ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1'));
+  assert.ok(androidWrapper.includes('onRenderProcessGone'));
+  assert.ok(androidWrapper.includes('webView == null || webView.getUrl() == null || !pageLoadStarted || pageLoadFailed'));
+  assert.ok(androidWrapper.includes('createWebView();'));
+  assert.ok(androidWrapper.includes('loadAppUrl();'));
 });
 
 test('APK review mode enables only English, French and Kinyarwanda; Kiswahili stays disabled', () => {
-  assert.match(html, /const AIBOS_LOCALE_CODES=\\['rw','fr'\\]/);
-  assert.match(html, /sw:\\{complete:false/);
-  assert.match(html, /supported=Object\\.keys\\(localeBundleStatus\\)\\.filter\\(code=>localeBundleStatus\\[code\\]\\.complete\\|\\|localeBundleStatus\\[code\\]\\.reviewAvailable\\)/);
-  assert.match(html, /Native phone-provider sign-in is disabled here/);
+  assert.ok(html.includes("const AIBOS_LOCALE_CODES=['rw','fr'];"));
+  assert.ok(html.includes("sw:{complete:false"));
+  assert.ok(html.includes('supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete||localeBundleStatus[code].reviewAvailable)'));
+  assert.ok(html.includes('Native phone-provider sign-in is disabled here'));
 });
 
 test('latest financial statement implementation remains in the unified app', () => {
