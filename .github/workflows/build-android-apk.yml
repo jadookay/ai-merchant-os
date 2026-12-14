@@ -1,4 +1,4 @@
-name: Build isolated AIBOSX Preview Android test APK
+name: Build AIBOSX Android candidate (preview or production-connected)
 
 concurrency:
   group: aibosx-apk10-preview-${{ github.ref }}
@@ -6,6 +6,15 @@ concurrency:
 
 on:
   workflow_dispatch:
+    inputs:
+      backend_target:
+        description: Backend for the Android candidate. Production is a connected candidate only; it does not deploy or migrate the database.
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - production
   pull_request:
     branches:
       - roadmap/rwanda-competitive-build-2026-12-12
@@ -31,6 +40,7 @@ on:
       - integration/unified-preview-localization-2026-12-13
       - feature/rendered-document-validation-ci-2026-12-14
       - feature/startup-receipt-fastpath-2026-12-14
+      - fix/apk10-business-recovery-dashboard-loop-2026-12-14
     paths:
       - 'android/**'
       - 'preview-live/**'
@@ -57,6 +67,17 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Select isolated preview or production-connected backend
+        shell: bash
+        env:
+          BACKEND_TARGET: ${{ inputs.backend_target || 'preview' }}
+        run: |
+          if [ "$BACKEND_TARGET" = "production" ]; then
+            cp android/config/production-backend-config.js preview-live/backend-config.js
+            echo "Building a production-connected candidate. No production schema or data changes are performed."
+          else
+            echo "Building against the isolated preview backend."
+          fi
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -135,7 +156,7 @@ jobs:
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-Preview-Android-API36-Test-APK
+          name: AIBOSX-${{ inputs.backend_target || 'preview' }}-Android-API36-Test-APK
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -155,11 +176,11 @@ jobs:
       - name: Upload APK package evidence
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-APK10-Package-Evidence
+          name: AIBOSX-${{ inputs.backend_target || 'preview' }}-APK10-Package-Evidence
           path: apk-contents.txt
           retention-days: 14
       - name: Mark artifact as preview-only
-        run: echo 'This APK uses the isolated preview application ID and preview backend. It is not a production or Play Store release.'
+        run: echo 'This APK is a test candidate using backend target: ${{ inputs.backend_target || 'preview' }}. It is not a Play Store release; production target does not apply migrations or modify production data.'
 
   # Use AOSP Android 14 images and a 1GB low-memory profile to keep TCG boot practical on hosted runners.
   android-device-matrix:
@@ -193,7 +214,7 @@ jobs:
       - name: Download APK built by the release candidate job
         uses: actions/download-artifact@v4
         with:
-          name: AIBOSX-Preview-Android-API36-Test-APK
+          name: AIBOSX-${{ inputs.backend_target || 'preview' }}-Android-API36-Test-APK
           path: android/app/build/outputs/apk/debug
       - name: Install and verify APK on ${{ matrix.label }} emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -220,7 +241,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-Android-${{ matrix.label }}-Evidence
+          name: AIBOSX-${{ inputs.backend_target || 'preview' }}-Android-${{ matrix.label }}-Evidence
           path: |
             android-startup-${{ matrix.label }}.log
             aibosx-android-${{ matrix.label }}.png
