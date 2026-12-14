@@ -14,7 +14,7 @@ test('POS receipt is presented inside the app, never by replacing the WebView wi
   assert.match(app, /<script src="receipt-workflow\.js\?v=1"><\/script>/);
   assert.match(receipt, /window\.printLastReceipt=function\(\)\{openReceipt\(window\.__lastReceipt\);\}/);
   assert.doesNotMatch(receipt, /window\.open\s*\(/);
-  assert.match(receipt, /id="aibosReceiptModal"/);
+  assert.match(receipt, /modal\.id='aibosReceiptModal'/);
   assert.match(receipt, /id="aibosReceiptPaper"/);
 });
 
