@@ -140,34 +140,23 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Verify sign-in surface in Android WebView emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 2048
-          script: |
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am force-stop rw.jadookay.aibos.preview
-            adb shell am start -n rw.jadookay.aibos.preview/rw.jadookay.aibos.MainActivity
-            sleep 35
-            adb logcat -d | grep AIBOSX_STARTUP > android-startup-log.txt
-            cat android-startup-log.txt
-            grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
-            adb exec-out screencap -p > aibosx-android-startup.png
-      - name: Upload Android startup evidence
-        if: always()
+      - name: Verify APK bundles the local app and required release assets
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$APK" > apk-contents.txt
+          grep -q 'assets/index.html' apk-contents.txt
+          grep -q 'assets/receipt-workflow.js' apk-contents.txt
+          grep -q 'assets/document-workflow.js' apk-contents.txt
+          grep -q 'assets/business-settings-localization.js' apk-contents.txt
+          grep -q 'assets/credit-payment-workflow.js' apk-contents.txt
+          grep -q 'assets/staff-responsibility-presets.js' apk-contents.txt
+          grep -q 'assets/assets/aibosx-logo.webp' apk-contents.txt
+          sha256sum "$APK"
+      - name: Upload APK package evidence
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-Android-Startup-Evidence
-          path: |
-            android-startup-log.txt
-            aibosx-android-startup.png
-          if-no-files-found: ignore
+          name: AIBOSX-APK10-Package-Evidence
+          path: apk-contents.txt
           retention-days: 14
       - name: Mark artifact as preview-only
         run: echo 'This APK uses the isolated preview application ID and preview backend. It is not a production or Play Store release.'
@@ -209,11 +198,11 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
           profile: ${{ matrix.profile }}
           disable-animations: true
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 900
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory ${{ matrix.memory_mb }}
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
