@@ -16,6 +16,7 @@ const offlineOutboxSimulation = readFileSync(new URL("./browser/offline-outbox-r
 const mobileMoneyMigrationTemplate = readFileSync(new URL("../supabase/migration-templates/mobile_money_statement_reconciliation.sql", import.meta.url), "utf8");
 const mobileMoneySimulation = readFileSync(new URL("./mobile-money-reconciliation.integration.sql", import.meta.url), "utf8");
 const mobileMoneyHardeningTemplate = readFileSync(new URL("../supabase/migration-templates/mobile_money_statement_reconciliation_hardening.sql", import.meta.url), "utf8");
+const statementCompletionMigration = readFileSync(new URL("../supabase/migrations/20261214080000_lock_statement_completion.sql", import.meta.url), "utf8");
 const expenseAccrualMigration = readFileSync(new URL("../supabase/migrations/20261121230000_expense_payment_accrual_workflow.sql", import.meta.url), "utf8");
 const expenseStatusMigration = readFileSync(new URL("../supabase/migrations/20261121233000_expense_payment_status.sql", import.meta.url), "utf8");
 const supplierBillMigration = readFileSync(new URL("../supabase/migrations/20261121234500_supplier_bill_account_classification.sql", import.meta.url), "utf8");
@@ -1209,4 +1210,23 @@ test("mobile money statement reconciliation is provider-aware, immutable and aud
   assert.match(mobileMoneyHardeningTemplate, /ON CONFLICT \(merchant_id,provider,source_file_sha256\)/);
   assert.match(mobileMoneyHardeningTemplate, /phone_amount_date/);
   assert.match(mobileMoneyHardeningTemplate, /balance_variance/);
+});
+
+test("completed mobile money statements cannot be rematched or unmatched, including concurrent completion", () => {
+  const matchStart = statementCompletionMigration.indexOf("CREATE OR REPLACE FUNCTION public.shericeri_match_payment_statement_line");
+  const unmatchStart = statementCompletionMigration.indexOf("CREATE OR REPLACE FUNCTION public.shericeri_unmatch_payment_statement_line");
+  const completeStart = statementCompletionMigration.indexOf("CREATE OR REPLACE FUNCTION public.shericeri_complete_payment_statement_import");
+  assert.ok(matchStart >= 0 && unmatchStart > matchStart && completeStart > unmatchStart);
+  const match = statementCompletionMigration.slice(matchStart, unmatchStart);
+  const unmatch = statementCompletionMigration.slice(unmatchStart, completeStart);
+  const complete = statementCompletionMigration.slice(completeStart);
+  assert.match(match, /payment_statement_imports[\s\S]*?FOR UPDATE/);
+  assert.match(match, /Completed statement imports are read-only/);
+  assert.match(unmatch, /v_import_status='completed'/);
+  assert.match(unmatch, /payment_statement_imports[\s\S]*?FOR UPDATE/);
+  assert.match(unmatch, /Completed statement imports are read-only/);
+  assert.match(complete, /WHERE id=p_import_id AND merchant_id=p_merchant_id FOR UPDATE/);
+  assert.match(mobileMoneySimulation, /Unmatching a completed statement unexpectedly succeeded/);
+  assert.match(statementCompletionMigration, /REVOKE ALL ON FUNCTION public\.shericeri_unmatch_payment_statement_line/);
+  assert.match(statementCompletionMigration, /TO authenticated,service_role/);
 });
