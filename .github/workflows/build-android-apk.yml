@@ -179,8 +179,9 @@ jobs:
           name: AIBOSX-${{ inputs.backend_target || 'preview' }}-APK10-Package-Evidence
           path: apk-contents.txt
           retention-days: 14
-      - name: Mark artifact as preview-only
-        run: echo 'This APK is a test candidate using backend target: ${{ inputs.backend_target || 'preview' }}. It is not a Play Store release; production target does not apply migrations or modify production data.'
+      - name: Mark artifact as a test candidate
+        run: |
+          echo "This APK is a test candidate using backend target: ${{ inputs.backend_target || 'preview' }}. It is not a Play Store release; production target does not apply migrations or modify production data."
 
   # Use AOSP Android 14 images and a 1GB low-memory profile to keep TCG boot practical on hosted runners.
   android-device-matrix:
