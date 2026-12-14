@@ -7721,7 +7721,7 @@ function sheriOpenStatement(id,title){
  if(!root||!target||!grid||!card)return;
  root.classList.add('statement-open');
  const detailBar=document.getElementById('statementDetailBar'),sharedTools=document.getElementById('statementSharedTools');
- document.getElementById('statementDetailTitle').textContent=title;
+ document.getElementById('statementDetailTitle').textContent=sheriDocumentAutoText(title);
  card.prepend(sharedTools);
  card.prepend(detailBar);
  detailBar.style.display='flex';
