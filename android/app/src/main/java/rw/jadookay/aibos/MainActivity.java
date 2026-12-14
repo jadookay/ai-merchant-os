@@ -34,6 +34,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.webkit.ServiceWorkerController;
+import android.webkit.ServiceWorkerClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -85,6 +87,38 @@ public class MainActivity extends Activity {
         loadAppUrl();
     }
 
+    private WebResourceResponse interceptBundledAsset(Uri uri) {
+        if (uri == null || !"jadookay.github.io".equalsIgnoreCase(uri.getHost())
+                || uri.getPath() == null || !uri.getPath().startsWith(APP_PATH_PREFIX)) return null;
+        String relative = uri.getPath().substring(APP_PATH_PREFIX.length());
+        if (relative.isEmpty()) relative = "index.html";
+        try {
+            java.io.InputStream stream = getAssets().open(relative);
+            Log.i(TAG, "LOCAL_ASSET_INTERCEPT path=" + relative);
+            String lower = relative.toLowerCase(Locale.ROOT);
+            String mime = "application/octet-stream";
+            if (lower.endsWith(".html")) mime = "text/html";
+            else if (lower.endsWith(".js") || lower.endsWith(".mjs")) mime = "application/javascript";
+            else if (lower.endsWith(".css")) mime = "text/css";
+            else if (lower.endsWith(".json") || lower.endsWith(".map")) mime = "application/json";
+            else if (lower.endsWith(".svg")) mime = "image/svg+xml";
+            else if (lower.endsWith(".png")) mime = "image/png";
+            else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) mime = "image/jpeg";
+            else if (lower.endsWith(".webp")) mime = "image/webp";
+            else if (lower.endsWith(".woff")) mime = "font/woff";
+            else if (lower.endsWith(".woff2")) mime = "font/woff2";
+            else if (lower.endsWith(".ttf")) mime = "font/ttf";
+            else if (lower.endsWith(".ico")) mime = "image/x-icon";
+            String encoding = mime.startsWith("text/") || mime.contains("javascript")
+                    || mime.contains("json") || mime.contains("svg") ? "UTF-8" : null;
+            return new WebResourceResponse(mime, encoding, stream);
+        } catch (IOException missingAsset) {
+            Log.e(TAG, "LOCAL_ASSET_NOT_FOUND path=" + relative, missingAsset);
+            return new WebResourceResponse("text/plain", "UTF-8",
+                    new java.io.ByteArrayInputStream("Asset not found".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        }
+    }
+
     private void createWebView() {
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
@@ -116,44 +150,21 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
+        // Intercept both normal WebView requests and service-worker fetches.
+        // Otherwise the worker could fetch an older remote shell after the APK
+        // has loaded its bundled files, breaking offline continuity.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+                @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                    return interceptBundledAsset(request.getUrl());
+                }
+            });
+        }
+
         webView.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                // Preserve APK8/9's GitHub Pages origin while serving the
-                // bundled APK10 files locally. This keeps the same WebView
-                // localStorage and IndexedDB origin so existing sessions and
-                // offline merchant snapshots survive the APK update.
-                if ("jadookay.github.io".equalsIgnoreCase(uri.getHost())
-                        && uri.getPath() != null
-                        && uri.getPath().startsWith(APP_PATH_PREFIX)) {
-                    String relative = uri.getPath().substring(APP_PATH_PREFIX.length());
-                    if (relative.isEmpty()) relative = "index.html";
-                    try {
-                        java.io.InputStream stream = getAssets().open(relative);
-                        Log.i(TAG, "LOCAL_ASSET_INTERCEPT path=" + relative);
-                        String lower = relative.toLowerCase(Locale.ROOT);
-                        String mime = "application/octet-stream";
-                        if (lower.endsWith(".html")) mime = "text/html";
-                        else if (lower.endsWith(".js") || lower.endsWith(".mjs")) mime = "application/javascript";
-                        else if (lower.endsWith(".css")) mime = "text/css";
-                        else if (lower.endsWith(".json") || lower.endsWith(".map")) mime = "application/json";
-                        else if (lower.endsWith(".svg")) mime = "image/svg+xml";
-                        else if (lower.endsWith(".png")) mime = "image/png";
-                        else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) mime = "image/jpeg";
-                        else if (lower.endsWith(".webp")) mime = "image/webp";
-                        else if (lower.endsWith(".woff")) mime = "font/woff";
-                        else if (lower.endsWith(".woff2")) mime = "font/woff2";
-                        else if (lower.endsWith(".ttf")) mime = "font/ttf";
-                        else if (lower.endsWith(".ico")) mime = "image/x-icon";
-                        String encoding = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime.contains("svg") ? "UTF-8" : null;
-                        return new WebResourceResponse(mime, encoding, stream);
-                    } catch (IOException missingAsset) {
-                        Log.e(TAG, "LOCAL_ASSET_NOT_FOUND path=" + relative, missingAsset);
-                        return new WebResourceResponse("text/plain", "UTF-8",
-                                new java.io.ByteArrayInputStream("Asset not found".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
-                    }
-                }
-                return super.shouldInterceptRequest(view, request);
+                WebResourceResponse local = interceptBundledAsset(request.getUrl());
+                return local != null ? local : super.shouldInterceptRequest(view, request);
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
