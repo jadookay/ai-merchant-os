@@ -268,7 +268,7 @@ test('all six active document outputs use locale-aware labels and formatting whi
     for (const locale of ['rw','fr','sw']) assert.ok(rc6Packs[locale].translations[key], locale+': '+entry.source);
   }
   assert.equal(documentImplementationAudit.validation.renderedPdfValidation, 'invoice-payment-receipt-supplier-bill-and-financial-statement-PDF-browser-generation-passed');
-  assert.equal(documentImplementationAudit.validation.thermalPrinterValidation, '58mm-and-80mm-print-pdf-simulation-passed; physical-printer-not-tested');
+  assert.equal(documentImplementationAudit.validation.thermalPrinterValidation, '58mm-and-80mm-print-PDF-simulation-passed; physical-printer-not-tested');
   assert.equal(documentImplementationAudit.validation.wordExcelCsvRoundTrip, 'Word-compatible-HTML-DOC-Excel-CSV-export-simulation-passed');
   assert.equal(documentImplementationAudit.validation.desktopAndroidVisualValidation, 'pending');
   assert.equal(documentImplementationAudit.validation.nativeTerminologyReview, 'pending');
@@ -467,7 +467,7 @@ test('document output render simulation passed but native and device review rema
   assert.equal(documentImplementation.documentCoverage.activeSurfaces, 6);
   assert.equal(documentImplementation.documentCoverage.allThreeDraftLocalesCovered, true);
   assert.equal(documentImplementation.validation.renderedPdfValidation, 'invoice-payment-receipt-supplier-bill-and-financial-statement-PDF-browser-generation-passed');
-  assert.equal(documentImplementation.validation.thermalPrinterValidation, '58mm-and-80mm-print-pdf-simulation-passed; physical-printer-not-tested');
+  assert.equal(documentImplementation.validation.thermalPrinterValidation, '58mm-and-80mm-print-PDF-simulation-passed; physical-printer-not-tested');
   assert.equal(documentImplementation.releaseGate.languageEnablement, false);
 });
 
