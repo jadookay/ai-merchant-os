@@ -91,6 +91,19 @@ window.ensurePdfJs=async function(){
   if(!window.SHERPA_ONNX_TTS_BRIDGE) window.SHERPA_ONNX_TTS_BRIDGE={speak:(t,l)=>window.SHERICERI_VOICE_BRIDGE.speak(t,l)};
 })();
 </script>
+<script>
+/* Android native TTS adapter. The browser remains the fallback; Kinyarwanda
+   continues to use the dedicated online voice route first. */
+(function(){
+ const native=window.AIBOSXNativeVoice,bridge=window.SHERICERI_VOICE_BRIDGE;
+ if(!native||typeof native.speak!=='function'||!bridge)return;
+ let sequence=0;const waiters=new Map();
+ window.__aibosNativeTtsDone=function(id,error){const p=waiters.get(id);if(!p)return;waiters.delete(id);if(error)p.reject(new Error(String(error)));else p.resolve(true)};
+ bridge.speak=function(text,lang){return new Promise((resolve,reject)=>{const id='sheri-native-'+(++sequence)+'-'+Date.now();waiters.set(id,{resolve,reject});try{native.speak(String(text||''),String(lang||'en-US'),id)}catch(e){waiters.delete(id);reject(e)}})};
+ bridge.hasTtsBridge=true;bridge.capabilities=bridge.capabilities||{};bridge.capabilities.tts=true;
+ const oldStatus=bridge.getStatus;bridge.getStatus=async function(lang){const base=typeof oldStatus==='function'?await oldStatus.call(this,lang):{};return {...base,tts:true,nativeTts:true,ready:true,source:'android-native-tts'}};
+})();
+</script>
 <style>
 :root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--good:#059669;--warn:#d97706;--bad:#dc2626}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
@@ -6119,10 +6132,6 @@ function sheriDrainSpeakQueue(){
         sheriDiagSet('Kinyarwanda TTS route','ONLINE Pindo VoiceAI public — provider default voice; gender not guaranteed');
         const onlineOk=await sheriOnlineKinyaTts(next,lang,turnId,finish);
         if(onlineOk)return;
-        if(window.SHERICERI_VOICE_BRIDGE?.hasTtsBridge){
-          sheriDiagSet('Kinyarwanda TTS fallback','NATIVE LOCAL VOICE');
-          await window.SHERICERI_VOICE_BRIDGE.speak(next,lang);finish('local-bridge-fallback');return;
-        }
         if(!window.speechSynthesis||!UtteranceCtor){
           sheriDiagSet('Kinyarwanda TTS fallback','TEXT ONLY — no local speech engine');
           setSheriStatus('Igisubizo kiri hano mu nyandiko. Ijwi ry’Ikinyarwanda ntiriboneka ubu.');
@@ -6130,7 +6139,10 @@ function sheriDrainSpeakQueue(){
         }
         sheriDiagSet('Kinyarwanda TTS fallback','ANDROID / BROWSER SYSTEM VOICE');
       }
-      if(window.SHERICERI_VOICE_BRIDGE?.hasTtsBridge){await window.SHERICERI_VOICE_BRIDGE.speak(next,lang);finish('local-bridge-complete');return;}
+      if(window.SHERICERI_VOICE_BRIDGE?.hasTtsBridge&&!/^rw/i.test(lang)){
+        try{await window.SHERICERI_VOICE_BRIDGE.speak(next,lang);finish('android-native-tts-complete');return;}
+        catch(nativeTtsError){sheriDiagSet('Native TTS fallback',String(nativeTtsError?.message||nativeTtsError).slice(0,160));if(!window.speechSynthesis||!UtteranceCtor)throw nativeTtsError;}
+      }
       if(/^rw/i.test(lang)&&!window.speechSynthesis)throw new Error('Kinyarwanda TTS native bridge is not installed');
       if(!window.speechSynthesis||!UtteranceCtor)throw new Error('No browser speech synthesis engine is available');
       // A new turn already cancels the previous utterance in sheriResetSpeechState().
