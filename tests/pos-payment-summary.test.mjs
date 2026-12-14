@@ -29,6 +29,11 @@ test("MoMo checkout captures the MTN/Airtel provider and optional transaction re
   assert.ok(module.includes('<option value="">— Select provider —</option>')||html.includes("<option value=''>— Select provider —</option>"),"Provider must be explicitly selected to avoid misclassification.");
 });
 
+test("customer credit repayment retries preserve provider and transaction reference identity",()=>{
+  for(const value of ["pending.payment_provider=provider","pending.reference=null","pending.payment_provider??null","pending.reference??null","p_reference:pending.reference","p_provider:pending.payment_provider","Mobile Money provider: MTN or Airtel"])
+    assert.ok(html.includes(value),"Missing customer repayment provider identity safeguard: "+value);
+});
+
 test("payment summary supports daily, weekly, monthly and selected date ranges",()=>{
   for(const value of ["daily","weekly","monthly","custom","aibosPayFrom","aibosPayTo","aibosPayApply"])
     assert.ok(module.includes(value),"Missing payment summary filter: "+value);
