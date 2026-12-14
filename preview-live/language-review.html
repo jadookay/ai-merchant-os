@@ -94,11 +94,14 @@ async function init(){
   const [inv,fr,rw,sw]=await Promise.all(Object.entries(files).map(async ([k,url])=>[k,await (await fetch(url,{cache:'no-store'})).json()]));
   const data=Object.fromEntries([inv,fr,rw,sw]);
   const inventory=data.inventory, packs={fr:data.fr,rw:data.rw,sw:data.sw};
-  if(inventory.releaseLine!== 'V14.5.0-rc.6' || inventory.keys.length!==1344)throw new Error('Inventory version or key count mismatch.');
+  const required=inventory.counts?.requiredKeys;
+  if(inventory.releaseLine!=='V14.5.0-rc.6'||!Number.isInteger(required)||inventory.keys.length!==required)throw new Error('Inventory version or declared key count mismatch.');
+  const sourceKeys=new Set(inventory.keys.map(k=>k.key));
+  if(sourceKeys.size!==required)throw new Error('Source inventory contains duplicate keys.');
   for(const locale of ['fr','rw','sw']){
-   const p=packs[locale];
+   const p=packs[locale],translationKeys=Object.keys(p.translations||{});
    if(p.locale!==locale||p.version!==VERSION||p.inventoryVersion!=='V14.5.0-rc.6'||p.status!=='draft'||p.complete!==false)throw new Error(locale+' pack is not the expected review draft.');
-   if(Object.keys(p.translations||{}).length!==inventory.keys.length)throw new Error(locale+' pack key count mismatch.');
+   if(translationKeys.length!==required||translationKeys.some(key=>!sourceKeys.has(key)))throw new Error(locale+' pack key set does not match the canonical inventory.');
   }
   allRows=inventory.keys.map(k=>({key:k.key,source:k.source||k.key,namespace:k.namespace,fr:packs.fr.translations[k.key],rw:packs.rw.translations[k.key],sw:packs.sw.translations[k.key]}));
   if(allRows.some(r=>![r.fr,r.rw,r.sw].every(x=>typeof x==='string'&&x.length)))throw new Error('One or more translations are missing.');
