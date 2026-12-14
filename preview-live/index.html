@@ -11902,7 +11902,19 @@ window.aibosCollectCredit=async function(id){
  const x=creditRows().find(v=>v.id===id);if(!x)return sheriToast('This balance is already settled.','warning');
  const raw=prompt('Outstanding: '+money(x.balance)+'\nAmount received:');if(raw===null)return;const amount=Number(raw);
  if(!Number.isFinite(amount)||amount<=0||amount>x.balance+0.005)return sheriToast('Enter a valid amount not greater than the outstanding balance.','error');
- const method=String(prompt('Payment method: cash or momo','cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast('Payment method must be cash or momo.','error');
+ const method=String(prompt(sheriDocumentText('Payment method: cash or momo','Mode de paiement : espèces ou MoMo','Uburyo bwo kwishyura: amafaranga cyangwa MoMo','Njia ya malipo: pesa taslimu au MoMo'),'cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast('Payment method must be cash or momo.','error');
+ let provider=null,reference=null;
+ if(method==='momo'){
+  const choice=prompt(sheriDocumentText('Mobile Money provider: MTN or Airtel','Fournisseur Mobile Money : MTN ou Airtel','Umuyoboro wa Mobile Money: MTN cyangwa Airtel','Mtoa huduma wa Mobile Money: MTN au Airtel'),'MTN');
+  if(choice===null)return;
+  const normalized=String(choice).trim().toLowerCase();
+  provider=['mtn','mtn_momo'].includes(normalized)?'mtn_momo':['airtel','airtel_money'].includes(normalized)?'airtel_money':null;
+  if(!provider)return sheriToast(sheriDocumentText('Choose MTN or Airtel as the provider.','Choisissez MTN ou Airtel comme fournisseur.','Hitamo MTN cyangwa Airtel nk’umuyoboro.','Chagua MTN au Airtel kama mtoa huduma.'),'error');
+  const enteredReference=prompt(sheriDocumentText('Provider transaction reference (optional)','Référence de transaction (facultatif)','Nomero y’ikorwa (si ngombwa)','Rejea ya muamala (si lazima)'),'');
+  if(enteredReference===null)return;
+  reference=String(enteredReference).trim()||null;
+  if(reference&&reference.length>160)return sheriToast('The Mobile Money reference cannot exceed 160 characters.','error');
+ }
  if(!navigator.onLine)return sheriToast('Customer repayments require an online connection.','error');
  try{
   const merchantId=state.merchant.id;
@@ -11911,14 +11923,23 @@ window.aibosCollectCredit=async function(id){
   if(pending&&(Number(pending.amount)!==amount||pending.method!==method)){
     throw new Error('A previous receipt attempt for this invoice is still awaiting confirmation. Retry it using the same amount and method before recording another receipt.');
   }
+  if(pending&&pending.payment_provider===undefined){
+    pending.payment_provider=provider;
+    pending.reference=null;
+    reference=null;
+    await sheriPut('meta',pendingKey,pending);
+  }
+  if(pending&&((pending.payment_provider??null)!==provider||(pending.reference??null)!==reference)){
+    throw new Error('A previous receipt attempt is still awaiting confirmation. Retry it using the same provider and reference before recording another receipt.');
+  }
   if(!pending){
-    pending={key:pendingKey,merchant_id:merchantId,transaction_id:id,amount,method,payment_id:sheriUuid(),payment_date:sheriLocalDateKey(new Date()),created_at:sheriNow()};
+    pending={key:pendingKey,merchant_id:merchantId,transaction_id:id,amount,method,payment_provider:provider,reference,payment_id:sheriUuid(),payment_date:sheriLocalDateKey(new Date()),created_at:sheriNow()};
     await sheriPut('meta',pendingKey,pending);
   }
   const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{
     p_payment_id:pending.payment_id,p_merchant_id:merchantId,p_transaction_id:id,
     p_amount:pending.amount,p_method:pending.method,p_payment_date:pending.payment_date,
-    p_reference:null,p_notes:'Customer credit repayment'
+    p_reference:pending.reference,p_notes:'Customer credit repayment',p_provider:pending.payment_provider
   });
   if(error)throw error;
   if(data?.ok!==true)throw Object.assign(new Error('Payment was not confirmed.'),{error_code:data?.error_code||data?.code});
