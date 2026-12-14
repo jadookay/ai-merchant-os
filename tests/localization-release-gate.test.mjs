@@ -466,8 +466,8 @@ test('document output source is localized while render validation remains a rele
   assert.equal(documentImplementation.status, 'source-localized-awaiting-render-validation');
   assert.equal(documentImplementation.documentCoverage.activeSurfaces, 6);
   assert.equal(documentImplementation.documentCoverage.allThreeDraftLocalesCovered, true);
-  assert.equal(documentImplementation.validation.renderedPdfValidation, 'not-run');
-  assert.equal(documentImplementation.validation.thermalPrinterValidation, 'not-run');
+  assert.equal(documentImplementation.validation.renderedPdfValidation, 'partial-financial-statement-pdf-passed; invoice-payment-receipt-supplier-bill-pdfs-pending');
+  assert.equal(documentImplementation.validation.thermalPrinterValidation, '58mm-and-80mm-print-pdf-simulation-passed; physical-printer-not-tested');
   assert.equal(documentImplementation.releaseGate.languageEnablement, false);
 });
 
