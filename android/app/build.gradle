@@ -4,6 +4,13 @@ android {
     namespace 'rw.jadookay.aibos'
     compileSdk 36
 
+    sourceSets {
+        main {
+            // Bundle the complete preview-live application into APK10 for offline-first startup.
+            assets.srcDirs += ["../../preview-live"]
+        }
+    }
+
     defaultConfig {
         applicationId 'rw.jadookay.aibos.preview'
         minSdk 23
