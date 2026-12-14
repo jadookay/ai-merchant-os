@@ -168,3 +168,11 @@ test('production-connected APK rewrites both early and main Supabase clients and
  assert.match(productionBuildWorkflow,/Preview URL remains in packaged APK/);
  assert.match(productionBuildWorkflow,/Preview key remains in packaged APK/);
 });
+
+test('authentication completion is single-flight when SDK events and team login resolve together',()=>{
+ assert.match(html,/async function sheriOnAuthedInternal\(sess\)/);
+ assert.match(html,/let sheriOnAuthedInFlight=null/);
+ assert.match(html,/if\(sheriOnAuthedInFlight&&sheriOnAuthedUserId===sess\.user\.id\)return sheriOnAuthedInFlight/);
+ assert.match(html,/sheriLastAuthedSessionKey===sessionKey&&state\.merchant\?\.id/);
+ assert.match(html,/sheriLastAuthedSessionKey=null/);
+});
