@@ -113,3 +113,15 @@ test('rendered financial statements localize every dynamic line item, table head
   }
   assert.match(renderer, /sheriDocumentDateTime\(x\.created_at\)/, 'audit timestamps must use selected document locale');
 });
+
+test('trial balance and ledger/audit empty states are runtime templates, not literal interpolation text', () => {
+  const start = app.indexOf('const tbRows=[];');
+  const end = app.indexOf('// POS sale revenue', start);
+  assert.ok(start >= 0 && end > start);
+  const renderer = app.slice(start, end);
+  assert.match(renderer, /innerHTML=tbRows\.length\?\`<table/);
+  assert.match(renderer, /innerHTML=gl\.length\?\`<table/);
+  assert.match(renderer, /innerHTML=state\.auditLog\.length\?\`<table/);
+  assert.match(renderer, /sheriDocumentDateTime\(x\.created_at\)/);
+  assert.doesNotMatch(renderer, /'[^']*\$\{sheriLocalized\(/);
+});
