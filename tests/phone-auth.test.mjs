@@ -77,7 +77,7 @@ test('online cached-workspace access is gated by current membership and device a
   assert.ok(ownerBranch.includes('return false'));
   assert.ok(helper.includes('A missing or suspended membership is an explicit authorization denial.'));
   assert.ok(helper.includes('if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e)))'));
-  const authStart = html.indexOf('async function onAuthed(sess)');
+  const authStart = html.indexOf('async function sheriOnAuthedInternal(sess)');
   const authEnd = html.indexOf('function showSignIn()', authStart);
   const onAuthed = html.slice(authStart, authEnd);
   const gate = onAuthed.indexOf('if(complete&&navigator.onLine)');
@@ -89,7 +89,7 @@ test('online cached-workspace access is gated by current membership and device a
 });
 
 test('offline-first cached workspace is not blocked by an unavailable network authorization check', () => {
-  const authStart = html.indexOf('async function onAuthed(sess)');
+  const authStart = html.indexOf('async function sheriOnAuthedInternal(sess)');
   const authEnd = html.indexOf('function showSignIn()', authStart);
   const onAuthed = html.slice(authStart, authEnd);
   assert.ok(onAuthed.includes('if(complete&&navigator.onLine)'));
