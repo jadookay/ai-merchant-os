@@ -1216,6 +1216,7 @@ test("mobile money statement reconciliation is provider-aware, immutable and aud
 test("customer credit repayments retain MTN/Airtel identity and reconciliation enforces provider isolation", () => {
   assert.match(customerReceiptProviderMigration, /ADD COLUMN IF NOT EXISTS payment_provider text/);
   assert.match(customerReceiptProviderMigration, /p_provider IS NULL OR p_provider NOT IN/);
+  assert.match(customerReceiptProviderMigration, /private\.user_can_access_merchant\(p_merchant_id/);
   assert.match(customerReceiptProviderMigration, /public\.shericeri_record_customer_receipt\(\s*p_payment_id,p_merchant_id,p_transaction_id,p_amount,p_method/);
   assert.match(customerReceiptProviderMigration, /payment_provider=p_provider/);
   assert.match(customerReceiptProviderMigration, /p\.payment_provider IS NULL OR p\.payment_provider=v_line\.provider/);
