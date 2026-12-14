@@ -30,8 +30,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   for (const locale of ['rw', 'fr', 'sw']) {
-    assert.equal(report.locales[locale].translatedKeys, 1346);
-    assert.equal(report.locales[locale].coveredKeys, 1346);
+    assert.equal(report.locales[locale].translatedKeys, 1374);
+    assert.equal(report.locales[locale].coveredKeys, 1374);
     assert.equal(report.locales[locale].extraCount, 0);
   }
   assert.equal(report.locales.sw.missingCount, 0);
@@ -317,9 +317,9 @@ const gitBlobSha = value => crypto.createHash('sha1')
   .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
   .digest('hex');
 
-test('rc.6 locale packs have one identical 1346-key inventory and remain draft-only', () => {
+test('rc.6 locale packs have one identical 1374-key inventory and remain draft-only', () => {
   const keys = Object.keys(rc6Packs.rw.translations).sort();
-  assert.equal(keys.length, 1346);
+  assert.equal(keys.length, 1374);
   for (const locale of ['rw','fr','sw']) {
     const pack = rc6Packs[locale];
     assert.equal(pack.locale, locale);
@@ -332,7 +332,7 @@ test('rc.6 locale packs have one identical 1346-key inventory and remain draft-o
   }
   assert.equal(rc6Manifest.status, 'draft');
   assert.equal(rc6Manifest.complete, false);
-  assert.equal(rc6Manifest.requiredKeyCount, 1346);
+  assert.equal(rc6Manifest.requiredKeyCount, 1374);
 });
 
 test('148 newly drafted dynamic strings have all three translations and verified callsites', () => {
@@ -478,4 +478,46 @@ test('all release audit artifacts refer to the exact current preview source blob
   assert.equal(existingCallsites.sourceSnapshot.blobSha, sha);
   assert.equal(exceptionTrace.sourceSnapshot.blobSha, sha);
   for (const locale of ['rw','fr','sw']) assert.equal(rc6Packs[locale].draftCoverage.sourceBlobSha, sha);
+});
+
+
+test('post-integration POS, inventory and receipt strings are present in every draft locale', () => {
+  const inventory = JSON.parse(readFileSync(new URL('../locales/source-inventory.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+  const required = [
+  "batch details are not available for this product. reconnect and refresh inventory before selling; no stock was changed.",
+  "mobile money provider",
+  "provider transaction reference (optional)",
+  "receipt note (optional)",
+  "customer name",
+  "customer phone",
+  "payment due date",
+  "shop phone number (printed on receipts)",
+  "pos receipt paper width",
+  "customer credit reminders",
+  "58 mm thermal paper",
+  "80 mm thermal paper",
+  "momo",
+  "on credit",
+  "— select provider —",
+  "mtn momo",
+  "airtel money",
+  "choose mtn momo or airtel money as the payment provider.",
+  "the mobile money reference cannot exceed 160 characters.",
+  "provider",
+  "transaction reference",
+  "thank you for doing business with us! please come back!",
+  "mobile money provider: mtn or airtel",
+  "choose mtn or airtel as the provider.",
+  "a previous receipt attempt is still awaiting confirmation. retry it using the same provider and reference before recording another receipt.",
+  "confirm momo sale?",
+  "confirm sale on credit?",
+  "confirm cash sale?"
+];
+  const inventoryKeys = new Set(inventory.keys.map(entry => entry.key));
+  for (const key of required) assert.ok(inventoryKeys.has(key), 'Missing canonical source key: ' + key);
+  for (const locale of ['rw','fr','sw']) {
+    const pack = JSON.parse(readFileSync(new URL('../locales/' + locale + '.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+    for (const key of required) assert.ok(typeof pack.translations[key] === 'string' && pack.translations[key].trim(), locale + ' missing draft translation: ' + key);
+    assert.equal(pack.complete, false, locale + ' must remain draft-only');
+  }
 });
