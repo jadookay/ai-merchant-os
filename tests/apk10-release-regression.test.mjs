@@ -120,11 +120,13 @@ test('Android Shericeri waits briefly for native TTS startup and reports start b
 const previewBackend=readFileSync(new URL('../preview-live/backend-config.js',import.meta.url),'utf8');
 const productionBackend=readFileSync(new URL('../android/config/production-backend-config.js',import.meta.url),'utf8');
 const androidWorkflow=readFileSync(new URL('../.github/workflows/build-android-apk.yml',import.meta.url),'utf8');
-test('APK10 loads its backend target before either authentication client is initialized',()=>{
+test('APK10 loads the selected backend before auth and fails closed if its config is missing',()=>{
  assert.ok(html.indexOf('<script src="./backend-config.js"></script>')>=0);
  assert.ok(html.indexOf('<script src="./backend-config.js"></script>')<html.indexOf('SHERI AUTH SAFETY NET'));
  assert.match(html,/window\.AIBOSX_BACKEND_CONFIG\?\.url/);
  assert.match(html,/window\.AIBOSX_BACKEND_CONFIG\?\.publishableKey/);
+ assert.match(html,/if\(!URL\|\|!KEY\)throw new Error/);
+ assert.match(html,/if\(!SUPABASE_URL\|\|!SUPABASE_ANON_KEY\)throw new Error/);
 });
 test('preview backend remains isolated and production client config is separate from preview web assets',()=>{
  assert.match(previewBackend,/target:'preview'/);
@@ -144,11 +146,15 @@ test('realtime refresh cannot subscribe to the audit records created by device a
  assert.doesNotMatch(realtime,/['"]audit_log['"]/);
  assert.match(realtime,/audit_log is intentionally not a realtime trigger/);
 });
-test('Android workflow can build preview or production-connected candidates without changing production data',()=>{
+test('Android workflow runs tests against preview before selecting production for packaging',()=>{
  assert.match(androidWorkflow,/backend_target/);
  assert.match(androidWorkflow,/production-backend-config\.js/);
  assert.match(androidWorkflow,/preview-live\/backend-config\.js/);
  assert.match(androidWorkflow,/workflow_dispatch/);
+ const browserJob=androidWorkflow.slice(androidWorkflow.indexOf('  browser-offline-and-documents:'),androidWorkflow.indexOf('  build:'));
+ assert.doesNotMatch(browserJob,/production-backend-config\.js/);
+ const buildJob=androidWorkflow.slice(androidWorkflow.indexOf('  build:'),androidWorkflow.indexOf('  android-device-matrix:'));
+ assert.ok(buildJob.indexOf('Run APK10 preview regression')<buildJob.indexOf('Select isolated preview or production-connected backend'));
 });
 
 const backendServiceWorker=readFileSync(new URL('../preview-live/shericeri_v14_4_aibos_sync_sw.js',import.meta.url),'utf8');
