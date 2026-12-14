@@ -79,3 +79,37 @@ test('financial statement export controls retain all supported formats for the f
     assert.ok(cards.includes(format), 'financial export format missing: ' + format);
   }
 });
+
+test('rendered financial statements localize every dynamic line item, table heading, status and empty state', () => {
+  const start = app.indexOf('const statementsVerified=');
+  const end = app.indexOf('// POS sale revenue', start);
+  assert.ok(start >= 0 && end > start, 'financial statement renderer must exist');
+  const renderer = app.slice(start, end);
+  const required = [
+    'Overdue receivables:', 'Overdue payables:', 'Cost of goods sold (COGS)', 'Gross profit',
+    'Total assets', 'Total liabilities', 'Tax payable (included in liabilities)',
+    'Input tax receivable (included in assets)', 'Equity including current-period profit',
+    'Code', 'Account', 'Debit', 'Credit', 'Total', 'Debits and credits balance.',
+    'Trial Balance difference:', 'No posted account balances exist for this reporting date yet.',
+    'Date', 'Description', 'No journal entries yet.', 'Time', 'User', 'Action',
+    'Entity', 'Reason', 'Details', 'No audit events yet.'
+  ];
+  for (const label of required) assert.ok(renderer.includes(label), 'report renderer missing source label: ' + label);
+  for (const label of [
+    'sheriLocalized(\'Overdue receivables:', 'sheriLocalized(\'Overdue payables:',
+    'sheriLocalized(\'Cost of goods sold (COGS)', 'sheriLocalized(\'Gross profit',
+    'sheriLocalized(\'Total assets', 'sheriLocalized(\'Total liabilities',
+    'sheriLocalized(\'Tax payable (included in liabilities)',
+    'sheriLocalized(\'Input tax receivable (included in assets)',
+    'sheriLocalized(\'Equity including current-period profit',
+    'sheriLocalized(\'Code', 'sheriLocalized(\'Account', 'sheriLocalized(\'Debit',
+    'sheriLocalized(\'Credit', 'sheriLocalized(\'Total', 'sheriLocalized(\'Date',
+    'sheriLocalized(\'Description', 'sheriLocalized(\'Time', 'sheriLocalized(\'User',
+    'sheriLocalized(\'Action', 'sheriLocalized(\'Entity', 'sheriLocalized(\'Reason',
+    'sheriLocalized(\'Details'
+  ]) assert.ok(renderer.includes(label), 'report label lacks four-language runtime localization: ' + label);
+  for (const label of ['No journal entries yet.','No audit events yet.','No posted account balances exist for this reporting date yet.']) {
+    assert.ok(renderer.includes('sheriLocalized(\'' + label), 'empty state lacks four-language localization: ' + label);
+  }
+  assert.match(renderer, /sheriDocumentDateTime\(x\.created_at\)/, 'audit timestamps must use selected document locale');
+});
