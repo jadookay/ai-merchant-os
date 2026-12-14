@@ -5,7 +5,9 @@
 INSERT INTO public.chart_of_accounts
   (merchant_id,code,name,type,normal_balance,active)
 VALUES
-  ('10000000-0000-4000-8000-000000000001','1020','Mobile Money Clearing','asset','debit',true)
+  ('10000000-0000-4000-8000-000000000001','1000','Cash on Hand','asset','debit',true),
+  ('10000000-0000-4000-8000-000000000001','1020','Mobile Money Clearing','asset','debit',true),
+  ('10000000-0000-4000-8000-000000000001','1100','Accounts Receivable','asset','debit',true)
 ON CONFLICT (merchant_id,code) DO NOTHING;
 
 SET ROLE authenticated;
