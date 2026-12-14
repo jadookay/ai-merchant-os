@@ -5551,17 +5551,17 @@ function sheriIsGoodbyePhrase(q){
 }
 function sheriLanguageKey(){
   const l=currentShericeriLang();
-  return /^fr/i.test(l)?'fr':/^rw/i.test(l)?'rw':'en';
+  return /^fr/i.test(l)?'fr':/^rw/i.test(l)?'rw':/^sw/i.test(l)?'sw':'en';
 }
 function sheriTapGreeting(){
   const k=sheriLanguageKey();
-  return k==='fr'?'Bonjour ! Je suis Shericeri. Dites-moi, que puis-je faire pour vous ?':k==='rw'?'Muraho! Ndi Shericeri. Mbwira, uyu munsi ngufashe iki?':'Hello! I’m Shericeri. What can I help you with today?';
+  return k==='fr'?'Bonjour ! Je suis Shericeri. Dites-moi, que puis-je faire pour vous ?':k==='rw'?'Muraho! Ndi Shericeri. Mbwira, uyu munsi ngufashe iki?':k==='sw'?'Habari! Mimi ni Shericeri. Nikusaidie nini leo?':'Hello! I’m Shericeri. What can I help you with today?';
 }
 function sheriLocalizeConversationResponse(kind){
   const k=sheriLanguageKey();
   if(kind==='greeting') return k==='fr'?'Bonjour ! Sur quoi travaillons-nous aujourd’hui ?':k==='rw'?'Muraho! Ni iki twakoraho uyu munsi?':'Hello! What are we working on today?';
   if(kind==='thanks') return k==='fr'?'Avec plaisir ! Je suis là pour vous aider.':k==='rw'?'Nta kibazo rwose, ndi hano ngo ngufashe.':'Anytime! I\'m here to help.';
-  if(kind==='goodbye') return k==='fr'?'Au revoir ! Prenez soin de vous.':k==='rw'?'Murabeho! Uzakomeze ugire umunsi mwiza.':'Bye! Take care and keep those sales moving.';
+  if(kind==='goodbye') return k==='fr'?'Au revoir ! Prenez soin de vous.':k==='rw'?'Murabeho! Uzakomeze ugire umunsi mwiza.':k==='sw'?'Kwaheri! Uwe na siku njema.':'Bye! Take care and keep those sales moving.';
   return '';
 }
 function sheriTranslateBusinessFast(answer){
@@ -5792,7 +5792,7 @@ function sheriEnqueueSpeech(text,turnId=sheriTurnId){
     sheriDiagSet('TTS turn ID',String(turnId));
   }
   if(/^rw/i.test(queuedLang) && !window.SHERICERI_VOICE_BRIDGE?.speak && !navigator.onLine){setSheriStatus('Kinyarwanda offline voice is not installed on this device.');sheriDiagSet('TTS','Kinyarwanda native bridge NOT INSTALLED');return;}
-  if(!window.speechSynthesis&&!window.SHERICERI_VOICE_BRIDGE?.speak){
+  if(!window.speechSynthesis&&!window.SHERICERI_VOICE_BRIDGE?.hasTtsBridge){
     setSheriStatus('(Text-to-speech not supported in this browser — reading only.)');
     if((sheriSleepAfterTtsTurnId!==0 && sheriSleepAfterTtsTurnId===turnId)){
       sheriSleepAfterTtsTurnId=0;
@@ -5976,7 +5976,8 @@ function sheriDrainSpeakQueue(){
   setSheriStatus('Shericeri is speaking…');
   sheriDiagSet('TTS','starting');
   const lang=currentShericeriLang();
-  const utt=new SpeechSynthesisUtterance(next);
+  const UtteranceCtor=window.SpeechSynthesisUtterance||(typeof SpeechSynthesisUtterance==='function'?SpeechSynthesisUtterance:null);
+  const utt=UtteranceCtor?new UtteranceCtor(next):{};
   utt.lang=lang;
   const isAndroid=/Android/i.test(navigator.userAgent||'');
   const voice=pickVoice(lang);
@@ -6112,7 +6113,7 @@ function sheriDrainSpeakQueue(){
       if(turnId!==sheriTurnId)return;
       let selectedVoice=null;
       selectedVoice=pickVoice(lang);
-      if(selectedVoice && utt.voice!==selectedVoice) utt.voice=selectedVoice;
+      if(selectedVoice && utt && utt.voice!==selectedVoice) utt.voice=selectedVoice;
       if(typeof sheriDiagSet==='function')sheriDiagSet('TTS selected voice',/^rw/i.test(lang)&&navigator.onLine?'Not used — Kinyarwanda uses generated online audio':(selectedVoice?`${selectedVoice.name} (${selectedVoice.lang})`:(isAndroid?'Android platform/OS default voice':'none for requested language')));
       if(/^rw/i.test(lang) && navigator.onLine){
         sheriDiagSet('Kinyarwanda TTS route','ONLINE Pindo VoiceAI public — provider default voice; gender not guaranteed');
@@ -6127,6 +6128,7 @@ function sheriDrainSpeakQueue(){
       }
       if(window.SHERICERI_VOICE_BRIDGE?.hasTtsBridge){await window.SHERICERI_VOICE_BRIDGE.speak(next,lang);finish('local-bridge-complete');return;}
       if(/^rw/i.test(lang))throw new Error('Kinyarwanda TTS native bridge is not installed');
+      if(!window.speechSynthesis||!UtteranceCtor)throw new Error('No browser speech synthesis engine is available');
       // A new turn already cancels the previous utterance in sheriResetSpeechState().
       // Cancelling again immediately before speak() can interrupt this fresh utterance
       // on Android Chrome; resume and enqueue without a second cancel.
