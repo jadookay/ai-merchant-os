@@ -12,7 +12,7 @@ const locales = {
 const select = (locale, en, fr, rw, sw) => ({en,fr,rw,sw})[locale] || en;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function renderReceipt(locale, paperWidth) {
+function renderReceipt(locale, paperWidth, method = 'cash') {
   const start = app.indexOf('printLastReceipt=function(){');
   const end = app.indexOf('printSaleTransaction=function(', start);
   assert.ok(start >= 0 && end > start, 'active receipt renderer must exist');
@@ -27,7 +27,9 @@ function renderReceipt(locale, paperWidth) {
     __lastReceipt: {
       business: 'AIBOSX Demo Shop', shopPhone: '+250780000000', paperWidth,
       cashier: 'Test cashier', invoice: 'INV-REVIEW-001',
-      createdAt: '2026-12-13T08:30:00Z', total: 1250, method: 'Cash',
+      createdAt: '2026-12-13T08:30:00Z', total: 1250, method: method === 'momo' ? 'MoMo' : 'Cash',
+      paymentProvider: method === 'momo' ? 'airtel_money' : null,
+      paymentReference: method === 'momo' ? 'AIRTEL-RECEIPT-TEST-001' : null,
       customerName: 'Test customer', customerPhone: '+250780000001',
       dueDate: '2026-12-20', note: 'Review fixture only',
       items: [{name:'Rice',qty:2,price:625}]
@@ -93,13 +95,19 @@ function renderInventoryReport(locale) {
 test('active POS receipt renders four-language labels and preserves configured paper width', () => {
   for (const locale of ['en','fr','rw','sw']) {
     for (const width of ['58mm','80mm']) {
-      const html = renderReceipt(locale, width);
-      assert.ok(html.includes(locales[locale].receipt), locale+' receipt title missing');
-      assert.ok(html.includes(width), locale+' configured paper width missing');
-      assert.ok(html.includes('AIBOSX Demo Shop'));
-      assert.ok(html.includes('Rice'));
-      assert.ok(html.includes('RWF 1250.00'));
-      assert.ok(html.includes('lang="'+({en:'en-US',fr:'fr-FR',rw:'rw-RW',sw:'sw-TZ'}[locale])+'"'));
+      for (const method of ['cash','momo']) {
+        const html = renderReceipt(locale, width, method);
+        assert.ok(html.includes(locales[locale].receipt), locale+' receipt title missing');
+        assert.ok(html.includes(width), locale+' configured paper width missing');
+        assert.ok(html.includes('AIBOSX Demo Shop'));
+        assert.ok(html.includes('Rice'));
+        assert.ok(html.includes('RWF 1250.00'));
+        assert.ok(html.includes('lang="'+({en:'en-US',fr:'fr-FR',rw:'rw-RW',sw:'sw-TZ'}[locale])+'"'));
+        if (method === 'momo') {
+          assert.ok(html.includes('Airtel Money'), locale+' receipt provider missing');
+          assert.ok(html.includes('AIRTEL-RECEIPT-TEST-001'), locale+' receipt reference missing');
+        }
+      }
     }
   }
 });
