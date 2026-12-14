@@ -43,3 +43,15 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(workflow, /DOM_ENTRY_SURFACE_VISIBLE=true/);
   assert.match(workflow, /aibosx-android-startup\.png/);
 });
+
+test('startup races authentication CDNs and prepares local storage before waiting for the auth SDK', () => {
+  assert.match(app, /Promise\.any\(sources\.map\(load\)\)/);
+  assert.match(app, /const offlineReady=sheriWithTimeout\(sheriOfflineInit\(\)/);
+  assert.ok(app.indexOf('const offlineReady=sheriWithTimeout(sheriOfflineInit()') < app.indexOf('try{await sheriInitSupabase();}'));
+});
+
+test('logout returns to the sign-in screen without reloading the full application', () => {
+  assert.match(app, /async function signOut\(\)[\s\S]*?showSignIn\(\)/);
+  assert.match(app, /if\(event==='SIGNED_OUT'\)\{session=null;showSignIn\(\);\}/);
+  assert.doesNotMatch(app, /if\(event==='SIGNED_OUT'\)location\.reload\(\)/);
+});
