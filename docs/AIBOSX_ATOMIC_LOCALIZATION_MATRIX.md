@@ -8,9 +8,9 @@
 | Locale | Dictionary/source status | Product activation | Shericeri text/voice | Release status |
 |---|---|---|---|---|
 | English (en) | Source language | Enabled | Existing English routes | Available |
-| Kinyarwanda (rw) | 1,276-key versioned draft pack; 148 dynamic drafts plus 102 existing callsites reconciled | Selectable only in isolated preview review mode | Exception paths traced; native/voice review pending | Draft; not production-approved |
-| French (fr) | 1,276-key versioned draft pack; key/placeholder parity checks pass | Selectable only in isolated preview review mode | Exception paths traced; native/voice review pending | Draft; not production-approved |
-| Kiswahili (sw) | 1,276-key versioned draft pack; key/placeholder parity checks pass | Selectable only in isolated preview review mode | Full STT/TTS and native voice review pending | Draft; not production-approved |
+| Kinyarwanda (rw) | 1,304-key versioned draft pack; 148 dynamic drafts plus 102 existing callsites reconciled | Selectable only in isolated preview review mode | Exception paths traced; native/voice review pending | Draft; not production-approved |
+| French (fr) | 1,304-key versioned draft pack; key/placeholder parity checks pass | Selectable only in isolated preview review mode | Exception paths traced; native/voice review pending | Draft; not production-approved |
+| Kiswahili (sw) | 1,304-key versioned draft pack; key/placeholder parity checks pass | Selectable only in isolated preview review mode | Full STT/TTS and native voice review pending | Draft; not production-approved |
 
 The production fail-closed policy remains. The explicit aibos_locale_review=1 flag permits these draft packs to be selected only on the isolated Netlify Deploy Preview or GitHub Pages preview host. The packs remain status=draft, complete=false and productionEnablement=false; preview selection is for review, not a claim of language support or production readiness.
 
@@ -80,7 +80,7 @@ The preview localization runtime uses the V3 fail-closed bundle gate. It now:
 - English remains the default and production-safe locale.
 - On the isolated preview host only, the explicit aibos_locale_review=1 flag permits draft rw/fr/sw packs to be selected for review.
 - Outside that isolated review context, incomplete or unapproved packs remain unavailable and English is retained.
-- The runtime validates the complete versioned bundle, all 1,276 keys per pack, key parity, non-empty translations and compatible versions before activation.
+- The runtime validates the complete versioned bundle, all 1,304 keys per pack, key parity, non-empty translations and compatible versions before activation.
 - Pack writes and active-manifest pointer updates are atomic; activation failure rolls the pointer back to the prior pack.
 - Locale status and aggregate coverage diagnostics are exposed through window.AIBOS_I18N.getLocaleStatus() and getCoverageReport().
 
@@ -218,8 +218,8 @@ This section supersedes the earlier RC6 estimates where they describe work as st
 
 | Workstream | Current RC6 evidence | Current status |
 |---|---|---|
-| Canonical inventory | 1,276 keys across the English source inventory and matching Kinyarwanda, French and Kiswahili packs; identical key sets and placeholder parity | Source-aligned; packs remain draft |
-| Dynamic strings | 148 new dynamic translation drafts plus 102 existing translation callsites verified; all 1,276 inventory keys present in each pack | Static inventory and key coverage pass; native semantic review pending |
+| Canonical inventory | 1,304 keys across the English source inventory and matching Kinyarwanda, French and Kiswahili packs; identical key sets and placeholder parity | Source-aligned; packs remain draft |
+| Dynamic strings | 148 new dynamic translation drafts plus 102 existing translation callsites verified; all 1,304 inventory keys present in each pack, including 18 additional financial report output labels | Static inventory and key coverage pass; native semantic review pending |
 | Exception paths | 106 exception candidates traced through same-function/caller catches or safe localized fallbacks; zero raw merchant-facing exception exposures in the static trace | Static trace complete; runtime exception propagation validation remains open |
 | Generated documents | Six output surfaces, 75 label occurrences and 29 additional canonical keys; locale-aware receipt, invoice/payment/supplier PDF, statement and inventory movement labels implemented in source | Simulation tests pass; rendered PDF, thermal-printer, DOC/XLSX/CSV round-trip and native terminology checks remain open |
 | Offline bundle | Versioned manifest/packs, single IndexedDB read/write commit, versioned cache keys, previous-manifest rollback and cached compatible-pack fallback | Static and browser atomic-cache/offline failure-injection CI pass; real-device recovery, quota and process-termination tests remain open |
