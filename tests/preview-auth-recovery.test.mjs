@@ -19,3 +19,10 @@ test('merchant owners can read their own merchant profile without widening team 
   assert.match(migration, /on public\.merchants\s+for select\s+to authenticated\s+using\s*\(\(select auth\.uid\(\)\) = user_id\)/i);
   assert.match(migration, /merchants_owner_select/);
 });
+
+test('Android wrapper displays a retry surface instead of a blank page on main-frame load failure', () => {
+  const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+  assert.match(activity, /showLoadFailure\(view\)/);
+  assert.match(activity, /Retry AIBOSX/);
+  assert.match(activity, /onReceivedHttpError/);
+});

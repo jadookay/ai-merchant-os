@@ -76,6 +76,15 @@ public class MainActivity extends Activity {
                 if (request.isForMainFrame()) {
                     pageLoadFailed = true;
                     pageLoadStarted = false;
+                    showLoadFailure(view);
+                }
+            }
+
+            @Override public void onReceivedHttpError(WebView view, WebResourceRequest request, android.webkit.WebResourceResponse response) {
+                if (request.isForMainFrame() && response.getStatusCode() >= 400) {
+                    pageLoadFailed = true;
+                    pageLoadStarted = false;
+                    showLoadFailure(view);
                 }
             }
 
@@ -128,6 +137,24 @@ public class MainActivity extends Activity {
                 });
             }
         });
+    }
+
+    private void showLoadFailure(WebView view) {
+        if (view == null) return;
+        String target = APP_URL.replace("&", "&amp;").replace("'", "&#39;");
+        String page = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
+                + "<meta name='theme-color' content='#010080'><title>AIBOSX</title>"
+                + "<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
+                + "background:#f5f6ff;color:#010080;font:16px system-ui;padding:22px;box-sizing:border-box}"
+                + "main{max-width:360px;text-align:center;background:white;border:1px solid #d8d8ef;"
+                + "border-radius:16px;padding:26px;box-shadow:0 8px 26px #01008018}"
+                + "button{margin-top:14px;padding:13px 22px;border:0;border-radius:9px;background:#010080;"
+                + "color:#F7EB5B;font-weight:700;font-size:16px}</style></head><body><main>"
+                + "<h2>AIBOSX could not connect</h2><p>Your login and business data have not been removed. "
+                + "Check your internet connection, then retry.</p>"
+                + "<button onclick=\"location.href='" + target + "'\">Retry AIBOSX</button>"
+                + "</main></body></html>";
+        view.loadDataWithBaseURL(APP_URL, page, "text/html", "UTF-8", null);
     }
 
     private void loadAppUrl() {
