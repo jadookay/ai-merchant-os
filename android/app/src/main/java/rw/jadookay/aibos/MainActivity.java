@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -146,7 +147,8 @@ public class MainActivity extends Activity {
             }
 
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
-                Log.e(TAG, "WEBVIEW_RENDERER_GONE crashed=" + detail.didCrash());
+                boolean rendererCrashed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && detail.didCrash();
+                Log.e(TAG, "WEBVIEW_RENDERER_GONE crashed=" + rendererCrashed);
                 startupVerified = false;
                 pageLoadFailed = true;
                 handler.removeCallbacks(startupTimeout);
