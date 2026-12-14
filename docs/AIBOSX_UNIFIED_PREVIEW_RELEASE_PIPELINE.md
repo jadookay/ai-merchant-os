@@ -37,8 +37,15 @@ The canonical source commit SHA is the release identity. The fallback has its ow
 ## Android preview candidate — 14 December 2026
 
 - Package identity: `rw.jadookay.aibos.preview` (separate from the production Play Store package).
-- Candidate version: `14.5.0-rc.6-preview.3`, Android version code `8`.
+- Candidate version: `14.5.0-rc.6-preview.4`, Android version code `9`.
 - Launch target: the GitHub Pages isolated preview with the explicit `aibos_locale_review=1` flag.
-- Enabled review languages: English, French and Kinyarwanda. Kiswahili remains disabled in this APK pending approval.
-- Authentication boundary: this APK remains connected to the isolated preview Supabase project. Native Supabase phone-provider login is disabled there; the app uses phone/password preview accounts. Existing production trial accounts and entitlements are not copied into this environment.
-- Evidence required before wider distribution: successful Android lint/build, regression and offline simulations, browser authentication checks, and a real-device sign-in plus close/reopen test. CI simulations do not substitute for physical Android verification.
+- Enabled review languages: English, French, Kinyarwanda and Kiswahili. All three non-English packs remain draft/review-only; production language enablement remains false.
+- Authentication boundary: this APK remains connected only to the isolated preview Supabase project. Native Supabase phone-provider login is disabled there; use preview test accounts. Existing production trial accounts and entitlements are not copied into this environment.
+- Mirror integrity: the published GitHub Pages preview must match the canonical PR #106 app blob, manifest, inventory and all three language-pack fingerprints before the APK is considered ready for device review.
+- Evidence required before wider distribution: successful Android lint/build, regression and offline simulations, browser authentication checks, exact Pages mirror verification, and a real-device sign-in plus close/reopen test. CI simulations do not substitute for physical Android verification.
+
+## Production-connected release boundary
+
+The production Android package remains separate (`rw.jadookay.aibos`) and must load the production app origin, which is configured for the production Supabase project. It must not reuse preview credentials, the preview host, preview accounts or draft-language enablement.
+
+Before a production-connected APK is approved, validate phone/email password sign-in, legacy phone-account compatibility, persistent session restoration after process death, owner-to-merchant linkage, active staff membership, device-session authorization, trial entitlement access, and denial for suspended or unlinked accounts. Do not copy preview users into production or alter production Auth settings as part of preview verification.
