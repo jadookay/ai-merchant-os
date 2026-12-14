@@ -99,6 +99,13 @@
         </div>
       </div>`;
     document.body.appendChild(modal);
+    $('aibosReceiptTitle').textContent=t('Sale completed · Receipt','Vente terminée · Reçu','Igurisha rirangiye · Inyemezabuguzi','Mauzo yamekamilika · Risiti');
+    $('aibosReceiptClose').textContent=t('Close','Fermer','Funga','Funga');
+    $('aibosReceiptPrint').textContent=t('Print receipt','Imprimer le reçu','Capisha inyemezabuguzi','Chapisha risiti');
+    $('aibosReceiptSave').textContent=t('Save as PDF','Enregistrer en PDF','Bika nka PDF','Hifadhi kama PDF');
+    $('aibosReceiptCancel').textContent=t('Cancel','Annuler','Hagarika','Ghairi');
+    $('aibosReceiptDashboard').textContent=t('Back to dashboard','Retour au tableau de bord','Subira ku rubuga rw’ibanze','Rudi kwenye dashibodi');
+    $('aibosReceiptHint').textContent=t('Your sale is already recorded. Printing or closing this receipt will not create another sale. For PDF, choose “Save as PDF” in the print destination.','Votre vente est déjà enregistrée. Imprimer ou fermer ce reçu ne créera pas une autre vente. Pour le PDF, choisissez « Enregistrer en PDF » comme destination.','Igurisha ryawe ryamaze kwandikwa. Gucapa cyangwa gufunga iyi nyemezabuguzi ntibizongera kwandika irindi gurisha. Kuri PDF, hitamo “Bika nka PDF” aho ucapishiriza.','Mauzo yako tayari yamerekodiwa. Kuchapisha au kufunga risiti hii hakutarekodi mauzo mengine. Kwa PDF, chagua “Hifadhi kama PDF” kama mahali pa kuhifadhi.');
     $('aibosReceiptClose').addEventListener('click',closeReceipt);
     $('aibosReceiptCancel').addEventListener('click',closeReceipt);
     $('aibosReceiptDashboard').addEventListener('click',()=>{
@@ -172,8 +179,8 @@
     if(!activeReceipt)return;
     const hint=$('aibosReceiptHint');
     if(hint)hint.textContent=mode==='pdf'
-      ?'In the print dialog, choose “Save as PDF” as the destination, then save the file.'
-      :'Choose your available printer in the print dialog.';
+      ?t('In the print dialog, choose “Save as PDF” as the destination, then save the file.','Dans la boîte de dialogue d’impression, choisissez « Enregistrer en PDF » comme destination, puis enregistrez le fichier.','Mu idirishya ryo gucapa, hitamo “Bika nka PDF” aho bijya, hanyuma ubike dosiye.','Katika dirisha la kuchapisha, chagua “Hifadhi kama PDF” kisha uhifadhi faili.')
+      :t('Choose your available printer in the print dialog.','Choisissez votre imprimante dans la boîte de dialogue d’impression.','Hitamo imashini yo gucapa muri iri dirishya.','Chagua kichapishi chako kwenye dirisha la kuchapisha.');
     try{window.focus();window.print();}
     catch(error){
       if(typeof window.sheriToast==='function')window.sheriToast('Printing is not available in this browser. The receipt remains open and the sale is safe.','warning');
@@ -182,7 +189,7 @@
   window.addEventListener('afterprint',()=>{
     if($('aibosReceiptModal')?.classList.contains('open')){
       const hint=$('aibosReceiptHint');
-      if(hint)hint.textContent='Print dialog closed. Your sale is still recorded. You can print again, save as PDF, cancel, or return to the dashboard.';
+      if(hint)hint.textContent=t('Print dialog closed. Your sale is still recorded. You can print again, save as PDF, cancel, or return to the dashboard.','La boîte d’impression est fermée. Votre vente reste enregistrée. Vous pouvez réimprimer, enregistrer en PDF, annuler ou revenir au tableau de bord.','Idirishya ryo gucapa rifunze. Igurisha ryawe riracyanditse. Ushobora kongera gucapa, kubika nka PDF, guhagarika cyangwa gusubira ku rubuga rw’ibanze.','Dirisha la kuchapisha limefungwa. Mauzo yako bado yamerekodiwa. Unaweza kuchapisha tena, kuhifadhi kama PDF, kughairi au kurudi kwenye dashibodi.');
     }
   });
   window.printLastReceipt=function(){openReceipt(window.__lastReceipt);};
