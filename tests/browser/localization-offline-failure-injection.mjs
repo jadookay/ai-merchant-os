@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const VERSION = '14.5.0-rc.6';
-const LOCALE_CODES = ['rw','fr'];
+const LOCALE_CODES = ['rw','fr','sw'];
 const inventory = JSON.parse(await readFile(resolve(ROOT,'locales/source-inventory.v14.5.0-rc.6.json'),'utf8'));
 const realManifest = JSON.parse(await readFile(resolve(ROOT,'locales/manifest.v14.5.0-rc.6.json'),'utf8'));
 const realPacks = Object.fromEntries(await Promise.all(LOCALE_CODES.map(async code => [
@@ -92,16 +92,16 @@ try {
     await closePage(pair);
   }
 
-  // Test-only approved fixture: the two owner-approved packs are fetched, validated and committed.
+  // Test-only approved fixture: the three user-reviewed packs are fetched, validated and committed.
   {
     const pair=await newPage(browser);
     installApprovedFixtures(pair.page);
     await pair.page.goto(baseURL+'/preview-live/index.html',{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
-    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===3,{timeout:20000});
+    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===4,{timeout:20000});
     const state=await pair.page.evaluate(()=>({supported:window.AIBOS_I18N.getSupportedLanguages(),status:window.AIBOS_I18N.getLocaleStatus()}));
-    assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr']));
-    assert.ok(['rw','fr'].every(code=>state.status[code].complete));
+    assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr','sw']));
+    assert.ok(['rw','fr','sw'].every(code=>state.status[code].complete));
     results.push('PASS: validated complete fixture bundle activates as one locale set');
     // Break the online manifest request and verify the cached approved bundle is reused.
     await pair.page.route('**/locales/manifest.v14.5.0-rc.6.json',route=>route.abort());
@@ -109,12 +109,12 @@ try {
     await waitForRuntime(pair.page);
     await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===3,{timeout:20000});
     const cached=await pair.page.evaluate(()=>window.AIBOS_I18N.getLocaleStatus());
-    assert.ok(['rw','fr'].every(code=>cached[code].source==='validated-atomic-offline-cache'));
+    assert.ok(['rw','fr','sw'].every(code=>cached[code].source==='validated-atomic-offline-cache'));
     results.push('PASS: manifest/network failure reuses the previously validated IndexedDB bundle');
     await closePage(pair);
   }
 
-  // A partial network download must not write or activate either approved pack.
+  // A partial network download must not write or activate any of the three approved packs.
   {
     const pair=await newPage(browser);
     installApprovedFixtures(pair.page,{rw:{...approvedPacks.rw,__httpStatus:503}});
@@ -169,20 +169,20 @@ try {
     }));
     assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr']));
     assert.ok(['rw','fr'].every(code=>state.status[code].complete===false&&state.status[code].reviewAvailable===true));
-    assert.equal(state.status.sw.reviewAvailable,undefined);
+    assert.ok(state.status.sw.complete===false&&state.status.sw.reviewAvailable===true);
     assert.ok(state.banner.includes('PREVIEW REVIEW ONLY'));
-    assert.ok(state.options.filter(option=>['en','rw','fr'].includes(option.value)).every(option=>!option.disabled));
-    assert.equal(state.options.find(option=>option.value==='sw')?.disabled,true);
-    for(const locale of ['rw','fr','en']){
+    assert.ok(state.options.filter(option=>['en','rw','fr','sw'].includes(option.value)).every(option=>!option.disabled));
+    assert.equal(state.options.find(option=>option.value==='sw')?.disabled,false);
+    for(const locale of ['rw','fr','sw','en']){
       await pair.page.selectOption('#aibosLanguageSelect',locale);
       await pair.page.waitForFunction(code=>document.documentElement.lang===code,locale,{timeout:10000});
     }
-    results.push('PASS: isolated-preview review mode exposes English, French and Kinyarwanda; Kiswahili stays disabled');
+    results.push('PASS: isolated-preview review mode exposes English, French, Kinyarwanda and Kiswahili');
     await pair.page.route('**/locales/manifest.v14.5.0-rc.6.json',route=>route.abort());
     await pair.page.reload({waitUntil:'domcontentloaded'});
     await pair.page.waitForFunction(()=>window.AIBOS_I18N.getSupportedLanguages().length===3,{timeout:20000});
     const cached=await pair.page.evaluate(()=>window.AIBOS_I18N.getLocaleStatus());
-    assert.ok(['rw','fr'].every(code=>cached[code].reviewAvailable===true&&cached[code].source==='isolated-preview-draft-review'));
+    assert.ok(['rw','fr','sw'].every(code=>cached[code].reviewAvailable===true&&cached[code].source==='isolated-preview-draft-review'));
     results.push('PASS: isolated-preview draft review bundle remains available from atomic offline cache');
     await closePage(pair);
   }

@@ -24,12 +24,12 @@ test('Android preview APK loads the isolated language-review route and preserves
   assert.ok(androidWrapper.includes('webView == null || webView.getUrl() == null || !pageLoadStarted || pageLoadFailed'));
   assert.ok(androidWrapper.includes('createWebView();'));
   assert.ok(androidWrapper.includes('loadAppUrl();'));
-  assert.ok(androidBuild.includes('versionCode 8'));
-  assert.ok(androidBuild.includes("versionName '14.5.0-rc.6-preview.3'"));
+  assert.ok(androidBuild.includes('versionCode 9'));
+  assert.ok(androidBuild.includes("versionName '14.5.0-rc.6-preview.4'"));
 });
 
-test('APK review mode enables only English, French and Kinyarwanda; Kiswahili stays disabled', () => {
-  assert.ok(html.includes("const AIBOS_LOCALE_CODES=['rw','fr'];"));
+test('APK review mode enables all three user-reviewed non-English languages', () => {
+  assert.ok(html.includes("const AIBOS_LOCALE_CODES=['rw','fr','sw'];"));
   assert.ok(html.includes("sw:{complete:false"));
   assert.ok(html.includes('supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete||localeBundleStatus[code].reviewAvailable)'));
   assert.ok(html.includes('Native phone-provider sign-in is disabled here'));
