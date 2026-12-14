@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app=readFileSync(new URL('../preview-live/index.html',import.meta.url),'utf8');
+const localeManifest=JSON.parse(readFileSync(new URL('../locales/manifest.v14.5.0-rc.6.json',import.meta.url),'utf8'));
 const clients=[
   ...['owner','cashier','manager'].map(role=>({id:'android-'+role,os:'Android',role})),
   ...['owner','cashier','accountant'].map(role=>({id:'windows-'+role,os:'Windows',role})),
@@ -100,7 +101,11 @@ test('Shericeri source audit records four-language routing and production locale
   assert.match(app,/rw:\{complete:false/);
   assert.match(app,/fr:\{complete:false/);
   assert.match(app,/sw:\{complete:false/);
-  assert.match(app,/productionEnablement:false/);
+  assert.equal(localeManifest.status,'draft');
+  assert.equal(localeManifest.complete,false);
+  assert.equal(localeManifest.previewReview.productionEnablement,false);
+  assert.equal(localeManifest.releaseGates.nativeLanguageReview,false);
+  assert.equal(localeManifest.releaseGates.voiceReview,false);
   assert.ok(app.includes("if(/^rw/i.test(requestedLang))"));
   assert.ok(app.includes("Kinyarwanda native bridge required — no browser fallback"));
 });
