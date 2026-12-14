@@ -125,6 +125,7 @@ test('invoice, payment receipt and supplier bill PDF generators produce real fil
       };
       window.sheriEnsurePdf=async()=>{};
       window.sheriDocumentLocale=()=> 'en';
+      window.sheriDocumentAutoText=value=>String(value);
       window.sheriDocumentText=(en)=>String(en);
       window.sheriDocumentPdfText=value=>String(value);
       window.sheriDocumentDate=value=>String(value||'—');
