@@ -97,7 +97,7 @@ test('preview localization audit exposes draft-only four-language review without
   assert.match(localeBlock,/rw:\{complete:false/);
   assert.match(localeBlock,/fr:\{complete:false/);
   assert.match(localeBlock,/sw:\{complete:false/);
-  assert.match(localeBlock,/const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1344/);
+  assert.match(localeBlock,/const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1346/);
   assert.match(localeBlock,/function isIsolatedLocaleReviewPreview\(\)/);
   assert.match(localeBlock,/const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true/);
   assert.match(localeBlock,/manifest\.previewReview\.productionEnablement===false/);
