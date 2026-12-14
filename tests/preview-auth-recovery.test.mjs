@@ -44,7 +44,7 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(workflow, /reactivecircus\/android-emulator-runner@v2/);
   assert.match(workflow, /DOM_ENTRY_SURFACE_VISIBLE=true/);
   assert.match(workflow, /assets\/index\.html/);
-  assert.match(workflow, /AIBOSX-APK10-Package-Evidence/);
+  assert.match(workflow, /AIBOSX-\\$\\{\\{ inputs\\.backend_target \\|\\| 'preview' \\}\\}-APK10-Package-Evidence/);
   assert.match(workflow, /aibosx-android-\$\{\{ matrix\.label \}\}\.png/);
   assert.match(workflow, /profile: pixel_2[\s\S]*?memory_mb: 2048/);
   assert.match(workflow, /profile: pixel_4[\s\S]*?memory_mb: 3072/);
