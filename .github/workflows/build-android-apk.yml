@@ -38,7 +38,39 @@ permissions:
   contents: read
 
 jobs:
+  browser-offline-and-documents:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Playwright browser-test dependencies
+        run: npm install --prefix tests/browser --no-audit --no-fund
+      - name: Install Chromium and system dependencies
+        run: tests/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify durable offline outbox across restart and lost-response retry
+        run: node tests/browser/offline-outbox-restart-recovery.mjs
+      - name: Verify localized language cache under offline and storage failures
+        run: node tests/browser/localization-offline-failure-injection.mjs
+      - name: Generate and inspect real document exports and thermal receipt PDFs
+        run: node tests/browser/document-output-validation.mjs
+      - name: Upload browser evidence and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIBOSX-APK10-Browser-Offline-Document-Evidence
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
+
   build:
+    needs: browser-offline-and-documents
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
