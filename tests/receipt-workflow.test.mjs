@@ -38,8 +38,10 @@ test('receipt actions do not create, post or enqueue another sale', () => {
   assert.match(receipt, /Printing or closing this receipt will not create another sale/);
 });
 
-test('completed POS sale opens the receipt workflow without a second blocking confirm prompt', () => {
-  assert.match(app, /printLastReceipt\(\);\s*const stockChecks=/);
+test('completed POS sale opens the receipt workflow after the local persistence attempt', () => {
+  const saleBlock=app.lastIndexOf('const stockChecks=[...new Map(checked.map');
+  const receiptCall=app.indexOf('printLastReceipt();',saleBlock);
+  assert.ok(saleBlock>=0 && receiptCall>saleBlock,'Receipt must open after the local snapshot/outbox write attempt.');
   assert.doesNotMatch(app, /if\(confirm\('Print this POS receipt now\?'\)\)printLastReceipt\(\)/);
 });
 
