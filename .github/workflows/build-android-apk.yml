@@ -59,6 +59,10 @@ jobs:
         run: npm install --prefix tests/browser --no-audit --no-fund
       - name: Install Chromium and system dependencies
         run: tests/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Install pinned Playwright test runner
+        run: npm install --no-save @playwright/test@1.56.1
+      - name: Run phone, email and staff authentication browser smoke tests
+        run: npx playwright test --config=playwright.config.cjs --project=chromium-desktop
       - name: Verify durable offline outbox across restart and lost-response retry
         run: node tests/browser/offline-outbox-restart-recovery.mjs
       - name: Verify localized language cache under offline and storage failures
