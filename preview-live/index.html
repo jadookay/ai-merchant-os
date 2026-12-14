@@ -1145,18 +1145,41 @@ function sheriDeviceIdentity(){
   const browser=/Edg\//i.test(ua)?'Edge':/Firefox\//i.test(ua)?'Firefox':/Chrome\//i.test(ua)?'Chrome':/Safari\//i.test(ua)?'Safari':'Browser';
   return {id,name:(platform+' '+browser+' device').slice(0,100),platform};
 }
+// Device authorization is server-enforced, but multiple concurrent refresh, sync and
+// foreground events must share one check. Cache only a successful result briefly;
+// explicit membership checks and server-side RLS remain in force.
+const SHERI_DEVICE_SESSION_CACHE_MS=30000;
+const sheriDeviceSessionCache=new Map();
+const sheriDeviceSessionInFlight=new Map();
 async function sheriRegisterDeviceSession(merchantId){
   const device=sheriDeviceIdentity();
-  const {data,error}=await sb.rpc('shericeri_register_device_session',{
-    p_merchant_id:merchantId,p_device_id:device.id,p_device_name:device.name,p_platform:device.platform
-  });
-  if(error)throw error;
-  if(data?.ok!==true){
-    const reason=data?.device_mismatch?'This login is already registered to another device.':
-      data?.revoked?'This device session has been revoked.':'The server did not authorize this device session.';
-    throw new Error(reason);
-  }
-  return true;
+  const userId=session?.user?.id||'';
+  if(!userId||!merchantId)throw new Error('A signed-in user and business are required for device verification.');
+  const cacheKey=userId+'|'+merchantId+'|'+device.id;
+  const cached=sheriDeviceSessionCache.get(cacheKey);
+  if(cached&&cached.expiresAt>Date.now())return true;
+  const existing=sheriDeviceSessionInFlight.get(cacheKey);
+  if(existing)return existing;
+  const request=(async()=>{
+    const {data,error}=await sb.rpc('shericeri_register_device_session',{
+      p_merchant_id:merchantId,p_device_id:device.id,p_device_name:device.name,p_platform:device.platform
+    });
+    if(error)throw error;
+    if(data?.ok!==true){
+      const reason=data?.device_mismatch?'This login is already registered to another device.':
+        data?.revoked?'This device session has been revoked.':'The server did not authorize this device session.';
+      throw new Error(reason);
+    }
+    sheriDeviceSessionCache.set(cacheKey,{expiresAt:Date.now()+SHERI_DEVICE_SESSION_CACHE_MS});
+    if(sheriDeviceSessionCache.size>64){
+      const oldest=sheriDeviceSessionCache.keys().next().value;
+      if(oldest)sheriDeviceSessionCache.delete(oldest);
+    }
+    return true;
+  })();
+  sheriDeviceSessionInFlight.set(cacheKey,request);
+  try{return await request}
+  finally{if(sheriDeviceSessionInFlight.get(cacheKey)===request)sheriDeviceSessionInFlight.delete(cacheKey)}
 }
 async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
   if(!merchantId||!session?.user?.id)return true;
@@ -2089,7 +2112,7 @@ async function sheriOfflineInit(){
   await sheriQueueCount();
   sheriSetConnectivity(navigator.onLine?'online':'offline',navigator.onLine?'Checking server…':'Using on-device business data');
   if(!window._sheriOfflineEventsBound){ sheriOnlineEvents(); window._sheriOfflineEventsBound=true; }
-  if(!window._sheriSyncTimer)window._sheriSyncTimer=setInterval(()=>{if(navigator.onLine){sherriSyncKick();sheriServerHeartbeat()}},10000);
+  // Queued writes sync immediately; this slower timer is only a connectivity/device heartbeat.\n  if(!window._sheriSyncTimer)window._sheriSyncTimer=setInterval(()=>{if(navigator.onLine){sherriSyncKick();sheriServerHeartbeat()}},60000);
 }
 async function sheriRetryBlockedSync(){
   const items=await sheriGetAll('outbox');
