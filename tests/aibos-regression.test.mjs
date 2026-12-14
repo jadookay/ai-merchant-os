@@ -17,6 +17,7 @@ const mobileMoneyMigrationTemplate = readFileSync(new URL("../supabase/migration
 const mobileMoneySimulation = readFileSync(new URL("./mobile-money-reconciliation.integration.sql", import.meta.url), "utf8");
 const mobileMoneyHardeningTemplate = readFileSync(new URL("../supabase/migration-templates/mobile_money_statement_reconciliation_hardening.sql", import.meta.url), "utf8");
 const statementCompletionMigration = readFileSync(new URL("../supabase/migrations/20261214080000_lock_statement_completion.sql", import.meta.url), "utf8");
+const customerReceiptProviderMigration = readFileSync(new URL("../supabase/migrations/20261214090000_customer_receipt_provider_identity.sql", import.meta.url), "utf8");
 const expenseAccrualMigration = readFileSync(new URL("../supabase/migrations/20261121230000_expense_payment_accrual_workflow.sql", import.meta.url), "utf8");
 const expenseStatusMigration = readFileSync(new URL("../supabase/migrations/20261121233000_expense_payment_status.sql", import.meta.url), "utf8");
 const supplierBillMigration = readFileSync(new URL("../supabase/migrations/20261121234500_supplier_bill_account_classification.sql", import.meta.url), "utf8");
@@ -1210,6 +1211,19 @@ test("mobile money statement reconciliation is provider-aware, immutable and aud
   assert.match(mobileMoneyHardeningTemplate, /ON CONFLICT \(merchant_id,provider,source_file_sha256\)/);
   assert.match(mobileMoneyHardeningTemplate, /phone_amount_date/);
   assert.match(mobileMoneyHardeningTemplate, /balance_variance/);
+});
+
+test("customer credit repayments retain MTN/Airtel identity and reconciliation enforces provider isolation", () => {
+  assert.match(customerReceiptProviderMigration, /ADD COLUMN IF NOT EXISTS payment_provider text/);
+  assert.match(customerReceiptProviderMigration, /p_provider IS NULL OR p_provider NOT IN/);
+  assert.match(customerReceiptProviderMigration, /public\.shericeri_record_customer_receipt\(\s*p_payment_id,p_merchant_id,p_transaction_id,p_amount,p_method/);
+  assert.match(customerReceiptProviderMigration, /payment_provider=p_provider/);
+  assert.match(customerReceiptProviderMigration, /p\.payment_provider IS NULL OR p\.payment_provider=v_line\.provider/);
+  assert.match(customerReceiptProviderMigration, /v_target_provider<>v_line\.provider/);
+  assert.match(customerReceiptProviderMigration, /different mobile money provider/);
+  assert.match(customerReceiptProviderMigration, /REVOKE ALL ON FUNCTION public\.shericeri_record_customer_receipt/);
+  assert.match(customerReceiptProviderMigration, /TO authenticated/);
+  assert.doesNotMatch(customerReceiptProviderMigration, /INSERT INTO public\.journal_entries|INSERT INTO public\.journal_lines/);
 });
 
 test("completed mobile money statements cannot be rematched or unmatched, including concurrent completion", () => {
