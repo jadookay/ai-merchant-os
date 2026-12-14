@@ -3039,7 +3039,16 @@ async function recordSale(){
   const today=sheriBatchLocalTodayKey();
   for(const productId of saleProductIds){
     const rows=(state.productBatches||[]).filter(b=>b.product_id===productId);
-    if(!rows.length)continue;
+    if(!rows.length){
+      const currentProduct=product(productId);
+      if(Number(currentProduct?.stock||0)>0)return sheriToast(sheriDocumentText(
+        'Batch details are not available for this product. Reconnect and refresh inventory before selling; no stock was changed.',
+        'Les détails des lots ne sont pas disponibles pour ce produit. Reconnectez-vous et actualisez le stock avant la vente ; aucun stock n’a été modifié.',
+        'Amakuru ya lot z’iki gicuruzwa ntabonetse. Ongera uhuze na interineti uvugurure ububiko mbere yo kugurisha; nta bubiko bwahinduwe.',
+        'Maelezo ya bechi za bidhaa hii hayapatikani. Unganisha tena na uonyeshe upya hesabu kabla ya kuuza; hakuna hisa iliyobadilishwa.'
+      ),'warning');
+      continue;
+    }
     const available=rows.filter(b=>Number(b.quantity_remaining||0)>0&&(!b.expiry_date||String(b.expiry_date)>=today))
       .reduce((sum,b)=>sum+Number(b.quantity_remaining||0),0);
     const required=checked.filter(x=>x.product.id===productId).reduce((sum,x)=>sum+x.qty,0);
