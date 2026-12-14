@@ -7,7 +7,7 @@ const inventory = JSON.parse(readFileSync(new URL('../locales/source-inventory.v
 const packs = Object.fromEntries(['fr','rw','sw'].map(locale => [locale,
   JSON.parse(readFileSync(new URL('../locales/' + locale + '.v14.5.0-rc.6.json', import.meta.url), 'utf8'))
 ]));
-const normalize = value => String(value).normalize('NFKC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+const normalize = value => String(value).normalize('NFKC').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
 const requiredReportLabels = [
   'Reports',
   'Choose a report to open it in a dedicated view.',
