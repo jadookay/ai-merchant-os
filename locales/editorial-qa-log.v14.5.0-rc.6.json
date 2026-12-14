@@ -3,12 +3,12 @@
   "version": "14.5.0-rc.6",
   "date": "2026-12-14",
   "status": "editorial-cleanup-applied-native-review-pending",
-  "scope": "Conservative editorial cleanup of the three draft locale packs. Changes are limited to short language-status labels, common input connectors, proper-name/product casing, currency/document acronyms, and the Swahili VAT label. A further Kinyarwanda glossary pass aligned supplier terminology to Abaranguza/Umuranguza and stock/restock labels to Ibicuruzwa/Rangura. The supplier and stock glossary pass is recorded with all distinct changed entries; the terminology still requires native-speaker confirmation.",
+  "scope": "Conservative editorial cleanup of the three draft locale packs. Changes are limited to short language-status labels, common input connectors, proper-name/product casing, currency/document acronyms, and the Swahili VAT label. A further Kinyarwanda glossary pass aligned supplier terminology to Abaranguza/Umuranguza and stock/restock labels to Ibicuruzwa/Rangura. The supplier and stock glossary pass is recorded with all distinct changed entries; the terminology still requires native-speaker confirmation. A focused accounting-language pass also distinguishes Debiti/Krediti from ordinary debt or customer credit in Kinyarwanda and Kiswahili; cashier wording was clarified. Native accounting terminology review remains required.",
   "summary": {
-    "rw": 63,
+    "rw": 69,
     "fr": 11,
-    "sw": 1,
-    "total": 75
+    "sw": 7,
+    "total": 87
   },
   "changes": [
     {
@@ -535,6 +535,90 @@
       "before": "Nta muranguza urashyirwamo.",
       "after": "Nta muranguza uraboneka.",
       "reason": "Align supplier wording to the established Abaranguza (plural) / Umuranguza (singular) glossary."
+    },
+    {
+      "locale": "rw",
+      "key": "— select debit account —",
+      "before": "— Hitamo konti iri bukurwemo amafaranga —",
+      "after": "— Hitamo konti yo kwandikwaho Debiti —",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "rw",
+      "key": "✓ debits and credits balance.",
+      "before": "✓ Impande z’ideni n’inguzanyo zirangana.",
+      "after": "✓ Debiti na Krediti birangana.",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "rw",
+      "key": "debit",
+      "before": "Ideni",
+      "after": "Debiti",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "rw",
+      "key": "debit account for this purchase",
+      "before": "Konti igomba kwandikwaho ikiguzi cy’icyaguzwe",
+      "after": "Konti yo kwandikwaho Debiti kuri iri gurwa",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "rw",
+      "key": "debit and credit balances",
+      "before": "Ibisigaye ku ruhande rwa Debit na Credit",
+      "after": "Ibisigaye kuri Debiti na Krediti",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "rw",
+      "key": "e.g. cashier, stock counts",
+      "before": "Urugero: umucungamutungo w’igurisha, kubara ibicuruzwa",
+      "after": "Urugero: uwakira amafaranga, kubara ibicuruzwa",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "sw",
+      "key": "— select debit account —",
+      "before": "— Chagua akaunti ya kutoa fedha —",
+      "after": "— Chagua akaunti ya Debiti —",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "sw",
+      "key": "✓ debits and credits balance.",
+      "before": "✓ Deni na mikopo vinalingana.",
+      "after": "✓ Debiti na Krediti vinalingana.",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "sw",
+      "key": "cashier",
+      "before": "Mhasibu wa mauzo",
+      "after": "Mhudumu wa fedha",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "sw",
+      "key": "debit",
+      "before": "Deni",
+      "after": "Debiti",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "sw",
+      "key": "debit account for this purchase",
+      "before": "Akaunti ya kutoa fedha kwa ununuzi huu",
+      "after": "Akaunti ya kuweka Debiti kwa ununuzi huu",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
+    },
+    {
+      "locale": "sw",
+      "key": "debit and credit balances",
+      "before": "Salio za Debit na Credit",
+      "after": "Salio za Debiti na Krediti",
+      "reason": "Preserve formal accounting debit/credit terminology rather than translating it as ordinary debt/loan; cashier wording clarified where applicable."
     }
   ],
   "constraints": [
@@ -548,6 +632,10 @@
       "supplier": "Abaranguza (plural); Umuranguza (singular)",
       "stock": "Ibicuruzwa / ububiko bw’ibicuruzwa, depending on context",
       "restock": "Rangura"
+    },
+    "accounting": {
+      "rw": "Debiti / Krediti for accounting sides; Inguzanyo remains for customer credit/loans",
+      "sw": "Debiti / Krediti for accounting sides; Mkopo remains for customer credit/loans"
     }
   }
 }
