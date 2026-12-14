@@ -50,8 +50,8 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(workflow, /profile: pixel_4[\s\S]*?memory_mb: 3072/);
   assert.match(workflow, /memory_mb: 1024[\s\S]*?label: low-memory/);
   assert.match(workflow, /am set-process-limit 2/);
-  assert.match(workflow, /am send-trim-memory rw\.jadookay\.aibos\.preview RUNNING_CRITICAL/);
-  assert.match(workflow, /pidof rw\.jadookay\.aibos\.preview/);
+  assert.match(workflow, /am send-trim-memory rw\.jadookay\.aibos\.preview\.recovery RUNNING_CRITICAL/);
+  assert.match(workflow, /pidof rw\.jadookay\.aibos\.preview\.recovery/);
   assert.match(workflow, /android-device-matrix:[\s\S]*?needs: build/);
   assert.equal((workflow.match(/api-level: 34/g)||[]).length,1);
   assert.match(workflow, /target: default/);
