@@ -46,7 +46,7 @@ overview_rows = [
     ["Dynamic reconciliation", f'{dynamic["uniqueCovered"]}/{dynamic["candidateCount"]} unique candidates covered; {dynamic["excludedCompositeCandidates"]} composite excluded; {dynamic["unresolvedUserFacingCandidates"]} unresolved'],
     ["Existing translation callsites", f'{callsite["candidateCount"]} checked: {callsite["sourceCallsiteFound"]} exact matches, {callsite["candidateCount"]-callsite["sourceCallsiteFound"]} contextual-only; 0 placeholder mismatches'],
     ["Exception propagation", f'{exceptions["candidateCount"]} statically traced; {exceptions["rawMessageExposureCount"]} raw merchant-facing exposures; runtime failure injection pending'],
-    ["Offline packs", "Versioned IndexedDB cache, atomic transaction and rollback implemented; browser failure injection pending"],
+    ["Offline packs", "Versioned IndexedDB cache and atomic rollback; 8 browser failure-injection scenarios and offline outbox restart recovery passed; physical-device offline validation pending."],
     ["Document rendering", "Chromium PDF, Word-compatible HTML .doc, Excel, CSV and 58/80 mm receipt-PDF simulations passed; physical-printer and desktop/Android checks remain pending."],
     ["Safety", "No production merge/deploy. No transaction, payment, inventory, journal, accounting formula or sync/idempotency logic changed."],
     ["Workbook contents", f'Complete {required:,}-key English/French/Kinyarwanda/Kiswahili inventory, document-output occurrences, namespace summary and release gates.'],
@@ -84,7 +84,7 @@ for row in [
     ["Document source localization", "Browser simulations passed", f'{doc_audit["documentCoverage"]["activeSurfaces"]} active surfaces; {doc_audit["documentCoverage"]["labelOccurrences"]} labels; physical printer and device validation remain.'],
     ["Native terminology review", "Not started", "Review every translation and approve/revise each locale."],
     ["Shericeri voice review", "Not approved", "Check spoken phrasing, STT/TTS availability, pronunciation and fallbacks."],
-    ["Atomic offline pack failure injection", "Pending", "Test interrupted fetch, corrupt pack, IndexedDB quota/abort, rollback and no partial locale switch."],
+    ["Atomic offline pack failure injection", "Passed in browser simulation", "8 browser failure-injection scenarios and offline outbox restart recovery passed; physical-device offline validation remains."],
     ["Physical devices", "Pending", "Verify Android and desktop browsers, reload persistence, offline use and generated output."],
     ["Enablement", "Blocked", "Do not enable any non-English locale until every release gate passes."]
 ]:
