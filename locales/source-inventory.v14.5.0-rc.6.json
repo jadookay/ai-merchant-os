@@ -8,16 +8,16 @@
     "dynamicTranslationDraft": "locales/dynamic-surface-translation-draft.v14.5.0-rc.6.json",
     "sourcePath": "preview-live/index.html",
     "sourceBlobSha": "441c3165f1be5033a67b37f74a5d4d599badefb6",
-    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, 29 document/report labels, and 10 additional static financial-statement labels introduced by the latest PR98 preview app; excludes one non-callsite composite.; adds 10 static batch-inventory labels introduced in the unified preview",
+    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, 29 document/report labels, and 10 additional static financial-statement labels introduced by the latest PR98 preview app; excludes one non-callsite composite.; adds 10 static batch-inventory labels introduced in the unified preview; adds 18 audited financial report output labels",
     "documentOutputDraft": "locales/document-output-translation-draft.v14.5.0-rc.4.json"
   },
   "counts": {
-    "requiredKeys": 1286,
+    "requiredKeys": 1304,
     "canonicalBaselineKeys": 1088,
     "dynamicCandidateRecords": 148,
     "excludedCompositeCandidates": 1,
     "documentOutputUniqueKeysAdded": 29,
-    "mergedPreviewStaticReportKeysAdded": 10
+    "mergedPreviewStaticReportKeysAdded": 28
   },
   "requiredNamespaces": [
     "accessibility",
@@ -1344,6 +1344,15 @@
       ]
     },
     {
+      "key": "all financial statements",
+      "source": "All financial statements",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
       "key": "all movements",
       "source": "All movements",
       "namespace": "core",
@@ -2083,6 +2092,15 @@
       "namespace": "pos",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "cash movement in selected period",
+      "source": "Cash movement in selected period",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
       ]
     },
     {
@@ -2999,6 +3017,15 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "customer receipts recorded",
+      "source": "Customer receipts recorded",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
       ]
     },
     {
@@ -4746,6 +4773,24 @@
       ]
     },
     {
+      "key": "inventory at cost",
+      "source": "Inventory at cost",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
+      "key": "inventory control account (1200)",
+      "source": "Inventory control account (1200)",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
       "key": "inventory is above the current reorder thresholds.",
       "source": "inventory is above the current reorder thresholds.",
       "namespace": "inventory",
@@ -4788,11 +4833,29 @@
       ]
     },
     {
+      "key": "inventory valuation difference",
+      "source": "Inventory valuation difference",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
       "key": "inventory value",
       "source": "inventory value",
       "namespace": "inventory",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "inventory write-offs / stock losses",
+      "source": "Inventory write-offs / stock losses",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
       ]
     },
     {
@@ -5547,6 +5610,24 @@
       "namespace": "core",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "non-current assets",
+      "source": "Non-current assets",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
+      "key": "non-current liabilities",
+      "source": "Non-current liabilities",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
       ]
     },
     {
@@ -9034,6 +9115,15 @@
       ]
     },
     {
+      "key": "supplier / expense payments recorded",
+      "source": "Supplier / expense payments recorded",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
       "key": "supplier / wholesaler",
       "source": "Supplier / wholesaler",
       "namespace": "parties",
@@ -9260,6 +9350,15 @@
       "namespace": "parties",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "tax payable (included in liabilities)",
+      "source": "Tax payable (included in liabilities)",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
       ]
     },
     {
@@ -9882,6 +9981,24 @@
       ]
     },
     {
+      "key": "total non-current assets",
+      "source": "Total non-current assets",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
+      "key": "total non-current liabilities",
+      "source": "Total non-current liabilities",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
       "key": "total operating expenses",
       "source": "total operating expenses",
       "namespace": "core",
@@ -9906,11 +10023,38 @@
       ]
     },
     {
+      "key": "total other income",
+      "source": "Total other income",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
       "key": "total revenue",
       "source": "total revenue",
       "namespace": "finance",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "total unclassified assets",
+      "source": "Total unclassified assets",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
+      "key": "total unclassified liabilities",
+      "source": "Total unclassified liabilities",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
       ]
     },
     {
@@ -10030,6 +10174,24 @@
       "namespace": "core",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "unclassified assets",
+      "source": "Unclassified assets",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
+      ]
+    },
+    {
+      "key": "unclassified liabilities",
+      "source": "Unclassified liabilities",
+      "namespace": "reports",
+      "origins": [
+        "static-html",
+        "runtime-report-render"
       ]
     },
     {
