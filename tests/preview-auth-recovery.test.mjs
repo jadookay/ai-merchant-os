@@ -49,6 +49,8 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(workflow, /am send-trim-memory rw\.jadookay\.aibos\.preview RUNNING_CRITICAL/);
   assert.match(workflow, /pidof rw\.jadookay\.aibos\.preview/);
   assert.match(workflow, /android-device-matrix:[\s\S]*?needs: build/);
+  assert.equal((workflow.match(/api-level: 34/g)||[]).length,2);
+  assert.doesNotMatch(workflow,/api-level: 35/);
 });
 
 test('startup races authentication CDNs and prepares local storage before waiting for the auth SDK', () => {
