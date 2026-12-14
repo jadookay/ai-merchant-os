@@ -125,3 +125,20 @@ test('trial balance and ledger/audit empty states are runtime templates, not lit
   assert.match(renderer, /sheriDocumentDateTime\(x\.created_at\)/);
   assert.doesNotMatch(renderer, /'[^']*\$\{sheriLocalized\(/);
 });
+
+test('every rendered financial statement source string has French, Kinyarwanda and Kiswahili draft translations', () => {
+  const start = app.indexOf('const statementsVerified=');
+  const end = app.indexOf('// POS sale revenue', start);
+  const renderer = app.slice(start, end);
+  const sources = [...renderer.matchAll(/sheriLocalized\\(\\s*(['"])(.*?)\\1/g)].map(match => match[2]);
+  const unique = [...new Set(sources.map(normalize))];
+  assert.ok(unique.length >= 50, 'expected complete financial statement label set');
+  for (const key of unique) {
+    for (const locale of ['fr','rw','sw']) {
+      const value = packs[locale].translations[key];
+      assert.equal(typeof value, 'string', locale + ' missing report translation: ' + key);
+      assert.ok(value.trim(), locale + ' empty report translation: ' + key);
+    }
+    assert.ok(inventory.keys.some(row => normalize(row.key) === key), 'report source missing from canonical inventory: ' + key);
+  }
+});
