@@ -8,6 +8,7 @@ on:
       - 'preview-live/**'
       - 'tests/preview-auth-recovery.test.mjs'
       - 'tests/receipt-workflow.test.mjs'
+      - 'tests/localization-release-gate.test.mjs'
       - '.github/workflows/startup-receipt-regression.yml'
   push:
     branches:
@@ -32,4 +33,4 @@ jobs:
         with:
           node-version: '22'
       - name: Verify startup, logout and receipt workflow
-        run: node --test tests/preview-auth-recovery.test.mjs tests/receipt-workflow.test.mjs
+        run: node --test tests/preview-auth-recovery.test.mjs tests/receipt-workflow.test.mjs tests/localization-release-gate.test.mjs
