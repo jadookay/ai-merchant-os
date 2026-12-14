@@ -8,6 +8,7 @@ const quickService = readFileSync(new URL("../supabase/functions/quick-service/i
 const previewFixtures = readFileSync(new URL("../supabase/functions/preview-test-fixtures/index.ts", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
 const previewHtml = readFileSync(new URL("../preview-live/index.html", import.meta.url), "utf8");
+const localeManifest = JSON.parse(readFileSync(new URL("../locales/manifest.v14.5.0-rc.6.json", import.meta.url), "utf8"));
 const previewServiceWorker = readFileSync(new URL("../preview-live/shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
 const batchInventoryMigration = readFileSync(new URL("../supabase/migrations/20261213155921_batch_inventory_fefo_and_expiry_tracking.sql", import.meta.url), "utf8");
 const batchInventorySimulation = readFileSync(new URL("./batch-inventory-fefo.integration.sql", import.meta.url), "utf8");
@@ -459,7 +460,7 @@ test("preview localization covers recently identified navigation, payments and s
 });
 
 test("preview locale runtime exposes an atomic draft-review gate without enabling production languages", () => {
-  assert.match(previewHtml, /const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1286/);
+  assert.match(previewHtml, new RegExp('const AIBOS_LOCALE_REQUIRED_KEY_COUNT='+localeManifest.requiredKeyCount+';'));
   assert.match(previewHtml, /function isIsolatedLocaleReviewPreview\(\)/);
   assert.match(previewHtml, /function validateLocalePackSet\(manifest,packs,options=\{\}\)/);
   assert.match(previewHtml, /async function writeLocaleBundleAtomic\(manifest,packs\)/);
