@@ -1,5 +1,9 @@
 name: Build isolated AIBOSX Preview Android test APK
 
+concurrency:
+  group: aibosx-apk10-preview-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   pull_request:
