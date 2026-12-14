@@ -180,7 +180,7 @@ const androidGradle = await readFile(new URL('../android/app/build.gradle', impo
 test('Android cold launch and foreground resume recover the known preview URL instead of restoring a blank WebView snapshot', () => {
   assert.match(androidMain, /onCreate\(Bundle state\)[\s\S]*?loadAppUrl\(\)/);
   assert.match(androidMain, /DOM_ENTRY_SURFACE_VISIBLE=/);
-  assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadDataWithBaseURL\(APP_URL, html/);
+  assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(APP_URL/);
   assert.match(androidMain, /APP_PATH_PREFIX/);
   assert.match(androidMain, /jadookay\.github\.io\/ai-merchant-os-locale-preview\/preview-live/);
   assert.match(androidMain, /protected void onResume\(\)[\s\S]*?\(!startupVerified && !loadInProgress\) \|\| pageLoadFailed[\s\S]*?loadAppUrl\(\)/);
