@@ -1011,13 +1011,15 @@ test("Android preview wrapper is isolated from production app identity and backe
   assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview'"));
   assert.ok(gradle.includes("versionName '14.5.0-rc1-preview'"));
   assert.ok(manifest.includes('android:label="AIBOSX Preview"'));
-  assert.ok(activity.includes("https://deploy-preview-98--heartfelt-medovik-3587a8.netlify.app/preview-live/"));
+  assert.ok(activity.includes("https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/"));
   assert.ok(!activity.includes("https://jadookay.github.io/ai-merchant-os/"));
 });
 
 
 test("preview fixture provisioning is isolated, owner-bound, and cleanup-verified", () => {
   assert.ok(previewFixtures.includes('"https://deploy-preview-98--heartfelt-medovik-3587a8.netlify.app"'));
+  assert.ok(previewFixtures.includes('"https://jadookay.github.io"'));
+  assert.ok(previewFixtures.includes("ALLOWED_ORIGINS.has(origin)"));
   assert.ok(previewFixtures.includes('const TEST_DOMAIN = "aibosx-test.invalid"'));
   assert.ok(previewFixtures.includes('const TEST_MARKER = "aibosx_preview_fixture_v1"'));
   assert.ok(previewFixtures.includes('if (ownerId !== authData.user.id)'));
