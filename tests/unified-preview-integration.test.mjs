@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const androidWrapper = await readFile(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+const androidBuild = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 
 test('unified preview contains the atomic locale loader and isolated draft-review gate', () => {
   assert.match(html, /function isIsolatedLocaleReviewPreview\(\)/);
@@ -23,6 +24,8 @@ test('Android preview APK loads the isolated language-review route and preserves
   assert.ok(androidWrapper.includes('webView == null || webView.getUrl() == null || !pageLoadStarted || pageLoadFailed'));
   assert.ok(androidWrapper.includes('createWebView();'));
   assert.ok(androidWrapper.includes('loadAppUrl();'));
+  assert.ok(androidBuild.includes('versionCode 8'));
+  assert.ok(androidBuild.includes("versionName '14.5.0-rc.6-preview.3'"));
 });
 
 test('APK review mode enables only English, French and Kinyarwanda; Kiswahili stays disabled', () => {
