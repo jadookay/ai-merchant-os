@@ -104,11 +104,11 @@ test('APK10 bundles the complete web application and boots from local WebView as
 
 test('dashboard language picker remains visibly readable against the navy dashboard',()=>{
  assert.match(businessSettings,/aibosLanguageSelectContrast/);
- assert.match(businessSettings,/#aibosLanguageSelect\\{background:#fff!important;color:#111827!important/);
+ assert.match(businessSettings,/#aibosLanguageSelect\{background:#fff!important;color:#111827!important/);
 });
 test('Android Shericeri waits briefly for native TTS startup and reports start before completion',()=>{
  assert.match(android,/speakNativeWhenReady/);
- assert.match(android,/SystemClock\\.uptimeMillis\\(\\) \\+ 5000/);
+ assert.match(android,/SystemClock\.uptimeMillis\(\) \+ 5000/);
  assert.match(android,/notifyNativeTtsStarted/);
  assert.match(html,/__aibosNativeTtsStarted/);
  assert.match(html,/Android speech engine did not start in time/);
