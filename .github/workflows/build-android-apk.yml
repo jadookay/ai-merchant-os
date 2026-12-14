@@ -51,6 +51,14 @@ jobs:
       - name: Build debug APK for device testing
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
+      - name: Upload debug APK for device testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIBOSX-Preview-Android-API36-Test-APK
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Verify sign-in surface in Android WebView emulator
         uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
@@ -79,13 +87,6 @@ jobs:
             android-startup-log.txt
             aibosx-android-startup.png
           if-no-files-found: ignore
-          retention-days: 14
-      - name: Upload debug APK for device testing
-        uses: actions/upload-artifact@v4
-        with:
-          name: AIBOSX-Preview-Android-API36-Test-APK
-          path: android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
           retention-days: 14
       - name: Mark artifact as preview-only
         run: echo 'This APK uses the isolated preview application ID and preview backend. It is not a production or Play Store release.'
