@@ -21,6 +21,8 @@ DECLARE
   v_sale_id uuid:='70000000-0000-4000-8000-000000000099';
   v_merchant_id uuid:='10000000-0000-4000-8000-000000000001';
   v_product_id uuid:='40000000-0000-4000-8000-000000000003';
+  v_credit_transaction_id uuid:='60000000-0000-4000-8000-000000000097';
+  v_receipt_payment_id uuid:='80000000-0000-4000-8000-000000000099';
 BEGIN
   v_sale:=jsonb_build_object(
     'id',v_sale_id,
@@ -104,7 +106,62 @@ BEGIN
   IF coalesce((v_result->>'already_recorded')::boolean,false) IS NOT TRUE THEN
     RAISE EXCEPTION 'Exact MTN sale replay was not idempotent: %',v_result;
   END IF;
-END $$;
+
+  -- Create a credit invoice and record an Airtel repayment through the
+  -- provider-aware receipt RPC. The original receipt journal is expected;
+  -- subsequent statement matching must remain audit-only.
+  v_sale:=jsonb_build_object(
+    'id','70000000-0000-4000-8000-000000000097',
+    'merchant_id',v_merchant_id,'product_id',v_product_id,
+    'product_name_snapshot','Batch FEFO Integration Item',
+    'qty',1,'price',20,'cost',14.2778,
+    'created_at','2026-12-13T10:04:00Z',
+    'transaction_id',v_credit_transaction_id,
+    'invoice_number','INV-CREDIT-001','payment_method','credit',
+    'credit_due_date','2026-12-20',
+    'customer_name_snapshot','AIBOSX Credit Test',
+    'customer_phone_snapshot','0788000003'
+  );
+  v_result:=public.shericeri_sync_sale_cart(
+    jsonb_build_array(v_sale),
+    jsonb_build_array(jsonb_build_object(
+      'product_id',v_product_id,'expected_server_stock',2,'local_stock',1,'qty',1
+    ))
+  );
+  IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE THEN
+    RAISE EXCEPTION 'Credit invoice setup failed: %',v_result;
+  END IF;
+
+  v_result:=public.shericeri_record_customer_receipt(
+    v_receipt_payment_id,v_merchant_id,v_credit_transaction_id,15,
+    'momo','2026-12-13','AIRTEL-CREDIT-RECEIPT-001',
+    'Synthetic Airtel credit repayment','airtel_money'
+  );
+  IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE
+     OR coalesce((v_result->>'already_recorded')::boolean,true) IS NOT FALSE THEN
+    RAISE EXCEPTION 'Provider-aware customer repayment was not recorded: %',v_result;
+  END IF;
+
+  v_result:=public.shericeri_record_customer_receipt(
+    v_receipt_payment_id,v_merchant_id,v_credit_transaction_id,15,
+    'momo','2026-12-13','AIRTEL-CREDIT-RECEIPT-001',
+    'Synthetic Airtel credit repayment','airtel_money'
+  );
+  IF coalesce((v_result->>'already_recorded')::boolean,false) IS NOT TRUE THEN
+    RAISE EXCEPTION 'Exact provider-aware repayment retry was not idempotent: %',v_result;
+  END IF;
+
+  BEGIN
+    PERFORM public.shericeri_record_customer_receipt(
+      v_receipt_payment_id,v_merchant_id,v_credit_transaction_id,15,
+      'momo','2026-12-13','AIRTEL-CREDIT-RECEIPT-001',
+      'Synthetic Airtel credit repayment','mtn_momo'
+    );
+    RAISE EXCEPTION 'Changed provider was accepted for an existing customer receipt';
+  EXCEPTION WHEN others THEN
+    IF position('another provider' IN lower(SQLERRM))=0 THEN RAISE; END IF;
+  END;
+END $;
 
 RESET ROLE;
 
@@ -133,6 +190,8 @@ DECLARE
   v_mtn_import_id uuid:='a2000000-0000-4000-8000-000000000004';
   v_mtn_line_id uuid:='a3000000-0000-4000-8000-000000000002';
   v_mtn_transaction_id uuid:='60000000-0000-4000-8000-000000000098';
+  v_receipt_payment_id uuid:='80000000-0000-4000-8000-000000000099';
+  v_payment_line_id uuid:='a3000000-0000-4000-8000-000000000003';
   v_result jsonb;
   v_candidates jsonb;
   v_lines jsonb;
@@ -143,7 +202,7 @@ BEGIN
       'id',v_import_id,'merchant_id',v_merchant_id,'provider','airtel_money',
       'account_label','Airtel Merchant Wallet','period_start','2026-12-01',
       'period_end','2026-12-13','source_file_name','airtel-dec-2026.csv',
-      'source_file_sha256',repeat('a',64),'currency','RWF','opening_balance',100,'closing_balance',130,
+      'source_file_sha256',repeat('a',64),'currency','RWF','opening_balance',100,'closing_balance',145,
       'imported_by_name','AIBOSX Simulation Owner'
     ),
     jsonb_build_array(jsonb_build_object(
@@ -153,6 +212,13 @@ BEGIN
       'counterparty_name','AIBOSX Mobile Money Test','counterparty_phone','0788000001',
       'description','POS receipt','provider_status','SUCCESS',
       'raw_payload',jsonb_build_object('provider_row','synthetic-001')
+    ),jsonb_build_object(
+      'id',v_payment_line_id,'external_reference','AIRTEL-CREDIT-RECEIPT-001',
+      'transaction_at','2026-12-13T10:04:00Z','posted_at','2026-12-13T10:05:00Z',
+      'direction','in','amount',15,'fee_amount',0,'net_amount',15,'currency','RWF',
+      'counterparty_name','AIBOSX Credit Test','counterparty_phone','0788000003',
+      'description','Airtel customer credit repayment','provider_status','SUCCESS',
+      'raw_payload',jsonb_build_object('provider_row','synthetic-credit-repayment')
     ))
   );
   IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE
@@ -196,9 +262,29 @@ BEGIN
     RAISE EXCEPTION 'Exact reference reconciliation match failed: %',v_result;
   END IF;
 
+  v_candidates:=public.shericeri_get_payment_statement_match_candidates(v_merchant_id,v_payment_line_id);
+  IF NOT EXISTS(
+    SELECT 1 FROM jsonb_array_elements(v_candidates) x
+    WHERE x->>'target_type'='payment'
+      AND x->>'target_id'=v_receipt_payment_id::text
+      AND x->>'match_quality'='exact_reference'
+  ) THEN
+    RAISE EXCEPTION 'Airtel credit repayment reference did not identify its receipt payment: %',v_candidates;
+  END IF;
+  v_result:=public.shericeri_match_payment_statement_line(
+    v_merchant_id,v_payment_line_id,'payment',v_receipt_payment_id,15,
+    'Exact Airtel credit repayment reference verified'
+  );
+  IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE
+     OR v_result->>'match_method'<>'exact_reference' THEN
+    RAISE EXCEPTION 'Airtel credit repayment statement match failed: %',v_result;
+  END IF;
+
   v_lines:=public.shericeri_list_payment_statement_lines(v_merchant_id,v_import_id);
-  IF jsonb_array_length(v_lines)<>1 OR v_lines->0->>'match_status'<>'matched' THEN
-    RAISE EXCEPTION 'Statement line listing did not show the confirmed match: %',v_lines;
+  IF jsonb_array_length(v_lines)<>2
+     OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(v_lines) x WHERE x->>'id'=v_line_id::text AND x->>'match_status'='matched')
+     OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(v_lines) x WHERE x->>'id'=v_payment_line_id::text AND x->>'match_status'='matched') THEN
+    RAISE EXCEPTION 'Statement line listing did not show both confirmed matches: %',v_lines;
   END IF;
   v_imports:=public.shericeri_list_payment_statement_imports(v_merchant_id);
   IF NOT EXISTS(
@@ -272,6 +358,21 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Exact MTN reference did not identify its POS sale: %',v_candidates;
   END IF;
+  IF EXISTS(
+    SELECT 1 FROM jsonb_array_elements(v_candidates) x
+    WHERE x->>'target_type'='payment' AND x->>'target_id'=v_receipt_payment_id::text
+  ) THEN
+    RAISE EXCEPTION 'MTN candidates incorrectly included an Airtel customer repayment: %',v_candidates;
+  END IF;
+  BEGIN
+    PERFORM public.shericeri_match_payment_statement_line(
+      v_merchant_id,v_mtn_line_id,'payment',v_receipt_payment_id,15,
+      'Negative test: do not match an MTN statement to an Airtel repayment'
+    );
+    RAISE EXCEPTION 'An MTN statement line was incorrectly matched to an Airtel repayment';
+  EXCEPTION WHEN others THEN
+    IF position('different mobile money provider' IN lower(SQLERRM))=0 THEN RAISE; END IF;
+  END;
 
   BEGIN
     PERFORM public.shericeri_match_payment_statement_line(
@@ -350,5 +451,11 @@ BEGIN
   IF v_provider<>'mtn_momo' OR v_reference<>'MTN-REF-001' THEN
     RAISE EXCEPTION 'MTN provider metadata was not stored on the POS sale';
   END IF;
-  RAISE NOTICE 'PASS: MTN MoMo and Airtel Money metadata, idempotent POS sales, provider-isolated reconciliation, audit-only matching and no-journal invariants all hold.';
+  SELECT payment_provider,reference INTO v_provider,v_reference
+  FROM public.payments
+  WHERE id='80000000-0000-4000-8000-000000000099';
+  IF v_provider<>'airtel_money' OR v_reference<>'AIRTEL-CREDIT-RECEIPT-001' THEN
+    RAISE EXCEPTION 'Airtel provider identity or transaction reference was not stored on the customer repayment';
+  END IF;
+  RAISE NOTICE 'PASS: MTN/Airtel POS and customer repayment metadata, idempotent retries, provider-isolated reconciliation, audit-only matching and no-journal reconciliation invariants all hold.';
 END $$;
