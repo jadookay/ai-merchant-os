@@ -14,6 +14,10 @@ import android.os.Looper;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.util.Log;
+import android.util.Base64;
+import android.widget.Toast;
+import java.io.OutputStream;
+import java.io.IOException;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
@@ -35,6 +39,7 @@ public class MainActivity extends Activity {
     private static final String TAG = "AIBOSX_STARTUP";
     private static final int FILE_PICKER = 4102;
     private static final int MIC_PERMISSION = 4103;
+    private static final int FILE_SAVE = 4104;
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
 
     private WebView webView;
@@ -43,6 +48,8 @@ public class MainActivity extends Activity {
     private TextView recoveryTitle;
     private TextView recoveryMessage;
     private ValueCallback<Uri[]> fileCallback;
+    private byte[] pendingSaveBytes;
+    private String pendingSaveMime = "application/octet-stream";
     private PermissionRequest pendingWebPermission;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean startupVerified = false;
@@ -90,6 +97,7 @@ public class MainActivity extends Activity {
         // Native Android print adapter keeps receipt printing inside the current
         // WebView instead of navigating the Activity to a popup receipt window.
         webView.addJavascriptInterface(new ReceiptPrintBridge(), "AIBOSXNativePrint");
+        webView.addJavascriptInterface(new FileSaveBridge(), "AIBOSXNativeFiles");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -180,6 +188,7 @@ public class MainActivity extends Activity {
 
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
+        pendingSaveBytes = null;
                 fileCallback = callback;
                 try {
                     startActivityForResult(params.createIntent(), FILE_PICKER);
@@ -251,6 +260,55 @@ public class MainActivity extends Activity {
                     Log.i(TAG, "RECEIPT_PRINT_DIALOG_OPEN width=" + width + " mode=" + mode);
                 } catch (Exception error) {
                     Log.e(TAG, "RECEIPT_PRINT_FAILED", error);
+                }
+            });
+        }
+    }
+
+
+    private final class FileSaveBridge {
+        @JavascriptInterface
+        public void saveFile(String filename, String mimeType, String base64) {
+            if (base64 == null || base64.length() > 24000000) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "File is too large to save from this screen.", Toast.LENGTH_LONG).show());
+                return;
+            }
+            final byte[] bytes;
+            try {
+                bytes = Base64.decode(base64, Base64.DEFAULT);
+                if (bytes.length > 18 * 1024 * 1024) throw new IllegalArgumentException("File too large");
+            } catch (Exception error) {
+                Log.e(TAG, "FILE_SAVE_DECODE_FAILED", error);
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "Could not prepare this file for saving.", Toast.LENGTH_LONG).show());
+                return;
+            }
+            runOnUiThread(() -> {
+                if (webView == null) return;
+                Uri current = Uri.parse(webView.getUrl() == null ? "" : webView.getUrl());
+                if (!"jadookay.github.io".equalsIgnoreCase(current.getHost())
+                        || current.getPath() == null
+                        || !current.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/")) {
+                    Log.w(TAG, "FILE_SAVE_BLOCKED_UNTRUSTED_ORIGIN");
+                    return;
+                }
+                String safeName = (filename == null ? "AIBOSX-export" : filename)
+                        .replaceAll("[^A-Za-z0-9._-]", "_");
+                if (safeName.length() > 120) safeName = safeName.substring(0, 120);
+                pendingSaveBytes = bytes;
+                pendingSaveMime = (mimeType == null || mimeType.isEmpty())
+                        ? "application/octet-stream" : mimeType;
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType(pendingSaveMime);
+                intent.putExtra(Intent.EXTRA_TITLE, safeName);
+                try {
+                    startActivityForResult(intent, FILE_SAVE);
+                } catch (Exception error) {
+                    pendingSaveBytes = null;
+                    Log.e(TAG, "FILE_SAVE_PICKER_FAILED", error);
+                    Toast.makeText(MainActivity.this, "Could not open the save dialog.", Toast.LENGTH_LONG).show();
                 }
             });
         }
@@ -378,6 +436,25 @@ public class MainActivity extends Activity {
             Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
             fileCallback.onReceiveValue(result);
             fileCallback = null;
+        }
+        if (requestCode == FILE_SAVE) {
+            byte[] bytes = pendingSaveBytes;
+            pendingSaveBytes = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && bytes != null) {
+                try (OutputStream output = getContentResolver().openOutputStream(data.getData())) {
+                    if (output == null) throw new IOException("Could not open selected destination");
+                    output.write(bytes);
+                    output.flush();
+                    Toast.makeText(this, "File saved successfully.", Toast.LENGTH_LONG).show();
+                    Log.i(TAG, "FILE_SAVED bytes=" + bytes.length);
+                } catch (Exception error) {
+                    Log.e(TAG, "FILE_SAVE_WRITE_FAILED", error);
+                    Toast.makeText(this, "File could not be saved. Please try again.", Toast.LENGTH_LONG).show();
+                }
+            } else {
+                Toast.makeText(this, "Save cancelled. Your business data is unchanged.", Toast.LENGTH_SHORT).show();
+            }
+            pendingSaveBytes = null;
         }
     }
 
