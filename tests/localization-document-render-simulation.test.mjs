@@ -123,3 +123,92 @@ test('document rendering fixtures do not invoke transaction, payment or journal 
   const renderers = app.slice(receiptStart,receiptEnd)+app.slice(inventoryStart,inventoryEnd);
   assert.doesNotMatch(renderers,/\.rpc\(|sheriQueue\(|accPostEntry\(|recordSale\(/);
 });
+
+
+function createPdfHarness() {
+  const output = { text: [], tables: [], properties: [], language: null, filename: null };
+  class FakePdf {
+    constructor() { this.internal = { getNumberOfPages: () => 1 }; this.lastAutoTable = { finalY: 100 }; }
+    setLanguage(value) { output.language = value; }
+    setProperties(value) { output.properties.push(value); }
+    setFont() {}
+    setFontSize() {}
+    setTextColor() {}
+    text(value) { output.text.push(String(value)); }
+    autoTable(value) { output.tables.push(value); }
+    save(value) { output.filename = value; }
+    addPage() {}
+    setPage() {}
+  }
+  return { output, window: { jspdf: { jsPDF: FakePdf } } };
+}
+
+async function renderInvoicePdf(locale) {
+  const start = app.indexOf('async function accInvoicePdf(id){');
+  const end = app.indexOf('async function accReceiptPdf(id){', start);
+  assert.ok(start >= 0 && end > start, 'customer invoice PDF renderer must exist');
+  const source = app.slice(start, end);
+  const harness = createPdfHarness();
+  const state = {
+    merchant: { name: 'AIBOSX Demo Shop' },
+    invoices: [{ id: 'inv-1', invoice_number: 'INV-REVIEW-001', customer_id: 'c1',
+      issue_date: '2026-12-13', due_date: '2026-12-20', subtotal: 1000, tax_amount: 250,
+      total: 1250, items: [{ description: 'Rice', qty: 2, unit_price: 500 }] }]
+  };
+  const render = new Function(
+    'state','window','sheriEnsurePdf','sheriDocumentLocale','sheriDocumentText',
+    'sheriDocumentPdfText','sheriDocumentMoney','sheriDocumentDate','accCustomer',
+    source+'; return accInvoicePdf;'
+  )(state,harness.window,async()=>{},()=>({en:'en-US',fr:'fr-FR',rw:'rw-RW'}[locale]),
+    (en,fr,rw,sw)=>select(locale,en,fr,rw,sw),value=>String(value),
+    value=>value,value=>'RWF '+Number(value).toFixed(2),()=> '13 Dec 2026',
+    ()=>({name:'Test customer'}));
+  assert.equal(await render('inv-1'),true);
+  return harness.output;
+}
+
+async function renderSupplierBillPdf(locale) {
+  const start = app.indexOf('async function accBillPdf(id){');
+  const end = app.indexOf('function accUniqueTaxRates', start);
+  assert.ok(start >= 0 && end > start, 'supplier bill PDF renderer must exist');
+  const source = app.slice(start, end);
+  const harness = createPdfHarness();
+  const state = {
+    merchant: { name: 'AIBOSX Demo Shop' },
+    bills: [{ id:'bill-1', bill_number:'BILL-REVIEW-001', supplier_id:'s1',
+      bill_type:'inventory', issue_date:'2026-12-13', due_date:'2026-12-20',
+      subtotal:1000, tax_amount:250, total:1250, notes:'Review fixture only',
+      items:[{description:'Rice',qty:2,unit_cost:500,discount:0}] }]
+  };
+  const render = new Function(
+    'state','window','sheriEnsurePdf','sheriDocumentLocale','sheriDocumentText',
+    'sheriDocumentPdfText','sheriDocumentMoney','sheriDocumentDate','sheriDocumentAutoText',
+    'accSupplier','accBillPaid','accBillStatus',
+    source+'; return accBillPdf;'
+  )(state,harness.window,async()=>{},()=>({en:'en-US',fr:'fr-FR',rw:'rw-RW'}[locale]),
+    (en,fr,rw,sw)=>select(locale,en,fr,rw,sw),value=>value,
+    value=>'RWF '+Number(value).toFixed(2),()=> '13 Dec 2026',value=>value,
+    ()=>({name:'Test supplier'}),()=>500,()=> 'partial');
+  assert.equal(await render('bill-1'),true);
+  return harness.output;
+}
+
+test('invoice and supplier bill PDF renderers produce localized document content without posting records', async () => {
+  const expected = {
+    en: { invoice:'Customer invoice', bill:'SUPPLIER BILL', customer:'Customer', supplier:'Supplier' },
+    fr: { invoice:'Facture client', bill:'FACTURE FOURNISSEUR', customer:'Client', supplier:'Fournisseur' },
+    rw: { invoice:'Inyemezabuguzi y’umukiriya', bill:'INYEMEZABUGUZI Y’UTANGA IBICURUZWA', customer:'Umukiriya', supplier:'Utanga ibicuruzwa' }
+  };
+  for (const locale of ['en','fr','rw']) {
+    const invoice = await renderInvoicePdf(locale);
+    assert.ok(invoice.properties.some(x=>String(x.title).includes(expected[locale].invoice)), locale+' invoice title missing');
+    assert.ok(invoice.text.some(x=>x.includes(expected[locale].customer)), locale+' invoice customer label missing');
+    assert.ok(invoice.tables[0].head[0].some(x=>String(x).length>0), locale+' invoice table headings missing');
+    assert.equal(invoice.filename,'INV-REVIEW-001.pdf');
+    const bill = await renderSupplierBillPdf(locale);
+    assert.ok(bill.properties.some(x=>String(x.title).includes(expected[locale].bill)), locale+' supplier bill title missing');
+    assert.ok(bill.text.some(x=>x.includes(expected[locale].supplier)), locale+' supplier label missing');
+    assert.ok(bill.tables[0].head[0].some(x=>String(x).length>0), locale+' supplier bill table headings missing');
+    assert.equal(bill.filename,'BILL-REVIEW-001.pdf');
+  }
+});
