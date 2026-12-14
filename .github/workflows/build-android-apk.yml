@@ -60,7 +60,7 @@ jobs:
             adb shell am force-stop rw.jadookay.aibos.preview
             adb shell am start -n rw.jadookay.aibos.preview/rw.jadookay.aibos.MainActivity
             sleep 35
-            adb logcat -d -s AIBOSX_STARTUP:E AIBOSX_STARTUP:I > android-startup-log.txt
+            adb logcat -d | grep AIBOSX_STARTUP > android-startup-log.txt
             cat android-startup-log.txt
             grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
             adb exec-out screencap -p > aibosx-android-startup.png
