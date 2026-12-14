@@ -86,8 +86,10 @@ jobs:
 
   build:
     needs: browser-offline-and-documents
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -138,8 +140,6 @@ jobs:
 
       - name: Verify sign-in surface in Android WebView emulator
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 34
           target: google_apis
@@ -172,8 +172,10 @@ jobs:
 
   android-device-matrix:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
     strategy:
       fail-fast: false
       matrix:
@@ -203,8 +205,6 @@ jobs:
           path: android/app/build/outputs/apk/debug
       - name: Install and verify APK on ${{ matrix.label }} emulator
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 34
           target: google_apis
