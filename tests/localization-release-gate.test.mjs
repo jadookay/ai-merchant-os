@@ -238,8 +238,8 @@ test('expanded completeness audit records the full localization backlog without 
 test('document/report translation draft covers every active audited output label but remains unapproved', () => {
   assert.equal(documentTranslationDraft.status, 'draft-not-runtime-enabled');
   assert.equal(documentTranslationDraft.surfaceCount, 6);
-  assert.equal(documentTranslationDraft.entryCount, 75);
-  assert.equal(documentTranslationDraft.uniqueSourceStrings, 67);
+  assert.equal(documentTranslationDraft.entryCount, 78);
+  assert.equal(documentTranslationDraft.uniqueSourceStrings, 70);
   assert.equal(documentTranslationDraft.missingTranslationKeys.length, 0);
   assert.equal(documentTranslationDraft.runtimeChanged, false);
   assert.equal(documentTranslationDraft.localeEnabled, false);
@@ -253,12 +253,12 @@ test('document/report translation draft covers every active audited output label
 });
 
 test('all six active document outputs use locale-aware labels and formatting while render review remains blocked', () => {
-  assert.equal(documentImplementationAudit.status, 'source-localized-awaiting-render-validation');
+  assert.equal(documentImplementationAudit.status, 'source-localized-and-render-simulated-native-review-pending');
   assert.equal(documentImplementationAudit.sourceSnapshot.blobSha, gitBlobSha(app));
   assert.equal(documentImplementationAudit.documentCoverage.activeSurfaces, 6);
-  assert.equal(documentImplementationAudit.documentCoverage.labelOccurrences, 75);
-  assert.equal(documentImplementationAudit.documentCoverage.uniqueNormalizedKeys, 66);
-  assert.equal(documentImplementationAudit.documentCoverage.additionalCanonicalKeys, 29);
+  assert.equal(documentImplementationAudit.documentCoverage.labelOccurrences, 78);
+  assert.equal(documentImplementationAudit.documentCoverage.uniqueNormalizedKeys, 69);
+  assert.equal(documentImplementationAudit.documentCoverage.additionalCanonicalKeys, 32);
   assert.equal(documentImplementationAudit.documentCoverage.allThreeDraftLocalesCovered, true);
   assert.ok(documentImplementationAudit.surfaces.every(surface => surface.active && surface.status === 'source-localized'));
   const documentEntries=documentTranslationDraft.surfaces.flatMap(surface=>surface.entries);
@@ -269,10 +269,10 @@ test('all six active document outputs use locale-aware labels and formatting whi
   }
   assert.equal(documentImplementationAudit.validation.renderedPdfValidation, 'invoice-payment-receipt-supplier-bill-and-financial-statement-pdf-browser-generation-passed');
   assert.equal(documentImplementationAudit.validation.thermalPrinterValidation, '58mm-and-80mm-print-pdf-simulation-passed; physical-printer-not-tested');
-  assert.equal(documentImplementationAudit.validation.wordExcelCsvRoundTrip, 'financial-statement-and-inventory-doc-xlsx-csv-generation-content-check-passed; Word-compatible-HTML-DOC-only; DOCX-not-generated');
-  assert.equal(documentImplementationAudit.validation.desktopAndroidVisualValidation, 'not-run');
-  assert.equal(documentImplementationAudit.validation.nativeTerminologyReview, 'not-started');
-  assert.equal(documentImplementationAudit.releaseGate.documentOutputGate, 'blocked-pending-device-visual-and-native-review');
+  assert.equal(documentImplementationAudit.validation.wordExcelCsvRoundTrip, 'Word-compatible-HTML-DOC-Excel-CSV-export-simulation-passed');
+  assert.equal(documentImplementationAudit.validation.desktopAndroidVisualValidation, 'pending');
+  assert.equal(documentImplementationAudit.validation.nativeTerminologyReview, 'pending');
+  assert.equal(documentImplementationAudit.releaseGate.documentOutputGate, 'render-simulation-passed; native terminology and physical-device review pending');
   assert.equal(documentImplementationAudit.releaseGate.languageEnablement, false);
   assert.equal(documentImplementationAudit.releaseGate.productionMerge, false);
   assert.equal(documentImplementationAudit.safety.transactionRecordingChanged, false);
@@ -335,9 +335,9 @@ test('rc.6 locale packs have one identical 1374-key inventory and remain draft-o
   assert.equal(rc6Manifest.requiredKeyCount, 1374);
 });
 
-test('148 newly drafted dynamic strings have all three translations and verified callsites', () => {
-  assert.equal(rc6Dynamic.records.length, 148);
-  assert.equal(rc6Dynamic.translatedDraftCount, 148);
+test('172 newly drafted dynamic strings have all three translations and verified callsites', () => {
+  assert.equal(rc6Dynamic.records.length, 172);
+  assert.equal(rc6Dynamic.translatedDraftCount, 172);
   assert.equal(rc6Dynamic.pendingContextualTranslationCount, 0);
   assert.ok(rc6Dynamic.records.every(record => record.fr && record.rw && record.sw));
   for (const locale of ['rw','fr','sw']) {
@@ -356,10 +356,10 @@ test('102 pre-existing translations are checked against their original source ca
   assert.equal(existingCallsites.candidates.filter(item => !item.sourceCallsiteLines.length).length, 1);
 });
 
-test('106 exception candidates are traced and unhandled async rejections receive a safe localized fallback', () => {
-  assert.equal(exceptionTrace.candidateCount, 106);
-  assert.equal(exceptionTrace.candidates.length, 106);
-  assert.equal(Object.values(exceptionTrace.traceCounts).reduce((sum,count)=>sum+count,0),106);
+test('107 exception candidates are traced and unhandled async rejections receive a safe localized fallback', () => {
+  assert.equal(exceptionTrace.candidateCount, 107);
+  assert.equal(exceptionTrace.candidates.length, 107);
+  assert.equal(Object.values(exceptionTrace.traceCounts).reduce((sum,count)=>sum+count,0),107);
   assert.equal(exceptionTrace.rawMessageExposureCount,0);
   assert.ok(exceptionTrace.candidates.every(item => !String(item.traceStatus).includes('require-review')));
   assert.match(app, /window\.addEventListener\('unhandledrejection'/);
@@ -427,10 +427,10 @@ test('receipt, invoice, supplier bill, statement and inventory output use locali
 
 
 test('all dynamic merchant-facing candidates reconcile to draft packs without unresolved text', () => {
-  assert.equal(reconciliation.userFacingReconciliation.candidateCount, 251);
-  assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 148);
+  assert.equal(reconciliation.userFacingReconciliation.candidateCount, 275);
+  assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 172);
   assert.equal(reconciliation.userFacingReconciliation.preExistingTranslations, 102);
-  assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 250);
+  assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 274);
   assert.equal(reconciliation.userFacingReconciliation.excludedCompositeCandidates, 1);
   assert.equal(reconciliation.userFacingReconciliation.unresolvedUserFacingCandidates, 0);
   assert.equal(reconciliation.userFacingReconciliation.packKeyParity, true);
@@ -462,8 +462,8 @@ test('sale, purchase, budget, cash and expense confirmation prompts have explici
   }
 });
 
-test('document output source is localized while render validation remains a release blocker', () => {
-  assert.equal(documentImplementation.status, 'source-localized-awaiting-render-validation');
+test('document output render simulation passed but native and device review remain release blockers', () => {
+  assert.equal(documentImplementation.status, 'source-localized-and-render-simulated-native-review-pending');
   assert.equal(documentImplementation.documentCoverage.activeSurfaces, 6);
   assert.equal(documentImplementation.documentCoverage.allThreeDraftLocalesCovered, true);
   assert.equal(documentImplementation.validation.renderedPdfValidation, 'invoice-payment-receipt-supplier-bill-and-financial-statement-pdf-browser-generation-passed');
