@@ -165,3 +165,12 @@ test('offline shell preserves the selected backend config instead of falling bac
  assert.match(backendServiceWorker,/cache\.put\(BACKEND_CONFIG,config\.clone\(\)\)/);
  assert.match(backendServiceWorker,/shericeri-preview-v14\.4-aibos-sync-v102/);
 });
+
+test('existing business users cannot accidentally create a second merchant during recovery',()=>{
+ assert.match(html,/Already had an AIBOSX business\?/);
+ assert.match(html,/onboardNewBusinessConfirm/);
+ assert.match(html,/Before creating a business, confirm that this is a new business/);
+ assert.match(html,/onclick="signOut\(\)">Back to sign in/);
+ const ensureBlock=html.slice(html.indexOf('async function ensureMerchant'),html.indexOf('async function completeOnboarding'));
+ assert.doesNotMatch(ensureBlock,/\.insert\(/);
+});
