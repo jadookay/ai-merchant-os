@@ -209,7 +209,14 @@ jobs:
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop rw.jadookay.aibos.preview
             adb shell am start -n rw.jadookay.aibos.preview/rw.jadookay.aibos.MainActivity
+            if [ "${{ matrix.label }}" = "low-memory" ]; then
+              adb shell am set-process-limit 2
+              adb shell am send-trim-memory rw.jadookay.aibos.preview RUNNING_CRITICAL
+            fi
             sleep 35
+            if [ "${{ matrix.label }}" = "low-memory" ]; then
+              adb shell pidof rw.jadookay.aibos.preview
+            fi
             adb logcat -d | grep AIBOSX_STARTUP > android-startup-${{ matrix.label }}.log
             cat android-startup-${{ matrix.label }}.log
             grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-${{ matrix.label }}.log
