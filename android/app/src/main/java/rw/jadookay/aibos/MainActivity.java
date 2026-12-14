@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private static final int FILE_PICKER = 4102;
     private static final int MIC_PERMISSION = 4103;
     private static final int FILE_SAVE = 4104;
-    private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
+    private static final String APP_URL = "https://appassets.androidplatform.net/index.html";
 
     private WebView webView;
     // A dedicated print-only WebView prevents the entire dashboard from being paginated.
@@ -114,6 +114,39 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if ("appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())) {
+                    String assetPath = uri.getPath();
+                    if (assetPath == null || "/".equals(assetPath)) assetPath = "/index.html";
+                    String relative = assetPath.startsWith("/") ? assetPath.substring(1) : assetPath;
+                    try {
+                        java.io.InputStream stream = getAssets().open(relative);
+                        String lower = relative.toLowerCase(Locale.ROOT);
+                        String mime = "application/octet-stream";
+                        if (lower.endsWith(".html")) mime = "text/html";
+                        else if (lower.endsWith(".js") || lower.endsWith(".mjs")) mime = "application/javascript";
+                        else if (lower.endsWith(".css")) mime = "text/css";
+                        else if (lower.endsWith(".json") || lower.endsWith(".map")) mime = "application/json";
+                        else if (lower.endsWith(".svg")) mime = "image/svg+xml";
+                        else if (lower.endsWith(".png")) mime = "image/png";
+                        else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) mime = "image/jpeg";
+                        else if (lower.endsWith(".webp")) mime = "image/webp";
+                        else if (lower.endsWith(".woff")) mime = "font/woff";
+                        else if (lower.endsWith(".woff2")) mime = "font/woff2";
+                        else if (lower.endsWith(".ttf")) mime = "font/ttf";
+                        else if (lower.endsWith(".ico")) mime = "image/x-icon";
+                        String encoding = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime.contains("svg") ? "UTF-8" : null;
+                        return new WebResourceResponse(mime, encoding, stream);
+                    } catch (IOException missingAsset) {
+                        Log.e(TAG, "LOCAL_ASSET_NOT_FOUND path=" + relative, missingAsset);
+                        return new WebResourceResponse("text/plain", "UTF-8",
+                                new java.io.ByteArrayInputStream("Asset not found".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
             }
@@ -242,9 +275,10 @@ public class MainActivity extends Activity {
                 if (webView == null) return;
                 String currentUrl = webView.getUrl();
                 Uri current = Uri.parse(currentUrl == null ? "" : currentUrl);
-                if (!"jadookay.github.io".equalsIgnoreCase(current.getHost())
-                        || current.getPath() == null
-                        || !current.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/")) {
+                if (!"appassets.androidplatform.net".equalsIgnoreCase(current.getHost())
+                        && !("jadookay.github.io".equalsIgnoreCase(current.getHost())
+                        && current.getPath() != null
+                        && current.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/"))) {
                     Log.w(TAG, "PRINT_BLOCKED_UNTRUSTED_ORIGIN url=" + currentUrl);
                     return;
                 }
@@ -312,7 +346,7 @@ public class MainActivity extends Activity {
                             + "img{max-width:100%;height:auto}table{break-inside:auto}tr{break-inside:avoid;page-break-inside:avoid}"
                             + "</style></head><body><main id='aibosx-print-receipt'>" + receiptHtml + "</main></body></html>";
                     printView.loadDataWithBaseURL(
-                            "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/",
+                            "https://appassets.androidplatform.net/",
                             printDocument, "text/html", "UTF-8", null);
                 } catch (Exception error) {
                     Log.e(TAG, "RECEIPT_PRINT_FAILED", error);
@@ -438,9 +472,10 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (webView == null) return;
                 Uri current = Uri.parse(webView.getUrl() == null ? "" : webView.getUrl());
-                if (!"jadookay.github.io".equalsIgnoreCase(current.getHost())
-                        || current.getPath() == null
-                        || !current.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/")) {
+                if (!"appassets.androidplatform.net".equalsIgnoreCase(current.getHost())
+                        && !("jadookay.github.io".equalsIgnoreCase(current.getHost())
+                        && current.getPath() != null
+                        && current.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/"))) {
                     Log.w(TAG, "FILE_SAVE_BLOCKED_UNTRUSTED_ORIGIN");
                     return;
                 }
