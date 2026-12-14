@@ -10,6 +10,7 @@ import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -18,17 +19,26 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final int FILE_PICKER = 4102;
     private static final int MIC_PERMISSION = 4103;
-    // GitHub Pages fallback is synchronized from the isolated PR #106 source branch.
-    // Keep this preview-only URL separate from any production host.
+    // Isolated preview only. Never point this test wrapper at the production host.
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/";
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
+    private boolean pageLoadStarted = false;
+    private boolean pageLoadFailed = false;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(0xFF010080);
         getWindow().setNavigationBarColor(0xFF010080);
+        createWebView();
+        // Always bootstrap the known app entry point on a fresh Activity/process.
+        // Restoring a stale WebView snapshot can restore an empty renderer after
+        // Android has reclaimed the app in the background.
+        loadAppUrl();
+    }
+
+    private void createWebView() {
         webView = new WebView(this);
         setContentView(webView);
 
@@ -43,6 +53,8 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setLoadsImagesAutomatically(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
@@ -50,7 +62,37 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
             }
+
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                pageLoadStarted = true;
+                pageLoadFailed = false;
+            }
+
+            @Override public void onPageFinished(WebView view, String url) {
+                if (!pageLoadFailed) pageLoadStarted = true;
+            }
+
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    pageLoadFailed = true;
+                    pageLoadStarted = false;
+                }
+            }
+
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                pageLoadStarted = false;
+                pageLoadFailed = true;
+                if (webView != null) {
+                    webView.stopLoading();
+                    webView.destroy();
+                    webView = null;
+                }
+                createWebView();
+                loadAppUrl();
+                return true;
+            }
         });
+
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -86,9 +128,22 @@ public class MainActivity extends Activity {
                 });
             }
         });
+    }
 
-        if (state == null) webView.loadUrl(APP_URL);
-        else webView.restoreState(state);
+    private void loadAppUrl() {
+        if (webView == null) return;
+        pageLoadStarted = true;
+        pageLoadFailed = false;
+        webView.loadUrl(APP_URL);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        // Recover if Android/WebView discarded its renderer while the app was closed.
+        if (webView == null || webView.getUrl() == null || !pageLoadStarted || pageLoadFailed) {
+            if (webView == null) createWebView();
+            loadAppUrl();
+        }
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
@@ -111,11 +166,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        webView.saveState(outState);
-    }
-
     @Override public void onBackPressed() {
         if (webView != null && webView.canGoBack()) webView.goBack();
         else super.onBackPressed();
@@ -123,7 +173,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (fileCallback != null) fileCallback.onReceiveValue(null);
-        if (webView != null) { webView.stopLoading(); webView.destroy(); }
+        if (webView != null) {
+            webView.stopLoading();
+            webView.destroy();
+            webView = null;
+        }
         super.onDestroy();
     }
 }
