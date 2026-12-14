@@ -331,9 +331,9 @@ test('rc.6 locale packs have one identical 1363-key inventory and remain draft-o
   assert.equal(rc6Manifest.requiredKeyCount, 1363);
 });
 
-test('148 newly drafted dynamic strings have all three translations and verified callsites', () => {
-  assert.equal(rc6Dynamic.records.length, 148);
-  assert.equal(rc6Dynamic.translatedDraftCount, 148);
+test('165 newly drafted dynamic and POS strings have all three translations and verified callsites', () => {
+  assert.equal(rc6Dynamic.records.length, 165);
+  assert.equal(rc6Dynamic.translatedDraftCount, 165);
   assert.equal(rc6Dynamic.pendingContextualTranslationCount, 0);
   assert.ok(rc6Dynamic.records.every(record => record.fr && record.rw && record.sw));
   for (const locale of ['rw','fr','sw']) {
@@ -424,7 +424,7 @@ test('receipt, invoice, supplier bill, statement and inventory output use locali
 
 test('all dynamic merchant-facing candidates reconcile to draft packs without unresolved text', () => {
   assert.equal(reconciliation.userFacingReconciliation.candidateCount, 251);
-  assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 148);
+  assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 165);
   assert.equal(reconciliation.userFacingReconciliation.preExistingTranslations, 102);
   assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 250);
   assert.equal(reconciliation.userFacingReconciliation.excludedCompositeCandidates, 1);
