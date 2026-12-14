@@ -148,3 +148,10 @@ test('Android workflow can build preview or production-connected candidates with
  assert.match(androidWorkflow,/preview-live\/backend-config\.js/);
  assert.match(androidWorkflow,/workflow_dispatch/);
 });
+
+const backendServiceWorker=readFileSync(new URL('../preview-live/shericeri_v14_4_aibos_sync_sw.js',import.meta.url),'utf8');
+test('offline shell preserves the selected backend config instead of falling back to the preview project',()=>{
+ assert.match(backendServiceWorker,/const BACKEND_CONFIG='\.\/backend-config\.js'/);
+ assert.match(backendServiceWorker,/cache\.put\(BACKEND_CONFIG,config\.clone\(\)\)/);
+ assert.match(backendServiceWorker,/shericeri-preview-v14\.4-aibos-sync-v102/);
+});
