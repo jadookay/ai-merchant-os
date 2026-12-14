@@ -22,7 +22,25 @@ const requiredReportLabels = [
   'Audit Trail & Recent Activity', 'Recent activity and change history',
   'Financial statement', 'All financial statements',
   'Download Profit & Loss', 'Download Balance Sheet', 'Download Cash Flow', 'Download Trial Balance',
-  'Download', 'PDF', 'MS Word', 'Excel'
+  'Download', 'PDF', 'MS Word', 'Excel',
+  "All financial statements",
+  "Inventory at cost",
+  "Cash movement in selected period",
+  "Customer receipts recorded",
+  "Supplier / expense payments recorded",
+  "Non-current assets",
+  "Unclassified assets",
+  "Non-current liabilities",
+  "Unclassified liabilities",
+  "Total non-current assets",
+  "Total unclassified assets",
+  "Total non-current liabilities",
+  "Total unclassified liabilities",
+  "Total other income",
+  "Inventory write-offs / stock losses",
+  "Inventory control account (1200)",
+  "Inventory valuation difference",
+  "Tax payable (included in liabilities)",
 ];
 
 test('all financial report controls and headings are represented in the canonical inventory and all draft packs', () => {
