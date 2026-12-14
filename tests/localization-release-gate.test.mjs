@@ -309,6 +309,7 @@ const rc6Packs = Object.fromEntries(['rw','fr','sw'].map(locale => [locale,
   JSON.parse(readFileSync(new URL('../locales/' + locale + '.v14.5.0-rc.6.json', import.meta.url), 'utf8'))
 ]));
 const rc6Dynamic = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-translation-draft.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+const editorialQa = JSON.parse(readFileSync(new URL('../locales/editorial-qa-log.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const existingCallsites = JSON.parse(readFileSync(new URL('../locales/existing-translation-callsite-verification.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const exceptionTrace = JSON.parse(readFileSync(new URL('../locales/exception-path-trace.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const reconciliation = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-reconciliation.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
@@ -333,6 +334,26 @@ test('rc.6 locale packs have one identical 1375-key inventory and remain draft-o
   assert.equal(rc6Manifest.status, 'draft');
   assert.equal(rc6Manifest.complete, false);
   assert.equal(rc6Manifest.requiredKeyCount, 1375);
+});
+
+
+test('rc.6 editorial cleanup is applied without representing native approval', () => {
+  assert.equal(editorialQa.status, 'editorial-cleanup-applied-native-review-pending');
+  assert.equal(editorialQa.summary.total, 23);
+  assert.deepEqual(editorialQa.summary, { rw: 11, fr: 11, sw: 1, total: 23 });
+  assert.equal(rc6Packs.rw.translations['+250... or you@example.com'], '+250... cyangwa you@example.com');
+  assert.equal(rc6Packs.fr.translations['+250... or you@example.com'], '+250... ou you@example.com');
+  assert.equal(rc6Packs.sw.translations['vat 18%'], 'Kodi ya Ongezeko la Thamani (VAT) 18%');
+  assert.equal(rc6Packs.rw.translations['français — pack in progress'], 'Igifaransa — kiracyategurwa');
+  assert.equal(rc6Packs.fr.translations['kinyarwanda — pack in progress'], 'Kinyarwanda — en cours de préparation');
+  for (const locale of ['rw','fr','sw']) {
+    assert.equal(rc6Packs[locale].status, 'draft');
+    assert.equal(rc6Packs[locale].complete, false);
+    assert.equal(rc6Packs[locale].humanReview.status, 'not-started');
+    assert.equal(rc6Packs[locale].voiceReview.status, 'not-started');
+    assert.equal(rc6Packs[locale].draftCoverage.releaseEnabled, false);
+    assert.equal(rc6Packs[locale].editorialQa.nativeApprovalGranted, false);
+  }
 });
 
 test('173 newly drafted dynamic strings have all three translations and verified callsites', () => {
