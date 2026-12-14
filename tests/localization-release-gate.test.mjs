@@ -30,8 +30,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   for (const locale of ['rw', 'fr', 'sw']) {
-    assert.equal(report.locales[locale].translatedKeys, 1374);
-    assert.equal(report.locales[locale].coveredKeys, 1374);
+    assert.equal(report.locales[locale].translatedKeys, 1375);
+    assert.equal(report.locales[locale].coveredKeys, 1375);
     assert.equal(report.locales[locale].extraCount, 0);
   }
   assert.equal(report.locales.sw.missingCount, 0);
@@ -317,9 +317,9 @@ const gitBlobSha = value => crypto.createHash('sha1')
   .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
   .digest('hex');
 
-test('rc.6 locale packs have one identical 1374-key inventory and remain draft-only', () => {
+test('rc.6 locale packs have one identical 1375-key inventory and remain draft-only', () => {
   const keys = Object.keys(rc6Packs.rw.translations).sort();
-  assert.equal(keys.length, 1374);
+  assert.equal(keys.length, 1375);
   for (const locale of ['rw','fr','sw']) {
     const pack = rc6Packs[locale];
     assert.equal(pack.locale, locale);
@@ -332,12 +332,12 @@ test('rc.6 locale packs have one identical 1374-key inventory and remain draft-o
   }
   assert.equal(rc6Manifest.status, 'draft');
   assert.equal(rc6Manifest.complete, false);
-  assert.equal(rc6Manifest.requiredKeyCount, 1374);
+  assert.equal(rc6Manifest.requiredKeyCount, 1375);
 });
 
-test('172 newly drafted dynamic strings have all three translations and verified callsites', () => {
-  assert.equal(rc6Dynamic.records.length, 172);
-  assert.equal(rc6Dynamic.translatedDraftCount, 172);
+test('173 newly drafted dynamic strings have all three translations and verified callsites', () => {
+  assert.equal(rc6Dynamic.records.length, 173);
+  assert.equal(rc6Dynamic.translatedDraftCount, 173);
   assert.equal(rc6Dynamic.pendingContextualTranslationCount, 0);
   assert.ok(rc6Dynamic.records.every(record => record.fr && record.rw && record.sw));
   for (const locale of ['rw','fr','sw']) {
@@ -427,10 +427,10 @@ test('receipt, invoice, supplier bill, statement and inventory output use locali
 
 
 test('all dynamic merchant-facing candidates reconcile to draft packs without unresolved text', () => {
-  assert.equal(reconciliation.userFacingReconciliation.candidateCount, 275);
-  assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 172);
+  assert.equal(reconciliation.userFacingReconciliation.candidateCount, 276);
+  assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 173);
   assert.equal(reconciliation.userFacingReconciliation.preExistingTranslations, 102);
-  assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 274);
+  assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 275);
   assert.equal(reconciliation.userFacingReconciliation.excludedCompositeCandidates, 1);
   assert.equal(reconciliation.userFacingReconciliation.unresolvedUserFacingCandidates, 0);
   assert.equal(reconciliation.userFacingReconciliation.packKeyParity, true);
@@ -511,7 +511,8 @@ test('post-integration POS, inventory and receipt strings are present in every d
   "a previous receipt attempt is still awaiting confirmation. retry it using the same provider and reference before recording another receipt.",
   "confirm momo sale?",
   "confirm sale on credit?",
-  "confirm cash sale?"
+  "confirm cash sale?",
+  "the payment could not be confirmed. retry using the same pending payment details."
 ];
   const inventoryKeys = new Set(inventory.keys.map(entry => entry.key));
   for (const key of required) assert.ok(inventoryKeys.has(key), 'Missing canonical source key: ' + key);
