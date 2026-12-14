@@ -198,5 +198,5 @@ test('preview authentication clearly separates isolated test users from producti
 
 test('updated preview APK has a higher installable version code', () => {
   assert.match(androidGradle, /versionCode 8/);
-  assert.match(androidGradle, /versionName '14\.5\.0-rc\.6-preview\.2'/);
+  assert.match(androidGradle, /versionName '14\.5\.0-rc\.6-preview\.3'/);
 });
