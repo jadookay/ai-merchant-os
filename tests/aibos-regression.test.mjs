@@ -796,6 +796,7 @@ test("customer receipt server retries reject changed method, date, account or re
   assert.ok(migration.includes("v_existing.payment_date=p_payment_date"));
   assert.ok(migration.includes("coalesce(v_existing.reference,'')=coalesce(nullif(btrim(p_reference),''),'')"));
   assert.ok(migration.includes("v_expected_cash_account"));
+  assert.ok(migration.includes("p_method is null or p_method not in ('cash','momo')"));
   assert.ok(migration.includes("v_cash_account:=v_expected_cash_account"));
   assert.ok(migration.toLowerCase().includes("revoke all on function public.shericeri_record_customer_receipt"));
   assert.ok(migration.toLowerCase().includes("to authenticated"));
