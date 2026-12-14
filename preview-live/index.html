@@ -2383,6 +2383,14 @@ async function handleSignIn(){
       ({data,error}=authResult);
     }
     if(error){
+      if(isPhone&&/phone_provider_disabled|phone logins are disabled/i.test(String(error.code||'')+' '+String(error.message||''))){
+        return setAuthStatus(sheriLocalized(
+          'This isolated preview uses phone/password test accounts. Native phone-provider sign-in is disabled here, and production trial accounts are not copied into this preview. Create or use a preview account; your production account is unchanged.',
+          'Cet aperçu isolé utilise des comptes de test téléphone/mot de passe. La connexion native par téléphone y est désactivée et les comptes d’essai de production n’y sont pas copiés. Créez ou utilisez un compte d’aperçu ; votre compte de production n’est pas modifié.',
+          'Iyi preview itandukanye ikoresha konti z’igerageza za telefoni n’ijambo ry’ibanga. Kwinjira ukoresheje uburyo bwa telefoni bwa Supabase ntibukora hano, kandi konti z’igerageza za production ntizimuriwe muri iyi preview. Kora cyangwa ukoreshe konti ya preview; konti yawe ya production ntiyahinduwe.',
+          'This isolated preview uses phone/password test accounts. Native phone-provider sign-in is disabled here, and production trial accounts are not copied into this preview. Create or use a preview account; your production account is unchanged.'
+        ),true);
+      }
       if(email&&/invalid login credentials|invalid login/i.test(String(error.message||''))){
         return setAuthStatus(sheriLocalized('Email sign-in was not accepted. If this is the optional contact email on a phone-first account, use the registered phone number instead; that contact email is not yet linked as an Auth login.','La connexion par e-mail n’a pas été acceptée. Si cette adresse est l’e-mail de contact facultatif d’un compte créé avec un numéro de téléphone, utilisez plutôt le numéro enregistré ; cette adresse de contact n’est pas liée à une connexion.','Kwinjira ukoresheje imeri ntibyemewe. Niba iyi ari imeri y’itumanaho yanditswe kuri konti yafunguwe hakoreshejwe telefoni, koresha nimero ya telefoni yanditswe; iyi meri ntirakoreshwa mu kwinjira.','Kuingia kwa barua pepe hakukukubaliwa. Ikiwa hii ni barua pepe ya mawasiliano ya hiari ya akaunti iliyofunguliwa kwa simu, tumia nambari ya simu iliyosajiliwa; barua pepe hii haijaunganishwa kama njia ya kuingia.'),true);
       }
@@ -9570,7 +9578,7 @@ addOSPurchase=async function(){
 
   const AIBOS_LOCALE_RELEASE_VERSION='14.5.0-rc.6';
   const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1375;
-  const AIBOS_LOCALE_CODES=['rw','fr','sw'];
+  const AIBOS_LOCALE_CODES=['rw','fr'];
   const AIBOS_LOCALE_CACHE_DB='aibos_locale_cache_v1';
   function isIsolatedLocaleReviewPreview(){
     const host=String(location.hostname||'').toLowerCase(),path=String(location.pathname||'');
@@ -9661,7 +9669,7 @@ addOSPurchase=async function(){
     }finally{db.close();}
   }
   function activateLocaleBundle(manifest,packs){
-    const next={rw:{...dictionaries.rw,...packs.rw.translations},fr:{...dictionaries.fr,...packs.fr.translations},sw:{...dictionaries.sw,...packs.sw.translations}};
+    const next={rw:{...dictionaries.rw,...packs.rw.translations},fr:{...dictionaries.fr,...packs.fr.translations},sw:{...dictionaries.sw,...(packs.sw?.translations||{})}};
     dictionaries.rw=next.rw;dictionaries.fr=next.fr;dictionaries.sw=next.sw;
     requiredLocaleKeys=new Set(Object.keys(packs.rw.translations||{}));
     const reviewOnly=manifest.status!=='approved'||manifest.complete!==true;

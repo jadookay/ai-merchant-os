@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const androidWrapper = await readFile(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
 
 test('unified preview contains the atomic locale loader and isolated draft-review gate', () => {
   assert.match(html, /function isIsolatedLocaleReviewPreview\(\)/);
@@ -13,6 +14,20 @@ test('unified preview contains the atomic locale loader and isolated draft-revie
   assert.match(html, /productionEnablement===false/);
   assert.match(html, /aibos_locale_review/);
   assert.match(html, /supported=\['en'\]/);
+});
+
+
+test('Android preview APK loads the isolated language-review route and preserves restart recovery', () => {
+  assert.match(androidWrapper, /ai-merchant-os-locale-preview\\/preview-live\\/\\?aibos_locale_review=1/);
+  assert.match(androidWrapper, /onRenderProcessGone[\\s\\S]*?createWebView\\(\\);[\\s\\S]*?loadAppUrl\\(\\);/);
+  assert.match(androidWrapper, /webView == null \\|\\| webView\\.getUrl\\(\\) == null \\|\\| !pageLoadStarted \\|\\| pageLoadFailed/);
+});
+
+test('APK review mode enables only English, French and Kinyarwanda; Kiswahili stays disabled', () => {
+  assert.match(html, /const AIBOS_LOCALE_CODES=\\['rw','fr'\\]/);
+  assert.match(html, /sw:\\{complete:false/);
+  assert.match(html, /supported=Object\\.keys\\(localeBundleStatus\\)\\.filter\\(code=>localeBundleStatus\\[code\\]\\.complete\\|\\|localeBundleStatus\\[code\\]\\.reviewAvailable\\)/);
+  assert.match(html, /Native phone-provider sign-in is disabled here/);
 });
 
 test('latest financial statement implementation remains in the unified app', () => {
