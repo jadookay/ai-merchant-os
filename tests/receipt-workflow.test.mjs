@@ -71,6 +71,7 @@ test('receipt modal renders sample data and its actions never mutate the complet
       return element;
     },
     head: { appendChild(element) { if (element.id) elements.set(element.id, element); } },
+    addEventListener() {},
     body: { style: {}, appendChild(element) { if (element.id) elements.set(element.id, element); } }
   };
   let printCalls = 0;
