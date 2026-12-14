@@ -5,17 +5,17 @@
   "status": "translation-draft-complete-source-reconciled-native-review-required",
   "sourceAudit": {
     "sourcePath": "preview-live/index.html",
-    "sourceRef": "feature/atomic-localization-release-2026-12-12",
+    "sourceRef": "integration/unified-preview-localization-2026-12-13",
     "sourceBlobSha": "20d8135467d0fb88c277d07fd6c261eb14f019cf",
-    "sourceLineCount": 11217,
+    "sourceLineCount": 11947,
     "dictionaryStartLine": 7419,
     "i18nRuntimeEndLine": 9403,
-    "verifiedAt": "2026-12-12",
+    "verifiedAt": "2026-12-14",
     "method": "Current-source literal/context callsite reconciliation excluding the locale dictionary and runtime implementation block."
   },
   "purpose": "Translation worklist for the 149 user-facing dynamic strings absent from all three current draft packs. Source context is retained for review. This file is not loaded at runtime.",
-  "candidateCount": 148,
-  "translatedDraftCount": 148,
+  "candidateCount": 165,
+  "translatedDraftCount": 165,
   "pendingContextualTranslationCount": 0,
   "localeStatus": {
     "fr": "draft",
@@ -23,10 +23,10 @@
     "sw": "draft"
   },
   "translationBatch": {
-    "batch": 5,
-    "scope": "source reconciliation, dynamic prefix line-break correction and composite false-positive exclusion",
-    "count": 148,
-    "method": "Updated source keys against the current app source; no runtime enablement."
+    "batch": 6,
+    "scope": "POS payment methods, customer credit controls, reminder labels and collection prompts",
+    "count": 17,
+    "method": "Added source-located draft translations from the current unified preview POS credit flow; native review remains required."
   },
   "records": [
     {
@@ -419,6 +419,30 @@
       ]
     },
     {
+      "key": "amount received:",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11888,
+          "excerpt": " const raw=prompt(sheriLocalized('Outstanding:','Solde dû :','Amafaranga asigaye kwishyurwa:','Salio linalodaiwa:')+' '+money(x.balance)+'\\n'+sheriLocalized('Amount received:','Montant reçu :','Amafaranga yakiriwe:','Kiasi kilichopokelewa:'));if(raw===null)return;const amount=Number(raw);"
+        }
+      ],
+      "fr": "Montant reçu :",
+      "rw": "Amafaranga yakiriwe:",
+      "sw": "Kiasi kilichopokelewa:",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11888
+      ]
+    },
+    {
       "key": "an active tax rate with this name, rate and type already exists.",
       "namespace": "finance",
       "surfaces": [
@@ -555,6 +579,30 @@
       ]
     },
     {
+      "key": "balance",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11884,
+          "excerpt": " host.innerHTML=rows.length?'<div class=\"sub\">'+rows.length+' '+sheriLocalized('outstanding customer account(s)','comptes clients impayés','konti z’abakiriya zitarishyurwa','akaunti za wateja ambazo hazijalipwa')+'</div><div style=\"overflow-x:auto\"><table class=\"table\"><tr><th>Customer</th><th>Phone</th><th>Invoice</th><th>Balance</th><th>Due</th><th>Action</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+es"
+        }
+      ],
+      "fr": "Solde",
+      "rw": "Amafaranga asigaye",
+      "sw": "Salio",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11884
+      ]
+    },
+    {
       "key": "business name, country and a reachable contact are required for recovery.",
       "namespace": "parties",
       "surfaces": [
@@ -584,6 +632,30 @@
       ],
       "sourceCallsiteLines": [
         2239
+      ]
+    },
+    {
+      "key": "call",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11884,
+          "excerpt": " host.innerHTML=rows.length?'<div class=\"sub\">'+rows.length+' '+sheriLocalized('outstanding customer account(s)','comptes clients impayés','konti z’abakiriya zitarishyurwa','akaunti za wateja ambazo hazijalipwa')+'</div><div style=\"overflow-x:auto\"><table class=\"table\"><tr><th>Customer</th><th>Phone</th><th>Invoice</th><th>Balance</th><th>Due</th><th>Action</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+es"
+        }
+      ],
+      "fr": "Appeler",
+      "rw": "Hamagara",
+      "sw": "Piga simu",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11884
       ]
     },
     {
@@ -932,6 +1004,78 @@
       ]
     },
     {
+      "key": "confirm cash sale?",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11829,
+          "excerpt": " const confirmTitle=method==='momo'?sheriDocumentText('Confirm MoMo sale?','Confirmer la vente par MoMo ?','Emeza igurisha ryishyuwe na MoMo?','Thibitisha mauzo ya MoMo?'):method==='credit'?sheriDocumentText('Confirm sale on credit?','Confirmer la vente à crédit ?','Emeza igurisha ryo ku nguzanyo?','Thibitisha mauzo ya mkopo?'):sheriDocumentText('Confirm cash sale?','Confirmer la vente en espèces ?','Emeza igurisha r"
+        }
+      ],
+      "fr": "Confirmer la vente en espèces ?",
+      "rw": "Emeza igurisha ryishyuwe mu mafaranga?",
+      "sw": "Thibitisha mauzo ya pesa taslimu?",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11829
+      ]
+    },
+    {
+      "key": "confirm momo sale?",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11829,
+          "excerpt": " const confirmTitle=method==='momo'?sheriDocumentText('Confirm MoMo sale?','Confirmer la vente par MoMo ?','Emeza igurisha ryishyuwe na MoMo?','Thibitisha mauzo ya MoMo?'):method==='credit'?sheriDocumentText('Confirm sale on credit?','Confirmer la vente à crédit ?','Emeza igurisha ryo ku nguzanyo?','Thibitisha mauzo ya mkopo?'):sheriDocumentText('Confirm cash sale?','Confirmer la vente en espèces ?','Emeza igurisha r"
+        }
+      ],
+      "fr": "Confirmer la vente par MoMo ?",
+      "rw": "Emeza igurisha ryishyuwe na MoMo?",
+      "sw": "Thibitisha mauzo ya MoMo?",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11829
+      ]
+    },
+    {
+      "key": "confirm sale on credit?",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11829,
+          "excerpt": " const confirmTitle=method==='momo'?sheriDocumentText('Confirm MoMo sale?','Confirmer la vente par MoMo ?','Emeza igurisha ryishyuwe na MoMo?','Thibitisha mauzo ya MoMo?'):method==='credit'?sheriDocumentText('Confirm sale on credit?','Confirmer la vente à crédit ?','Emeza igurisha ryo ku nguzanyo?','Thibitisha mauzo ya mkopo?'):sheriDocumentText('Confirm cash sale?','Confirmer la vente en espèces ?','Emeza igurisha r"
+        }
+      ],
+      "fr": "Confirmer la vente à crédit ?",
+      "rw": "Emeza igurisha ryo ku nguzanyo?",
+      "sw": "Thibitisha mauzo ya mkopo?",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11829
+      ]
+    },
+    {
       "key": "confirm sale?",
       "namespace": "pos",
       "surfaces": [
@@ -1194,6 +1338,54 @@
       ]
     },
     {
+      "key": "customer credit reminders",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11799,
+          "excerpt": " if(home&&!$('aibosCreditReminders'))home.insertAdjacentHTML('afterend',\"<div class='card section' id='aibosCreditReminders'><h2>Customer credit reminders</h2><div id='aibosCreditReminderList'></div></div>\");"
+        }
+      ],
+      "fr": "Rappels de crédit client",
+      "rw": "Ibyibutsa imyenda y’abakiriya",
+      "sw": "Vikumbusho vya mikopo ya wateja",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11799
+      ]
+    },
+    {
+      "key": "customer name",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11796,
+          "excerpt": " if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div><label>Receipt note (optional)</label><input id='saleReceiptNote' maxlength='180'></div><div id='saleCreditFields' style='disp"
+        }
+      ],
+      "fr": "Nom du client",
+      "rw": "Izina ry’umukiriya",
+      "sw": "Jina la mteja",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11796
+      ]
+    },
+    {
       "key": "customer name:",
       "namespace": "parties",
       "surfaces": [
@@ -1213,6 +1405,30 @@
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
       "sourceCallsiteLines": [
         2838
+      ]
+    },
+    {
+      "key": "customer phone",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11796,
+          "excerpt": " if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div><label>Receipt note (optional)</label><input id='saleReceiptNote' maxlength='180'></div><div id='saleCreditFields' style='disp"
+        }
+      ],
+      "fr": "Téléphone du client",
+      "rw": "Telefoni y’umukiriya",
+      "sw": "Simu ya mteja",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11796
       ]
     },
     {
@@ -1901,6 +2117,30 @@
       ]
     },
     {
+      "key": "momo",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11796,
+          "excerpt": " if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div><label>Receipt note (optional)</label><input id='saleReceiptNote' maxlength='180'></div><div id='saleCreditFields' style='disp"
+        }
+      ],
+      "fr": "MoMo",
+      "rw": "MoMo",
+      "sw": "MoMo",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11796
+      ]
+    },
+    {
       "key": "new owner accounts must use email registration so the full legal name can be recorded. google/apple sign-in remains available for existing accounts.",
       "namespace": "auth",
       "surfaces": [
@@ -1942,6 +2182,30 @@
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
       "sourceCallsiteLines": [
         3182
+      ]
+    },
+    {
+      "key": "no outstanding customer credit balances.",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11884,
+          "excerpt": " host.innerHTML=rows.length?'<div class=\"sub\">'+rows.length+' '+sheriLocalized('outstanding customer account(s)','comptes clients impayés','konti z’abakiriya zitarishyurwa','akaunti za wateja ambazo hazijalipwa')+'</div><div style=\"overflow-x:auto\"><table class=\"table\"><tr><th>Customer</th><th>Phone</th><th>Invoice</th><th>Balance</th><th>Due</th><th>Action</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+es"
+        }
+      ],
+      "fr": "Aucun solde de crédit client impayé.",
+      "rw": "Nta myenda y’abakiriya itarishyurwa ihari.",
+      "sw": "Hakuna salio la mikopo ya wateja ambalo halijalipwa.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11884
       ]
     },
     {
@@ -2006,6 +2270,30 @@
       ]
     },
     {
+      "key": "on credit",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11796,
+          "excerpt": " if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div><label>Receipt note (optional)</label><input id='saleReceiptNote' maxlength='180'></div><div id='saleCreditFields' style='disp"
+        }
+      ],
+      "fr": "À crédit",
+      "rw": "Ku nguzanyo",
+      "sw": "Kwa mkopo",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11796
+      ]
+    },
+    {
       "key": "only a manager, admin or owner with inventory access can cancel purchases.",
       "namespace": "purchases",
       "surfaces": [
@@ -2047,6 +2335,30 @@
       "reviewNotes": "Contextual translation batch 2; preserve accounting/authentication meaning and dynamic concatenation boundary. Native review required.",
       "sourceCallsiteLines": [
         3671
+      ]
+    },
+    {
+      "key": "outstanding customer account(s)",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11884,
+          "excerpt": " host.innerHTML=rows.length?'<div class=\"sub\">'+rows.length+' '+sheriLocalized('outstanding customer account(s)','comptes clients impayés','konti z’abakiriya zitarishyurwa','akaunti za wateja ambazo hazijalipwa')+'</div><div style=\"overflow-x:auto\"><table class=\"table\"><tr><th>Customer</th><th>Phone</th><th>Invoice</th><th>Balance</th><th>Due</th><th>Action</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+es"
+        }
+      ],
+      "fr": "comptes clients impayés",
+      "rw": "konti z’abakiriya zitarishyurwa",
+      "sw": "akaunti za wateja ambazo hazijalipwa",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11884
       ]
     },
     {
@@ -2093,6 +2405,54 @@
         6607,
         6608,
         11122
+      ]
+    },
+    {
+      "key": "overdue ·",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11884,
+          "excerpt": " host.innerHTML=rows.length?'<div class=\"sub\">'+rows.length+' '+sheriLocalized('outstanding customer account(s)','comptes clients impayés','konti z’abakiriya zitarishyurwa','akaunti za wateja ambazo hazijalipwa')+'</div><div style=\"overflow-x:auto\"><table class=\"table\"><tr><th>Customer</th><th>Phone</th><th>Invoice</th><th>Balance</th><th>Due</th><th>Action</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+es"
+        }
+      ],
+      "fr": "EN RETARD ·",
+      "rw": "YARENGEJE IGIHE ·",
+      "sw": "IMEPITWA NA MUDA ·",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11884
+      ]
+    },
+    {
+      "key": "owner and authorized finance managers only.",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11882,
+          "excerpt": " if(!(state.merchant.user_id===session?.user?.id||sheriCan('manage_finance'))){host.innerHTML='Owner and authorized finance managers only.';return;}"
+        }
+      ],
+      "fr": "Réservé au propriétaire et aux responsables financiers autorisés.",
+      "rw": "Byemerewe nyir’ubucuruzi n’abayobozi b’imari babiherewe uburenganzira gusa.",
+      "sw": "Ni kwa mmiliki na wasimamizi wa fedha walioidhinishwa pekee.",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11882
       ]
     },
     {
@@ -2188,6 +2548,30 @@
       "sourceCallsiteLines": [
         2122,
         2237
+      ]
+    },
+    {
+      "key": "payment due date",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11796,
+          "excerpt": " if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div><label>Receipt note (optional)</label><input id='saleReceiptNote' maxlength='180'></div><div id='saleCreditFields' style='disp"
+        }
+      ],
+      "fr": "Date d’échéance",
+      "rw": "Itariki ntarengwa yo kwishyura",
+      "sw": "Tarehe ya mwisho ya malipo",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11796
       ]
     },
     {
@@ -2831,6 +3215,30 @@
         2845,
         3506,
         4947
+      ]
+    },
+    {
+      "key": "receipt note (optional)",
+      "namespace": "pos",
+      "surfaces": [
+        "dom-assignment"
+      ],
+      "occurrences": 1,
+      "sourceLocations": [
+        {
+          "line": 11796,
+          "excerpt": " if(form&&!$('salePaymentMethod'))form.insertAdjacentHTML('afterend',\"<div class='formgrid section'><div><label>Payment method</label><select id='salePaymentMethod'><option value='cash'>Cash</option><option value='momo'>MoMo</option><option value='credit'>On credit</option></select></div><div><label>Receipt note (optional)</label><input id='saleReceiptNote' maxlength='180'></div><div id='saleCreditFields' style='disp"
+        }
+      ],
+      "fr": "Note sur le reçu (facultatif)",
+      "rw": "Icyitonderwa ku nyemezabuguzi (si ngombwa)",
+      "sw": "Dokezo kwenye risiti (si lazima)",
+      "status": "draft-machine-assisted-native-review-required",
+      "reviewNotes": [
+        "Verify customer-credit and payment terminology with native reviewers before release."
+      ],
+      "sourceCallsiteLines": [
+        11796
       ]
     },
     {
