@@ -11865,10 +11865,12 @@ recordSale=async function(){
  const rows=checked.map(x=>({id:sheriUuid(),merchant_id:state.merchant.id,transaction_id:transactionId,invoice_number:invoice,product_id:x.product.id,product_name_snapshot:x.product.name,customer_id:custId,qty:x.qty,price:x.price,cost:x.product.cost,created_at:createdAt,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),payment_method:method,payment_provider:provider,payment_reference:paymentReference||null,credit_due_date:dueDate,customer_name_snapshot:customerName||null,customer_phone_snapshot:customerPhone||null,receipt_note:$('saleReceiptNote')?.value.trim()||null}));
  checked.forEach(x=>{x.product.stock-=x.qty;});state.sales.push(...rows);
  window.__lastReceipt={business:state.merchant.name,shopPhone:state.merchant.phone||'',paperWidth:state.merchant.receipt_paper_width||'58mm',cashier:sheriCurrentActor(),invoice,createdAt,total,method:label,paymentProvider:provider,paymentReference,customerName,customerPhone,dueDate,note:$('saleReceiptNote')?.value.trim()||'',items:checked.map(x=>({name:x.product.name,qty:x.qty,price:x.price}))};
- if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');printLastReceipt();
+ if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');
  const stockChecks=[...new Map(checked.map(x=>[x.product.id,x.product])).values()].map(p=>({product_id:p.id,expected_server_stock:Number(p.stock||0)+checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0),local_stock:Number(p.stock||0),qty:checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0)}));
  try{await sheriSaveSnapshot();await sheriQueue({type:'sale_cart_upsert',records:rows,stockChecks});if(navigator.onLine)Promise.resolve().then(()=>sheriSyncOutbox()).catch(e=>console.warn('[AIBOS] sale sync',e));}
  catch(e){sheriToast('Sale is visible on this device, but saving or sync needs attention. Check Pending Sync.','error');}
+ // Show the receipt only after the local snapshot and outbox write have been attempted.
+ printLastReceipt();
 };
 printLastReceipt=function(){
  const r=window.__lastReceipt;
