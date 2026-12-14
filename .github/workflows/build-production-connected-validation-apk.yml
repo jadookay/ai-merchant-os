@@ -2,6 +2,14 @@ name: Build production-connected AIBOSX validation APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/apk10-business-continuity-recovery-2026-12-15
+    paths:
+      - '.github/workflows/build-production-connected-validation-apk.yml'
+      - 'preview-live/index.html'
+      - 'android/**'
+      - 'tests/apk10-release-regression.test.mjs'
 
 permissions:
   contents: read
@@ -12,7 +20,8 @@ jobs:
     timeout-minutes: 35
     env:
       AIBOSX_PRODUCTION_SUPABASE_URL: https://bhtodxjhgucgwarpaqzy.supabase.co
-      AIBOSX_PRODUCTION_SUPABASE_ANON_KEY: ${{ secrets.AIBOSX_PRODUCTION_SUPABASE_ANON_KEY }}
+      # Supabase publishable keys are designed for client-side use; RLS remains the security boundary.
+      AIBOSX_PRODUCTION_SUPABASE_ANON_KEY: sb_publishable_zRtqPyHL9Gqjck1hoAZibQ_KD9TiazY
       ANDROID_I_WANT_MY_TCG: 'yes'
     steps:
       - name: Check out source
@@ -36,7 +45,7 @@ jobs:
       - name: Inject production backend into this build only
         run: |
           if [ -z "$AIBOSX_PRODUCTION_SUPABASE_ANON_KEY" ]; then
-            echo "::error::Add the AIBOSX_PRODUCTION_SUPABASE_ANON_KEY repository Actions secret before building."
+            echo "::error::Production Supabase publishable key is not configured."
             exit 1
           fi
           case "$AIBOSX_PRODUCTION_SUPABASE_ANON_KEY" in
