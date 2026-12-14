@@ -2112,7 +2112,8 @@ async function sheriOfflineInit(){
   await sheriQueueCount();
   sheriSetConnectivity(navigator.onLine?'online':'offline',navigator.onLine?'Checking server…':'Using on-device business data');
   if(!window._sheriOfflineEventsBound){ sheriOnlineEvents(); window._sheriOfflineEventsBound=true; }
-  // Queued writes sync immediately; this slower timer is only a connectivity/device heartbeat.\n  if(!window._sheriSyncTimer)window._sheriSyncTimer=setInterval(()=>{if(navigator.onLine){sherriSyncKick();sheriServerHeartbeat()}},60000);
+  // Queued writes sync immediately; this slower timer is only a connectivity/device heartbeat.
+  if(!window._sheriSyncTimer)window._sheriSyncTimer=setInterval(()=>{if(navigator.onLine){sherriSyncKick();sheriServerHeartbeat()}},60000);
 }
 async function sheriRetryBlockedSync(){
   const items=await sheriGetAll('outbox');
