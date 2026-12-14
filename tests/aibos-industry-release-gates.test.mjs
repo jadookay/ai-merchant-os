@@ -30,7 +30,7 @@ test('draft locale bundles are selectable only in isolated preview review and re
   assert.match(app, /const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true&&manifest\.previewReview\.scope==='isolated-preview-only'&&manifest\.previewReview\.productionEnablement===false/);
   assert.match(app, /if\(\(manifest\.status!=='approved'\|\|manifest\.complete!==true\)&&!allowDraftReview\)/);
   assert.match(app, /supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\|\|localeBundleStatus\[code\]\.reviewAvailable\)/);
-  assert.match(app, /isIsolatedLocaleReviewPreview\(\)&&AIBOS_LOCALE_CODES\.some\(code=>localeBundleStatus\[code\]\?\.reviewAvailable\)/);
+  assert.doesNotMatch(app, /aibosLocaleReviewNotice|PREVIEW REVIEW ONLY/);
   assert.match(app, /Array\.from\(picker\.options\)\.forEach\(option=>\{option\.disabled=option\.value!=='en'&&!supported\.includes\(option\.value\);\}\)/);
   assert.match(gates, /Kiswahili is not implemented as a production locale/);
   assert.match(gates, /A fixture in a simulation, a language picker option, or a machine-generated translation is not proof of support/);
