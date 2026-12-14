@@ -95,6 +95,8 @@ test('staff duty presets include POS, payment verification, credit collection, r
 test('APK10 bundles the complete web application and boots from local WebView assets',()=>{
  assert.match(gradle,/assets\.srcDirs \+= \["\.\.\/\.\.\/preview-live"\]/);
  assert.match(android,/APP_PATH_PREFIX/);
+ assert.match(android,/ServiceWorkerController\.getInstance\(\)\.setServiceWorkerClient/);
+ assert.match(android,/interceptBundledAsset\(request\.getUrl\(\)\)/);
  assert.match(android,/webView\.loadUrl\(APP_URL\)/);
  assert.match(android,/ai-merchant-os-locale-preview\/preview-live\/\?aibos_locale_review=1/);
  assert.match(android,/shouldInterceptRequest/);
