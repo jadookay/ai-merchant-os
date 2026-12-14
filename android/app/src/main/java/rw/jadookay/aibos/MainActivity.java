@@ -345,7 +345,7 @@ public class MainActivity extends Activity {
                             + "body{font-family:Arial,sans-serif;color:#111}"
                             + "#aibosx-print-receipt{width:" + width + ";box-sizing:border-box;margin:0;padding:0}"
                             + "#aibosReceiptPaper{width:100%!important;max-width:100%!important;margin:0!important;box-shadow:none!important;box-sizing:border-box!important}"
-                            + "img{max-width:100%;height:auto}table{break-inside:auto}tr{break-inside:avoid;page-break-inside:avoid}"
+                            + ".receipt-center{text-align:center}.receipt-rule{border-top:1px dashed #555;margin:7px 0}.receipt-total{text-align:right;font-weight:800;margin:9px 0}.receipt-small{font-size:9px}h3{text-align:center;margin:5px 0}p{font-size:11px;line-height:1.35;margin:4px 0}table{width:100%;border-collapse:collapse;font-size:10px;break-inside:auto}th,td{text-align:left;padding:3px 2px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}tr{break-inside:avoid;page-break-inside:avoid}"
                             + "</style></head><body><main id='aibosx-print-receipt'>" + receiptHtml + "</main></body></html>";
                     printView.loadDataWithBaseURL(
                             "https://appassets.androidplatform.net/",
