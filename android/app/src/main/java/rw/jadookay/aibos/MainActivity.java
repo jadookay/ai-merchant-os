@@ -4,8 +4,14 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -15,32 +21,52 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public class MainActivity extends Activity {
+    private static final String TAG = "AIBOSX_STARTUP";
     private static final int FILE_PICKER = 4102;
     private static final int MIC_PERMISSION = 4103;
-    // Isolated preview only. Never point this test wrapper at the production host.
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
+
     private WebView webView;
+    private FrameLayout root;
+    private LinearLayout recoveryPanel;
+    private TextView recoveryTitle;
+    private TextView recoveryMessage;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
-    private boolean pageLoadStarted = false;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean startupVerified = false;
     private boolean pageLoadFailed = false;
+    private final Runnable startupTimeout = () -> {
+        if (!startupVerified) {
+            Log.e(TAG, "STARTUP_TIMEOUT url=" + (webView == null ? "null" : webView.getUrl()));
+            showRecovery("AIBOSX is taking too long to open",
+                    "The sign-in page did not finish loading. Check your internet connection and try again.");
+        }
+    };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(0xFF010080);
         getWindow().setNavigationBarColor(0xFF010080);
         createWebView();
-        // Always bootstrap the known app entry point on a fresh Activity/process.
-        // Restoring a stale WebView snapshot can restore an empty renderer after
-        // Android has reclaimed the app in the background.
+        showLoading();
         loadAppUrl();
     }
 
     private void createWebView() {
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.WHITE);
         webView = new WebView(this);
-        setContentView(webView);
+        webView.setBackgroundColor(Color.WHITE);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -64,45 +90,79 @@ public class MainActivity extends Activity {
             }
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                pageLoadStarted = true;
+                Log.i(TAG, "PAGE_STARTED " + url);
+                startupVerified = false;
                 pageLoadFailed = false;
+                showLoading();
+                handler.removeCallbacks(startupTimeout);
+                handler.postDelayed(startupTimeout, 18000);
             }
 
             @Override public void onPageFinished(WebView view, String url) {
-                if (!pageLoadFailed) pageLoadStarted = true;
+                Log.i(TAG, "PAGE_FINISHED " + url);
+                // Do not equate HTTP completion with a rendered login screen.
+                // Verify that one of the three valid entry surfaces is visible.
+                String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
+                view.evaluateJavascript(probe, value -> {
+                    Log.i(TAG, "DOM_ENTRY_SURFACE_VISIBLE=" + value);
+                    if ("true".equals(value)) {
+                        startupVerified = true;
+                        pageLoadFailed = false;
+                        handler.removeCallbacks(startupTimeout);
+                        hideRecovery();
+                    } else {
+                        pageLoadFailed = true;
+                        showRecovery("AIBOSX opened but did not display the sign-in screen",
+                                "The page loaded, but its login, dashboard and business setup screens are not visible. Retry or open the preview in your browser.");
+                    }
+                });
             }
 
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
                     pageLoadFailed = true;
-                    pageLoadStarted = false;
-                    showLoadFailure(view);
+                    startupVerified = false;
+                    handler.removeCallbacks(startupTimeout);
+                    Log.e(TAG, "MAIN_FRAME_ERROR code=" + error.getErrorCode() + " description=" + error.getDescription());
+                    showRecovery("AIBOSX could not connect",
+                            "The sign-in page could not be downloaded. Check your internet connection and retry.");
                 }
             }
 
             @Override public void onReceivedHttpError(WebView view, WebResourceRequest request, android.webkit.WebResourceResponse response) {
                 if (request.isForMainFrame() && response.getStatusCode() >= 400) {
                     pageLoadFailed = true;
-                    pageLoadStarted = false;
-                    showLoadFailure(view);
+                    startupVerified = false;
+                    handler.removeCallbacks(startupTimeout);
+                    Log.e(TAG, "MAIN_FRAME_HTTP_ERROR status=" + response.getStatusCode() + " url=" + request.getUrl());
+                    showRecovery("AIBOSX preview is temporarily unavailable",
+                            "The preview server returned an error. Retry in a moment or open the preview in your browser.");
                 }
             }
 
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
-                pageLoadStarted = false;
+                Log.e(TAG, "WEBVIEW_RENDERER_GONE crashed=" + detail.didCrash());
+                startupVerified = false;
                 pageLoadFailed = true;
+                handler.removeCallbacks(startupTimeout);
                 if (webView != null) {
                     webView.stopLoading();
                     webView.destroy();
                     webView = null;
                 }
                 createWebView();
-                loadAppUrl();
+                showRecovery("AIBOSX restarted its app display",
+                        "Android stopped the page renderer. Retry to reopen the sign-in screen.");
                 return true;
             }
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+                Log.e(TAG, "WEB_CONSOLE " + message.message() + " at " + message.sourceId() + ":" + message.lineNumber());
+                return true;
+            }
+
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
@@ -111,6 +171,7 @@ public class MainActivity extends Activity {
                     return true;
                 } catch (Exception ex) {
                     fileCallback = null;
+                    Log.e(TAG, "FILE_PICKER_FAILED", ex);
                     return false;
                 }
             }
@@ -139,36 +200,106 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void showLoadFailure(WebView view) {
-        if (view == null) return;
-        String target = APP_URL.replace("&", "&amp;").replace("'", "&#39;");
-        String page = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
-                + "<meta name='theme-color' content='#010080'><title>AIBOSX</title>"
-                + "<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
-                + "background:#f5f6ff;color:#010080;font:16px system-ui;padding:22px;box-sizing:border-box}"
-                + "main{max-width:360px;text-align:center;background:white;border:1px solid #d8d8ef;"
-                + "border-radius:16px;padding:26px;box-shadow:0 8px 26px #01008018}"
-                + "button{margin-top:14px;padding:13px 22px;border:0;border-radius:9px;background:#010080;"
-                + "color:#F7EB5B;font-weight:700;font-size:16px}</style></head><body><main>"
-                + "<h2>AIBOSX could not connect</h2><p>Your login and business data have not been removed. "
-                + "Check your internet connection, then retry.</p>"
-                + "<button onclick=\"location.href='" + target + "'\">Retry AIBOSX</button>"
-                + "</main></body></html>";
-        view.loadDataWithBaseURL(APP_URL, page, "text/html", "UTF-8", null);
+    private void showLoading() {
+        ensureRecoveryPanel();
+        recoveryTitle.setText("Opening AIBOSX…");
+        recoveryMessage.setText("Connecting securely to your business workspace.");
+        recoveryPanel.setVisibility(View.VISIBLE);
+        recoveryPanel.findViewWithTag("retry").setVisibility(View.GONE);
+        recoveryPanel.findViewWithTag("browser").setVisibility(View.GONE);
+    }
+
+    private void showRecovery(String title, String message) {
+        ensureRecoveryPanel();
+        recoveryTitle.setText(title);
+        recoveryMessage.setText(message);
+        recoveryPanel.setVisibility(View.VISIBLE);
+        recoveryPanel.findViewWithTag("retry").setVisibility(View.VISIBLE);
+        recoveryPanel.findViewWithTag("browser").setVisibility(View.VISIBLE);
+    }
+
+    private void hideRecovery() {
+        if (recoveryPanel != null) recoveryPanel.setVisibility(View.GONE);
+    }
+
+    private void ensureRecoveryPanel() {
+        if (recoveryPanel != null && recoveryPanel.getParent() == root) return;
+        recoveryPanel = new LinearLayout(this);
+        recoveryPanel.setOrientation(LinearLayout.VERTICAL);
+        recoveryPanel.setGravity(Gravity.CENTER);
+        recoveryPanel.setPadding(36, 32, 36, 32);
+        recoveryPanel.setBackgroundColor(Color.rgb(245, 246, 255));
+        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        root.addView(recoveryPanel, panelParams);
+
+        TextView brand = new TextView(this);
+        brand.setText("AIBOSX");
+        brand.setTextColor(0xFF010080);
+        brand.setTextSize(30);
+        brand.setGravity(Gravity.CENTER);
+        brand.setTypeface(null, android.graphics.Typeface.BOLD);
+        recoveryPanel.addView(brand);
+
+        recoveryTitle = new TextView(this);
+        recoveryTitle.setTextColor(0xFF010080);
+        recoveryTitle.setTextSize(19);
+        recoveryTitle.setGravity(Gravity.CENTER);
+        recoveryTitle.setPadding(0, 22, 0, 8);
+        recoveryPanel.addView(recoveryTitle);
+
+        recoveryMessage = new TextView(this);
+        recoveryMessage.setTextColor(0xFF374151);
+        recoveryMessage.setTextSize(14);
+        recoveryMessage.setGravity(Gravity.CENTER);
+        recoveryMessage.setPadding(0, 4, 0, 18);
+        recoveryPanel.addView(recoveryMessage);
+
+        Button retry = new Button(this);
+        retry.setText("Retry AIBOSX");
+        retry.setTextColor(0xFFF7EB5B);
+        retry.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF010080));
+        retry.setTag("retry");
+        retry.setOnClickListener(v -> {
+            startupVerified = false;
+            pageLoadFailed = false;
+            showLoading();
+            loadAppUrl();
+        });
+        recoveryPanel.addView(retry);
+
+        Button browser = new Button(this);
+        browser.setText("Open sign-in in browser");
+        browser.setTextColor(0xFF010080);
+        browser.setTag("browser");
+        browser.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(APP_URL)));
+            } catch (Exception ex) {
+                Log.e(TAG, "BROWSER_FALLBACK_FAILED", ex);
+            }
+        });
+        recoveryPanel.addView(browser);
     }
 
     private void loadAppUrl() {
         if (webView == null) return;
-        pageLoadStarted = true;
+        Log.i(TAG, "LOAD_URL " + APP_URL);
+        startupVerified = false;
         pageLoadFailed = false;
+        handler.removeCallbacks(startupTimeout);
+        handler.postDelayed(startupTimeout, 18000);
         webView.loadUrl(APP_URL);
     }
 
     @Override protected void onResume() {
         super.onResume();
-        // Recover if Android/WebView discarded its renderer while the app was closed.
-        if (webView == null || webView.getUrl() == null || !pageLoadStarted || pageLoadFailed) {
-            if (webView == null) createWebView();
+        if (webView == null) {
+            createWebView();
+            showLoading();
+            loadAppUrl();
+        } else if (!startupVerified || pageLoadFailed) {
+            showLoading();
             loadAppUrl();
         }
     }
@@ -199,6 +330,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
         if (fileCallback != null) fileCallback.onReceiveValue(null);
         if (webView != null) {
             webView.stopLoading();
