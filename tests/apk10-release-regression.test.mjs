@@ -152,6 +152,7 @@ test('Android workflow runs tests against preview before selecting production fo
  assert.match(androidWorkflow,/production-backend-config\.js/);
  assert.match(androidWorkflow,/preview-live\/backend-config\.js/);
  assert.match(androidWorkflow,/workflow_dispatch/);
+ assert.match(androidWorkflow,/rw\\.jadookay\\.aibos\\.preview\\.recovery/);
  const browserJob=androidWorkflow.slice(androidWorkflow.indexOf('  browser-offline-and-documents:'),androidWorkflow.indexOf('  build:'));
  assert.doesNotMatch(browserJob,/production-backend-config\.js/);
  const buildJob=androidWorkflow.slice(androidWorkflow.indexOf('  build:'),androidWorkflow.indexOf('  android-device-matrix:'));
