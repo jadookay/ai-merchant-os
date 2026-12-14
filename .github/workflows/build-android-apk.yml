@@ -34,8 +34,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run APK10 preview regression checks
-        run: node --test tests/apk10-release-regression.test.mjs
+      - name: Run APK10 preview regression and lifecycle simulations
+        run: >-
+          node --test
+          tests/apk10-release-regression.test.mjs
+          tests/preview-auth-recovery.test.mjs
+          tests/phone-auth.test.mjs
+          tests/receipt-workflow.test.mjs
+          tests/aibos-industry-release-gates.test.mjs
+          tests/aibos-nine-client-lifecycle-simulation.test.mjs
+          tests/shericeri-multiclient-latency-simulation.test.mjs
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
