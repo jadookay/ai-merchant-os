@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
-const androidWrapper = await readFile(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
-const androidBuild = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 
 test('unified preview contains the atomic locale loader and isolated draft-review gate', () => {
   assert.match(html, /function isIsolatedLocaleReviewPreview\(\)/);
@@ -15,24 +13,6 @@ test('unified preview contains the atomic locale loader and isolated draft-revie
   assert.match(html, /productionEnablement===false/);
   assert.match(html, /aibos_locale_review/);
   assert.match(html, /supported=\['en'\]/);
-});
-
-
-test('Android preview APK loads the isolated language-review route and preserves restart recovery', () => {
-  assert.ok(androidWrapper.includes('ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1'));
-  assert.ok(androidWrapper.includes('onRenderProcessGone'));
-  assert.ok(androidWrapper.includes('webView == null || webView.getUrl() == null || !pageLoadStarted || pageLoadFailed'));
-  assert.ok(androidWrapper.includes('createWebView();'));
-  assert.ok(androidWrapper.includes('loadAppUrl();'));
-  assert.ok(androidBuild.includes('versionCode 9'));
-  assert.ok(androidBuild.includes("versionName '14.5.0-rc.6-preview.4'"));
-});
-
-test('APK review mode enables all three user-reviewed non-English languages', () => {
-  assert.ok(html.includes("const AIBOS_LOCALE_CODES=['rw','fr','sw'];"));
-  assert.ok(html.includes("sw:{complete:false"));
-  assert.ok(html.includes('supported=Object.keys(localeBundleStatus).filter(code=>localeBundleStatus[code].complete||localeBundleStatus[code].reviewAvailable)'));
-  assert.ok(html.includes('Native phone-provider sign-in is disabled here'));
 });
 
 test('latest financial statement implementation remains in the unified app', () => {

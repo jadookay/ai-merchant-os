@@ -320,7 +320,7 @@ window.ensurePdfJs=async function(){
 (function(){
   const URL='https://hicvgrkltwkqhnioakcg.supabase.co';
   const KEY='sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk';
-  const REDIRECT='https://jadookay.github.io/ai-merchant-os/preview-live/';
+  const REDIRECT=window.location.origin+window.location.pathname+window.location.search;
   const authMemory=new Map();
   window.__SHERI_KEEP_LOGGED_IN=true;
   window.__SHERI_AUTH_STORAGE={
@@ -2189,7 +2189,7 @@ async function sheriOfflineRouteText(text){
 
 // ── Authentication + Business Identity V13 ────────────────────────────────
 const SHERI_RELEASE='V14.4.31';
-const SHERI_PRODUCTION_URL='https://jadookay.github.io/ai-merchant-os/preview-live/';
+const SHERI_PRODUCTION_URL='https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/';
 const SHERI_IS_LOCAL=/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
 const SHERI_AUTH_REDIRECT=window.location.origin+window.location.pathname;
 const SHERI_CACHE_VERSION='14.4.31';
@@ -10114,14 +10114,7 @@ addOSPurchase=async function(){
     }
     try{await loadLocalePacks()}catch(_){supported=['en'];}
     Array.from(picker.options).forEach(option=>{option.disabled=option.value!=='en'&&!supported.includes(option.value);});
-    if(isIsolatedLocaleReviewPreview()&&AIBOS_LOCALE_CODES.some(code=>localeBundleStatus[code]?.reviewAvailable)){
-      const notice=document.createElement('div');
-      notice.id='aibosLocaleReviewNotice';
-      notice.textContent='PREVIEW REVIEW ONLY — These language packs are drafts. Production languages remain disabled; submit corrections through the language review process.';
-      notice.setAttribute('role','status');
-      notice.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:1300;padding:10px 14px;border:1px solid #d6b25e;border-radius:9px;background:#fff8e6;color:#513d12;font:12px/1.45 system-ui,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.12)';
-      document.body.appendChild(notice);
-    }
+    // Draft-language review remains available in this isolated preview without a blocking banner.
     if(!applyLanguage(saved)){
       try{window.localStorage.setItem('aibos_language','en')}catch(_){try{window.sessionStorage.setItem('aibos_language','en')}catch(__){}}
       current='en';

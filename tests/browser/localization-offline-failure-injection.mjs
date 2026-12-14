@@ -92,7 +92,7 @@ try {
     await closePage(pair);
   }
 
-  // Test-only approved fixture: the three user-reviewed packs are fetched, validated and committed.
+  // Test-only approved fixture: all three complete packs are fetched, validated and committed.
   {
     const pair=await newPage(browser);
     installApprovedFixtures(pair.page);
@@ -114,7 +114,7 @@ try {
     await closePage(pair);
   }
 
-  // A partial network download must not write or activate any of the three approved packs.
+  // A partial network download must not write or activate any of the three packs.
   {
     const pair=await newPage(browser);
     installApprovedFixtures(pair.page,{rw:{...approvedPacks.rw,__httpStatus:503}});
@@ -134,9 +134,9 @@ try {
   // Missing translation key is rejected before the IndexedDB write.
   {
     const pair=await newPage(browser);
-    const broken={...approvedPacks.fr,translations:{...approvedPacks.fr.translations}};
+    const broken={...approvedPacks.sw,translations:{...approvedPacks.sw.translations}};
     delete broken.translations[Object.keys(broken.translations)[0]];
-    installApprovedFixtures(pair.page,{fr:broken});
+    installApprovedFixtures(pair.page,{sw:broken});
     await pair.page.goto(baseURL+'/preview-live/index.html',{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
     await assertEnglishOnly(pair.page,'No complete, approved and compatible');
@@ -169,15 +169,13 @@ try {
     }));
     assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr','sw']));
     assert.ok(['rw','fr','sw'].every(code=>state.status[code].complete===false&&state.status[code].reviewAvailable===true));
-    assert.ok(state.status.sw.complete===false&&state.status.sw.reviewAvailable===true);
     assert.ok(state.banner.includes('PREVIEW REVIEW ONLY'));
-    assert.ok(state.options.filter(option=>['en','rw','fr','sw'].includes(option.value)).every(option=>!option.disabled));
-    assert.equal(state.options.find(option=>option.value==='sw')?.disabled,false);
+    assert.ok(state.options.every(option=>!option.disabled));
     for(const locale of ['rw','fr','sw','en']){
       await pair.page.selectOption('#aibosLanguageSelect',locale);
       await pair.page.waitForFunction(code=>document.documentElement.lang===code,locale,{timeout:10000});
     }
-    results.push('PASS: isolated-preview review mode exposes English, French, Kinyarwanda and Kiswahili');
+    results.push('PASS: explicit isolated-preview review mode exposes all four languages without marking draft packs production-complete');
     await pair.page.route('**/locales/manifest.v14.5.0-rc.6.json',route=>route.abort());
     await pair.page.reload({waitUntil:'domcontentloaded'});
     await pair.page.waitForFunction(()=>window.AIBOS_I18N.getSupportedLanguages().length===4,{timeout:20000});

@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../supabase/migrations/20261214153000_restore_owner_select_on_merchants.sql', import.meta.url), 'utf8');
+
+test('preview auth callback stays on the exact preview origin and preserves locale-review mode', () => {
+  assert.match(app, /const REDIRECT=window\.location\.origin\+window\.location\.pathname\+window\.location\.search;/);
+  assert.doesNotMatch(app, /const REDIRECT='https:\/\/jadookay\.github\.io\/ai-merchant-os\/preview-live\//);
+});
+
+test('language review remains available without an injected blocking notice', () => {
+  assert.doesNotMatch(app, /aibosLocaleReviewNotice|PREVIEW REVIEW ONLY/);
+  assert.match(app, /function isIsolatedLocaleReviewPreview\(\)/);
+});
+
+test('merchant owners can read their own merchant profile without widening team access', () => {
+  assert.match(migration, /on public\.merchants\s+for select\s+to authenticated\s+using\s*\(\(select auth\.uid\(\)\) = user_id\)/i);
+  assert.match(migration, /merchants_owner_select/);
+});

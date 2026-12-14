@@ -20,8 +20,7 @@ public class MainActivity extends Activity {
     private static final int FILE_PICKER = 4102;
     private static final int MIC_PERMISSION = 4103;
     // Isolated preview only. Never point this test wrapper at the production host.
-    // Expose the reviewed French and Kinyarwanda packs only in this isolated preview APK.
-    private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
+    private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/";
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
