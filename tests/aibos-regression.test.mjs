@@ -18,6 +18,7 @@ const mobileMoneySimulation = readFileSync(new URL("./mobile-money-reconciliatio
 const mobileMoneyHardeningTemplate = readFileSync(new URL("../supabase/migration-templates/mobile_money_statement_reconciliation_hardening.sql", import.meta.url), "utf8");
 const statementCompletionMigration = readFileSync(new URL("../supabase/migrations/20261214080000_lock_statement_completion.sql", import.meta.url), "utf8");
 const customerReceiptProviderMigration = readFileSync(new URL("../supabase/migrations/20261214090000_customer_receipt_provider_identity.sql", import.meta.url), "utf8");
+const supplierReturnBatchMigration = readFileSync(new URL("../supabase/migrations/20261214100000_require_supplier_return_batch_identity.sql", import.meta.url), "utf8");
 const expenseAccrualMigration = readFileSync(new URL("../supabase/migrations/20261121230000_expense_payment_accrual_workflow.sql", import.meta.url), "utf8");
 const expenseStatusMigration = readFileSync(new URL("../supabase/migrations/20261121233000_expense_payment_status.sql", import.meta.url), "utf8");
 const supplierBillMigration = readFileSync(new URL("../supabase/migrations/20261121234500_supplier_bill_account_classification.sql", import.meta.url), "utf8");
@@ -1211,6 +1212,15 @@ test("mobile money statement reconciliation is provider-aware, immutable and aud
   assert.match(mobileMoneyHardeningTemplate, /ON CONFLICT \(merchant_id,provider,source_file_sha256\)/);
   assert.match(mobileMoneyHardeningTemplate, /phone_amount_date/);
   assert.match(mobileMoneyHardeningTemplate, /balance_variance/);
+});
+
+test("supplier returns cannot consume unrelated batches when a purchase batch is missing", () => {
+  assert.match(supplierReturnBatchMigration, /FROM public\.purchases p[\s\S]*?p\.product_id=p_product_id[\s\S]*?FOR UPDATE/);
+  assert.match(supplierReturnBatchMigration, /Supplier return must reference an existing purchase for this product/);
+  assert.match(supplierReturnBatchMigration, /v_purchase_batch_id IS NOT NULL/);
+  assert.match(supplierReturnBatchMigration, /original purchase batch is missing/);
+  assert.match(supplierReturnBatchMigration, /Legacy purchases without batch identity retain the historical FEFO fallback/);
+  assert.match(supplierReturnBatchMigration, /ORDER BY b\.expiry_date ASC NULLS LAST/);
 });
 
 test("customer credit repayments retain MTN/Airtel identity and reconciliation enforces provider isolation", () => {
