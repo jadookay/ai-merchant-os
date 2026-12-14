@@ -45,7 +45,7 @@ concurrency:
 
 jobs:
   replay-new-migrations:
-    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'integration/unified-preview-localization-2026-12-13' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13' || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'roadmap/rwanda-competitive-build-2026-12-12' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -67,10 +67,10 @@ jobs:
       BASELINE_SOURCE_COMMIT: d8ada5b228c0269bfcef9179a2768aa59819b6c6
       BASELINE_MAX_MIGRATION_VERSION: '20261213142741'
     steps:
-      - name: Check out complete integration history
+      - name: Check out the exact PR source and complete repository history
         uses: actions/checkout@v4
         with:
-          ref: integration/unified-preview-localization-2026-12-13
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
       - name: Download the pinned verified forward-only baseline
@@ -121,18 +121,20 @@ jobs:
           fi
           echo 'Pinned baseline identity and content checksum verified.'
 
-      - name: Confirm checkpoint ancestry and identify only new migrations
+      - name: Verify checkpoint migration inventory and identify only new migrations
         id: migrations
         shell: bash
         run: |
           set -euo pipefail
+          if ! git cat-file -e "${BASELINE_SOURCE_COMMIT}^{commit}" 2>/dev/null; then
+            git fetch origin "$BASELINE_SOURCE_COMMIT" --no-tags
+          fi
           git cat-file -e "${BASELINE_SOURCE_COMMIT}^{commit}"
           SOURCE_SHA="$(git rev-parse HEAD)"
-          if ! git merge-base --is-ancestor "$BASELINE_SOURCE_COMMIT" "$SOURCE_SHA"; then
-            echo "::error::Current source is not descended from the recorded baseline source commit. Refusing to infer migration order."
-            exit 1
-          fi
 
+          # Branch ancestry is not assumed. Instead, every migration present at
+          # the pinned checkpoint must remain byte-for-byte unchanged, and the
+          # branch may add only timestamped migrations newer than the cutoff.
           git diff --name-status "$BASELINE_SOURCE_COMMIT" "$SOURCE_SHA" -- supabase/migrations > migration-changes.tsv
           if awk '$1 != "A" { bad=1; print } END { exit bad ? 0 : 1 }' migration-changes.tsv; then
             echo "::error::An existing migration was modified, deleted, or renamed after the checkpoint. Historical migrations are immutable."
@@ -294,7 +296,7 @@ jobs:
             echo '- Baseline: pinned schema-only checkpoint from isolated preview'
             echo '- Target: disposable PostgreSQL service only'
             echo '- Production and populated preview: not modified'
-            echo '- Historical migration files: immutable after checkpoint'
+            echo '- All checkpoint migrations: unchanged; only later additions replayed'
             echo "- Newly added migrations detected: ${{ steps.migrations.outputs.count || 'not determined' }}"
-            echo '- Historical clean replay: not claimed'
+            echo '- Historical migration replay: not claimed; only forward additions replayed'
           } >> "$GITHUB_STEP_SUMMARY"
