@@ -181,7 +181,14 @@
     if(hint)hint.textContent=mode==='pdf'
       ?t('In the print dialog, choose “Save as PDF” as the destination, then save the file.','Dans la boîte de dialogue d’impression, choisissez « Enregistrer en PDF » comme destination, puis enregistrez le fichier.','Mu idirishya ryo gucapa, hitamo “Bika nka PDF” aho bijya, hanyuma ubike dosiye.','Katika dirisha la kuchapisha, chagua “Hifadhi kama PDF” kisha uhifadhi faili.')
       :t('Choose your available printer in the print dialog.','Choisissez votre imprimante dans la boîte de dialogue d’impression.','Hitamo imashini yo gucapa muri iri dirishya.','Chagua kichapishi chako kwenye dirisha la kuchapisha.');
-    try{window.focus();window.print();}
+    try{
+      if(window.AIBOSXNativePrint&&typeof window.AIBOSXNativePrint.printReceipt==='function'){
+        window.AIBOSXNativePrint.printReceipt(mode,activeReceipt.paperWidth||'58mm');
+        return;
+      }
+      window.focus();
+      window.print();
+    }
     catch(error){
       if(typeof window.sheriToast==='function')window.sheriToast('Printing is not available in this browser. The receipt remains open and the sale is safe.','warning');
     }
