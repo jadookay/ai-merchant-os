@@ -84,9 +84,9 @@ test('Android receipt printing renders an isolated receipt document instead of p
  assert.match(android,/PRINT_BLOCKED_ACTIVE_RECEIPT_CONTENT/);
 });
 test('credit payment flow verifies the exact persisted receipt before clearing the pending identity',()=>{
- assert.match(credit,/from\('payments'\)\.select\('\*'\)\.eq\('merchant_id',merchantId\)\.eq\('id',pending\.payment_id\)\.maybeSingle\(\)/);
- assert.match(credit,/posted receipt could not yet be verified/);
- assert.match(credit,/state\.payments=\[\.\.\.\(state\.payments\|\|\[\]\)\.filter\(p=>p\.id!==postedPayment\.id\),postedPayment\]/);
+ assert.match(credit,/data\?\.payment_id!==pending\.payment_id/);
+ assert.match(credit,/Payment was not confirmed by the accounting receipt service/);
+ assert.match(credit,/source_type:'sale_invoice',source_id:pending\.transaction_id/);
 });
 test('staff duty presets include POS, payment verification, credit collection, returns and reconciliation without changing permissions',()=>{
  for(const marker of ['POS checkout and receipt handling','Mobile Money reference checks and payment confirmation','Customer credit follow-up and collection reminders','Returns, exchanges and refund requests intake','Daily sales, cash and stock reconciliation'])assert.ok(staff.includes(marker));
