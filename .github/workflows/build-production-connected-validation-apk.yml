@@ -58,12 +58,20 @@ jobs:
           let html = fs.readFileSync(path, 'utf8');
           const url = process.env.AIBOSX_PRODUCTION_SUPABASE_URL;
           const key = process.env.AIBOSX_PRODUCTION_SUPABASE_ANON_KEY;
-          const urlPattern = /const SUPABASE_URL = '[^']+';/;
-          const keyPattern = /const SUPABASE_ANON_KEY = '[^']+';/;
-          if (!urlPattern.test(html) || !keyPattern.test(html)) throw new Error('Expected Supabase configuration declarations were not found exactly.');
-          html = html.replace(urlPattern, `const SUPABASE_URL = '${url}';`);
-          html = html.replace(keyPattern, `const SUPABASE_ANON_KEY = '${key}';`);
+          const replacements = [
+            [/const URL='[^']+';/, `const URL='${url}';`],
+            [/const KEY='[^']+';/, `const KEY='${key}';`],
+            [/const SUPABASE_URL = '[^']+';/, `const SUPABASE_URL = '${url}';`],
+            [/const SUPABASE_ANON_KEY = '[^']+';/, `const SUPABASE_ANON_KEY = '${key}';`]
+          ];
+          for (const [pattern, replacement] of replacements) {
+            if (!pattern.test(html)) throw new Error('A Supabase client configuration declaration was not found: ' + pattern);
+            html = html.replace(pattern, replacement);
+          }
           if (!html.includes(url) || !html.includes(key)) throw new Error('Production backend injection verification failed.');
+          if (html.includes('https://hicvgrkltwkqhnioakcg.supabase.co') || html.includes('sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk')) {
+            throw new Error('Preview backend configuration remains in the production-connected build.');
+          }
           fs.writeFileSync(path, html);
           console.log('Production backend configured for validation APK; repository source remains unchanged.');
           NODE
@@ -94,6 +102,8 @@ jobs:
           unzip -p "$APK" assets/index.html > packaged-index.html
           grep -Fq "$AIBOSX_PRODUCTION_SUPABASE_URL" packaged-index.html
           grep -Fq "$AIBOSX_PRODUCTION_SUPABASE_ANON_KEY" packaged-index.html
+          if grep -Fq 'https://hicvgrkltwkqhnioakcg.supabase.co' packaged-index.html; then echo "::error::Preview URL remains in packaged APK"; exit 1; fi
+          if grep -Fq 'sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk' packaged-index.html; then echo "::error::Preview key remains in packaged APK"; exit 1; fi
           grep -Fq 'rw.jadookay.aibos.preview' android/app/build.gradle
           sha256sum "$APK"
       - name: Upload production-connected validation APK
