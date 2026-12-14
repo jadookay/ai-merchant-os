@@ -1009,16 +1009,16 @@ test("Android preview wrapper is isolated from production app identity and backe
   const manifest = readFileSync(new URL("../android/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
   const activity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
   assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview'"));
-  assert.ok(gradle.includes("versionCode 9"));
-  assert.ok(gradle.includes("versionName '14.5.0-rc.6-preview.4'"));
+  assert.ok(gradle.includes("versionCode 10"));
+  assert.ok(gradle.includes("versionName '14.5.0-rc.6-preview.5'"));
   assert.ok(manifest.includes('android:label="AIBOSX Preview"'));
   assert.ok(manifest.includes('android:icon="@drawable/aibosx_logo"'));
   assert.ok(manifest.includes('android:roundIcon="@drawable/aibosx_logo"'));
   assert.ok(activity.includes("onRenderProcessGone"));
   assert.ok(activity.includes("DOM_ENTRY_SURFACE_VISIBLE="));
   assert.ok(activity.includes("Open sign-in in browser"));
-  assert.ok(activity.includes("https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/"));
-  assert.ok(!activity.includes("https://jadookay.github.io/ai-merchant-os/"));
+  assert.ok(activity.includes("https://appassets.androidplatform.net/index.html"));
+  assert.ok(!activity.includes("https://bhtodxjhgucgwarpaqzy.supabase.co"));
 });
 
 
