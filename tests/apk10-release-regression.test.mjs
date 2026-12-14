@@ -7,10 +7,12 @@ const credit=readFileSync(new URL('../preview-live/credit-payment-workflow.js',i
 const staff=readFileSync(new URL('../preview-live/staff-responsibility-presets.js',import.meta.url),'utf8');
 const fast=readFileSync(new URL('../preview-live/performance-fastpath.js',import.meta.url),'utf8');
 const receipt=readFileSync(new URL('../preview-live/receipt-workflow.js',import.meta.url),'utf8');
-test('APK10 preview modules parse as JavaScript',()=>{for(const source of [credit,staff,fast,receipt])assert.doesNotThrow(()=>new Script(source));});
+const documents=readFileSync(new URL('../preview-live/document-workflow.js',import.meta.url),'utf8');
+const android=readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java',import.meta.url),'utf8');
+test('APK10 preview modules parse as JavaScript',()=>{for(const source of [credit,staff,fast,receipt,documents])assert.doesNotThrow(()=>new Script(source));});
 test('merchant settings persist address and display AIBOSX logo',()=>{
  assert.match(html,/id="setBusinessAddress"/);
- assert.match(html,/id="setBusinessAddress"\)\?\.value\.trim\(\)/);
+ assert.match(html,/getElementById\('setBusinessAddress'\)\?\.value\.trim\(\)/);
  assert.match(html,/business_address:businessAddress/);
  assert.match(html,/assets\/aibosx-logo\.webp/);
  assert.match(html,/businessAddress:state\.merchant\.business_address/);
@@ -46,4 +48,18 @@ test('Shericeri does not mistake the compatibility shim for an installed TTS eng
 test('dashboard language picker has white background and navy text',()=>{
  assert.match(html,/#appRoot #aibosLanguageSwitcher\{background:#fff!important/);
  assert.match(html,/#appRoot #aibosLanguageSwitcher select\{background:#fff!important;color:#010080!important/);
+});
+
+test('Android report exports and backup exports use the trusted in-app save bridge',()=>{
+ assert.match(html,/src="document-workflow\.js\?v=1"/);
+ assert.match(documents,/AIBOSXNativeFiles\.saveFile/);
+ assert.match(documents,/XLSX\.write/);
+ assert.match(documents,/this\.output\('blob'\)/);
+ assert.match(android,/class FileSaveBridge/);
+ assert.match(android,/Intent\.ACTION_CREATE_DOCUMENT/);
+ assert.match(android,/FILE_SAVE/);
+ assert.match(android,/FILE_SAVE_BLOCKED_UNTRUSTED_ORIGIN|ai-merchant-os-locale-preview\/preview-live/);
+});
+test('backup restore remains fail-closed until atomic accounting-safe import exists',()=>{
+ assert.match(html,/Backup import is temporarily paused to protect your accounting and inventory history/);
 });
