@@ -1026,7 +1026,7 @@ test("preview fixture provisioning is isolated, owner-bound, and cleanup-verifie
   assert.ok(previewFixtures.includes('fixture_type: "owner"'));
   assert.ok(previewFixtures.includes('fixture_type: "staff"'));
   assert.ok(previewFixtures.includes('Number((verifyError as { status?: number }).status) !== 404'));
-  assert.ok(previewFixtures.includes('if (origin && origin !== cors["Access-Control-Allow-Origin"])'));
+  assert.ok(previewFixtures.includes("if (origin && !ALLOWED_ORIGINS.has(origin))"));
   assert.ok(!previewFixtures.includes("SUPABASE_SERVICE_ROLE_KEY,\"service_role\""));
 });
 
