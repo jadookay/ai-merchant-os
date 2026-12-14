@@ -33,5 +33,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify checked-out preview source identity
+        run: |
+          git log -1 --oneline
+          git hash-object preview-live/index.html
+          wc -c preview-live/index.html
       - name: Verify startup, logout and receipt workflow
         run: node --test tests/preview-auth-recovery.test.mjs tests/receipt-workflow.test.mjs tests/localization-release-gate.test.mjs
