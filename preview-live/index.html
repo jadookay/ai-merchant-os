@@ -5559,8 +5559,8 @@ function sheriTapGreeting(){
 }
 function sheriLocalizeConversationResponse(kind){
   const k=sheriLanguageKey();
-  if(kind==='greeting') return k==='fr'?'Bonjour ! Sur quoi travaillons-nous aujourd’hui ?':k==='rw'?'Muraho! Ni iki twakoraho uyu munsi?':'Hello! What are we working on today?';
-  if(kind==='thanks') return k==='fr'?'Avec plaisir ! Je suis là pour vous aider.':k==='rw'?'Nta kibazo rwose, ndi hano ngo ngufashe.':'Anytime! I\'m here to help.';
+  if(kind==='greeting') return k==='fr'?'Bonjour ! Sur quoi travaillons-nous aujourd’hui ?':k==='rw'?'Muraho! Ni iki twakoraho uyu munsi?':k==='sw'?'Habari! Leo tunashughulikia nini?':'Hello! What are we working on today?';
+  if(kind==='thanks') return k==='fr'?'Avec plaisir ! Je suis là pour vous aider.':k==='rw'?'Nta kibazo rwose, ndi hano ngo ngufashe.':k==='sw'?'Karibu! Niko hapa kukusaidia.':'Anytime! I\'m here to help.';
   if(kind==='goodbye') return k==='fr'?'Au revoir ! Prenez soin de vous.':k==='rw'?'Murabeho! Uzakomeze ugire umunsi mwiza.':k==='sw'?'Kwaheri! Uwe na siku njema.':'Bye! Take care and keep those sales moving.';
   return '';
 }
