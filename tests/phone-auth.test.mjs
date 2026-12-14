@@ -170,3 +170,29 @@ test('owner team-management Edge Function actions also require a registered acti
   assert.ok(edge.includes('const { data: authSessionActive, error: authSessionError } = await admin.rpc'));
   assert.ok(edge.includes('return authSessionActive === true'));
 });
+
+
+const androidMain = await readFile(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+const androidManifest = await readFile(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+
+test('Android cold launch and foreground resume recover the known preview URL instead of restoring a blank WebView snapshot', () => {
+  assert.ok(androidMain.includes('Always bootstrap the known app entry point on a fresh Activity/process.'));
+  assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(APP_URL\)/);
+  assert.match(androidMain, /protected void onResume\(\)[\s\S]*?webView\.getUrl\(\) == null[\s\S]*?loadAppUrl\(\)/);
+  assert.match(androidMain, /onRenderProcessGone/);
+  assert.ok(!androidMain.includes('webView.restoreState(state)'), 'cold launch must not restore a potentially blank renderer snapshot');
+  assert.match(androidMain, /setDomStorageEnabled\(true\)/);
+  assert.match(androidMain, /setDatabaseEnabled\(true\)/);
+});
+
+test('Android launcher uses the official AIBOSX logo artwork', () => {
+  assert.match(androidManifest, /android:icon="@drawable\/aibosx_logo"/);
+  assert.match(androidManifest, /android:roundIcon="@drawable\/aibosx_logo"/);
+});
+
+test('preview authentication clearly separates isolated test users from production trial accounts', () => {
+  assert.match(html, /const SUPABASE_URL = 'https:\/\/hicvgrkltwkqhnioakcg\.supabase\.co'/);
+  assert.match(html, /Existing production and trial accounts are not available in this test environment\./);
+  assert.match(html, /Native phone-provider login is disabled in this isolated preview\./);
+  assert.doesNotMatch(html, /const SUPABASE_URL = 'https:\/\/bhtodxjhgucgwarpaqzy\.supabase\.co'/);
+});
