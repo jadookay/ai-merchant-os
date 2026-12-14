@@ -3044,8 +3044,8 @@ async function recordSale(){
       if(Number(currentProduct?.stock||0)>0)return sheriToast(sheriDocumentText(
         'Batch details are not available for this product. Reconnect and refresh inventory before selling; no stock was changed.',
         'Les détails des lots ne sont pas disponibles pour ce produit. Reconnectez-vous et actualisez le stock avant la vente ; aucun stock n’a été modifié.',
-        'Amakuru ya lot z’iki gicuruzwa ntabonetse. Ongera uhuze na interineti uvugurure ububiko mbere yo kugurisha; nta bubiko bwahinduwe.',
-        'Maelezo ya bechi za bidhaa hii hayapatikani. Unganisha tena na uonyeshe upya hesabu kabla ya kuuza; hakuna hisa iliyobadilishwa.'
+        'Ibisobanuro by’icyiciro cy’iki gicuruzwa ntibiboneka. Ongera uhuze na interineti kandi uvugurure ububiko mbere yo kugurisha; nta bubiko bwahinduwe.',
+        'Maelezo ya kundi la bidhaa hii hayapatikani. Unganisha tena na uonyeshe upya hesabu kabla ya kuuza; hakuna hisa iliyobadilishwa.'
       ),'warning');
       continue;
     }
@@ -11846,7 +11846,7 @@ recordSale=async function(){
  const customerName=method==='credit'?String($('saleCreditName')?.value||customer?.name||'').trim():(customer?.name||''),customerPhone=method==='credit'?String($('saleCreditPhone')?.value||customer?.phone||'').trim():(customer?.phone||''),dueDate=method==='credit'?String($('saleCreditDue')?.value||''):null;
  if(method==='credit'&&(!customerName||!customerPhone||!dueDate))return sheriToast('Credit sales require customer name, phone number and due date.','error');
  if(method==='credit'&&dueDate<sheriLocalDateKey(new Date()))return sheriToast('Choose a due date that is today or later.','error');
- const transactionId=sheriUuid(),createdAt=sheriNow(),invoice='INV-'+String(state.merchant.shericeri_id||'AIBOS')+'-'+Date.now(),label=method==='momo'?sheriDocumentText('MoMo','MoMo','MoMo','M-Pesa'):method==='credit'?sheriDocumentText('On credit','À crédit','Ku nguzanyo','Kwa mkopo'):sheriDocumentText('Cash','Espèces','Amafaranga mu ntoki','Pesa taslimu');
+ const transactionId=sheriUuid(),createdAt=sheriNow(),invoice='INV-'+String(state.merchant.shericeri_id||'AIBOS')+'-'+Date.now(),label=method==='momo'?sheriDocumentText('MoMo','MoMo','MoMo','MoMo'):method==='credit'?sheriDocumentText('On credit','À crédit','Ku nguzanyo','Kwa mkopo'):sheriDocumentText('Cash','Espèces','Amafaranga mu ntoki','Pesa taslimu');
  const confirmTitle=method==='momo'?sheriDocumentText('Confirm MoMo sale?','Confirmer la vente par MoMo ?','Emeza igurisha ryishyuwe na MoMo?','Thibitisha mauzo ya MoMo?'):method==='credit'?sheriDocumentText('Confirm sale on credit?','Confirmer la vente à crédit ?','Emeza igurisha ryo ku nguzanyo?','Thibitisha mauzo ya mkopo?'):sheriDocumentText('Confirm cash sale?','Confirmer la vente en espèces ?','Emeza igurisha ryishyuwe mu mafaranga?','Thibitisha mauzo ya pesa taslimu?');
  const confirmLines=[confirmTitle,...checked.map(x=>x.qty+' × '+x.product.name+' — '+sheriDocumentMoney(x.qty*x.price)),sheriDocumentText('Total','Total','Igiteranyo','Jumla')+': '+sheriDocumentMoney(total)];
  if(method==='momo')confirmLines.push(sheriDocumentText('Provider','Fournisseur','Umuyoboro','Mtoa huduma')+': '+(provider==='airtel_money'?'Airtel Money':'MTN MoMo'),...(paymentReference?[sheriDocumentText('Transaction reference','Référence de transaction','Nomero y’ikorwa','Rejea ya muamala')+': '+paymentReference]:[]));
