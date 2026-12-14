@@ -60,7 +60,7 @@ test('real statement PDF, Word and Excel exports produce readable files', async 
     await page.addScriptTag({content:`
       window.state={merchant:{name:'AIBOSX Demo Merchant',currency:'RWF'}};
       window.sheriReportStart='2026-12-01';window.sheriReportEnd='2026-12-14';
-      window.sheriDocumentAutoText=value=>String(value);
+      window.sheriDocumentAutoText=value=>String(value);\n      window.sheriDocumentLocale=()=> 'en';
       window.sheriDocumentDate=value=>String(value||'—');
       window.esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       window.sheriEnsureXlsx=async()=>{};
