@@ -74,9 +74,9 @@ test("payment summary executes against transaction fixtures without double-count
   };
   new Script(module).runInNewContext(context);
   const html=nodes.aibosPaymentSummaryTable.innerHTML;
-  assert.match(html,/Cash[\\s\\S]*?1[\\s\\S]*?RWF 250\\.00/);
-  assert.match(html,/MoMo[\\s\\S]*?1[\\s\\S]*?RWF 300\\.00/);
-  assert.match(html,/On credit[\\s\\S]*?1[\\s\\S]*?RWF 400\\.00/);
-  assert.match(html,/Total sales[\\s\\S]*?3[\\s\\S]*?RWF 950\\.00/);
-  assert.match(html,/Outstanding credit:[\\s\\S]*?RWF 350\\.00/);
+  assert.ok(html.includes("<td><b>Cash</b></td><td>1</td><td>RWF 250.00</td>"));
+  assert.ok(html.includes("<td><b>MoMo</b></td><td>1</td><td>RWF 300.00</td>"));
+  assert.ok(html.includes("<td><b>On credit</b></td><td>1</td><td>RWF 400.00</td>"));
+  assert.ok(html.includes("<th>Total sales</th><th>3</th><th>RWF 950.00</th>"));
+  assert.ok(html.includes("Outstanding credit: <b>RWF 350.00</b>"));
 });
