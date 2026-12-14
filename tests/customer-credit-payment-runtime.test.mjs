@@ -56,7 +56,7 @@ function harness({online=true,failFirst=false}={}) {
       if(!state.payments.some(p=>p.id===args.p_payment_id)){
         state.payments.push({id:args.p_payment_id,merchant_id:args.p_merchant_id,direction:'receipt',source_type:'sale_invoice',source_id:args.p_transaction_id,amount:args.p_amount,method:args.p_method,payment_date:args.p_payment_date,reference:args.p_reference});
       }
-      return {data:{ok:true},error:null};
+      const alreadyPaid=state.payments.filter(p=>p.source_id===args.p_transaction_id&&p.direction==='receipt').reduce((n,p)=>n+Number(p.amount||0),0);return {data:{ok:true,payment_id:args.p_payment_id,outstanding:500-alreadyPaid-Number(args.p_amount)},error:null};
     }}
   };
   runInNewContext(source,ctx);
