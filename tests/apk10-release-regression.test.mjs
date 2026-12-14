@@ -91,3 +91,12 @@ test('staff duty presets include POS, payment verification, credit collection, r
  for(const marker of ['POS checkout and receipt handling','Mobile Money reference checks and payment confirmation','Customer credit follow-up and collection reminders','Returns, exchanges and refund requests intake','Daily sales, cash and stock reconciliation'])assert.ok(staff.includes(marker));
  assert.match(staff,/access permissions above still control/);
 });
+
+test('APK10 bundles the complete web application and boots from local WebView assets',()=>{
+ assert.match(gradle,/assets\.srcDirs \+= \["\.\.\/\.\.\/preview-live"\]/);
+ assert.match(android,/https:\/\/appassets\.androidplatform\.net\/index\.html/);
+ assert.match(android,/shouldInterceptRequest/);
+ assert.match(android,/getAssets\(\)\.open\(relative\)/);
+ assert.match(android,/LOCAL_ASSET_NOT_FOUND/);
+ assert.match(android,/appassets\.androidplatform\.net/);
+});
