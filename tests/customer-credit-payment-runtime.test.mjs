@@ -48,11 +48,13 @@ function harness({online=true,failFirst=false}={}) {
     sheriLoadAccountingSnapshot:async()=>true,
     loadAll:async()=>true,render:()=>{},
     sheriSafeErrorMessage:e=>e.message,
-    sb:{rpc:async(_name,args)=>{
+    sb:{
+      from(table){let filters={};return {select(){return this},eq(key,value){filters[key]=value;return this},maybeSingle:async()=>({data:table==='payments'?state.payments.find(p=>Object.entries(filters).every(([k,v])=>p[k]===v))||null:null,error:null})};},
+      rpc:async(_name,args)=>{
       rpcCalls.push(args);
       if(fail){fail=false;return {data:null,error:{message:'simulated lost response'}};}
       if(!state.payments.some(p=>p.id===args.p_payment_id)){
-        state.payments.push({id:args.p_payment_id,direction:'receipt',source_type:'sale_invoice',source_id:args.p_transaction_id,amount:args.p_amount});
+        state.payments.push({id:args.p_payment_id,merchant_id:args.p_merchant_id,direction:'receipt',source_type:'sale_invoice',source_id:args.p_transaction_id,amount:args.p_amount,method:args.p_method,payment_date:args.p_payment_date,reference:args.p_reference});
       }
       return {data:{ok:true},error:null};
     }}
