@@ -67,6 +67,6 @@ test('startup races authentication CDNs and prepares local storage before waitin
 
 test('logout returns to the sign-in screen without reloading the full application', () => {
   assert.match(app, /async function signOut\(\)[\s\S]*?showSignIn\(\)/);
-  assert.match(app, /if\(event==='SIGNED_OUT'\)\{session=null;showSignIn\(\);\}/);
+  assert.ok(app.includes("if(event==='SIGNED_OUT'){sheriResetDeviceSessionVerification();session=null;showSignIn();}"));
   assert.doesNotMatch(app, /if\(event==='SIGNED_OUT'\)location\.reload\(\)/);
 });
