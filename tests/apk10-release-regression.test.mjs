@@ -164,6 +164,7 @@ test('production-connected APK rewrites both early and main Supabase clients and
  assert.ok(productionBuildWorkflow.includes("const SUPABASE_URL = '[^']+';"),'main client URL is rewritten');
  assert.ok(productionBuildWorkflow.includes("const SUPABASE_ANON_KEY = '[^']+';"),'main client key is rewritten');
  assert.match(productionBuildWorkflow,/Preview backend configuration remains in the production-connected build/);
+ assert.match(productionBuildWorkflow,/replaceAll\('hicvgrkltwkqhnioakcg\.supabase\.co'/);
  assert.match(productionBuildWorkflow,/Preview URL remains in packaged APK/);
  assert.match(productionBuildWorkflow,/Preview key remains in packaged APK/);
 });
