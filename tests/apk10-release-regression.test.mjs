@@ -53,7 +53,7 @@ test('dashboard language picker has white background and navy text',()=>{
 test('Android report exports and backup exports use the trusted in-app save bridge',()=>{
  assert.match(html,/src="document-workflow\.js\?v=1"/);
  assert.match(documents,/AIBOSXNativeFiles\.saveFile/);
- assert.match(documents,/XLSX\.write/);
+ assert.match(documents,/x\\.write\\(/);
  assert.match(documents,/this\.output\('blob'\)/);
  assert.match(android,/class FileSaveBridge/);
  assert.match(android,/Intent\.ACTION_CREATE_DOCUMENT/);
