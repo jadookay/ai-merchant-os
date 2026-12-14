@@ -1216,7 +1216,8 @@ test("mobile money statement reconciliation is provider-aware, immutable and aud
 
 test("supplier returns cannot consume unrelated batches when a purchase batch is missing", () => {
   assert.match(supplierReturnBatchMigration, /FROM public\.purchases p[\s\S]*?p\.product_id=p_product_id[\s\S]*?FOR UPDATE/);
-  assert.match(supplierReturnBatchMigration, /Supplier return must reference an existing purchase for this product/);
+  assert.match(supplierReturnBatchMigration, /v_purchase_found:=FOUND/);
+  assert.match(supplierReturnBatchMigration, /Supplier return purchase belongs to a different product/);
   assert.match(supplierReturnBatchMigration, /v_purchase_batch_id IS NOT NULL/);
   assert.match(supplierReturnBatchMigration, /original purchase batch is missing/);
   assert.match(supplierReturnBatchMigration, /Legacy purchases without batch identity retain the historical FEFO fallback/);
