@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app=readFileSync(new URL('../preview-live/index.html',import.meta.url),'utf8');
+const localeManifest=JSON.parse(readFileSync(new URL('../locales/manifest.v14.5.0-rc.6.json',import.meta.url),'utf8'));
 const clients=[
   ...['owner','cashier','manager'].map(role=>({id:'android-'+role,os:'Android',role})),
   ...['owner','cashier','accountant'].map(role=>({id:'windows-'+role,os:'Windows',role})),
@@ -93,13 +94,18 @@ test('Shericeri voice route preserves one provider route and avoids duplicate le
   assert.ok(app.includes('Do not call the older advisor TTS path afterwards'));
 });
 
-test('Shericeri source audit records current language and voice release blockers',()=>{
+test('Shericeri source audit records four-language routing and production locale blockers',()=>{
   const lang=app.slice(app.indexOf('function sheriLanguageKey()'),app.indexOf('function sheriTapGreeting()'));
-  assert.match(lang,/return \/\^fr\/i\.test\(l\)\?'fr':\/\^rw\/i\.test\(l\)\?'rw':'en'/);
-  assert.doesNotMatch(lang,/sw/);
-  assert.match(app,/<option value="rw-RW" disabled>Kinyarwanda — pack in progress<\/option>/);
-  assert.match(app,/<option value="sw-KE" disabled>Kiswahili — pack in progress<\/option>/);
-  assert.match(app,/<option value="fr-FR" disabled>Français — pack in progress<\/option>/);
+  assert.match(lang,/return \/\^fr\/i\.test\(l\)\?'fr':\/\^rw\/i\.test\(l\)\?'rw':\/\^sw\/i\.test\(l\)\?'sw':'en'/);
+  assert.match(app,/const localeBundleStatus=\{en:\{complete:true/);
+  assert.match(app,/rw:\{complete:false/);
+  assert.match(app,/fr:\{complete:false/);
+  assert.match(app,/sw:\{complete:false/);
+  assert.equal(localeManifest.status,'draft');
+  assert.equal(localeManifest.complete,false);
+  assert.equal(localeManifest.previewReview.productionEnablement,false);
+  assert.equal(localeManifest.releaseGates.nativeLanguageReview,false);
+  assert.equal(localeManifest.releaseGates.voiceReview,false);
   assert.ok(app.includes("if(/^rw/i.test(requestedLang))"));
   assert.ok(app.includes("Kinyarwanda native bridge required — no browser fallback"));
 });

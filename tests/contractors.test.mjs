@@ -14,7 +14,7 @@ test("contractor module is reachable from isolated navigation and Command Center
  assert.ok(html.includes("show('contractors')"));
  assert.ok(html.includes('id="contractors"'));
  assert.ok(html.includes('id="contractorsAppHost"'));
- assert.ok(html.includes("'businessInsight','payroll','contractors'"));
+ assert.ok(html.includes("'businessInsight','actionCentre','payroll','contractors'"));
  assert.ok(html.includes('src="contractors.js?v=1"'));
  assert.ok(html.includes('V14.4.100 durable offline writes'));
 });
@@ -39,8 +39,8 @@ test("contractor accounting schema is tenant-scoped and uses balanced payable an
 });
 
 test("preview worker cache is versioned without changing the sync wake-up path",()=>{
- assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v101"));
- assert.ok(worker.includes("const RELEASE='V14.4.101'"));
+ assert.ok(worker.includes("shericeri-preview-v14.4-aibos-sync-v102"));
+ assert.ok(worker.includes("const RELEASE='V14.4.102'"));
  assert.ok(worker.includes("shericeri-outbox-sync"));
 });
 

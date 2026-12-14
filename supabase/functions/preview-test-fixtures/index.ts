@@ -1,7 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const ALLOWED_ORIGINS = new Set([
+  "https://deploy-preview-98--heartfelt-medovik-3587a8.netlify.app",
+  "https://jadookay.github.io",
+]);
 const cors = {
-  "Access-Control-Allow-Origin": "https://deploy-preview-98--heartfelt-medovik-3587a8.netlify.app",
+  // This endpoint uses explicit bearer-token authorization and a server-side
+  // origin allowlist below; no cookie credentials are accepted.
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -15,9 +21,9 @@ const TEST_MARKER = "aibosx_preview_fixture_v1";
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
-  if (req.method === "OPTIONS") return new Response("ok", { headers: { ...cors, "Access-Control-Allow-Origin": origin === cors["Access-Control-Allow-Origin"] ? origin : "null" } });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: { ...cors, "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "null" } });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
-  if (origin && origin !== cors["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed" }, 403);
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403);
 
   const url = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");

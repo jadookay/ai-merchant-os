@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const localeManifest = JSON.parse(readFileSync(new URL('../locales/manifest.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 
 const clients = [
   ...['owner','cashier','manager'].map(role => ({ id:'android-'+role, os:'Android', browser:'Chrome/PWA', role })),
@@ -91,18 +92,20 @@ test('offline queue is not applied until reconnect, then each queued event is ap
   assert.equal(w.sales.filter(x=>x.id===queued.id).length,1);
 });
 
-test('preview localization audit confirms current gap instead of claiming complete four-language support', () => {
+test('preview localization audit exposes draft-only four-language review without claiming production readiness', () => {
   const localeBlock=app.slice(app.indexOf('/* AIBOS_I18N_V2'),app.indexOf('</script>',app.indexOf('/* AIBOS_I18N_V2')));
   assert.match(localeBlock,/const localeBundleStatus=\{en:\{complete:true/);
   assert.match(localeBlock,/rw:\{complete:false/);
   assert.match(localeBlock,/fr:\{complete:false/);
   assert.match(localeBlock,/sw:\{complete:false/);
-  assert.match(localeBlock,/const supported=Object\.keys\(localeBundleStatus\)\.filter/);
-  assert.match(localeBlock,/if\(!localeBundleStatus\[lang\]\?\.complete\)throw new Error/);
-  assert.match(localeBlock,/throw new Error\('Missing required translation key/);
-  assert.match(app,/<option value="en">English<\/option><option value="rw" disabled>/);
-  assert.match(app,/<option value="fr" disabled>/);
-  assert.match(app,/<option value="sw" disabled>/);
+  assert.match(localeBlock,new RegExp('const AIBOS_LOCALE_REQUIRED_KEY_COUNT='+localeManifest.requiredKeyCount+';'));
+  assert.match(localeBlock,/function isIsolatedLocaleReviewPreview\(\)/);
+  assert.match(localeBlock,/const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true/);
+  assert.match(localeBlock,/manifest\.previewReview\.productionEnablement===false/);
+  assert.match(localeBlock,/supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\|\|localeBundleStatus\[code\]\.reviewAvailable\)/);
+  assert.match(localeBlock,/if\(!localeBundleStatus\[lang\]\?\.complete&&!localeBundleStatus\[lang\]\?\.reviewAvailable\)throw new Error/);
+  assert.match(localeBlock,/throw new Error\('Required translation key is missing for/);
+  assert.match(app,/Array\.from\(picker\.options\)\.forEach\(option=>\{option\.disabled=option\.value!=='en'&&!supported\.includes\(option\.value\);\}\)/);
 });
 
 test('the real app retains the existing offline durable-write guard and cross-tab sync lock', () => {

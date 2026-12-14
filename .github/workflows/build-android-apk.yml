@@ -1,26 +1,137 @@
-name: Build isolated AIBOSX Preview Android test APK
+name: Build AIBOSX Android candidate (preview or production-connected)
+
+concurrency:
+  group: aibosx-apk10-preview-${{ github.ref }}
+  cancel-in-progress: true
 
 on:
   workflow_dispatch:
+    inputs:
+      backend_target:
+        description: Backend for the Android candidate. Production is a connected candidate only; it does not deploy or migrate the database.
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - production
   pull_request:
+    branches:
+      - roadmap/rwanda-competitive-build-2026-12-12
     paths:
       - 'android/**'
+      - 'preview-live/**'
+      - 'tests/apk10-release-regression.test.mjs'
+      - 'tests/customer-credit-payment-runtime.test.mjs'
+      - 'tests/staff-permission-runtime.test.mjs'
+      - 'tests/preview-auth-recovery.test.mjs'
+      - 'tests/phone-auth.test.mjs'
+      - 'tests/receipt-workflow.test.mjs'
+      - 'tests/aibos-industry-release-gates.test.mjs'
+      - 'tests/aibos-nine-client-lifecycle-simulation.test.mjs'
+      - 'tests/shericeri-multiclient-latency-simulation.test.mjs'
+      - 'tests/browser/**'
+      - 'docs/AIBOSX_INDUSTRY_RELEASE_GATES.md'
       - '.github/workflows/build-android-apk.yml'
   push:
-    branches: [main, roadmap/rwanda-competitive-build-2026-12-12]
+    branches:
+      - main
+      - roadmap/rwanda-competitive-build-2026-12-12
+      - integration/unified-preview-localization-2026-12-13
+      - feature/rendered-document-validation-ci-2026-12-14
+      - feature/startup-receipt-fastpath-2026-12-14
+      - fix/apk10-business-recovery-dashboard-loop-2026-12-14
     paths:
       - 'android/**'
+      - 'preview-live/**'
+      - 'tests/apk10-release-regression.test.mjs'
+      - 'tests/customer-credit-payment-runtime.test.mjs'
+      - 'tests/staff-permission-runtime.test.mjs'
+      - 'tests/preview-auth-recovery.test.mjs'
+      - 'tests/phone-auth.test.mjs'
+      - 'tests/receipt-workflow.test.mjs'
+      - 'tests/aibos-industry-release-gates.test.mjs'
+      - 'tests/aibos-nine-client-lifecycle-simulation.test.mjs'
+      - 'tests/shericeri-multiclient-latency-simulation.test.mjs'
+      - 'tests/browser/**'
+      - 'docs/AIBOSX_INDUSTRY_RELEASE_GATES.md'
       - '.github/workflows/build-android-apk.yml'
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  browser-offline-and-documents:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Playwright browser-test dependencies
+        run: npm install --prefix tests/browser --no-audit --no-fund
+      - name: Install Chromium and system dependencies
+        run: tests/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Install pinned Playwright test runner
+        run: npm install --no-save @playwright/test@1.56.1
+      - name: Run phone, email and staff authentication browser smoke tests
+        run: npx playwright test --config=playwright.config.cjs --project=chromium-desktop
+      - name: Verify durable offline outbox across restart and lost-response retry
+        run: node tests/browser/offline-outbox-restart-recovery.mjs
+      - name: Verify localized language cache under offline and storage failures
+        run: node tests/browser/localization-offline-failure-injection.mjs
+      - name: Generate and inspect real document exports and thermal receipt PDFs
+        run: node tests/browser/document-output-validation.mjs
+      - name: Upload browser evidence and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIBOSX-APK10-Browser-Offline-Document-Evidence
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  build:
+    needs: browser-offline-and-documents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run APK10 preview regression and lifecycle simulations
+        run: >-
+          node --test
+          tests/apk10-release-regression.test.mjs
+          tests/customer-credit-payment-runtime.test.mjs
+          tests/staff-permission-runtime.test.mjs
+          tests/preview-auth-recovery.test.mjs
+          tests/phone-auth.test.mjs
+          tests/receipt-workflow.test.mjs
+          tests/aibos-industry-release-gates.test.mjs
+          tests/aibos-nine-client-lifecycle-simulation.test.mjs
+          tests/shericeri-multiclient-latency-simulation.test.mjs
+      - name: Select isolated preview or production-connected backend for APK packaging only
+        shell: bash
+        env:
+          BACKEND_TARGET: ${{ inputs.backend_target || 'preview' }}
+        run: |
+          if [ "$BACKEND_TARGET" = "production" ]; then
+            cp android/config/production-backend-config.js preview-live/backend-config.js
+            echo "Packaging a production-connected candidate. Browser tests ran against preview; no production schema or data changes are performed."
+          else
+            echo "Packaging against the isolated preview backend."
+          fi
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -45,9 +156,95 @@ jobs:
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-Preview-Android-API36-Test-APK
+          name: AIBOSX-${{ inputs.backend_target || 'preview' }}-Android-API36-Test-APK
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
-      - name: Mark artifact as preview-only
-        run: echo 'This APK uses the isolated preview application ID and preview backend. It is not a production or Play Store release.'
+
+      - name: Verify APK bundles the local app and required release assets
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$APK" > apk-contents.txt
+          grep -q 'assets/index.html' apk-contents.txt
+          grep -q 'assets/receipt-workflow.js' apk-contents.txt
+          grep -q 'assets/document-workflow.js' apk-contents.txt
+          grep -q 'assets/business-settings-localization.js' apk-contents.txt
+          grep -q 'assets/credit-payment-workflow.js' apk-contents.txt
+          grep -q 'assets/staff-responsibility-presets.js' apk-contents.txt
+          grep -q 'assets/assets/aibosx-logo.webp' apk-contents.txt
+          sha256sum "$APK"
+      - name: Upload APK package evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIBOSX-${{ inputs.backend_target || 'preview' }}-APK10-Package-Evidence
+          path: apk-contents.txt
+          retention-days: 14
+      - name: Mark artifact as a test candidate
+        run: |
+          echo "This APK is a test candidate using backend target: ${{ inputs.backend_target || 'preview' }}. It is not a Play Store release; production target does not apply migrations or modify production data."
+
+  # Use AOSP Android 14 images and a 1GB low-memory profile to keep TCG boot practical on hosted runners.
+  android-device-matrix:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: pixel_2
+            memory_mb: 2048
+            label: compact-standard
+          - profile: pixel_4
+            memory_mb: 3072
+            label: large-standard
+          - profile: pixel_2
+            memory_mb: 1024
+            label: low-memory
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Android 16 SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: latest
+          accept-android-sdk-licenses: true
+          packages: 'platforms;android-36 build-tools;36.0.0'
+      - name: Download APK built by the release candidate job
+        uses: actions/download-artifact@v4
+        with:
+          name: AIBOSX-${{ inputs.backend_target || 'preview' }}-Android-API36-Test-APK
+          path: android/app/build/outputs/apk/debug
+      - name: Install and verify APK on ${{ matrix.label }} emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory ${{ matrix.memory_mb }}
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop rw.jadookay.aibos.preview.recovery
+            adb shell am start -n rw.jadookay.aibos.preview.recovery/rw.jadookay.aibos.MainActivity
+            if [ "${{ matrix.label }}" = "low-memory" ]; then adb shell am set-process-limit 2; adb shell am send-trim-memory rw.jadookay.aibos.preview.recovery RUNNING_CRITICAL; fi
+            sleep 35
+            if [ "${{ matrix.label }}" = "low-memory" ]; then adb shell pidof rw.jadookay.aibos.preview.recovery; fi
+            adb logcat -d | grep AIBOSX_STARTUP > android-startup-${{ matrix.label }}.log
+            cat android-startup-${{ matrix.label }}.log
+            grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-${{ matrix.label }}.log
+            adb exec-out screencap -p > aibosx-android-${{ matrix.label }}.png
+      - name: Upload ${{ matrix.label }} startup evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIBOSX-${{ inputs.backend_target || 'preview' }}-Android-${{ matrix.label }}-Evidence
+          path: |
+            android-startup-${{ matrix.label }}.log
+            aibosx-android-${{ matrix.label }}.png
+          if-no-files-found: ignore
+          retention-days: 14

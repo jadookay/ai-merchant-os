@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -33,10 +34,13 @@ test('owner registration and login use a phone-derived email alias without Twili
   assert.match(html, /Confirm email under Supabase Auth/);
 });
 
-test('owner login accepts phone or email and staff login is phone plus PIN', () => {
+test('owner and staff PIN sign-in accept phone or email identifiers', () => {
   assert.match(html, /sb\.auth\.signInWithPassword\(credentials\)/);
-  assert.match(html, /function signInWithTeamPin\(\)[\s\S]*?identifier:phone,pin/);
+  assert.match(html, /function signInWithTeamPin\(\)[\s\S]*?rawIdentifier[\s\S]*?identifier,pin/);
+  assert.match(html, /Phone number or email/);
+  assert.match(html, /id="staffIdentifier" type="text" inputmode="text" autocomplete="username"/);
   assert.match(html, /id="teamPhone" type="tel" required/);
+  assert.match(edge, /p_identifier:\s*identifier/);
   assert.match(edge, /if \(!phone\) return json\(\{ error: "A staff phone number is required/);
   assert.match(edge, /if \(!nextPhone\) return json\(\{ error: "A staff phone number is required/);
 });
@@ -105,4 +109,103 @@ test('legacy phone-only staff PIN failure gives a safe existing-account fallback
   assert.match(edge, /This legacy phone-only account cannot use PIN-only staff sign-in yet/);
   assert.match(edge, /registered phone number and password/);
   assert.match(html, /function signInWithTeamPin\(\)[\s\S]*?if\(error\|\|!data\?\.token_hash\)throw error/);
+});
+
+
+const teamSql = await readFile(new URL('../supabase/migrations/20261112183000_aibos_merchant_team_access.sql', import.meta.url), 'utf8');
+
+test('team-management roles cannot grant permissions they do not hold', () => {
+  assert.ok(edge.includes('membership.role === "admin" || (membership.role === "manager" && callerPermissions.manage_team === true)'));
+  assert.ok(edge.includes('const isPrivilegedGrantor = callerRole === "owner" || callerRole === "admin"'));
+  assert.ok(edge.includes('callerPermissions[permission] !== true'));
+  assert.ok(edge.includes('if (role === "admin" && !isPrivilegedGrantor)'));
+  assert.ok(edge.includes('Only the business owner or an administrator can create another administrator.'));
+});
+
+test('editing an administrator is restricted to the owner or an administrator', () => {
+  assert.ok(edge.includes('if (target.role === "admin" && !privileged)'));
+  assert.ok(edge.includes('if (role === "admin" && !privileged)'));
+  assert.ok(edge.includes('Use the owner account to change another administrator\'s access'));
+});
+
+test('suspending or changing a team member revokes all active device sessions first', () => {
+  const revokeStart = edge.indexOf('// Revoke every registered device before suspending the membership.');
+  const patchStart = edge.indexOf('const memberPatch', revokeStart);
+  assert.ok(revokeStart >= 0 && patchStart > revokeStart);
+  const revokeBlock = edge.slice(revokeStart, patchStart);
+  assert.ok(revokeBlock.includes('.is("revoked_at", null)'));
+  assert.ok(revokeBlock.includes('if (revokeError) throw revokeError'));
+  assert.ok(revokeBlock.includes('revoked_by: callerData.user.id'));
+});
+
+test('device authorization requires an active Auth session and non-revoked device record', () => {
+  assert.ok(edge.includes('async function hasActiveDeviceSession'));
+  assert.ok(edge.includes('if (!sessionId) return false'));
+  assert.ok(edge.includes('shericeri_is_auth_session_active'));
+  assert.ok(teamSql.includes('auth.sessions a'));
+  assert.ok(teamSql.includes('a.id=v_session_id and a.user_id=v_user_id'));
+  assert.ok(teamSql.includes('ds.revoked_at is null'));
+  assert.ok(teamSql.includes("mm.status='active'"));
+});
+
+
+const ownerAuthzMigration = await readFile(new URL('../supabase/migrations/20261213142741_require_owner_device_session_for_rpc_access.sql', import.meta.url), 'utf8');
+
+test('owner RPC access requires the registered, active device session on the server', () => {
+  assert.ok(ownerAuthzMigration.includes('m.user_id=(select auth.uid())'));
+  assert.ok(ownerAuthzMigration.includes('public.merchant_device_sessions ds'));
+  assert.ok(ownerAuthzMigration.includes("ds.session_id=nullif(auth.jwt()->>'session_id','')::uuid"));
+  assert.ok(ownerAuthzMigration.includes('ds.revoked_at is null'));
+  assert.ok(ownerAuthzMigration.includes('a.id=ds.session_id'));
+  assert.ok(ownerAuthzMigration.includes('a.user_id=ds.user_id'));
+  assert.ok(ownerAuthzMigration.includes('REVOKE ALL ON FUNCTION private.user_can_access_merchant'));
+  assert.ok(ownerAuthzMigration.includes('TO authenticated'));
+  assert.ok(html.includes('if(!navigator.onLine)return true'), 'offline owner workspace access must remain available');
+});
+
+
+test('owner team-management Edge Function actions also require a registered active device session', () => {
+  const guarded = edge.match(/if \(!\(await hasActiveDeviceSession\(admin, merchantId, callerData\.user\.id, bearer\)\)\) \{/g) || [];
+  assert.equal(guarded.length, 2, 'both add-member and update-member paths must check the owner device session');
+  assert.equal((edge.match(/if \(!isOwner && !\(await hasActiveDeviceSession/g) || []).length, 0, 'owner must not bypass device-session validation');
+  assert.ok(edge.includes('const { data: authSessionActive, error: authSessionError } = await admin.rpc'));
+  assert.ok(edge.includes('return authSessionActive === true'));
+});
+
+
+const androidMain = await readFile(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+const androidManifest = await readFile(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+const androidGradle = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
+
+test('Android cold launch and foreground resume recover the known preview URL instead of restoring a blank WebView snapshot', () => {
+  assert.match(androidMain, /onCreate\(Bundle state\)[\s\S]*?loadAppUrl\(\)/);
+  assert.match(androidMain, /DOM_ENTRY_SURFACE_VISIBLE=/);
+  assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(APP_URL/);
+  assert.match(androidMain, /APP_PATH_PREFIX/);
+  assert.match(androidMain, /ServiceWorkerController\.getInstance\(\)\.setServiceWorkerClient/);
+  assert.match(androidMain, /interceptBundledAsset\(request\.getUrl\(\)\)/);
+  assert.match(androidMain, /jadookay\.github\.io\/ai-merchant-os-locale-preview\/preview-live/);
+  assert.match(androidMain, /protected void onResume\(\)[\s\S]*?\(!startupVerified && !loadInProgress\) \|\| pageLoadFailed[\s\S]*?loadAppUrl\(\)/);
+  assert.match(androidMain, /onRenderProcessGone/);
+  assert.ok(!androidMain.includes('webView.restoreState(state)'), 'cold launch must not restore a potentially blank renderer snapshot');
+  assert.match(androidMain, /setDomStorageEnabled\(true\)/);
+  assert.match(androidMain, /setDatabaseEnabled\(true\)/);
+});
+
+test('Android launcher uses the official AIBOSX logo artwork', () => {
+  assert.match(androidManifest, /android:icon="@drawable\/aibosx_logo"/);
+  assert.match(androidManifest, /android:roundIcon="@drawable\/aibosx_logo"/);
+});
+
+test('preview authentication clearly separates isolated test users from production trial accounts', () => {
+  const previewBackend = readFileSync(new URL('../preview-live/backend-config.js', import.meta.url), 'utf8');
+  assert.match(previewBackend, /target:'preview'/);
+  assert.ok(previewBackend.includes('hicvgrkltwkqhnioakcg.supabase.co'));
+  assert.doesNotMatch(previewBackend, /bhtodxjhgucgwarpaqzy/);
+  assert.ok(html.includes('window.AIBOSX_BACKEND_CONFIG?.url'));
+});
+
+test('updated preview APK has a higher installable version code', () => {
+  assert.match(androidGradle, /versionCode 10/);
+  assert.match(androidGradle, /versionName '14\.5\.0-rc\.6-preview\.5'/);
 });
