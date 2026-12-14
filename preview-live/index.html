@@ -18,6 +18,7 @@
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
 <link rel="dns-prefetch" href="//unpkg.com">
 <link rel="dns-prefetch" href="//hicvgrkltwkqhnioakcg.supabase.co">
+<script src="./backend-config.js"></script>
 <script>
 /* Non-blocking Supabase loader with CDN fallback.
    A stalled CDN must never prevent the login screen from rendering. */
@@ -338,8 +339,8 @@ window.ensurePdfJs=async function(){
 <script>
 /* SHERI AUTH SAFETY NET — deliberately independent of the main application boot. */
 (function(){
-  const URL='https://hicvgrkltwkqhnioakcg.supabase.co';
-  const KEY='sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk';
+  const URL=window.AIBOSX_BACKEND_CONFIG?.url||'https://hicvgrkltwkqhnioakcg.supabase.co';
+  const KEY=window.AIBOSX_BACKEND_CONFIG?.publishableKey||'sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk';
   const REDIRECT=window.location.origin+window.location.pathname+window.location.search;
   const authMemory=new Map();
   window.__SHERI_KEEP_LOGGED_IN=true;
@@ -926,8 +927,8 @@ window.ensurePdfJs=async function(){
 <script>
 // ── Supabase config ──────────────────────────────────────────────────────
 // Paste your own project's values here (Project Settings → API in Supabase).
-const SUPABASE_URL = 'https://hicvgrkltwkqhnioakcg.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk';
+const SUPABASE_URL = window.AIBOSX_BACKEND_CONFIG?.url || 'https://hicvgrkltwkqhnioakcg.supabase.co';
+const SUPABASE_ANON_KEY = window.AIBOSX_BACKEND_CONFIG?.publishableKey || 'sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk';
 let sb = window.__SHERI_EARLY_CLIENT || null;
 async function sheriInitSupabase(){
   if(sb)return sb;
@@ -1145,18 +1146,38 @@ function sheriDeviceIdentity(){
   const browser=/Edg\//i.test(ua)?'Edge':/Firefox\//i.test(ua)?'Firefox':/Chrome\//i.test(ua)?'Chrome':/Safari\//i.test(ua)?'Safari':'Browser';
   return {id,name:(platform+' '+browser+' device').slice(0,100),platform};
 }
+let sheriDeviceSessionVerifiedKey='';
+let sheriDeviceSessionVerifiedAt=0;
+let sheriDeviceSessionVerification=null;
+function sheriResetDeviceSessionVerification(){
+  sheriDeviceSessionVerifiedKey='';sheriDeviceSessionVerifiedAt=0;sheriDeviceSessionVerification=null;
+}
 async function sheriRegisterDeviceSession(merchantId){
   const device=sheriDeviceIdentity();
-  const {data,error}=await sb.rpc('shericeri_register_device_session',{
-    p_merchant_id:merchantId,p_device_id:device.id,p_device_name:device.name,p_platform:device.platform
-  });
-  if(error)throw error;
-  if(data?.ok!==true){
-    const reason=data?.device_mismatch?'This login is already registered to another device.':
-      data?.revoked?'This device session has been revoked.':'The server did not authorize this device session.';
-    throw new Error(reason);
-  }
-  return true;
+  const key=[session?.user?.id||'',merchantId,device.id].join(':');
+  const now=Date.now();
+  // Device registration writes an audit record. Repeating it for every
+  // dashboard refresh creates a realtime feedback loop and needless writes.
+  // Keep the server authorization fresh, but coalesce concurrent checks.
+  if(sheriDeviceSessionVerifiedKey===key&&now-sheriDeviceSessionVerifiedAt<60000)return true;
+  if(sheriDeviceSessionVerification?.key===key)return sheriDeviceSessionVerification.promise;
+  const pending=(async()=>{
+    const {data,error}=await sb.rpc('shericeri_register_device_session',{
+      p_merchant_id:merchantId,p_device_id:device.id,p_device_name:device.name,p_platform:device.platform
+    });
+    if(error)throw error;
+    if(data?.ok!==true){
+      const reason=data?.device_mismatch?'This login is already registered to another device.':
+        data?.revoked?'This device session has been revoked.':'The server did not authorize this device session.';
+      throw new Error(reason);
+    }
+    sheriDeviceSessionVerifiedKey=key;sheriDeviceSessionVerifiedAt=Date.now();
+    return true;
+  })();
+  sheriDeviceSessionVerification={key,promise:pending};
+  try{return await pending;}
+  catch(error){if(sheriDeviceSessionVerifiedKey===key)sheriResetDeviceSessionVerification();throw error;}
+  finally{if(sheriDeviceSessionVerification?.promise===pending)sheriDeviceSessionVerification=null;}
 }
 async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
   if(!merchantId||!session?.user?.id)return true;
@@ -2534,7 +2555,9 @@ function sheriSubscribeMerchantRealtime(merchantId){
   // Only changes that can alter posted balances, inventory valuation or the
   // audit/reconciliation result invalidate the financial snapshot.
   const tables=['products','sales','expenses','purchases','inventory_movements','journal_entries','journal_lines',
-    'chart_of_accounts','invoices','bills','payments','bank_accounts','accounting_settings','audit_log','cash_entries'];
+    'chart_of_accounts','invoices','bills','payments','bank_accounts','accounting_settings','cash_entries'];
+  // audit_log is intentionally not a realtime trigger: device authorization
+  // writes audit rows, so subscribing to it would refresh and re-authorize in a loop.
   let channel=sb.channel('aibos-live-'+merchantId);
   const refreshFromServer=()=>{
     if(sheriRealtimeRefreshTimer)clearTimeout(sheriRealtimeRefreshTimer);
@@ -2622,7 +2645,7 @@ async function onAuthed(sess){
 }
 function showSignIn(){const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
 async function signOut(){
-  sheriStopMerchantRealtime();
+  sheriStopMerchantRealtime();sheriResetDeviceSessionVerification();
   try{if(sb)await sb.auth.signOut({scope:'local'});}catch(e){console.warn('[Shericeri sign out]',e);}
   session=null;
   showSignIn();
@@ -6489,7 +6512,7 @@ async function shericeriRespond(transcript){
   const offlineReady=sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out').catch(e=>console.warn('[Shericeri boot]',e));
   initProfileSelectors();initRecoveryForm();probeAuthProviders().catch(()=>{});
   try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Check your connection and retry sign-in.',true);console.error('[Shericeri auth init]',e);return;}
-  await offlineReady;try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT'){session=null;showSignIn();}});})();
+  await offlineReady;try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT'){sheriResetDeviceSessionVerification();session=null;showSignIn();}});})();
 
 function sheriDiagAudioIntegrity(body){try{if(!body||typeof body!=='object')return;if(body.first_bytes)sheriDiagSet('Whisper first bytes',String(body.first_bytes));if(body.webm_signature)sheriDiagSet('Whisper WebM signature',String(body.webm_signature));if(body.audio_bytes!=null)sheriDiagSet('Whisper audio bytes',String(body.audio_bytes));if(body.audio_mime)sheriDiagSet('Whisper audio MIME',String(body.audio_mime));}catch(_){}}
 
