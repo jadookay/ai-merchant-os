@@ -1220,7 +1220,7 @@ test("supplier returns cannot consume unrelated batches when a purchase batch is
   assert.match(supplierReturnBatchMigration, /Supplier return purchase belongs to a different product/);
   assert.match(supplierReturnBatchMigration, /v_purchase_batch_id IS NOT NULL/);
   assert.match(supplierReturnBatchMigration, /original purchase batch is missing/);
-  assert.match(supplierReturnBatchMigration, /Legacy purchases without batch identity retain the historical FEFO fallback/);
+  assert.match(supplierReturnBatchMigration, /Legacy purchases without batch identity and generic supplier returns[\s\S]*?historical FEFO fallback/);
   assert.match(supplierReturnBatchMigration, /ORDER BY b\.expiry_date ASC NULLS LAST/);
 });
 
