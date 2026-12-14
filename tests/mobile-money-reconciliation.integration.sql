@@ -222,7 +222,7 @@ BEGIN
     ))
   );
   IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE
-     OR coalesce((v_result->>'imported_count')::integer,0)<>1 THEN
+     OR coalesce((v_result->>'imported_count')::integer,0)<>2 THEN
     RAISE EXCEPTION 'Airtel statement import failed: %',v_result;
   END IF;
 
