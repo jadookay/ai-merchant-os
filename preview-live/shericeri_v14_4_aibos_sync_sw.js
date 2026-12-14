@@ -1,5 +1,5 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v101';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v102';
 const APP='./index.html';
 const BACKEND_CONFIG='./backend-config.js';
 const BRAND_LOGO='./assets/aibosx-logo.webp';
