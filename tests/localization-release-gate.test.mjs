@@ -340,6 +340,8 @@ test('rc.6 locale packs have one identical 1375-key inventory and remain draft-o
 test('rc.6 editorial cleanup is applied without representing native approval', () => {
   assert.equal(editorialQa.status, 'editorial-cleanup-applied-native-review-pending');
   assert.equal(editorialQa.summary.total, 75);
+  assert.equal(editorialQa.changes.length, 75);
+  assert.equal(rc6Packs.rw.editorialQa.changesInThisPass, 63);
   assert.deepEqual(editorialQa.summary, { rw: 63, fr: 11, sw: 1, total: 75 });
   assert.equal(rc6Packs.rw.translations['+250... or you@example.com'], '+250... cyangwa you@example.com');
   assert.equal(rc6Packs.fr.translations['+250... or you@example.com'], '+250... ou you@example.com');
