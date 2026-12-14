@@ -30,8 +30,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   for (const locale of ['rw', 'fr', 'sw']) {
-    assert.equal(report.locales[locale].translatedKeys, 1363);
-    assert.equal(report.locales[locale].coveredKeys, 1363);
+    assert.equal(report.locales[locale].translatedKeys, 1365);
+    assert.equal(report.locales[locale].coveredKeys, 1365);
     assert.equal(report.locales[locale].extraCount, 0);
   }
   assert.equal(report.locales.sw.missingCount, 0);
@@ -313,9 +313,9 @@ const gitBlobSha = value => crypto.createHash('sha1')
   .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
   .digest('hex');
 
-test('rc.6 locale packs have one identical 1363-key inventory and remain draft-only', () => {
+test('rc.6 locale packs have one identical 1365-key inventory and remain draft-only', () => {
   const keys = Object.keys(rc6Packs.rw.translations).sort();
-  assert.equal(keys.length, 1363);
+  assert.equal(keys.length, 1365);
   for (const locale of ['rw','fr','sw']) {
     const pack = rc6Packs[locale];
     assert.equal(pack.locale, locale);
@@ -328,12 +328,12 @@ test('rc.6 locale packs have one identical 1363-key inventory and remain draft-o
   }
   assert.equal(rc6Manifest.status, 'draft');
   assert.equal(rc6Manifest.complete, false);
-  assert.equal(rc6Manifest.requiredKeyCount, 1363);
+  assert.equal(rc6Manifest.requiredKeyCount, 1365);
 });
 
-test('165 newly drafted dynamic and POS strings have all three translations and verified callsites', () => {
-  assert.equal(rc6Dynamic.records.length, 165);
-  assert.equal(rc6Dynamic.translatedDraftCount, 165);
+test('167 newly drafted dynamic and POS strings have all three translations and verified callsites', () => {
+  assert.equal(rc6Dynamic.records.length, 167);
+  assert.equal(rc6Dynamic.translatedDraftCount, 167);
   assert.equal(rc6Dynamic.pendingContextualTranslationCount, 0);
   assert.ok(rc6Dynamic.records.every(record => record.fr && record.rw && record.sw));
   for (const locale of ['rw','fr','sw']) {
@@ -423,10 +423,10 @@ test('receipt, invoice, supplier bill, statement and inventory output use locali
 
 
 test('all dynamic merchant-facing candidates reconcile to draft packs without unresolved text', () => {
-  assert.equal(reconciliation.userFacingReconciliation.candidateCount, 268);
-  assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 165);
+  assert.equal(reconciliation.userFacingReconciliation.candidateCount, 270);
+  assert.equal(reconciliation.userFacingReconciliation.newDynamicDrafts, 167);
   assert.equal(reconciliation.userFacingReconciliation.preExistingTranslations, 102);
-  assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 267);
+  assert.equal(reconciliation.userFacingReconciliation.uniqueCovered, 269);
   assert.equal(reconciliation.userFacingReconciliation.excludedCompositeCandidates, 1);
   assert.equal(reconciliation.userFacingReconciliation.unresolvedUserFacingCandidates, 0);
   assert.equal(reconciliation.userFacingReconciliation.packKeyParity, true);
