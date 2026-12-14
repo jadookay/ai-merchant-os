@@ -123,7 +123,7 @@ test('trial balance and ledger/audit empty states are runtime templates, not lit
   assert.match(renderer, /innerHTML=gl\.length\?\`<table/);
   assert.match(renderer, /innerHTML=state\.auditLog\.length\?\`<table/);
   assert.match(renderer, /sheriDocumentDateTime\(x\.created_at\)/);
-  assert.doesNotMatch(renderer, /'[^']*\$\{sheriLocalized\(/);
+  assert.doesNotMatch(renderer, /<th>(?:Date|Description|Debit|Credit|Time|User|Action|Entity|Reason|Details)<\/th>/, 'ledger and audit table headings must use localized runtime labels');
 });
 
 test('every rendered financial statement source string has French, Kinyarwanda and Kiswahili draft translations', () => {
