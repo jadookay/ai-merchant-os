@@ -105,3 +105,65 @@ jobs:
           retention-days: 7
       - name: State validation boundary
         run: echo 'Validation build only. No Supabase migrations, database writes, production deployment, or Play Store release were performed by this workflow.'
+
+  android-device-matrix:
+    needs: build-production-connected-validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: pixel_2
+            memory_mb: 2048
+            label: compact-standard
+          - profile: pixel_4
+            memory_mb: 3072
+            label: large-standard
+          - profile: pixel_2
+            memory_mb: 1024
+            label: low-memory
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: latest
+          accept-android-sdk-licenses: true
+          packages: 'platforms;android-36 build-tools;36.0.0'
+      - name: Download production-connected validation APK
+        uses: actions/download-artifact@v4
+        with:
+          name: AIBOSX-Production-Connected-Validation-APK
+          path: validation-apk
+      - name: Install and verify production-connected APK on ${{ matrix.label }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory ${{ matrix.memory_mb }}
+          script: |
+            adb install -r validation-apk/app-debug.apk
+            adb shell am force-stop rw.jadookay.aibos.preview
+            adb shell am start -n rw.jadookay.aibos.preview/rw.jadookay.aibos.MainActivity
+            if [ "${{ matrix.label }}" = "low-memory" ]; then adb shell am set-process-limit 2; adb shell am send-trim-memory rw.jadookay.aibos.preview RUNNING_CRITICAL; fi
+            sleep 35
+            adb logcat -d | grep AIBOSX_STARTUP > production-startup-${{ matrix.label }}.log
+            cat production-startup-${{ matrix.label }}.log
+            grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' production-startup-${{ matrix.label }}.log
+            adb exec-out screencap -p > production-aibosx-${{ matrix.label }}.png
+      - name: Upload production-connected startup evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIBOSX-Production-Connected-${{ matrix.label }}-Evidence
+          path: |
+            production-startup-${{ matrix.label }}.log
+            production-aibosx-${{ matrix.label }}.png
+          if-no-files-found: ignore
+          retention-days: 14
