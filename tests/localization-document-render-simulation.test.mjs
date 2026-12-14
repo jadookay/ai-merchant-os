@@ -167,6 +167,25 @@ async function renderInvoicePdf(locale) {
   return harness.output;
 }
 
+async function renderPaymentReceiptPdf(locale) {
+  const start = app.indexOf('async function accReceiptPdf(id){');
+  const end = app.indexOf('async function accBillPdf(id){', start);
+  assert.ok(start >= 0 && end > start, 'payment receipt PDF renderer must exist');
+  const source = app.slice(start, end);
+  const harness = createPdfHarness();
+  const state = { merchant:{name:'AIBOSX Demo Shop'},
+    payments:[{id:'pay-1',payment_date:'2026-12-13',amount:1250,direction:'customer_payment',reference:'MOMO-REVIEW-001'}] };
+  const render = new Function(
+    'state','window','sheriEnsurePdf','sheriDocumentLocale','sheriDocumentText',
+    'sheriDocumentPdfText','sheriDocumentMoney','sheriDocumentDate','sheriDocumentAutoText',
+    source+'; return accReceiptPdf;'
+  )(state,harness.window,async()=>{},()=>({en:'en-US',fr:'fr-FR',rw:'rw-RW'}[locale]),
+    (en,fr,rw,sw)=>select(locale,en,fr,rw,sw),value=>value,
+    value=>'RWF '+Number(value).toFixed(2),()=> '13 Dec 2026',value=>value);
+  assert.equal(await render('pay-1'),true);
+  return harness.output;
+}
+
 async function renderSupplierBillPdf(locale) {
   const start = app.indexOf('async function accBillPdf(id){');
   const end = app.indexOf('function accUniqueTaxRates', start);
@@ -195,9 +214,9 @@ async function renderSupplierBillPdf(locale) {
 
 test('invoice and supplier bill PDF renderers produce localized document content without posting records', async () => {
   const expected = {
-    en: { invoice:'Customer invoice', bill:'SUPPLIER BILL', customer:'Customer', supplier:'Supplier' },
-    fr: { invoice:'Facture client', bill:'FACTURE FOURNISSEUR', customer:'Client', supplier:'Fournisseur' },
-    rw: { invoice:'Inyemezabuguzi y’umukiriya', bill:'INYEMEZABUGUZI Y’UTANGA IBICURUZWA', customer:'Umukiriya', supplier:'Utanga ibicuruzwa' }
+    en: { invoice:'Customer invoice', payment:'Payment receipt', bill:'SUPPLIER BILL', customer:'Customer', supplier:'Supplier' },
+    fr: { invoice:'Facture client', payment:'Reçu de paiement', bill:'FACTURE FOURNISSEUR', customer:'Client', supplier:'Fournisseur' },
+    rw: { invoice:'Inyemezabuguzi y’umukiriya', payment:'Inyemezabuguzi y’ubwishyu', bill:'INYEMEZABUGUZI Y’UTANGA IBICURUZWA', customer:'Umukiriya', supplier:'Utanga ibicuruzwa' }
   };
   for (const locale of ['en','fr','rw']) {
     const invoice = await renderInvoicePdf(locale);
@@ -205,6 +224,10 @@ test('invoice and supplier bill PDF renderers produce localized document content
     assert.ok(invoice.text.some(x=>x.includes(expected[locale].customer)), locale+' invoice customer label missing');
     assert.ok(invoice.tables[0].head[0].some(x=>String(x).length>0), locale+' invoice table headings missing');
     assert.equal(invoice.filename,'INV-REVIEW-001.pdf');
+    const payment = await renderPaymentReceiptPdf(locale);
+    assert.ok(payment.properties.some(x=>String(x.title).includes(expected[locale].payment)), locale+' payment receipt title missing');
+    assert.ok(payment.text.some(x=>x.includes('RWF 1250.00')), locale+' payment receipt amount missing');
+    assert.equal(payment.filename,'receipt-pay-1.pdf');
     const bill = await renderSupplierBillPdf(locale);
     assert.ok(bill.properties.some(x=>String(x.title).includes(expected[locale].bill)), locale+' supplier bill title missing');
     assert.ok(bill.text.some(x=>x.includes(expected[locale].supplier)), locale+' supplier label missing');
