@@ -2666,7 +2666,7 @@ async function sheriFetchAllRows(buildQuery,pageSize=500){
   }
   return {data:rows,error:null};
 }
-async function loadAll(silent=false){
+async function sheriLoadAllInternal(silent=false){
   const mId=state.merchant?.id; if(!mId)return;
   if(navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return;
   accServerSnapshotRefreshing=true;
@@ -2818,6 +2818,17 @@ async function loadAll(silent=false){
     if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données et aucune copie locale n’est disponible. Vérifiez votre connexion et réessayez.','Ntibyashobotse gupakira amakuru kandi nta kopi yabitswe kuri iki gikoresho iraboneka. Reba internet wongere ugerageze.','Imeshindwa kupakia data na hakuna nakala ya ndani inayopatikana. Kagua muunganisho kisha ujaribu tena.'));
   }
 }
+
+let sheriLoadAllInFlight=null;
+function loadAll(silent=false){
+  // Focus, visibility, realtime and login refreshes can arrive together.
+  // Share one authoritative load instead of flooding the device or backend.
+  if(sheriLoadAllInFlight)return sheriLoadAllInFlight;
+  const request=sheriLoadAllInternal(silent);
+  sheriLoadAllInFlight=request.finally(()=>{sheriLoadAllInFlight=null});
+  return sheriLoadAllInFlight;
+}
+
 function product(id){return state.products.find(p=>p.id===id)}
 function activeProducts(){return state.products.filter(p=>!p.deleted)}
 function customer(id){return state.customers.find(c=>c.id===id)}
