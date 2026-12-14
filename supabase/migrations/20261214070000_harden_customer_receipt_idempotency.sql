@@ -111,7 +111,7 @@ begin
     (merchant_id,entry_date,description,source_type,source_id,created_by,created_by_name)
   values
     (p_merchant_id,p_payment_date,'Customer credit repayment','sale_receipt',p_payment_id,
-     auth.uid(),coalesce(private.current_actor_name(p_merchant_id),'Staff'))
+     auth.uid(),v_actor)
   returning id into v_entry;
 
   insert into public.journal_lines
@@ -119,9 +119,9 @@ begin
   values
     (p_merchant_id,v_entry,v_cash_account,p_amount,0,
      case when p_method='momo' then 'Customer repayment received by MoMo' else 'Customer repayment received in cash' end,
-     auth.uid(),coalesce(private.current_actor_name(p_merchant_id),'Staff')),
+     auth.uid(),v_actor),
     (p_merchant_id,v_entry,v_receivable,0,p_amount,'Reduce customer accounts receivable',
-     auth.uid(),coalesce(private.current_actor_name(p_merchant_id),'Staff'));
+     auth.uid(),v_actor);
 
   return jsonb_build_object('ok',true,'already_recorded',false,'payment_id',p_payment_id,'outstanding',v_total-v_paid-p_amount);
 end;
