@@ -44,7 +44,7 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(workflow, /aibosx-android-startup\.png/);
   assert.match(workflow, /profile: pixel_2[\s\S]*?memory_mb: 2048/);
   assert.match(workflow, /profile: pixel_4[\s\S]*?memory_mb: 3072/);
-  assert.match(workflow, /label: low-memory[\s\S]*?memory_mb: 768/);
+  assert.match(workflow, /memory_mb: 768[\s\S]*?label: low-memory/);
   assert.match(workflow, /android-device-matrix:[\s\S]*?needs: build/);
 });
 
