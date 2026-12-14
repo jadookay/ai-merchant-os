@@ -1231,7 +1231,7 @@ test("Sell payment controls remain mounted, localized, and preserve the selected
   const addEnd = previewHtml.indexOf("function focusSaleProduct(){", addStart);
   const add = previewHtml.slice(addStart, addEnd);
   assert.ok(add.includes("document.getElementById('saleProduct').value"));
-  assert.doesNotMatch(add, /\\brender\\s*\\(/, "adding a cart line must not re-render and reset the product selector");
+  assert.doesNotMatch(add, /\brender\s*\(/, "adding a cart line must not re-render and reset the product selector");
   const recordStart = previewHtml.indexOf("recordSale=async function(){");
   const recordEnd = previewHtml.indexOf("printLastReceipt=function(){", recordStart);
   const record = previewHtml.slice(recordStart, recordEnd);
