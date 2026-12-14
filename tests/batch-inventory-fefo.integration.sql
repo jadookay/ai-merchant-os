@@ -296,7 +296,30 @@ BEGIN
     RAISE EXCEPTION 'Rejected supplier return changed aggregate product stock: %',v_stock;
   END IF;
 
-END $;
+  -- The current generic supplier-return UI uses an adjustment ID rather than
+  -- a purchase ID. That path must continue to use FEFO when no purchase row
+  -- exists; the test subtransaction is intentionally rolled back.
+  BEGIN
+    v_result:=public.shericeri_adjust_product_stock(
+      v_merchant_id,v_product_id,4,-1,
+      'Simulation: generic supplier return without purchase link',
+      'supplier_return','90000000-0000-4000-8000-000000000006'
+    );
+    IF coalesce((v_result->>'ok')::boolean,false) IS DISTINCT FROM true THEN
+      RAISE EXCEPTION 'Generic supplier return was rejected: %',v_result;
+    END IF;
+    RAISE EXCEPTION 'ROLLBACK_GENERIC_SUPPLIER_RETURN_SIMULATION';
+  EXCEPTION WHEN others THEN
+    IF SQLERRM<>'ROLLBACK_GENERIC_SUPPLIER_RETURN_SIMULATION' THEN RAISE; END IF;
+  END;
+
+  SELECT stock INTO v_stock FROM public.products
+  WHERE id=v_product_id AND merchant_id=v_merchant_id;
+  IF v_stock<>4 THEN
+    RAISE EXCEPTION 'Rolled-back generic supplier return changed stock: %',v_stock;
+  END IF;
+
+END $$;
 
 RESET ROLE;
 
