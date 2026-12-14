@@ -12,6 +12,10 @@ inventory = json.loads((ROOT / "locales/source-inventory.v14.5.0-rc.6.json").rea
 packs = {code: json.loads((ROOT / f"locales/{code}.v14.5.0-rc.6.json").read_text(encoding="utf-8")) for code in ("fr", "rw", "sw")}
 documents = json.loads((ROOT / "locales/document-output-translation-draft.v14.5.0-rc.4.json").read_text(encoding="utf-8"))
 doc_audit = json.loads((ROOT / "locales/document-output-implementation-audit.v14.5.0-rc.6.json").read_text(encoding="utf-8"))
+reconciliation = json.loads((ROOT / "locales/dynamic-surface-reconciliation.v14.5.0-rc.6.json").read_text(encoding="utf-8"))
+dynamic = reconciliation["userFacingReconciliation"]
+exceptions = reconciliation["exceptionPaths"]
+callsite = reconciliation["existingTranslationCallsites"]
 
 keys = inventory["keys"]
 required = inventory["counts"]["requiredKeys"]
@@ -28,24 +32,24 @@ overview.title = "Overview"
 overview.append(["AIBOSX LANGUAGE REVIEW WORKBOOK", VERSION])
 overview.append(["Field", "Evidence / value"])
 overview_rows = [
-    ["Source branch", "feature/atomic-localization-release-2026-12-12"],
-    ["Pull request", "PR #100 — preview-only, draft, not merged"],
+    ["Source branch", "feature/rendered-document-validation-ci-2026-12-14"],
+    ["Pull request", "PR #106 — preview-only, draft, not merged"],
     ["Required source keys", required],
     ["Canonical baseline keys", inventory["counts"]["canonicalBaselineKeys"]],
     ["Dynamic candidate records", inventory["counts"]["dynamicCandidateRecords"]],
     ["Additional document-output keys", inventory["counts"]["documentOutputUniqueKeysAdded"]],
-    ["French pack", "1,265 draft translations; complete=false; native review pending"],
-    ["Kinyarwanda pack", "1,265 draft translations; complete=false; native review pending"],
-    ["Kiswahili pack", "1,265 draft translations; complete=false; native and voice review pending"],
-    ["Product activation", "English only. French, Kinyarwanda and Kiswahili remain disabled."],
+    ["French pack", f'{len(packs["fr"]["translations"]):,} draft translations; complete=false; native review pending'],
+    ["Kinyarwanda pack", f'{len(packs["rw"]["translations"]):,} draft translations; complete=false; native review pending'],
+    ["Kiswahili pack", f'{len(packs["sw"]["translations"]):,} draft translations; complete=false; native and voice review pending'],
+    ["Production activation", "English only. Draft French, Kinyarwanda and Kiswahili packs are selectable only in the isolated review preview; not enabled in production."],
     ["Document surfaces", f'{doc_audit["documentCoverage"]["activeSurfaces"]} active surfaces; {doc_audit["documentCoverage"]["labelOccurrences"]} label occurrences'],
-    ["Dynamic reconciliation", "250/251 unique candidates covered; 1 composite excluded; 0 unresolved"],
-    ["Existing translation callsites", "102 checked: 101 exact matches, 1 contextual-only; 0 placeholder mismatches"],
-    ["Exception propagation", "106 statically traced; 0 raw merchant-facing exposures; runtime failure injection pending"],
+    ["Dynamic reconciliation", f'{dynamic["uniqueCovered"]}/{dynamic["candidateCount"]} unique candidates covered; {dynamic["excludedCompositeCandidates"]} composite excluded; {dynamic["unresolvedUserFacingCandidates"]} unresolved'],
+    ["Existing translation callsites", f'{callsite["candidateCount"]} checked: {callsite["sourceCallsiteFound"]} exact matches, {callsite["candidateCount"]-callsite["sourceCallsiteFound"]} contextual-only; 0 placeholder mismatches'],
+    ["Exception propagation", f'{exceptions["candidateCount"]} statically traced; {exceptions["rawMessageExposureCount"]} raw merchant-facing exposures; runtime failure injection pending'],
     ["Offline packs", "Versioned IndexedDB cache, atomic transaction and rollback implemented; browser failure injection pending"],
-    ["Document rendering", "Source localization implemented; rendered PDF, printer, export round-trip and physical device validation pending"],
+    ["Document rendering", "Chromium PDF, Word-compatible HTML .doc, Excel, CSV and 58/80 mm receipt-PDF simulations passed; physical-printer and desktop/Android checks remain pending."],
     ["Safety", "No production merge/deploy. No transaction, payment, inventory, journal, accounting formula or sync/idempotency logic changed."],
-    ["Workbook contents", "Complete 1,265-key English/French/Kinyarwanda/Kiswahili inventory, document-output occurrences, namespace summary and release gates."],
+    ["Workbook contents", f'Complete {required:,}-key English/French/Kinyarwanda/Kiswahili inventory, document-output occurrences, namespace summary and release gates.'],
 ]
 for row in overview_rows:
     overview.append(row)
