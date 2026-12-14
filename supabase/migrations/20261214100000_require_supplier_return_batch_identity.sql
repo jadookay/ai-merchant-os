@@ -24,28 +24,32 @@ DECLARE
   v_before integer;
   v_specific_found boolean:=false;
   v_purchase_batch_id uuid;
+  v_purchase_product_id uuid;
+  v_purchase_found boolean:=false;
 BEGIN
   IF p_quantity IS NULL OR p_quantity<1 THEN
     RAISE EXCEPTION 'A positive batch quantity is required';
   END IF;
 
   IF p_purchase_id IS NOT NULL THEN
-    SELECT p.batch_id INTO v_purchase_batch_id
+    SELECT p.batch_id,p.product_id INTO v_purchase_batch_id,v_purchase_product_id
     FROM public.purchases p
     WHERE p.id=p_purchase_id AND p.merchant_id=p_merchant_id
-      AND p.product_id=p_product_id
     FOR UPDATE;
-    IF NOT FOUND THEN
-      RAISE EXCEPTION 'Supplier return must reference an existing purchase for this product';
+    v_purchase_found:=FOUND;
+    IF v_purchase_found AND v_purchase_product_id IS DISTINCT FROM p_product_id THEN
+      RAISE EXCEPTION 'Supplier return purchase belongs to a different product';
     END IF;
 
-    SELECT * INTO v_batch
-    FROM public.product_batches b
-    WHERE b.merchant_id=p_merchant_id
-      AND b.product_id=p_product_id
-      AND b.purchase_id=p_purchase_id
-    FOR UPDATE;
-    v_specific_found:=FOUND;
+    IF v_purchase_found THEN
+      SELECT * INTO v_batch
+      FROM public.product_batches b
+      WHERE b.merchant_id=p_merchant_id
+        AND b.product_id=p_product_id
+        AND b.purchase_id=p_purchase_id
+      FOR UPDATE;
+      v_specific_found:=FOUND;
+    END IF;
     IF v_specific_found THEN
       IF v_purchase_batch_id IS NOT NULL AND v_batch.id IS DISTINCT FROM v_purchase_batch_id THEN
         RAISE EXCEPTION 'The original purchase batch identity does not match its purchase record';
@@ -70,11 +74,12 @@ BEGIN
       );
       RETURN;
     END IF;
-    IF v_purchase_batch_id IS NOT NULL THEN
+    IF v_purchase_found AND v_purchase_batch_id IS NOT NULL THEN
       RAISE EXCEPTION 'The original purchase batch is missing; refusing to return stock from an unrelated batch';
     END IF;
-    -- Legacy purchases without batch identity retain the historical FEFO
-    -- fallback; newly batched purchases must return from their own batch.
+    -- Legacy purchases without batch identity and generic supplier returns
+    -- retain the historical FEFO fallback. Newly batched purchases must
+    -- return from their own original batch.
   END IF;
 
   FOR v_batch IN
