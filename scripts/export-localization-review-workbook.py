@@ -54,7 +54,7 @@ overview_rows = [
 for row in overview_rows:
     overview.append(row)
 
-sheet = wb.create_sheet("All 1,265 Translations")
+sheet = wb.create_sheet(f"All {required:,} Translations")
 sheet.append(["Source key", "English source", "Namespace", "Source origins", "French draft (fr)", "Kinyarwanda draft (rw)", "Kiswahili draft (sw)", "FR decision", "RW decision", "SW decision", "Reviewer", "Review date", "Reviewer notes"])
 for item in keys:
     key = item["key"]
@@ -78,10 +78,10 @@ for surface in documents.get("surfaces", []):
 gates = wb.create_sheet("Release Gates")
 gates.append(["Gate", "Current status", "Evidence / remaining work"])
 for row in [
-    ["Key parity", "Passed statically", "All three draft packs contain exactly the 1,265 inventory keys."],
-    ["Dynamic user-facing strings", "Draft coverage complete", "148 new drafts plus 102 existing translations; native semantic review remains."],
-    ["Exception propagation", "Static trace complete", "106 paths traced; real browser/runtime failure injection remains."],
-    ["Document source localization", "Implemented", "Six active surfaces localized; rendered output and print layout validation remains."],
+    ["Key parity", "Passed statically", f"All three draft packs contain exactly {required:,} inventory keys."],
+    ["Dynamic user-facing strings", "Draft coverage complete", f'{dynamic["newDynamicDrafts"]} new drafts plus {dynamic["preExistingTranslations"]} existing translations; {dynamic["unresolvedUserFacingCandidates"]} unresolved; native semantic review remains.'],
+    ["Exception propagation", "Static trace complete", f'{exceptions["candidateCount"]} paths traced; {exceptions["rawMessageExposureCount"]} raw merchant-facing exposures; runtime failure injection remains.'],
+    ["Document source localization", "Browser simulations passed", f'{doc_audit["documentCoverage"]["activeSurfaces"]} active surfaces; {doc_audit["documentCoverage"]["labelOccurrences"]} labels; physical printer and device validation remain.'],
     ["Native terminology review", "Not started", "Review every translation and approve/revise each locale."],
     ["Shericeri voice review", "Not approved", "Check spoken phrasing, STT/TTS availability, pronunciation and fallbacks."],
     ["Atomic offline pack failure injection", "Pending", "Test interrupted fetch, corrupt pack, IndexedDB quota/abort, rollback and no partial locale switch."],
@@ -93,13 +93,13 @@ for row in [
 readme = wb.create_sheet("Reviewer Instructions")
 readme.append(["Step", "Instructions"])
 for row in [
-    ["1. Review the complete inventory", "Use 'All 1,265 Translations'. Filter by namespace or search the English source."],
+    ["1. Review the complete inventory", f"Use 'All {required:,} Translations'. Filter by namespace or search the English source."],
     ["2. Review each language independently", "Choose Approved or Needs revision in each locale decision column. Check meaning and screen context, not just literal wording."],
     ["3. Record corrections", "Enter suggested wording and context in Reviewer notes. Preserve placeholders, amounts, dates, identifiers and merchant-entered content."],
     ["4. Review documents separately", "Use 'Document Output Review' for receipts, invoices, payment receipts, supplier bills, statements and inventory reports."],
     ["5. Check context in preview", "Open preview-live/language-review.html on the isolated preview. It loads draft packs side-by-side without enabling them in the merchant app."],
     ["6. Return feedback", "Save the reviewed workbook and share it. The review workbench also exports CSV/JSON feedback."],
-    ["7. Preserve release safety", "Do not enable languages or merge/deploy PR #100. Native and voice approvals are release gates."]
+    ["7. Preserve release safety", "Do not enable languages or merge/deploy PR #106. Native and voice approvals are release gates."]
 ]:
     readme.append(row)
 
