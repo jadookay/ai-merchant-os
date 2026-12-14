@@ -7,17 +7,18 @@
     "canonicalBaseline": "locales/source-inventory.v14.5.0-rc.2.json",
     "dynamicTranslationDraft": "locales/dynamic-surface-translation-draft.v14.5.0-rc.6.json",
     "sourcePath": "preview-live/index.html",
-    "sourceBlobSha": "5dbfc8ebf38dc2740c33cb16f86fa157f65237cc",
-    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, 29 document/report labels, and 10 additional static financial-statement labels introduced by the latest PR98 preview app; excludes one non-callsite composite.; adds 10 static batch-inventory labels introduced in the unified preview; adds 18 audited financial report output labels",
+    "sourceBlobSha": "20d8135467d0fb88c277d07fd6c261eb14f019cf",
+    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, 29 document/report labels, and 10 additional static financial-statement labels introduced by the latest PR98 preview app; excludes one non-callsite composite.; adds 10 static batch-inventory labels introduced in the unified preview; adds 18 audited financial report output labels; adds 17 localized POS customer-credit and payment UI labels.",
     "documentOutputDraft": "locales/document-output-translation-draft.v14.5.0-rc.4.json"
   },
   "counts": {
-    "requiredKeys": 1346,
+    "requiredKeys": 1363,
     "canonicalBaselineKeys": 1088,
     "dynamicCandidateRecords": 148,
     "excludedCompositeCandidates": 1,
     "documentOutputUniqueKeysAdded": 29,
-    "mergedPreviewStaticReportKeysAdded": 30
+    "mergedPreviewStaticReportKeysAdded": 30,
+    "additionalSalesPaymentKeysAdded": 17
   },
   "requiredNamespaces": [
     "accessibility",
@@ -1477,6 +1478,15 @@
       ]
     },
     {
+      "key": "amount received:",
+      "source": "Amount received:",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "an active tax rate with this name, rate and type already exists.",
       "source": "an active tax rate with this name, rate and type already exists.",
       "namespace": "finance",
@@ -1755,6 +1765,15 @@
       ]
     },
     {
+      "key": "balance",
+      "source": "Balance",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "balance sheet",
       "source": "Balance Sheet",
       "namespace": "accounting",
@@ -2014,6 +2033,15 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "call",
+      "source": "Call",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
@@ -2572,12 +2600,30 @@
       ]
     },
     {
+      "key": "confirm cash sale?",
+      "source": "Confirm cash sale?",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "confirm import",
       "source": "Confirm import",
       "namespace": "core",
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "confirm momo sale?",
+      "source": "Confirm MoMo sale?",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
@@ -2605,6 +2651,15 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "confirm sale on credit?",
+      "source": "Confirm sale on credit?",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
@@ -3054,6 +3109,15 @@
       ]
     },
     {
+      "key": "customer credit reminders",
+      "source": "Customer credit reminders",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "customer details, balances and purchase history.",
       "source": "Customer details, balances and purchase history.",
       "namespace": "parties",
@@ -3081,6 +3145,15 @@
       ]
     },
     {
+      "key": "customer name",
+      "source": "Customer name",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "customer name:",
       "source": "customer name:",
       "namespace": "parties",
@@ -3096,6 +3169,15 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "customer phone",
+      "source": "Customer phone",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
@@ -5498,6 +5580,15 @@
       ]
     },
     {
+      "key": "momo",
+      "source": "MoMo",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "money",
       "source": "Money",
       "namespace": "finance",
@@ -5805,6 +5896,15 @@
       ]
     },
     {
+      "key": "no outstanding customer credit balances.",
+      "source": "No outstanding customer credit balances.",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "no posted account balances exist for this reporting date yet.",
       "source": "No posted account balances exist for this reporting date yet.",
       "namespace": "reports",
@@ -5974,6 +6074,15 @@
       "origins": [
         "static-html",
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "on credit",
+      "source": "On credit",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
@@ -6407,9 +6516,27 @@
       ]
     },
     {
+      "key": "outstanding customer account(s)",
+      "source": "outstanding customer account(s)",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "outstanding:",
       "source": "outstanding:",
       "namespace": "core",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
+      "key": "overdue ·",
+      "source": "OVERDUE ·",
+      "namespace": "pos",
       "origins": [
         "runtime-dynamic-surface",
         "source-callsite"
@@ -6447,6 +6574,15 @@
       "namespace": "core",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "owner and authorized finance managers only.",
+      "source": "Owner and authorized finance managers only.",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
@@ -6551,6 +6687,15 @@
       "origins": [
         "document-output-audit",
         "document-output-translation-draft"
+      ]
+    },
+    {
+      "key": "payment due date",
+      "source": "Payment due date",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
@@ -7498,6 +7643,15 @@
       "namespace": "pos",
       "origins": [
         "static-placeholder"
+      ]
+    },
+    {
+      "key": "receipt note (optional)",
+      "source": "Receipt note (optional)",
+      "namespace": "pos",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
