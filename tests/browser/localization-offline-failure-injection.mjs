@@ -167,8 +167,8 @@ try {
       banner:document.getElementById('aibosLocaleReviewNotice')?.textContent||'',
       options:[...document.querySelectorAll('#aibosLanguageSelect option')].map(x=>({value:x.value,disabled:x.disabled}))
     }));
-    assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr']));
-    assert.ok(['rw','fr'].every(code=>state.status[code].complete===false&&state.status[code].reviewAvailable===true));
+    assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr','sw']));
+    assert.ok(['rw','fr','sw'].every(code=>state.status[code].complete===false&&state.status[code].reviewAvailable===true));
     assert.ok(state.status.sw.complete===false&&state.status.sw.reviewAvailable===true);
     assert.ok(state.banner.includes('PREVIEW REVIEW ONLY'));
     assert.ok(state.options.filter(option=>['en','rw','fr','sw'].includes(option.value)).every(option=>!option.disabled));
