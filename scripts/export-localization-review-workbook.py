@@ -87,7 +87,7 @@ for i, width in enumerate([14, 48, 48, 52, 70, 24, 24, 55], 1):
     qa_sheet.column_dimensions[get_column_letter(i)].width = width
 for r in range(2, qa_sheet.max_row + 1):
     qa_sheet.row_dimensions[r].height = 42
-    qa_sheet.cell(r, 6).fill = PatternFill("solid", fgColor=pale)
+    qa_sheet.cell(r, 6).fill = PatternFill("solid", fgColor="FFF2CC")
 
 gates = wb.create_sheet("Release Gates")
 gates.append(["Gate", "Current status", "Evidence / remaining work"])
