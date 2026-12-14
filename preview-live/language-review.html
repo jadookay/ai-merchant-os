@@ -94,7 +94,7 @@ async function init(){
   const [inv,fr,rw,sw]=await Promise.all(Object.entries(files).map(async ([k,url])=>[k,await (await fetch(url,{cache:'no-store'})).json()]));
   const data=Object.fromEntries([inv,fr,rw,sw]);
   const inventory=data.inventory, packs={fr:data.fr,rw:data.rw,sw:data.sw};
-  if(inventory.releaseLine!== 'V14.5.0-rc.6' || inventory.keys.length!==1286)throw new Error('Inventory version or key count mismatch.');
+  if(inventory.releaseLine!== 'V14.5.0-rc.6' || inventory.keys.length!==1304)throw new Error('Inventory version or key count mismatch.');
   for(const locale of ['fr','rw','sw']){
    const p=packs[locale];
    if(p.locale!==locale||p.version!==VERSION||p.inventoryVersion!=='V14.5.0-rc.6'||p.status!=='draft'||p.complete!==false)throw new Error(locale+' pack is not the expected review draft.');
