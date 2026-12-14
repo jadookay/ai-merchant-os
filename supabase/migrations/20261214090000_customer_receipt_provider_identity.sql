@@ -21,6 +21,12 @@ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
 DECLARE v_existing_provider text; v_result jsonb;
 BEGIN
+  IF NOT (
+    private.user_can_access_merchant(p_merchant_id,'create_sale')
+    OR private.user_can_access_merchant(p_merchant_id,'manage_finance')
+  ) THEN
+    RAISE EXCEPTION 'Not authorized to record customer receipts';
+  END IF;
   IF p_method IS NULL OR p_method NOT IN ('cash','momo')
      OR (p_method='momo' AND (p_provider IS NULL OR p_provider NOT IN ('mtn_momo','airtel_money')))
      OR (p_method='cash' AND p_provider IS NOT NULL) THEN
