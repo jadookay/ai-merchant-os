@@ -16,6 +16,9 @@ const csvSource = section('function exportCSV(){', 'async function exportExcel()
 const excelSource = section('async function exportExcel(){', 'function exportWord(){');
 const wordSource = section('function exportWord(){', 'async function exportPDF(){');
 const statementSource = section('async function exportStatement(id,title,kind){', 'function accCashFlowForPeriod(');
+const invoicePdfSource = section('async function accInvoicePdf(id){', 'async function accReceiptPdf(id){');
+const receiptPdfSource = section('async function accReceiptPdf(id){', 'async function accBillPdf(id){');
+const billPdfSource = section('async function accBillPdf(id){', 'function accUniqueTaxRates(');
 const receiptSource = section('printLastReceipt=function(){', 'printSaleTransaction=function(');
 
 function receiptHtml(paperWidth) {
@@ -99,6 +102,58 @@ test('real statement PDF, Word and Excel exports produce readable files', async 
     assert.ok(JSON.stringify(workbookInfo.rows).includes('AIBOSX Demo Merchant'));
     assert.ok(JSON.stringify(workbookInfo.rows).includes('Revenue'));
     assert.ok(JSON.stringify(workbookInfo.rows).includes('Net profit'));
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+});
+
+test('invoice, payment receipt and supplier bill PDF generators produce real files', async () => {
+  const browser = await chromium.launch({headless:true});
+  const context = await browser.newContext({acceptDownloads:true});
+  const page = await context.newPage();
+  try {
+    await page.setContent('<!doctype html><html><body></body></html>');
+    await page.addScriptTag({url:'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'});
+    await page.addScriptTag({url:'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'});
+    await page.addScriptTag({content:`
+      window.state={
+        merchant:{name:'AIBOSX Demo Merchant'},
+        invoices:[{id:'invoice-1',invoice_number:'INV-TEST-001',customer_id:'customer-1',issue_date:'2026-12-01',due_date:'2026-12-30',items:[{description:'Rice',qty:2,unit_price:500}],subtotal:1000,tax_amount:0,total:1000}],
+        payments:[{id:'payment-1',payment_date:'2026-12-14',amount:250,direction:'receipt',reference:'AIRTEL-RECEIPT-001'}],
+        bills:[{id:'bill-1',bill_number:'BILL-TEST-001',supplier_id:'supplier-1',bill_type:'inventory',issue_date:'2026-12-01',due_date:'2026-12-30',items:[{description:'Rice',qty:2,unit_cost:300,discount:0}],subtotal:600,tax_amount:0,total:600,notes:'Demo bill'}]
+      };
+      window.sheriEnsurePdf=async()=>{};
+      window.sheriDocumentLocale=()=> 'en';
+      window.sheriDocumentText=(en)=>String(en);
+      window.sheriDocumentPdfText=value=>String(value);
+      window.sheriDocumentDate=value=>String(value||'—');
+      window.sheriDocumentMoney=value=>'RWF '+Number(value||0).toFixed(2);
+      window.accCustomer=()=>({name:'Demo Customer'});
+      window.accSupplier=()=>({name:'Demo Supplier'});
+      window.accBillPaid=()=>150;
+      window.accBillStatus=()=> 'Partially paid';
+      ${invoicePdfSource}
+      ${receiptPdfSource}
+      ${billPdfSource}
+    `});
+    async function downloadPdf(which,expectedText){
+      const pending=page.waitForEvent('download',{timeout:30000});
+      await page.evaluate(async which=>{
+        if(which==='invoice')await accInvoicePdf('invoice-1');
+        if(which==='receipt')await accReceiptPdf('payment-1');
+        if(which==='bill')await accBillPdf('bill-1');
+      },which);
+      const download=await pending;
+      assert.ok(download.suggestedFilename().endsWith('.pdf'));
+      const file=readFileSync(await download.path());
+      assert.equal(file.subarray(0,5).toString('ascii'),'%PDF-');
+      assert.ok(file.length>1000);
+      assert.ok(file.toString('latin1').includes(expectedText),'PDF does not contain '+expectedText);
+    }
+    await downloadPdf('invoice','INV-TEST-001');
+    await downloadPdf('receipt','AIRTEL-RECEIPT-001');
+    await downloadPdf('bill','BILL-TEST-001');
   } finally {
     await context.close();
     await browser.close();
