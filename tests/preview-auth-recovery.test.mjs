@@ -22,7 +22,7 @@ test('merchant owners can read their own merchant profile without widening team 
 
 test('Android wrapper displays a retry surface instead of a blank page on main-frame load failure', () => {
   const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
-  assert.ok(activity.includes('https://appassets.androidplatform.net/index.html'));
+  assert.ok(activity.includes('https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1'));
   assert.ok(activity.includes('shouldInterceptRequest'));
   assert.ok(activity.includes('getAssets().open(relative)'));
   assert.match(activity, /Retry AIBOSX/);
