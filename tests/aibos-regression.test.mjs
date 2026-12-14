@@ -790,6 +790,17 @@ test("installable preview manifest uses AIBOSX branding", () => {
 });
 
 
+test("customer receipt server retries reject changed method, date, account or reference", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261214070000_harden_customer_receipt_idempotency.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("v_existing.account_id=v_expected_cash_account"));
+  assert.ok(migration.includes("v_existing.payment_date=p_payment_date"));
+  assert.ok(migration.includes("coalesce(v_existing.reference,'')=coalesce(nullif(btrim(p_reference),''),'')"));
+  assert.ok(migration.includes("v_expected_cash_account"));
+  assert.ok(migration.includes("v_cash_account:=v_expected_cash_account"));
+  assert.ok(migration.includes("REVOKE ALL ON FUNCTION public.shericeri_record_customer_receipt"));
+  assert.ok(migration.includes("TO authenticated"));
+});
+
 test("customer receipt retries reuse a durable payment ID until the server confirms success", () => {
   assert.ok(previewHtml.includes("pending_customer_receipt:' + merchantId + ':' + id") || previewHtml.includes("pending_customer_receipt:'+merchantId+':'+id"));
   assert.match(previewHtml,/let pending=await sheriGet\('meta',pendingKey\)/);
