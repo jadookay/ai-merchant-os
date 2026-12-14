@@ -69,7 +69,9 @@ jobs:
             html = html.replace(pattern, replacement);
           }
           if (!html.includes(url) || !html.includes(key)) throw new Error('Production backend injection verification failed.');
-          if (html.includes('https://hicvgrkltwkqhnioakcg.supabase.co') || html.includes('sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk')) {
+          // Keep preconnect and DNS-prefetch hints aligned with the selected backend too.
+          html = html.replaceAll('hicvgrkltwkqhnioakcg.supabase.co', new URL(url).host);
+          if (html.includes('hicvgrkltwkqhnioakcg.supabase.co') || html.includes('sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk')) {
             throw new Error('Preview backend configuration remains in the production-connected build.');
           }
           fs.writeFileSync(path, html);
