@@ -193,8 +193,11 @@ test('Android launcher uses the official AIBOSX logo artwork', () => {
 });
 
 test('preview authentication clearly separates isolated test users from production trial accounts', () => {
-  assert.match(html, /const SUPABASE_URL = 'https:\/\/hicvgrkltwkqhnioakcg\.supabase\.co'/);
-  assert.doesNotMatch(html, /const SUPABASE_URL = 'https:\/\/bhtodxjhgucgwarpaqzy\.supabase\.co'/);
+  const previewBackend = readFileSync(new URL('../preview-live/backend-config.js', import.meta.url), 'utf8');
+  assert.match(previewBackend, /target:'preview'/);
+  assert.match(previewBackend, /hicvgrkltwkqhnioakcg\\.supabase\\.co/);
+  assert.doesNotMatch(previewBackend, /bhtodxjhgucgwarpaqzy/);
+  assert.match(html, /window\\.AIBOSX_BACKEND_CONFIG\\?\\.url/);
 });
 
 test('updated preview APK has a higher installable version code', () => {
