@@ -95,11 +95,13 @@ test('staff duty presets include POS, payment verification, credit collection, r
 
 test('APK10 bundles the complete web application and boots from local WebView assets',()=>{
  assert.match(gradle,/assets\.srcDirs \+= \["\.\.\/\.\.\/preview-live"\]/);
- assert.match(android,/https:\/\/appassets\.androidplatform\.net\/index\.html/);
+ assert.match(android,/APP_PATH_PREFIX/);
+ assert.match(android,/loadDataWithBaseURL\(APP_URL, html/);
+ assert.match(android,/ai-merchant-os-locale-preview\/preview-live\/\?aibos_locale_review=1/);
  assert.match(android,/shouldInterceptRequest/);
  assert.match(android,/getAssets\(\)\.open\(relative\)/);
  assert.match(android,/LOCAL_ASSET_NOT_FOUND/);
- assert.match(android,/appassets\.androidplatform\.net/);
+ assert.match(android,/preservingOrigin=true/);
 });
 
 test('dashboard language picker remains visibly readable against the navy dashboard',()=>{
