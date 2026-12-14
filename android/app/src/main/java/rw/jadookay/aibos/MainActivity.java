@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean startupVerified = false;
     private boolean pageLoadFailed = false;
+    private boolean loadInProgress = false;
     private final Runnable startupTimeout = () -> {
         if (!startupVerified) {
             Log.e(TAG, "STARTUP_TIMEOUT url=" + (webView == null ? "null" : webView.getUrl()));
@@ -93,6 +94,7 @@ public class MainActivity extends Activity {
                 Log.i(TAG, "PAGE_STARTED " + url);
                 startupVerified = false;
                 pageLoadFailed = false;
+                loadInProgress = true;
                 showLoading();
                 handler.removeCallbacks(startupTimeout);
                 handler.postDelayed(startupTimeout, 18000);
@@ -105,6 +107,7 @@ public class MainActivity extends Activity {
                 String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
                 view.evaluateJavascript(probe, value -> {
                     Log.i(TAG, "DOM_ENTRY_SURFACE_VISIBLE=" + value);
+                    loadInProgress = false;
                     if ("true".equals(value)) {
                         startupVerified = true;
                         pageLoadFailed = false;
@@ -122,6 +125,7 @@ public class MainActivity extends Activity {
                 if (request.isForMainFrame()) {
                     pageLoadFailed = true;
                     startupVerified = false;
+                    loadInProgress = false;
                     handler.removeCallbacks(startupTimeout);
                     Log.e(TAG, "MAIN_FRAME_ERROR code=" + error.getErrorCode() + " description=" + error.getDescription());
                     showRecovery("AIBOSX could not connect",
@@ -133,6 +137,7 @@ public class MainActivity extends Activity {
                 if (request.isForMainFrame() && response.getStatusCode() >= 400) {
                     pageLoadFailed = true;
                     startupVerified = false;
+                    loadInProgress = false;
                     handler.removeCallbacks(startupTimeout);
                     Log.e(TAG, "MAIN_FRAME_HTTP_ERROR status=" + response.getStatusCode() + " url=" + request.getUrl());
                     showRecovery("AIBOSX preview is temporarily unavailable",
@@ -287,6 +292,7 @@ public class MainActivity extends Activity {
         Log.i(TAG, "LOAD_URL " + APP_URL);
         startupVerified = false;
         pageLoadFailed = false;
+        loadInProgress = true;
         handler.removeCallbacks(startupTimeout);
         handler.postDelayed(startupTimeout, 18000);
         webView.loadUrl(APP_URL);
@@ -298,7 +304,7 @@ public class MainActivity extends Activity {
             createWebView();
             showLoading();
             loadAppUrl();
-        } else if (!startupVerified || pageLoadFailed) {
+        } else if ((!startupVerified && !loadInProgress) || pageLoadFailed) {
             showLoading();
             loadAppUrl();
         }
