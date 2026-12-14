@@ -18,7 +18,9 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final int FILE_PICKER = 4102;
     private static final int MIC_PERMISSION = 4103;
-    private static final String APP_URL = "https://deploy-preview-98--heartfelt-medovik-3587a8.netlify.app/preview-live/";
+    // GitHub Pages fallback is synchronized from the isolated PR #106 source branch.
+    // Keep this preview-only URL separate from any production host.
+    private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/";
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
