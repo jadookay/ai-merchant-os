@@ -1009,7 +1009,8 @@ test("Android preview wrapper is isolated from production app identity and backe
   const manifest = readFileSync(new URL("../android/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
   const activity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
   assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview'"));
-  assert.ok(gradle.includes("versionName '14.5.0-rc1-preview'"));
+  assert.ok(gradle.includes("versionCode 6"));
+  assert.ok(gradle.includes("versionName '14.5.0-rc.6-preview'"));
   assert.ok(manifest.includes('android:label="AIBOSX Preview"'));
   assert.ok(activity.includes("https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/"));
   assert.ok(!activity.includes("https://jadookay.github.io/ai-merchant-os/"));
