@@ -169,7 +169,7 @@ try {
     }));
     assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr','sw']));
     assert.ok(['rw','fr','sw'].every(code=>state.status[code].complete===false&&state.status[code].reviewAvailable===true));
-    assert.ok(state.banner.includes('PREVIEW REVIEW ONLY'));
+    assert.equal(state.banner,''); // Language review must not block or overlay the preview.
     assert.ok(state.options.every(option=>!option.disabled));
     for(const locale of ['rw','fr','sw','en']){
       await pair.page.selectOption('#aibosLanguageSelect',locale);
