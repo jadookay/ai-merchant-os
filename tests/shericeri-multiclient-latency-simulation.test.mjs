@@ -93,13 +93,14 @@ test('Shericeri voice route preserves one provider route and avoids duplicate le
   assert.ok(app.includes('Do not call the older advisor TTS path afterwards'));
 });
 
-test('Shericeri source audit records current language and voice release blockers',()=>{
+test('Shericeri source audit records four-language routing and production locale blockers',()=>{
   const lang=app.slice(app.indexOf('function sheriLanguageKey()'),app.indexOf('function sheriTapGreeting()'));
-  assert.match(lang,/return \/\^fr\/i\.test\(l\)\?'fr':\/\^rw\/i\.test\(l\)\?'rw':'en'/);
-  assert.doesNotMatch(lang,/sw/);
-  assert.match(app,/<option value="rw-RW" disabled>Kinyarwanda — pack in progress<\/option>/);
-  assert.match(app,/<option value="sw-KE" disabled>Kiswahili — pack in progress<\/option>/);
-  assert.match(app,/<option value="fr-FR" disabled>Français — pack in progress<\/option>/);
+  assert.match(lang,/return \/\^fr\/i\.test\(l\)\?'fr':\/\^rw\/i\.test\(l\)\?'rw':\/\^sw\/i\.test\(l\)\?'sw':'en'/);
+  assert.match(app,/const localeBundleStatus=\{en:\{complete:true/);
+  assert.match(app,/rw:\{complete:false/);
+  assert.match(app,/fr:\{complete:false/);
+  assert.match(app,/sw:\{complete:false/);
+  assert.match(app,/productionEnablement:false/);
   assert.ok(app.includes("if(/^rw/i.test(requestedLang))"));
   assert.ok(app.includes("Kinyarwanda native bridge required — no browser fallback"));
 });
