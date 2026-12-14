@@ -339,10 +339,11 @@ test('rc.6 locale packs have one identical 1375-key inventory and remain draft-o
 
 test('rc.6 editorial cleanup is applied without representing native approval', () => {
   assert.equal(editorialQa.status, 'editorial-cleanup-applied-native-review-pending');
-  assert.equal(editorialQa.summary.total, 75);
-  assert.equal(editorialQa.changes.length, 75);
-  assert.equal(rc6Packs.rw.editorialQa.changesInThisPass, 63);
-  assert.deepEqual(editorialQa.summary, { rw: 63, fr: 11, sw: 1, total: 75 });
+  assert.equal(editorialQa.summary.total, 87);
+  assert.equal(editorialQa.changes.length, 87);
+  assert.equal(rc6Packs.rw.editorialQa.changesInThisPass, 69);
+  assert.equal(rc6Packs.sw.editorialQa.changesInThisPass, 7);
+  assert.deepEqual(editorialQa.summary, { rw: 69, fr: 11, sw: 7, total: 87 });
   assert.equal(rc6Packs.rw.translations['+250... or you@example.com'], '+250... cyangwa you@example.com');
   assert.equal(rc6Packs.fr.translations['+250... or you@example.com'], '+250... ou you@example.com');
   assert.equal(rc6Packs.sw.translations['vat 18%'], 'Kodi ya Ongezeko la Thamani (VAT) 18%');
@@ -356,6 +357,13 @@ test('rc.6 editorial cleanup is applied without representing native approval', (
   assert.equal(rc6Packs.rw.translations['▦ stock'], '▦ Ibicuruzwa / Stock');
   assert.equal(rc6Packs.rw.translations['low stock items'], 'Ibicuruzwa bike mu bubiko');
   assert.equal(rc6Packs.rw.translations['no suppliers yet.'], 'Nta muranguza uraboneka.');
+  assert.equal(rc6Packs.rw.translations['debit'], 'Debiti');
+  assert.equal(rc6Packs.rw.translations['✓ debits and credits balance.'], '✓ Debiti na Krediti birangana.');
+  assert.equal(rc6Packs.sw.translations['debit'], 'Debiti');
+  assert.equal(rc6Packs.sw.translations['✓ debits and credits balance.'], '✓ Debiti na Krediti vinalingana.');
+  assert.equal(rc6Packs.sw.translations['cashier'], 'Mhudumu wa fedha');
+  assert.equal(rc6Packs.rw.translations['credit'], 'Inguzanyo');
+  assert.equal(rc6Packs.sw.translations['credit'], 'Mkopo');
   for (const locale of ['rw','fr','sw']) {
     assert.equal(rc6Packs[locale].status, 'draft');
     assert.equal(rc6Packs[locale].complete, false);
