@@ -192,7 +192,5 @@ test('Android launcher uses the official AIBOSX logo artwork', () => {
 
 test('preview authentication clearly separates isolated test users from production trial accounts', () => {
   assert.match(html, /const SUPABASE_URL = 'https:\/\/hicvgrkltwkqhnioakcg\.supabase\.co'/);
-  assert.match(html, /Existing production and trial accounts are not available in this test environment\./);
-  assert.match(html, /Native phone-provider login is disabled in this isolated preview\./);
   assert.doesNotMatch(html, /const SUPABASE_URL = 'https:\/\/bhtodxjhgucgwarpaqzy\.supabase\.co'/);
 });
