@@ -80,3 +80,6 @@ The 1,276-key count and PR #104 references below this heading in earlier review 
 ## Current verification gaps — APK 10 preview (14 Dec 2026)
 
 The automated browser suite now covers browser-level offline outbox restart/lost-response retry, locale cache failure injection, and generated document/thermal receipt output. Those results do not replace the following open checks: **live DB concurrency/failure injection remains open; real browser/device recovery remains open for physical-device process termination, storage pressure and reconnect; live RLS/Auth negative tests required; no measured device/provider benchmark; logical client simulations only.** The Android emulator boot failure seen in CI was caused by the hosted runner launching QEMU with acceleration disabled without the required TCG opt-in; it is an infrastructure configuration failure, not an application sign-in result. Re-run the emulator gate after correcting the job-level environment, then collect the three device-profile artifacts before marking Android compatibility passed.
+
+
+Android matrix note: the current CI matrix uses AOSP Android 14 x86_64 with 2 GB compact, 3 GB large, and 1 GB low-memory profiles. Hosted-runner software emulation is allowed up to 15 minutes to boot. Passing the matrix validates startup and recovery surfaces only, not physical-device latency or audio output.
