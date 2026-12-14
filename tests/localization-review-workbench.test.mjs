@@ -19,9 +19,9 @@ test('native review workbench is a separate read-only review surface, not locale
   assert.doesNotMatch(page, /AIBOS_I18N\.setLanguage|activateLocaleBundle|supabase\.from|createClient/);
 });
 
-test('review workbench loads the exact versioned 1,346-key inventory and three draft packs', () => {
+test('review workbench loads the exact versioned 1,374-key inventory and three draft packs', () => {
   assert.equal(inventory.releaseLine, 'V14.5.0-rc.6');
-  assert.equal(inventory.keys.length, 1346);
+  assert.equal(inventory.keys.length, 1374);
   for (const locale of ['fr','rw','sw']) {
     const pack = packs[locale];
     assert.equal(pack.locale, locale);
@@ -29,7 +29,7 @@ test('review workbench loads the exact versioned 1,346-key inventory and three d
     assert.equal(pack.inventoryVersion, 'V14.5.0-rc.6');
     assert.equal(pack.status, 'draft');
     assert.equal(pack.complete, false);
-    assert.equal(Object.keys(pack.translations).length, 1346);
+    assert.equal(Object.keys(pack.translations).length, 1374);
     assert.deepEqual(Object.keys(pack.translations).sort(), inventory.keys.map(k => k.key).sort());
     assert.ok(Object.values(pack.translations).every(value => typeof value === 'string' && value.length > 0));
   }
