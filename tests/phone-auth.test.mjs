@@ -174,6 +174,7 @@ test('owner team-management Edge Function actions also require a registered acti
 
 const androidMain = await readFile(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
 const androidManifest = await readFile(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+const androidGradle = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 
 test('Android cold launch and foreground resume recover the known preview URL instead of restoring a blank WebView snapshot', () => {
   assert.ok(androidMain.includes('Always bootstrap the known app entry point on a fresh Activity/process.'));
@@ -193,4 +194,9 @@ test('Android launcher uses the official AIBOSX logo artwork', () => {
 test('preview authentication clearly separates isolated test users from production trial accounts', () => {
   assert.match(html, /const SUPABASE_URL = 'https:\/\/hicvgrkltwkqhnioakcg\.supabase\.co'/);
   assert.doesNotMatch(html, /const SUPABASE_URL = 'https:\/\/bhtodxjhgucgwarpaqzy\.supabase\.co'/);
+});
+
+test('updated preview APK has a higher installable version code', () => {
+  assert.match(androidGradle, /versionCode 7/);
+  assert.match(androidGradle, /versionName '14\.5\.0-rc\.6-preview\.2'/);
 });
