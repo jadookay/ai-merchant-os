@@ -161,7 +161,7 @@ BEGIN
   EXCEPTION WHEN others THEN
     IF position('another provider' IN lower(SQLERRM))=0 THEN RAISE; END IF;
   END;
-END $;
+END $$;
 
 RESET ROLE;
 
