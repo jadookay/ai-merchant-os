@@ -4,14 +4,14 @@
   "status": "all 106 exception candidates statically traced to same-function/caller catch, safe localized fallback or retired source; dynamic runtime/device verification pending",
   "sourceSnapshot": {
     "path": "preview-live/index.html",
-    "ref": "feature/atomic-localization-release-2026-12-12",
-    "blobSha": "f22e18451785232e6eb66b51da3f745fcc462f14",
-    "lineCount": 11946
+    "ref": "feature/rendered-document-validation-ci-2026-12-14",
+    "blobSha": "b98c25684d08d0bcfecd576473793ad9e55a2b72",
+    "lineCount": 11992
   },
-  "candidateCount": 106,
+  "candidateCount": 107,
   "traceCounts": {
     "manual-catch-path-traced": 6,
-    "same-function-catch-traced": 47,
+    "same-function-catch-traced": 48,
     "mixed-caller-paths-statically-traced-safe-fallback": 28,
     "caller-catch-traced": 11,
     "caller-chain-statically-traced-safe-fallback": 13,
@@ -3237,6 +3237,30 @@
       "additionalCallerPathsTraced": 0,
       "callerPathsStillOpen": 0,
       "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "a previous receipt attempt is still awaiting confirmation. retry it using the same provider and reference before recording another receipt.",
+      "namespace": "pos",
+      "sourceLocation": {
+        "line": 11942,
+        "excerpt": "throw new Error('A previous receipt attempt is still awaiting confirmation. Retry it using the same provider and reference before recording another receipt.');"
+      },
+      "sourceFunction": "window.aibosCollectCredit (anonymous async function)",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "catch(e){console.warn('[Customer receipt]',e);sheriToast(sheriSafeErrorMessage(e, ...));}",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "customer credit repayment action",
+          "catch": "same-function-safe-localized",
+          "rawMessageDisplayed": false
+        }
+      ],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true,
+      "manualTrace": "Thrown within the guarded customer-receipt function; its same-function catch routes through sheriSafeErrorMessage with four-language operation-specific fallbacks. Pending payment ID and provider/reference identity remain preserved."
     }
   ],
   "rawMessageExposureNote": "Static review found no raw exception/server/storage message rendered to merchant-facing UI after the safe error-presentation changes. Internal console and durable outbox diagnostics may retain technical detail for troubleshooting; the pending-sync and connectivity surfaces show safe summaries. Runtime failure-injection verification is pending."
