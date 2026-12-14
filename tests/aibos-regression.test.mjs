@@ -1013,7 +1013,7 @@ test("Android preview wrapper is isolated from production app identity and backe
   assert.ok(manifest.includes('android:label="AIBOSX Preview Recovery"'));
   assert.ok(gradle.includes("versionCode 10"));
   assert.ok(gradle.includes("versionName '14.5.0-rc.6-preview.5'"));
-  assert.ok(manifest.includes('android:label="AIBOSX Preview"'));
+  assert.ok(manifest.includes('android:label="AIBOSX Preview Recovery"'));
   assert.ok(manifest.includes('android:icon="@drawable/aibosx_logo"'));
   assert.ok(manifest.includes('android:roundIcon="@drawable/aibosx_logo"'));
   assert.ok(activity.includes("onRenderProcessGone"));
