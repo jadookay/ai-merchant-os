@@ -11,6 +11,7 @@ const documents=readFileSync(new URL('../preview-live/document-workflow.js',impo
 const android=readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java',import.meta.url),'utf8');
 const gradle=readFileSync(new URL('../android/app/build.gradle',import.meta.url),'utf8');
 const businessSettings=readFileSync(new URL('../preview-live/business-settings-localization.js',import.meta.url),'utf8');
+const productionBuildWorkflow=readFileSync(new URL('../.github/workflows/build-production-connected-validation-apk.yml',import.meta.url),'utf8');
 test('APK10 preview modules parse as JavaScript',()=>{for(const source of [credit,staff,fast,receipt,documents,businessSettings])assert.doesNotThrow(()=>new Script(source));});
 test('merchant settings persist address and display AIBOSX logo',()=>{
  assert.match(html,/id="setBusinessAddress"/);
@@ -155,4 +156,14 @@ test('dashboard refresh requests share one in-flight data load',()=>{
  assert.match(html,/let sheriLoadAllInFlight=null;[\s\S]{0,450}function loadAll\(silent=false\)/);
  assert.match(html,/if\(sheriLoadAllInFlight\)return sheriLoadAllInFlight/);
  assert.match(html,/sheriLoadAllInFlight=request\.finally\(\(\)=>\{sheriLoadAllInFlight=null\}\)/);
+});
+
+test('production-connected APK rewrites both early and main Supabase clients and rejects preview credentials',()=>{
+ assert.match(productionBuildWorkflow,/const URL='\[\^'\]\+';/);
+ assert.match(productionBuildWorkflow,/const KEY='\[\^'\]\+';/);
+ assert.match(productionBuildWorkflow,/const SUPABASE_URL = '\[\^'\]\+';/);
+ assert.match(productionBuildWorkflow,/const SUPABASE_ANON_KEY = '\[\^'\]\+';/);
+ assert.match(productionBuildWorkflow,/Preview backend configuration remains in the production-connected build/);
+ assert.match(productionBuildWorkflow,/Preview URL remains in packaged APK/);
+ assert.match(productionBuildWorkflow,/Preview key remains in packaged APK/);
 });
