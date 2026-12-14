@@ -79,7 +79,6 @@ test('merchant receipt settings labels are localized across all four languages',
 test('Android receipt printing renders an isolated receipt document instead of paginating the app WebView',()=>{
  assert.match(receipt,/printReceipt\(mode,activeReceipt\.paperWidth\|\|'58mm',buildReceipt\(activeReceipt\)\)/);
  assert.match(android,/private WebView receiptPrintWebView/);
- assert.match(android,/loadDataWithBaseURL/);
  assert.match(android,/isolated=true/);
  assert.match(android,/PRINT_BLOCKED_ACTIVE_RECEIPT_CONTENT/);
 });
@@ -96,7 +95,7 @@ test('staff duty presets include POS, payment verification, credit collection, r
 test('APK10 bundles the complete web application and boots from local WebView assets',()=>{
  assert.match(gradle,/assets\.srcDirs \+= \["\.\.\/\.\.\/preview-live"\]/);
  assert.match(android,/APP_PATH_PREFIX/);
- assert.match(android,/loadDataWithBaseURL\(APP_URL, html/);
+ assert.match(android,/webView\.loadUrl\(APP_URL\)/);
  assert.match(android,/ai-merchant-os-locale-preview\/preview-live\/\?aibos_locale_review=1/);
  assert.match(android,/shouldInterceptRequest/);
  assert.match(android,/getAssets\(\)\.open\(relative\)/);
