@@ -339,8 +339,8 @@ window.ensurePdfJs=async function(){
 <script>
 /* SHERI AUTH SAFETY NET — deliberately independent of the main application boot. */
 (function(){
-  const URL=window.AIBOSX_BACKEND_CONFIG?.url||'https://hicvgrkltwkqhnioakcg.supabase.co';
-  const KEY=window.AIBOSX_BACKEND_CONFIG?.publishableKey||'sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk';
+  const URL=window.AIBOSX_BACKEND_CONFIG?.url||'';
+  const KEY=window.AIBOSX_BACKEND_CONFIG?.publishableKey||'';
   const REDIRECT=window.location.origin+window.location.pathname+window.location.search;
   const authMemory=new Map();
   window.__SHERI_KEEP_LOGGED_IN=true;
@@ -383,6 +383,7 @@ window.ensurePdfJs=async function(){
   }
   async function client(){
     try{
+      if(!URL||!KEY)throw new Error('AIBOSX backend configuration is missing. No connection was attempted.');
       if(window.__SHERI_SUPABASE_READY)await Promise.race([
         window.__SHERI_SUPABASE_READY,
         new Promise((_,reject)=>setTimeout(()=>reject(new Error('Authentication library timed out.')),9000))
@@ -927,10 +928,11 @@ window.ensurePdfJs=async function(){
 <script>
 // ── Supabase config ──────────────────────────────────────────────────────
 // Paste your own project's values here (Project Settings → API in Supabase).
-const SUPABASE_URL = window.AIBOSX_BACKEND_CONFIG?.url || 'https://hicvgrkltwkqhnioakcg.supabase.co';
-const SUPABASE_ANON_KEY = window.AIBOSX_BACKEND_CONFIG?.publishableKey || 'sb_publishable_fIWrWaweGHxj1kvZRY7RQA_lR1GP0mk';
+const SUPABASE_URL = window.AIBOSX_BACKEND_CONFIG?.url || '';
+const SUPABASE_ANON_KEY = window.AIBOSX_BACKEND_CONFIG?.publishableKey || '';
 let sb = window.__SHERI_EARLY_CLIENT || null;
 async function sheriInitSupabase(){
+  if(!SUPABASE_URL||!SUPABASE_ANON_KEY)throw new Error('AIBOSX backend configuration is missing. No connection was attempted.');
   if(sb)return sb;
   if(window.__SHERI_SUPABASE_READY){
     await Promise.race([
