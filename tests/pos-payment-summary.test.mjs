@@ -39,3 +39,44 @@ test("Sell product selection survives rerenders and remains isolated from delega
   assert.ok(html.includes("window.__aibosPosSelectedProductId=selectedId"));
   assert.ok(html.includes("event.stopPropagation()"));
 });
+
+test("payment summary executes against transaction fixtures without double-counting multi-line invoices",()=>{
+  const nodes={
+    aibosPaymentSummaryTable:{innerHTML:"",textContent:""},
+    aibosPayFrom:{value:"2026-12-01"},
+    aibosPayTo:{value:"2026-12-31"},
+    aibosPayPeriod:{value:"custom",dataset:{bound:"1"}}
+  };
+  const document={
+    readyState:"complete",
+    getElementById:id=>nodes[id]||null,
+    querySelector:()=>null,
+    addEventListener:()=>{}
+  };
+  const state={
+    sales:[
+      {id:"c1a",transaction_id:"cash-1",payment_method:"cash",qty:2,price:100,created_at:"2026-12-02T08:00:00Z"},
+      {id:"c1b",transaction_id:"cash-1",payment_method:"cash",qty:1,price:50,created_at:"2026-12-02T08:00:00Z"},
+      {id:"m1",transaction_id:"momo-1",payment_method:"momo",qty:1,price:300,created_at:"2026-12-03T08:00:00Z"},
+      {id:"cr1a",transaction_id:"credit-1",payment_method:"credit",qty:2,price:200,created_at:"2026-12-04T08:00:00Z"},
+      {id:"void1",transaction_id:"void-1",payment_method:"cash",qty:1,price:100,voided:true,created_at:"2026-12-05T08:00:00Z"},
+      {id:"old-credit",transaction_id:"credit-old",payment_method:"credit",qty:1,price:100,created_at:"2026-11-30T08:00:00Z"}
+    ],
+    payments:[
+      {direction:"receipt",source_type:"sale_invoice",source_id:"credit-1",amount:150}
+    ]
+  };
+  const context={
+    document,state,saleCart:[],render:()=>{},money:n=>"RWF "+Number(n).toFixed(2),
+    sheriLanguageKey:()=>"en",
+    sheriLocalDateKey:d=>d.toISOString().slice(0,10),
+    setTimeout:fn=>fn(),console
+  };
+  new Script(module).runInNewContext(context);
+  const html=nodes.aibosPaymentSummaryTable.innerHTML;
+  assert.match(html,/Cash[\\s\\S]*?1[\\s\\S]*?RWF 250\\.00/);
+  assert.match(html,/MoMo[\\s\\S]*?1[\\s\\S]*?RWF 300\\.00/);
+  assert.match(html,/On credit[\\s\\S]*?1[\\s\\S]*?RWF 400\\.00/);
+  assert.match(html,/Total sales[\\s\\S]*?3[\\s\\S]*?RWF 950\\.00/);
+  assert.match(html,/Outstanding credit:[\\s\\S]*?RWF 350\\.00/);
+});
