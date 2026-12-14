@@ -6,6 +6,8 @@ import { Script } from 'node:vm';
 
 const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const receipt = readFileSync(new URL('../preview-live/receipt-workflow.js', import.meta.url), 'utf8');
+const android = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+const gradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 
 test('receipt workflow parses as executable JavaScript', () => {
   assert.doesNotThrow(() => new Script(receipt));
@@ -109,4 +111,16 @@ test('receipt modal renders sample data and its actions never mutate the complet
   elements.get('aibosReceiptDashboard').listeners.click();
   assert.equal(dashboard, 'dashboard');
   assert.deepEqual(window.__lastReceipt, sale);
+});
+
+test('Android receipt actions use the native print dialog and stay origin-restricted', () => {
+  assert.match(receipt, /window\.AIBOSXNativePrint\.printReceipt\(mode,activeReceipt\.paperWidth/);
+  assert.match(android, /@JavascriptInterface/);
+  assert.match(android, /PrintManager/);
+  assert.match(android, /createPrintDocumentAdapter\(jobName\)/);
+  assert.match(android, /jadookay\.github\.io/);
+  assert.match(android, /ai-merchant-os-locale-preview\/preview-live/);
+  assert.match(android, /PRINT_BLOCKED_UNTRUSTED_ORIGIN/);
+  assert.match(gradle, /versionCode 10/);
+  assert.match(gradle, /14\.5\.0-rc\.6-preview\.5/);
 });
