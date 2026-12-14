@@ -55,11 +55,21 @@ test('receipt modal renders sample data and its actions never mutate the complet
     appendChild(child) { if (child.id) elements.set(child.id, child); }
   });
   const document = {
-    getElementById(id) {
-      if (!elements.has(id)) elements.set(id, makeElement(id));
-      return elements.get(id);
+    getElementById(id) { return elements.get(id) || null; },
+    createElement() {
+      const element=makeElement('');
+      let markup='';
+      Object.defineProperty(element,'innerHTML',{
+        get(){return markup;},
+        set(value){
+          markup=String(value);
+          for(const match of markup.matchAll(/id="([^"]+)"/g)){
+            if(!elements.has(match[1]))elements.set(match[1],makeElement(match[1]));
+          }
+        }
+      });
+      return element;
     },
-    createElement() { return makeElement(''); },
     head: { appendChild(element) { if (element.id) elements.set(element.id, element); } },
     body: { style: {}, appendChild(element) { if (element.id) elements.set(element.id, element); } }
   };
