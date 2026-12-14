@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const VERSION = '14.5.0-rc.6';
-const LOCALE_CODES = ['rw','fr','sw'];
+const LOCALE_CODES = ['rw','fr'];
 const inventory = JSON.parse(await readFile(resolve(ROOT,'locales/source-inventory.v14.5.0-rc.6.json'),'utf8'));
 const realManifest = JSON.parse(await readFile(resolve(ROOT,'locales/manifest.v14.5.0-rc.6.json'),'utf8'));
 const realPacks = Object.fromEntries(await Promise.all(LOCALE_CODES.map(async code => [
@@ -92,29 +92,29 @@ try {
     await closePage(pair);
   }
 
-  // Test-only approved fixture: all three complete packs are fetched, validated and committed.
+  // Test-only approved fixture: the two owner-approved packs are fetched, validated and committed.
   {
     const pair=await newPage(browser);
     installApprovedFixtures(pair.page);
     await pair.page.goto(baseURL+'/preview-live/index.html',{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
-    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===4,{timeout:20000});
+    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===3,{timeout:20000});
     const state=await pair.page.evaluate(()=>({supported:window.AIBOS_I18N.getSupportedLanguages(),status:window.AIBOS_I18N.getLocaleStatus()}));
-    assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr','sw']));
-    assert.ok(['rw','fr','sw'].every(code=>state.status[code].complete));
+    assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr']));
+    assert.ok(['rw','fr'].every(code=>state.status[code].complete));
     results.push('PASS: validated complete fixture bundle activates as one locale set');
     // Break the online manifest request and verify the cached approved bundle is reused.
     await pair.page.route('**/locales/manifest.v14.5.0-rc.6.json',route=>route.abort());
     await pair.page.reload({waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
-    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===4,{timeout:20000});
+    await pair.page.waitForFunction(()=>window.AIBOS_I18N?.getSupportedLanguages?.().length===3,{timeout:20000});
     const cached=await pair.page.evaluate(()=>window.AIBOS_I18N.getLocaleStatus());
-    assert.ok(['rw','fr','sw'].every(code=>cached[code].source==='validated-atomic-offline-cache'));
+    assert.ok(['rw','fr'].every(code=>cached[code].source==='validated-atomic-offline-cache'));
     results.push('PASS: manifest/network failure reuses the previously validated IndexedDB bundle');
     await closePage(pair);
   }
 
-  // A partial network download must not write or activate any of the three packs.
+  // A partial network download must not write or activate either approved pack.
   {
     const pair=await newPage(browser);
     installApprovedFixtures(pair.page,{rw:{...approvedPacks.rw,__httpStatus:503}});
@@ -134,9 +134,9 @@ try {
   // Missing translation key is rejected before the IndexedDB write.
   {
     const pair=await newPage(browser);
-    const broken={...approvedPacks.sw,translations:{...approvedPacks.sw.translations}};
+    const broken={...approvedPacks.fr,translations:{...approvedPacks.fr.translations}};
     delete broken.translations[Object.keys(broken.translations)[0]];
-    installApprovedFixtures(pair.page,{sw:broken});
+    installApprovedFixtures(pair.page,{fr:broken});
     await pair.page.goto(baseURL+'/preview-live/index.html',{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
     await assertEnglishOnly(pair.page,'No complete, approved and compatible');
@@ -167,20 +167,22 @@ try {
       banner:document.getElementById('aibosLocaleReviewNotice')?.textContent||'',
       options:[...document.querySelectorAll('#aibosLanguageSelect option')].map(x=>({value:x.value,disabled:x.disabled}))
     }));
-    assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr','sw']));
-    assert.ok(['rw','fr','sw'].every(code=>state.status[code].complete===false&&state.status[code].reviewAvailable===true));
+    assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr']));
+    assert.ok(['rw','fr'].every(code=>state.status[code].complete===false&&state.status[code].reviewAvailable===true));
+    assert.equal(state.status.sw.reviewAvailable,undefined);
     assert.ok(state.banner.includes('PREVIEW REVIEW ONLY'));
-    assert.ok(state.options.every(option=>!option.disabled));
-    for(const locale of ['rw','fr','sw','en']){
+    assert.ok(state.options.filter(option=>['en','rw','fr'].includes(option.value)).every(option=>!option.disabled));
+    assert.equal(state.options.find(option=>option.value==='sw')?.disabled,true);
+    for(const locale of ['rw','fr','en']){
       await pair.page.selectOption('#aibosLanguageSelect',locale);
       await pair.page.waitForFunction(code=>document.documentElement.lang===code,locale,{timeout:10000});
     }
-    results.push('PASS: explicit isolated-preview review mode exposes all four languages without marking draft packs production-complete');
+    results.push('PASS: isolated-preview review mode exposes English, French and Kinyarwanda; Kiswahili stays disabled');
     await pair.page.route('**/locales/manifest.v14.5.0-rc.6.json',route=>route.abort());
     await pair.page.reload({waitUntil:'domcontentloaded'});
-    await pair.page.waitForFunction(()=>window.AIBOS_I18N.getSupportedLanguages().length===4,{timeout:20000});
+    await pair.page.waitForFunction(()=>window.AIBOS_I18N.getSupportedLanguages().length===3,{timeout:20000});
     const cached=await pair.page.evaluate(()=>window.AIBOS_I18N.getLocaleStatus());
-    assert.ok(['rw','fr','sw'].every(code=>cached[code].reviewAvailable===true&&cached[code].source==='isolated-preview-draft-review'));
+    assert.ok(['rw','fr'].every(code=>cached[code].reviewAvailable===true&&cached[code].source==='isolated-preview-draft-review'));
     results.push('PASS: isolated-preview draft review bundle remains available from atomic offline cache');
     await closePage(pair);
   }
