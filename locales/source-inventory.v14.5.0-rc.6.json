@@ -7,18 +7,19 @@
     "canonicalBaseline": "locales/source-inventory.v14.5.0-rc.2.json",
     "dynamicTranslationDraft": "locales/dynamic-surface-translation-draft.v14.5.0-rc.6.json",
     "sourcePath": "preview-live/index.html",
-    "sourceBlobSha": "20d8135467d0fb88c277d07fd6c261eb14f019cf",
-    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, 29 document/report labels, and 10 additional static financial-statement labels introduced by the latest PR98 preview app; excludes one non-callsite composite.; adds 10 static batch-inventory labels introduced in the unified preview; adds 18 audited financial report output labels; adds 17 localized POS customer-credit and payment UI labels.",
+    "sourceBlobSha": "279879803c6d1792820a203c7f8aea71e5a19789",
+    "method": "Union of verified canonical inventory, 148 source-reconciled dynamic UI translations, 29 document/report labels, and 10 additional static financial-statement labels introduced by the latest PR98 preview app; excludes one non-callsite composite.; adds 10 static batch-inventory labels introduced in the unified preview; adds 18 audited financial report output labels; adds 17 localized POS customer-credit and payment UI labels.; adds two inventory movement report status templates with count placeholders.",
     "documentOutputDraft": "locales/document-output-translation-draft.v14.5.0-rc.4.json"
   },
   "counts": {
-    "requiredKeys": 1363,
+    "requiredKeys": 1365,
     "canonicalBaselineKeys": 1088,
     "dynamicCandidateRecords": 148,
     "excludedCompositeCandidates": 1,
     "documentOutputUniqueKeysAdded": 29,
     "mergedPreviewStaticReportKeysAdded": 30,
-    "additionalSalesPaymentKeysAdded": 17
+    "additionalSalesPaymentKeysAdded": 17,
+    "additionalInventoryMovementKeysAdded": 2
   },
   "requiredNamespaces": [
     "accessibility",
@@ -4785,6 +4786,15 @@
       ]
     },
     {
+      "key": "historical stock balances are unavailable for {count} products in this date range; dashes mean unavailable, not zero.",
+      "source": "Historical stock balances are unavailable for {count} products in this date range; dashes mean unavailable, not zero.",
+      "namespace": "inventory",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
+      ]
+    },
+    {
       "key": "home",
       "source": "home",
       "namespace": "core",
@@ -9196,6 +9206,15 @@
       "namespace": "accounting",
       "origins": [
         "runtime-dictionary"
+      ]
+    },
+    {
+      "key": "showing latest 1,000 of {count} movements; summary totals include all movements.",
+      "source": "Showing latest 1,000 of {count} movements; summary totals include all movements.",
+      "namespace": "inventory",
+      "origins": [
+        "runtime-dynamic-surface",
+        "source-callsite"
       ]
     },
     {
