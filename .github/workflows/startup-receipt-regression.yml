@@ -37,6 +37,7 @@ jobs:
         run: |
           git log -1 --oneline
           git hash-object preview-live/index.html
+          node -e "const fs=require('node:fs'),crypto=require('node:crypto'),v=fs.readFileSync('preview-live/index.html','utf8');console.log('node-git-blob',crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob '+Buffer.byteLength(v)+'\\0'),Buffer.from(v)])).digest('hex'))"
           wc -c preview-live/index.html
       - name: Verify startup, logout and receipt workflow
         run: node --test tests/preview-auth-recovery.test.mjs tests/receipt-workflow.test.mjs tests/localization-release-gate.test.mjs
