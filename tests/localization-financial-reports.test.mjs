@@ -130,7 +130,7 @@ test('every rendered financial statement source string has French, Kinyarwanda a
   const start = app.indexOf('const statementsVerified=');
   const end = app.indexOf('// POS sale revenue', start);
   const renderer = app.slice(start, end);
-  const sources = [...renderer.matchAll(/sheriLocalized\\(\\s*(['"])(.*?)\\1/g)].map(match => match[2]);
+  const sources = [...renderer.matchAll(/sheriLocalized\(\s*(['"])(.*?)\1/g)].map(match => match[2]);
   const unique = [...new Set(sources.map(normalize))];
   assert.ok(unique.length >= 50, 'expected complete financial statement label set');
   for (const key of unique) {
