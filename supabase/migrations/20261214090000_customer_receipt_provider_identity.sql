@@ -33,6 +33,10 @@ BEGIN
     RAISE EXCEPTION 'Customer receipt payment method or provider is invalid';
   END IF;
 
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(p_merchant_id::text||':customer_receipt_payment_id:'||p_payment_id::text,0)
+  );
+
   SELECT payment_provider INTO v_existing_provider
   FROM public.payments
   WHERE id=p_payment_id AND merchant_id=p_merchant_id
