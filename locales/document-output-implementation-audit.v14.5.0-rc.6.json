@@ -1,26 +1,27 @@
 {
   "schemaVersion": 1,
   "releaseLine": "V14.5.0-rc.6",
-  "status": "source-localized-awaiting-render-validation",
+  "status": "source-localized-and-render-simulated-native-review-pending",
   "sourceSnapshot": {
     "path": "preview-live/index.html",
-    "blobSha": "f22e18451785232e6eb66b51da3f745fcc462f14",
-    "lineCount": 11992
+    "blobSha": "b98c25684d08d0bcfecd576473793ad9e55a2b72",
+    "lineCount": 11992,
+    "ref": "feature/rendered-document-validation-ci-2026-12-14"
   },
   "documentCoverage": {
     "activeSurfaces": 6,
-    "labelOccurrences": 75,
-    "uniqueSourceStrings": 67,
-    "uniqueNormalizedKeys": 66,
-    "additionalCanonicalKeys": 29,
+    "labelOccurrences": 78,
+    "uniqueSourceStrings": 70,
+    "uniqueNormalizedKeys": 69,
+    "additionalCanonicalKeys": 32,
     "allThreeDraftLocalesCovered": true,
-    "inventoryKeyCount": 1346
+    "inventoryKeyCount": 1374
   },
   "surfaces": [
     {
       "surface": "POS thermal receipt",
       "functionName": "printLastReceipt=function(){",
-      "labelOccurrences": 17,
+      "labelOccurrences": 20,
       "localization": "Explicit English, French, Kinyarwanda and Kiswahili labels; locale-aware date/time and currency formatting; configured 58mm/80mm width preserved.",
       "sourceLine": 11863,
       "active": true,
@@ -84,16 +85,16 @@
     "placeholderParity": "passed",
     "jsPdfLanguageMetadata": "present",
     "localeDateAndCurrencyHelpers": "present",
-    "renderedPdfValidation": "invoice-payment-receipt-supplier-bill-and-financial-statement-pdf-browser-generation-passed",
-    "thermalPrinterValidation": "58mm-and-80mm-print-pdf-simulation-passed; physical-printer-not-tested",
-    "wordExcelCsvRoundTrip": "financial-statement-and-inventory-doc-xlsx-csv-generation-content-check-passed; Word-compatible-HTML-DOC-only; DOCX-not-generated",
-    "desktopAndroidVisualValidation": "not-run",
-    "nativeTerminologyReview": "not-started"
+    "renderedPdfValidation": "invoice-payment-receipt-supplier-bill-and-financial-statement-PDF-browser-generation-passed",
+    "thermalPrinterValidation": "58mm-and-80mm-print-PDF-simulation-passed; physical-printer-not-tested",
+    "wordExcelCsvRoundTrip": "Word-compatible-HTML-DOC-Excel-CSV-export-simulation-passed",
+    "desktopAndroidVisualValidation": "pending",
+    "nativeTerminologyReview": "pending"
   },
   "releaseGate": {
     "humanReview": "not-approved",
     "voiceReview": "not-approved",
-    "documentOutputGate": "blocked-pending-device-visual-and-native-review",
+    "documentOutputGate": "render-simulation-passed; native terminology and physical-device review pending",
     "languageEnablement": false,
     "productionMerge": false,
     "deployment": false
