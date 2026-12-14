@@ -167,6 +167,8 @@ test('production-connected APK rewrites both early and main Supabase clients and
  assert.match(productionBuildWorkflow,/replaceAll\('hicvgrkltwkqhnioakcg\.supabase\.co'/);
  assert.match(productionBuildWorkflow,/Preview URL remains in packaged APK/);
  assert.match(productionBuildWorkflow,/Preview key remains in packaged APK/);
+ assert.match(productionBuildWorkflow,/applicationId 'rw\.jadookay\.aibos\.preview'.*applicationId 'rw\.jadookay\.aibos\.recovery'/);
+ assert.match(productionBuildWorkflow,/rw\.jadookay\.aibos\.recovery\/rw\.jadookay\.aibos\.MainActivity/);
 });
 
 test('authentication completion is single-flight when SDK events and team login resolve together',()=>{
