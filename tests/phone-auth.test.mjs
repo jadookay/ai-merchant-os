@@ -182,6 +182,8 @@ test('Android cold launch and foreground resume recover the known preview URL in
   assert.match(androidMain, /DOM_ENTRY_SURFACE_VISIBLE=/);
   assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(APP_URL/);
   assert.match(androidMain, /APP_PATH_PREFIX/);
+  assert.match(androidMain, /ServiceWorkerController\.getInstance\(\)\.setServiceWorkerClient/);
+  assert.match(androidMain, /interceptBundledAsset\(request\.getUrl\(\)\)/);
   assert.match(androidMain, /jadookay\.github\.io\/ai-merchant-os-locale-preview\/preview-live/);
   assert.match(androidMain, /protected void onResume\(\)[\s\S]*?\(!startupVerified && !loadInProgress\) \|\| pageLoadFailed[\s\S]*?loadAppUrl\(\)/);
   assert.match(androidMain, /onRenderProcessGone/);
