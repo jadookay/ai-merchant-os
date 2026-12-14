@@ -263,7 +263,40 @@ BEGIN
     RAISE EXCEPTION 'Batch list RPC did not return the updated batch metadata: %',v_result;
   END IF;
 
-END $$;
+  -- A not-yet-received purchase already has a batch identity but no received
+  -- batch. A supplier return must fail closed instead of consuming another lot.
+  v_purchase:=jsonb_build_object(
+    'id','90000000-0000-4000-8000-000000000005',
+    'batch_id','a0000000-0000-4000-8000-000000000005',
+    'merchant_id',v_merchant_id,'supplier_id',v_supplier_id,'product_id',v_product_id,
+    'product_name_snapshot','FEFO Batch Test Item','qty',1,'unit_cost',15,'total',15,
+    'batch_number','LOT-NOT-RECEIVED','expiry_date','2027-04-01',
+    'status','ordered','purchased_at','2026-12-13T00:00:00Z',
+    'created_at','2026-12-13T00:00:00Z','created_by',v_user_id,
+    'created_by_name','Simulation Owner'
+  );
+  v_result:=public.shericeri_sync_purchase_stock(v_purchase,v_product_id,null,null,null,null);
+  IF coalesce((v_result->>'ordered')::boolean,false) IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Unreceived purchase fixture was not saved: %',v_result;
+  END IF;
+
+  BEGIN
+    PERFORM public.shericeri_adjust_product_stock(
+      v_merchant_id,v_product_id,4,-1,
+      'Negative test: supplier return without original batch',
+      'supplier_return','90000000-0000-4000-8000-000000000005'
+    );
+    RAISE EXCEPTION 'Supplier return incorrectly consumed stock from an unrelated batch';
+  EXCEPTION WHEN others THEN
+    IF position('original purchase batch is missing' IN lower(SQLERRM))=0 THEN RAISE; END IF;
+  END;
+  SELECT stock INTO v_stock FROM public.products
+  WHERE id=v_product_id AND merchant_id=v_merchant_id;
+  IF v_stock<>4 THEN
+    RAISE EXCEPTION 'Rejected supplier return changed aggregate product stock: %',v_stock;
+  END IF;
+
+END $;
 
 RESET ROLE;
 
