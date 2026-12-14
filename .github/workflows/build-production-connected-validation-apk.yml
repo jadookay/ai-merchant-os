@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: aibosx-production-connected-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-production-connected-validation:
     runs-on: ubuntu-24.04
