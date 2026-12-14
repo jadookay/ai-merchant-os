@@ -3,6 +3,7 @@ package rw.jadookay.aibos;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -10,10 +11,13 @@ import android.os.Bundle;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -82,6 +86,10 @@ public class MainActivity extends Activity {
         settings.setLoadsImagesAutomatically(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        // Native Android print adapter keeps receipt printing inside the current
+        // WebView instead of navigating the Activity to a popup receipt window.
+        webView.addJavascriptInterface(new ReceiptPrintBridge(), "AIBOSXNativePrint");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -205,6 +213,47 @@ public class MainActivity extends Activity {
                 });
             }
         });
+    }
+
+    private final class ReceiptPrintBridge {
+        @JavascriptInterface
+        public void printReceipt(String mode, String paperWidth) {
+            runOnUiThread(() -> {
+                if (webView == null) return;
+                String currentUrl = webView.getUrl();
+                Uri current = Uri.parse(currentUrl == null ? "" : currentUrl);
+                if (!"jadookay.github.io".equalsIgnoreCase(current.getHost())
+                        || current.getPath() == null
+                        || !current.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/")) {
+                    Log.w(TAG, "PRINT_BLOCKED_UNTRUSTED_ORIGIN url=" + currentUrl);
+                    return;
+                }
+                PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (manager == null) {
+                    Log.e(TAG, "PRINT_MANAGER_UNAVAILABLE");
+                    return;
+                }
+                String width = "80mm".equals(paperWidth) ? "80mm" : "58mm";
+                int widthMils = "80mm".equals(width) ? 3149 : 2283;
+                PrintAttributes.MediaSize media = new PrintAttributes.MediaSize(
+                        "AIBOSX_" + width, "AIBOSX Receipt " + width, widthMils, 11000);
+                PrintAttributes attributes = new PrintAttributes.Builder()
+                        .setMediaSize(media)
+                        .setResolution(new PrintAttributes.Resolution(
+                                "AIBOSX_RECEIPT_300DPI", "AIBOSX Receipt 300 DPI", 300, 300))
+                        .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                        .setColorMode(PrintAttributes.COLOR_MODE_MONOCHROME)
+                        .build();
+                String jobName = "pdf".equalsIgnoreCase(mode)
+                        ? "AIBOSX Receipt PDF" : "AIBOSX Receipt";
+                try {
+                    manager.print(jobName, webView.createPrintDocumentAdapter(jobName), attributes);
+                    Log.i(TAG, "RECEIPT_PRINT_DIALOG_OPEN width=" + width + " mode=" + mode);
+                } catch (Exception error) {
+                    Log.e(TAG, "RECEIPT_PRINT_FAILED", error);
+                }
+            });
+        }
     }
 
     private void showLoading() {
