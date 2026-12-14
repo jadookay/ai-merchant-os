@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const app=readFileSync(new URL('../preview-live/index.html',import.meta.url),'utf8');
 const presets=readFileSync(new URL('../preview-live/staff-responsibility-presets.js',import.meta.url),'utf8');
+const teamAccess=readFileSync(new URL('../supabase/functions/team-access/index.ts',import.meta.url),'utf8');
 const start=app.indexOf('function sheriCan(permission)');
 const end=app.indexOf('function sheriAiAccessScope()',start);
 assert.ok(start>=0&&end>start,'Staff permission guard must exist');
@@ -36,4 +37,13 @@ test('permission-gated UI elements are omitted when the active membership lacks 
   const {sheriPermissionButton}=access({merchant:{user_id:'owner'},currentMembership:{role:'staff',permissions:{view_inventory:true}}},{user:{id:'staff'}});
   assert.equal(sheriPermissionButton('manage_finance','<button>Approve</button>'),'');
   assert.equal(sheriPermissionButton('view_inventory','<button>Stock</button>'),'<button>Stock</button>');
+});
+
+test('server-side team access requires an active device session and prevents manager privilege escalation',()=>{
+  assert.match(teamAccess,/hasActiveDeviceSession\(admin,merchantId,callerData\.user\.id,bearer\)/);
+  assert.match(teamAccess,/membership\.role === "admin" \|\| \(membership\.role === "manager" && callerPermissions\.manage_team === true\)/);
+  assert.match(teamAccess,/callerPermissions\[permission\] !== true/);
+  assert.match(teamAccess,/Only the owner or an existing administrator may create an administrator/);
+  assert.match(teamAccess,/Only the business owner or an administrator can create another administrator/);
+  assert.match(teamAccess,/Manager-level controls can only be assigned to a manager or administrator role/);
 });
