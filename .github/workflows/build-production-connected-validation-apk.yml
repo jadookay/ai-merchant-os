@@ -81,7 +81,7 @@ jobs:
           NODE
       - name: Use a separate install identity to preserve the existing APK and its local data
         run: |
-          sed -i "s/applicationId 'rw.jadookay.aibos.recovery'/applicationId 'rw.jadookay.aibos.recovery'/" android/app/build.gradle
+          sed -i "s/applicationId 'rw.jadookay.aibos.preview'/applicationId 'rw.jadookay.aibos.recovery'/" android/app/build.gradle
           grep -Fq "applicationId 'rw.jadookay.aibos.recovery'" android/app/build.gradle
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -167,9 +167,9 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory ${{ matrix.memory_mb }}
           script: |
             adb install -r validation-apk/app-debug.apk
-            adb shell am force-stop rw.jadookay.aibos.preview
+            adb shell am force-stop rw.jadookay.aibos.recovery
             adb shell am start -n rw.jadookay.aibos.recovery/rw.jadookay.aibos.MainActivity
-            if [ "${{ matrix.label }}" = "low-memory" ]; then adb shell am set-process-limit 2; adb shell am send-trim-memory rw.jadookay.aibos.preview RUNNING_CRITICAL; fi
+            if [ "${{ matrix.label }}" = "low-memory" ]; then adb shell am set-process-limit 2; adb shell am send-trim-memory rw.jadookay.aibos.recovery RUNNING_CRITICAL; fi
             sleep 35
             adb logcat -d | grep AIBOSX_STARTUP > production-startup-${{ matrix.label }}.log
             cat production-startup-${{ matrix.label }}.log
