@@ -9,6 +9,7 @@ const fast=readFileSync(new URL('../preview-live/performance-fastpath.js',import
 const receipt=readFileSync(new URL('../preview-live/receipt-workflow.js',import.meta.url),'utf8');
 const documents=readFileSync(new URL('../preview-live/document-workflow.js',import.meta.url),'utf8');
 const android=readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java',import.meta.url),'utf8');
+const gradle=readFileSync(new URL('../android/app/build.gradle',import.meta.url),'utf8');
 const businessSettings=readFileSync(new URL('../preview-live/business-settings-localization.js',import.meta.url),'utf8');
 test('APK10 preview modules parse as JavaScript',()=>{for(const source of [credit,staff,fast,receipt,documents,businessSettings])assert.doesNotThrow(()=>new Script(source));});
 test('merchant settings persist address and display AIBOSX logo',()=>{
