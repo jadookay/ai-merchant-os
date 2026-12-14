@@ -1,0 +1,211 @@
+name: Isolated preview schema and behavior simulation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/unified-preview-localization-2026-12-13
+    paths:
+      - '.github/workflows/preview-schema-snapshot-simulation.yml'
+      - 'tests/preview-schema-catalog-simulation.sql'
+  pull_request:
+    branches:
+      - roadmap/rwanda-competitive-build-2026-12-12
+    paths:
+      - '.github/workflows/preview-schema-snapshot-simulation.yml'
+      - 'tests/preview-schema-catalog-simulation.sql'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aibos-preview-schema-simulation
+  cancel-in-progress: false
+
+jobs:
+  schema-snapshot-simulation:
+    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'integration/unified-preview-localization-2026-12-13' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17.11-bookworm
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: simulation-only-password
+          POSTGRES_DB: aibos_schema_sim
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aibos_schema_sim"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PREVIEW_DB_URL: ${{ secrets.PREVIEW_DB_URL }}
+      SIM_DB_URL: postgresql://postgres:simulation-only-password@127.0.0.1:5432/aibos_schema_sim
+    steps:
+      - name: Check out isolated integration source
+        uses: actions/checkout@v4
+
+      - name: Require the isolated preview connection only
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${PREVIEW_DB_URL:-}" ]]; then
+            echo "::error::PREVIEW_DB_URL is missing. This workflow will not fall back to production credentials."
+            exit 1
+          fi
+          if [[ "${PREVIEW_DB_URL}" != *"hicvgrkltwkqhnioakcg"* ]]; then
+            echo "::error::PREVIEW_DB_URL does not identify the approved isolated preview project."
+            exit 1
+          fi
+          echo "Approved isolated preview connection detected; credentials will not be printed."
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+
+      - name: Export preview schema only (no business rows)
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase db dump --remote="$PREVIEW_DB_URL" --schema public,private --file preview-schema.sql
+          test -s preview-schema.sql
+          if grep -Eq '^(COPY|INSERT INTO) ' preview-schema.sql; then
+            echo "::error::Unexpected row-data statements found in schema-only dump."
+            exit 1
+          fi
+          echo "Schema-only dump created."
+          echo "Bytes: $(stat -c%s preview-schema.sql)"
+          echo "SHA-256: $(sha256sum preview-schema.sql | cut -d ' ' -f 1)"
+
+      - name: Write forward-only baseline manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          checksum="$(sha256sum preview-schema.sql | cut -d ' ' -f 1)"
+          {
+            echo "baseline_type=forward-only"
+            echo "source_repository=${GITHUB_REPOSITORY}"
+            echo "source_branch=${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            echo "source_commit=${{ github.event.pull_request.head.sha || github.sha }}"
+            echo "workflow_commit=${GITHUB_SHA}"
+            echo "pull_request_number=${{ github.event.pull_request.number || '' }}"
+            echo "preview_project_ref=hicvgrkltwkqhnioakcg"
+            echo "schema_scope=public,private"
+            echo "generated_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "schema_sha256=${checksum}"
+            echo "contains_business_rows=false"
+            echo "historical_replay_proof=false"
+          } > preview-schema-baseline-manifest.txt
+          cat preview-schema-baseline-manifest.txt
+
+      - name: Wait for disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if docker run --rm --network host postgres:17.11-bookworm pg_isready --host=127.0.0.1 --port=5432 --username=postgres --dbname=aibos_schema_sim; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Disposable PostgreSQL did not become ready."
+          exit 1
+
+      - name: Bootstrap Supabase-compatible roles and auth stubs
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network host -i postgres:17.11-bookworm psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='supabase_auth_admin') THEN CREATE ROLE supabase_auth_admin NOLOGIN; END IF;
+          END $$;
+          CREATE SCHEMA IF NOT EXISTS auth;
+          CREATE SCHEMA IF NOT EXISTS extensions;
+          CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid
+          LANGUAGE sql STABLE AS $$
+            SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+          $$;
+          CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb
+          LANGUAGE sql STABLE AS $$
+            SELECT coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb)
+          $$;
+          CREATE OR REPLACE FUNCTION auth.role() RETURNS text
+          LANGUAGE sql STABLE AS $$
+            SELECT nullif(current_setting('request.jwt.claim.role', true), '')
+          $$;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
+          GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO anon, authenticated, service_role;
+          -- Minimal identity key only; no real Auth users are copied into this disposable database.
+          CREATE TABLE IF NOT EXISTS auth.users (
+            id uuid PRIMARY KEY
+          );
+          CREATE TABLE IF NOT EXISTS auth.sessions (
+            id uuid PRIMARY KEY,
+            user_id uuid,
+            created_at timestamptz DEFAULT now(),
+            updated_at timestamptz DEFAULT now(),
+            not_after timestamptz
+          );
+          CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+          CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
+          SQL
+
+      - name: Restore schema into disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network host -v "$PWD:/work" -w /work postgres:17.11-bookworm psql "$SIM_DB_URL" --no-psqlrc --single-transaction --set ON_ERROR_STOP=1 --file=preview-schema.sql
+          echo "Preview schema loaded into disposable PostgreSQL; source preview remains read-only."
+
+      - name: Replay current branch migrations only in disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          for migration in \
+            supabase/migrations/20261213154800_aibos_sale_cart_replay_payload_integrity.sql \
+            supabase/migrations/20261213155921_batch_inventory_fefo_and_expiry_tracking.sql \
+            supabase/migrations/20261213162408_mobile_money_statement_reconciliation.sql \
+            supabase/migrations/20261213163025_mobile_money_statement_reconciliation_hardening.sql; do
+            echo "Applying $migration to disposable PostgreSQL only."
+            docker run --rm --network host -v "$PWD:/work" -w /work postgres:17.11-bookworm psql "$SIM_DB_URL" --no-psqlrc --single-transaction --set ON_ERROR_STOP=1 --file="$migration"
+          done
+          echo "All four branch migrations applied to the disposable database; the isolated preview source remains read-only."
+
+      - name: Run catalog, access-control and empty-data assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network host -v "$PWD:/work" -w /work postgres:17.11-bookworm psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/preview-schema-catalog-simulation.sql
+
+      - name: Retain verified schema-only baseline artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aibosx-forward-only-schema-baseline-${{ github.sha }}
+          path: |
+            preview-schema.sql
+            preview-schema-baseline-manifest.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Remove schema snapshot
+        if: always()
+        run: rm -f preview-schema.sql preview-schema-baseline-manifest.txt
+
+  application-behavior-simulations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Simulate all application behaviour, including CSV and offline recovery
+        run: node --test tests/*.test.mjs

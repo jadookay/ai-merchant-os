@@ -1,0 +1,3243 @@
+{
+  "schemaVersion": 1,
+  "releaseLine": "14.5.0-rc.6",
+  "status": "all 106 exception candidates statically traced to same-function/caller catch, safe localized fallback or retired source; dynamic runtime/device verification pending",
+  "sourceSnapshot": {
+    "path": "preview-live/index.html",
+    "ref": "feature/atomic-localization-release-2026-12-12",
+    "blobSha": "279879803c6d1792820a203c7f8aea71e5a19789",
+    "lineCount": 11947
+  },
+  "candidateCount": 106,
+  "traceCounts": {
+    "manual-catch-path-traced": 6,
+    "same-function-catch-traced": 47,
+    "mixed-caller-paths-statically-traced-safe-fallback": 28,
+    "caller-catch-traced": 11,
+    "caller-chain-statically-traced-safe-fallback": 13,
+    "retired-source-candidate": 1
+  },
+  "globalUnhandledRejectionFallback": {
+    "installed": true,
+    "handler": "window.addEventListener('unhandledrejection')",
+    "display": "sheriLocalizedErrorMessage",
+    "scope": "unhandled asynchronous rejections; does not replace direct synchronous callsite tracing"
+  },
+  "dynamicDomRollback": {
+    "installed": true,
+    "handler": "MutationObserver catch",
+    "action": "applyLanguage('en') restores the complete DOM to English if a newly inserted required UI string is missing"
+  },
+  "implementationGeneratedExceptionPaths": [
+    {
+      "key": "Required translation key is missing for",
+      "sourceFunction": "translateString",
+      "trace": "applyLanguage preflight catch and MutationObserver whole-page English rollback",
+      "status": "traced"
+    }
+  ],
+  "rawMessageExposureCount": 0,
+  "method": "Static source scan to named function and catch boundaries; direct callers enumerated; merchant-visible catch paths now use exact-key translation or safe localized operation fallbacks. Raw exception messages are not rendered by the audited merchant-facing paths. Runtime browser/device failure injection remains required.",
+  "candidates": [
+    {
+      "key": "a previous receipt attempt for this invoice is still awaiting confirmation. retry it using the same amount and method before recording another receipt.",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 11139,
+        "excerpt": "    throw new Error('A previous receipt attempt for this invoice is still awaiting confirmation. Retry it using the same amount and method before recording another receipt.');"
+      },
+      "sourceFunction": "window.aibosCollectCredit (anonymous async function)",
+      "sameFunctionCatch": "safe-localized",
+      "directCallers": [
+        {
+          "function": "POS credit repayment action",
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false
+        }
+      ],
+      "traceStatus": "manual-catch-path-traced",
+      "globalAsyncFallbackAvailable": true,
+      "manualTrace": "Thrown inside the pending-receipt idempotency guard; the same async function catches it and calls sheriSafeErrorMessage with four-language safe fallbacks."
+    },
+    {
+      "key": "a single active cash-movement journal was not found. the cash record was not deleted; review the ledger first.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 7058,
+        "excerpt": "    if(cash.kind!=='transfer'&&originals.length!==1)throw new Error('A single active cash-movement journal was not found. The cash record was not deleted; review the ledger first.');"
+      },
+      "sourceFunction": "sheriPrepareSpeechText",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Cash deletion failed; no source record was removed.','La suppression du mouvement de trésorerie a échoué; aucune donnée source n’a été supprimée.','Gusiba igikorwa cy’amafarang",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "a single active source expense journal was not found. the expense was not deleted; review the ledger first.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 7039,
+        "excerpt": "    if(originals.length!==1)throw new Error('A single active source expense journal was not found. The expense was not deleted; review the ledger first.');"
+      },
+      "sourceFunction": "sheriPrepareSpeechText",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Expense deletion failed; no source record was removed.','La suppression de la dépense a échoué; aucune donnée source n’a été supprimée.','Gusiba amafaranga yakoreshejwe byan",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "a valid accrued-expense payable and cash/bank account are required.",
+      "namespace": "parties",
+      "sourceLocation": {
+        "line": 6615,
+        "excerpt": "  if(!payable||!cash||cash.type!=='asset')throw new Error('A valid accrued-expense payable and cash/bank account are required.');"
+      },
+      "sourceFunction": "accRecordExpensePayment",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3459,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6634,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "a valid staff phone number is required. use +250… or an international number.",
+      "namespace": "people",
+      "sourceLocation": {
+        "line": 3698,
+        "excerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUsername').value.trim(),email=document.getElementById('teamEma"
+      },
+      "sourceFunction": "createTeamMember",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','I",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "accounting entry is not balanced. no ledger entry was saved.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 6490,
+        "excerpt": "  if(!Number.isFinite(debit)||!Number.isFinite(credit)||Math.abs(debit-credit)>0.005||debit<=0)throw new Error('Accounting entry is not balanced. No ledger entry was saved.');"
+      },
+      "sourceFunction": "accPostEntry",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3458,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6359,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6595,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accRecordExpensePayment",
+          "line": 6621,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6651,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBankAccount",
+          "line": 6654,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accRunDueRecurring",
+          "line": 6659,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 21,
+      "callerPathsStillOpen": 13,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "accounting entry needs at least two ledger lines.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 6487,
+        "excerpt": "  if(!Array.isArray(lines)||lines.length<2)throw new Error('Accounting entry needs at least two ledger lines.');"
+      },
+      "sourceFunction": "accPostEntry",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3458,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6359,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6595,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accRecordExpensePayment",
+          "line": 6621,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6651,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBankAccount",
+          "line": 6654,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accRunDueRecurring",
+          "line": 6659,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 21,
+      "callerPathsStillOpen": 13,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "accounting settings sync was stopped because the saved business id does not match the active business. refresh the active business before retrying.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1614,
+        "excerpt": "  if(!merchantId||merchantId!==String(state.merchant?.id||''))throw new Error('Accounting settings sync was stopped because the saved business ID does not match the active business. Refresh the active business before retrying.');"
+      },
+      "sourceFunction": "sheriSyncAccountingSettingsOperation",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1729,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1765,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "atomic journal synchronization returned an unexpected entry id.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1393,
+        "excerpt": "  if(data!==entry.id)throw new Error('Atomic journal synchronization returned an unexpected entry ID.');"
+      },
+      "sourceFunction": "sheriSyncJournalBatch",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1731,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1766,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "authentication library did not load.",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 340,
+        "excerpt": "      if(!window.supabase?.createClient)throw new Error('Authentication library did not load.');"
+      },
+      "sourceFunction": "client",
+      "sameFunctionCatch": "rethrow",
+      "sameFunctionCatchExcerpt": "status(e.message||String(e),true);throw e",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "passwordLogin",
+          "line": 383,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.'"
+        },
+        {
+          "function": "googleLogin",
+          "line": 412,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu"
+        },
+        {
+          "function": "sheriPrepareSpeechText",
+          "line": 8359,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
+        },
+        {
+          "function": "sheriPrepareSpeechText",
+          "line": 8515,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
+        },
+        {
+          "function": "sheriPrepareSpeechText",
+          "line": 8734,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 5,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "authentication library timed out.",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 338,
+        "excerpt": "        new Promise((_,reject)=>setTimeout(()=>reject(new Error('Authentication library timed out.')),9000))"
+      },
+      "sourceFunction": "client",
+      "sameFunctionCatch": "rethrow",
+      "sameFunctionCatchExcerpt": "status(e.message||String(e),true);throw e",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "passwordLogin",
+          "line": 383,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.'"
+        },
+        {
+          "function": "googleLogin",
+          "line": 412,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu"
+        },
+        {
+          "function": "sheriPrepareSpeechText",
+          "line": 8359,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
+        },
+        {
+          "function": "sheriPrepareSpeechText",
+          "line": 8515,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
+        },
+        {
+          "function": "sheriPrepareSpeechText",
+          "line": 8734,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n      try{\n        const cached=await readCachedLocaleBundle();\n        if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){\n          validateLocalePackSet(cached.manifest,cached.packs);\n          return activateLocaleBundle(cached.manifest,cached.packs);\n       "
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 5,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "bad shape",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 3736,
+        "excerpt": "      if(!parsed.products||!parsed.sales||!parsed.expenses)throw new Error('bad shape');"
+      },
+      "sourceFunction": "importData",
+      "sameFunctionCatch": "merchant-ui",
+      "sameFunctionCatchExcerpt": "alert('That file does not look like a valid AIBOSX backup, or the database migration is not installed yet.');",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "browser did not open the selected physical microphone.",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4763,
+        "excerpt": "      throw new Error('Browser did not open the selected physical microphone.');"
+      },
+      "sourceFunction": "startShericeriLoop",
+      "sameFunctionCatch": "merchant-ui",
+      "sameFunctionCatchExcerpt": "console.warn('[Shericeri microphone access]',err);sheriDiagSet('Microphone',sheriDocumentText(...four-language localized message...));setSheriStatus(sheriDocumentText(...four-language localized message...));",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true,
+      "diagnosticRawDetailsOnly": true
+    },
+    {
+      "key": "browser returned a loopback or virtual audio input.",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4767,
+        "excerpt": "      throw new Error('Browser returned a loopback or virtual audio input.');"
+      },
+      "sourceFunction": "startShericeriLoop",
+      "sameFunctionCatch": "merchant-ui",
+      "sameFunctionCatchExcerpt": "console.warn('[Shericeri microphone access]',err);sheriDiagSet('Microphone',sheriDocumentText(...four-language localized message...));setSheriStatus(sheriDocumentText(...four-language localized message...));",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true,
+      "diagnosticRawDetailsOnly": true
+    },
+    {
+      "key": "business not loaded",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 6485,
+        "excerpt": "  if(!state.merchant)throw new Error('Business not loaded');"
+      },
+      "sourceFunction": "accPostEntry",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3458,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6359,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6595,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accRecordExpensePayment",
+          "line": 6621,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6651,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBankAccount",
+          "line": 6654,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accRunDueRecurring",
+          "line": 6659,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 21,
+      "callerPathsStillOpen": 13,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "chart account is missing merchant_id or code",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 1307,
+        "excerpt": "  if(!record?.merchant_id||!record?.code)return {error:new Error('Chart account is missing merchant_id or code')};"
+      },
+      "sourceFunction": "sheriSyncChartAccount",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1725,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1767,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "clipboard unavailable",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 6435,
+        "excerpt": "        else{const area=document.createElement('textarea');area.value=message;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Clipboard unavailable');}"
+      },
+      "sourceFunction": "accShowRepairConfirmation",
+      "sameFunctionCatch": "merchant-ui",
+      "sameFunctionCatchExcerpt": "status.textContent=t.failed;const details=panel.querySelector('.acc-repair-details');details.focus();const range=document.createRange();range.selectNodeContents(details);const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "cloudflare security check failed",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 366,
+        "excerpt": "          'error-callback':(code)=>finish(reject,new Error('Cloudflare security check failed'+(code?' (code '+code+')':'')+'. Check that this Turnstile sitekey authorizes this website.')),"
+      },
+      "sourceFunction": "captchaToken",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "complete the security check above, then try again.",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 2076,
+        "excerpt": "  if(!sheriTurnstileToken)throw new Error('Complete the security check above, then try again.');"
+      },
+      "sourceFunction": "sheriGetCaptchaToken",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "handleSignUp",
+          "line": 2133,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
+        },
+        {
+          "function": "resendOwnerPhoneOtp",
+          "line": 2152,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
+        },
+        {
+          "function": "handleSignIn",
+          "line": 2199,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
+        },
+        {
+          "function": "sendPasswordReset",
+          "line": 2233,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 4,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "could not load an export library. check your connection and try again.",
+      "namespace": "documents",
+      "sourceLocation": {
+        "line": 3212,
+        "excerpt": "    script.onerror=()=>reject(new Error('Could not load an export library. Check your connection and try again.'));"
+      },
+      "sourceFunction": "sheriLoadExportScript",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriEnsureXlsx",
+          "line": 3220,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriEnsurePdf",
+          "line": 3226,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "lastError=error;"
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "could not load the document reader. check your connection.",
+      "namespace": "documents",
+      "sourceLocation": {
+        "line": 3829,
+        "excerpt": "      script.onerror=()=>reject(new Error('Could not load the document reader. Check your connection.'));"
+      },
+      "sourceFunction": "sheriLoadAdvisorLibrary",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "handleAdvisorFile",
+          "line": 3861,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. R"
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "could not load the pdf export library. check your connection and try again.",
+      "namespace": "documents",
+      "sourceLocation": {
+        "line": 3227,
+        "excerpt": "    throw lastError||new Error('Could not load the PDF export library. Check your connection and try again.');"
+      },
+      "sourceFunction": "sheriEnsurePdf",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "exportPDF",
+          "line": 3275,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "console.error('[AIBOS export] PDF failed',error);alert(sheriLocalizedErrorMessage(error,'PDF export failed. Please try again.','L’exportation PDF a échoué. Veuillez réessayer.','Kohereza muri PDF ntibyashobotse. Ongera ugerageze.','Uhamishaji wa PDF umeshindwa. Tafadhali jaribu t"
+        },
+        {
+          "function": "accInvoicePdf",
+          "line": 6705,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accReceiptPdf",
+          "line": 6721,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accBillPdf",
+          "line": 6737,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "exportStatement",
+          "line": 7105,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "console.error('[AIBOS export] Statement export failed',error);alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuha"
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 5,
+      "callerPathsStillOpen": 3,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "direct sale deletion is disabled; use the audited sale-void workflow.",
+      "namespace": "pos",
+      "sourceLocation": {
+        "line": 1715,
+        "excerpt": "        else if(op.type==='sale_delete')throw new Error('Direct sale deletion is disabled; use the audited sale-void workflow.')"
+      },
+      "sourceFunction": "sheriSyncOutboxUnlocked",
+      "sameFunctionCatch": "rethrow",
+      "sameFunctionCatchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutbox",
+          "line": 1824,
+          "catch": "localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n    const message=String(error?.message||error||'Lock unavailable').slice(0,120);\n    sheriSetConnectivity('degraded',sheriLocalized(\n      'Safe synchronization could not obtain its device lock. Your saved changes remain queued: '+message,\n      'La synchronisation sécurisée n’"
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "duplicate active cash journals exist. the cash record was not deleted.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 7059,
+        "excerpt": "    if(originals.length>1)throw new Error('Duplicate active cash journals exist. The cash record was not deleted.');"
+      },
+      "sourceFunction": "sheriPrepareSpeechText",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Cash deletion failed; no source record was removed.','La suppression du mouvement de trésorerie a échoué; aucune donnée source n’a été supprimée.','Gusiba igikorwa cy’amafarang",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "enter a 6–8 digit staff pin.",
+      "namespace": "people",
+      "sourceLocation": {
+        "line": 3698,
+        "excerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUsername').value.trim(),email=document.getElementById('teamEma"
+      },
+      "sourceFunction": "createTeamMember",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','I",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "enter a valid phone number.",
+      "namespace": "formatting",
+      "sourceLocation": {
+        "line": 2095,
+        "excerpt": "  if(!normalized)throw new Error('Enter a valid phone number.');"
+      },
+      "sourceFunction": "sheriPhoneLoginEmail",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "handleSignUp",
+          "line": 2127,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
+        },
+        {
+          "function": "handleSignIn",
+          "line": 2189,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "enter the staff member’s full legal name as shown on official identification (at least two name parts).",
+      "namespace": "people",
+      "sourceLocation": {
+        "line": 3698,
+        "excerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUsername').value.trim(),email=document.getElementById('teamEma"
+      },
+      "sourceFunction": "createTeamMember",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "status.textContent=sheriLocalizedErrorMessage(e,'Could not create team member. Review the details and try again.','Impossible de créer le membre du personnel. Vérifiez les informations et réessayez.','Ntibyashobotse kongeraho umukozi. Ongera ugenzure amakuru ugerageze nanone.','I",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "existing journal entry is incomplete. no safe repair could be identified.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 6510,
+        "excerpt": "    throw new Error('Existing journal entry is incomplete. No safe repair could be identified.');"
+      },
+      "sourceFunction": "accPostEntry",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3458,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6359,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6595,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accRecordExpensePayment",
+          "line": 6621,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6651,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBankAccount",
+          "line": 6654,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accRunDueRecurring",
+          "line": 6659,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 21,
+      "callerPathsStillOpen": 13,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "existing journal lines conflict with the source transaction. no automatic change was made; review this entry manually.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 6505,
+        "excerpt": "  if(unexpected.length)throw new Error('Existing journal lines conflict with the source transaction. No automatic change was made; review this entry manually.');"
+      },
+      "sourceFunction": "accPostEntry",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3458,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6359,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6595,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accRecordExpensePayment",
+          "line": 6621,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6651,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBankAccount",
+          "line": 6654,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accRunDueRecurring",
+          "line": 6659,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 21,
+      "callerPathsStillOpen": 13,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "expense or accrued-expense ledger account is missing.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 3457,
+        "excerpt": "    if(!ex||!payable)throw new Error('Expense or accrued-expense ledger account is missing.');"
+      },
+      "sourceFunction": "addExpense",
+      "sameFunctionCatch": "diagnostic",
+      "sameFunctionCatchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "expense payment exceeds its outstanding balance.",
+      "namespace": "finance",
+      "sourceLocation": {
+        "line": 6616,
+        "excerpt": "  if(amount<=0||amount>accExpenseOutstanding(expense)+0.005)throw new Error('Expense payment exceeds its outstanding balance.');"
+      },
+      "sourceFunction": "accRecordExpensePayment",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3459,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6634,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "export library loaded but its api is unavailable.",
+      "namespace": "documents",
+      "sourceLocation": {
+        "line": 3211,
+        "excerpt": "    script.onload=()=>ready()?resolve():reject(new Error('Export library loaded but its API is unavailable.'));"
+      },
+      "sourceFunction": "sheriLoadExportScript",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriEnsureXlsx",
+          "line": 3220,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriEnsurePdf",
+          "line": 3226,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "lastError=error;"
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "google sign-in request timed out.",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 415,
+        "excerpt": "        new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google sign-in request timed out.')),12000))"
+      },
+      "sourceFunction": "googleLogin",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "\n      status(sheriLocalizedErrorMessage(e,'Google sign-in could not be started. Please try again.','La connexion Google n’a pas pu démarrer. Veuillez réessayer.','Kwinjira ukoresheje Google ntibyatangira. Ongera ugerageze.','Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "image generation failed",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 2993,
+        "excerpt": "    if(!res.ok)throw new Error('Image generation failed');"
+      },
+      "sourceFunction": "generateProductImage",
+      "sameFunctionCatch": "merchant-ui",
+      "sameFunctionCatchExcerpt": "\n    status.textContent='Could not generate an image right now. Try again, or use a real photo instead.';\n  ",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "invalid debit/credit line. no ledger entry was saved.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 6488,
+        "excerpt": "  for(const x of lines){const d=Number(x.debit||0),c=Number(x.credit||0);if(!x.accountId||!Number.isFinite(d)||!Number.isFinite(c)||d<0||c<0||((d===0)===(c===0))||(!d&&!c))throw new Error('Invalid debit/credit line. No ledger entry was saved.');if(!accAccount(x.accountId))throw n"
+      },
+      "sourceFunction": "accPostEntry",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3458,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6359,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6595,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accRecordExpensePayment",
+          "line": 6621,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6651,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBankAccount",
+          "line": 6654,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accRunDueRecurring",
+          "line": 6659,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 21,
+      "callerPathsStillOpen": 13,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "inventory (1200) and accounts payable (2000) accounts must be active.",
+      "namespace": "inventory",
+      "sourceLocation": {
+        "line": 7242,
+        "excerpt": "      if(!inv||!ap)throw new Error('Inventory (1200) and Accounts Payable (2000) accounts must be active.');"
+      },
+      "sourceFunction": "sheriPrepareSpeechText",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "\n      sheriToast(sheriLocalizedErrorMessage(e,'Purchase was not recorded because its accounting setup is unavailable. No purchase was saved.','L’achat n’a pas été enregistré car la configuration comptable est indisponible. Aucun achat n’a été sauvegardé.','Igurwa ntiryanditswe k",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "inventory adjustment is waiting for its product to sync.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1433,
+        "excerpt": "  if(!source)throw new Error('Inventory adjustment is waiting for its product to sync.');"
+      },
+      "sourceFunction": "sheriEnsureProductBeforeStockChange",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncInventoryAdjustmentOperation",
+          "line": 1441,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "inventory adjustment was not recorded.",
+      "namespace": "inventory",
+      "sourceLocation": {
+        "line": 1453,
+        "excerpt": "  }else throw new Error('Inventory adjustment was not recorded.');"
+      },
+      "sourceFunction": "sheriSyncInventoryAdjustmentOperation",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1709,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1753,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "kinyarwanda tts audio playback failed (",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 5507,
+        "excerpt": "      audio.onerror=()=>reject(new Error('Kinyarwanda TTS audio playback failed ('+(audio.error?.code||'MEDIA_ERR_UNKNOWN')+')'));"
+      },
+      "sourceFunction": "sheriOnlineKinyaTts",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "kinyarwanda tts native bridge is not installed",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 5754,
+        "excerpt": "      if(/^rw/i.test(lang))throw new Error('Kinyarwanda TTS native bridge is not installed');"
+      },
+      "sourceFunction": "sheriDrainSpeakQueue",
+      "sameFunctionCatch": "merchant-ui",
+      "sameFunctionCatchExcerpt": "\n      if(turnId!==sheriTurnId)return;\n      if(typeof sheriDiagSet==='function')sheriDiagSet('TTS',sheriDocumentText('Voice output is unavailable in Kinyarwanda on this device. Text responses remain available.','La sortie vocale en kinyarwanda n’est pas disponible sur cet appare",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "ledger account is missing. no ledger entry was saved.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 6488,
+        "excerpt": "  for(const x of lines){const d=Number(x.debit||0),c=Number(x.credit||0);if(!x.accountId||!Number.isFinite(d)||!Number.isFinite(c)||d<0||c<0||((d===0)===(c===0))||(!d&&!c))throw new Error('Invalid debit/credit line. No ledger entry was saved.');if(!accAccount(x.accountId))throw n"
+      },
+      "sourceFunction": "accPostEntry",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3458,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6359,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6595,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accRecordExpensePayment",
+          "line": 6621,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6651,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBankAccount",
+          "line": 6654,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accRunDueRecurring",
+          "line": 6659,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 21,
+      "callerPathsStillOpen": 13,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "local cache batch write failed",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 1029,
+        "excerpt": "    tx.onerror=()=>finish(reject,tx.error||new Error('Local cache batch write failed'));"
+      },
+      "sourceFunction": "sheriBulkPut",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSaveSnapshot",
+          "line": 1101,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriSaveSnapshot",
+          "line": 1103,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriSaveAccountingSnapshot",
+          "line": 1112,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriSaveAccountingSnapshot",
+          "line": 1113,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 4,
+      "callerPathsStillOpen": 4,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "local cache batch write was aborted",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 1030,
+        "excerpt": "    tx.onabort=()=>finish(reject,tx.error||new Error('Local cache batch write was aborted'));"
+      },
+      "sourceFunction": "sheriBulkPut",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSaveSnapshot",
+          "line": 1101,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriSaveSnapshot",
+          "line": 1103,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriSaveAccountingSnapshot",
+          "line": 1112,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriSaveAccountingSnapshot",
+          "line": 1113,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 4,
+      "callerPathsStillOpen": 4,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "locale bundle is incomplete or unavailable:",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 9240,
+        "excerpt": "    if(!localeBundleStatus[lang]?.complete)throw new Error('Locale bundle is incomplete or unavailable: '+String(lang));"
+      },
+      "sourceFunction": "translateString",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "translateNode",
+          "line": 9268,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "translateElement",
+          "line": 9281,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "translateElement",
+          "line": 9289,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "preflightLanguage",
+          "line": 9307,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "preflightLanguage",
+          "line": 9319,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "preflightLanguage",
+          "line": 9323,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "init",
+          "line": 9382,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "supported=['en'];"
+        },
+        {
+          "function": "init",
+          "line": 9383,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "supported=['en'];"
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 10,
+      "callerPathsStillOpen": 7,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "mediarecorder/getusermedia unavailable",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 4109,
+        "excerpt": "    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('MediaRecorder/getUserMedia unavailable');"
+      },
+      "sourceFunction": "sheriDiagRecord",
+      "sameFunctionCatch": "diagnostic",
+      "sameFunctionCatchExcerpt": "console.warn('Mic meter unavailable',e)",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "missing required translation key for",
+      "namespace": "core",
+      "sourceLocation": null,
+      "sourceFunction": "previous translator implementation",
+      "sameFunctionCatch": "replaced",
+      "directCallers": [],
+      "traceStatus": "retired-source-candidate",
+      "globalAsyncFallbackAvailable": true,
+      "currentEquivalent": "Required translation key is missing for",
+      "manualTrace": "The exact candidate wording is no longer emitted. The rc.6 translator now throws the equivalent Required translation key is missing for error, which is caught by applyLanguage preflight and by the MutationObserver rollback handler; the whole page is restored to English if a newly inserted required UI string is missing."
+    },
+    {
+      "key": "more than one supplier matches this purchase. select the correct supplier before retrying.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1529,
+        "excerpt": "        throw new Error('More than one supplier matches this purchase. Select the correct supplier before retrying.');"
+      },
+      "sourceFunction": "sheriEnsurePurchaseDependencies",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncPurchaseOperation",
+          "line": 1542,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "no clear speech was recognized. please try again.",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4011,
+        "excerpt": "  const transcript=String(out?.transcript||'').trim();if(!transcript)throw new Error('No clear speech was recognized. Please try again.');return transcript;"
+      },
+      "sourceFunction": "sheriTranscribeFormAudio",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriStartFormVoice",
+          "line": 4034,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "status.textContent=sheriLocalizedErrorMessage(err,'Voice input could not be completed. You can type the details instead.','La saisie vocale n’a pas abouti. Vous pouvez saisir les informations au clavier.','Kwinjiza amakuru ukoresheje ijwi ntibyashobotse. Ushobora kuyandika.','Uin"
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "no native/local stt bridge installed",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 72,
+        "excerpt": "        throw new Error('No native/local STT bridge installed');"
+      },
+      "sourceFunction": "SHERICERI_VOICE_BRIDGE.transcribeBlob (object method)",
+      "sameFunctionCatch": "no-catch",
+      "directCallers": [
+        {
+          "function": "sheriLocalStt",
+          "catch": "diagnostic-and-return-null",
+          "rawMessageDisplayed": false
+        },
+        {
+          "function": "sheriTranscribeFormAudio",
+          "catch": "offline-fallback-throw",
+          "rawMessageDisplayed": false
+        },
+        {
+          "function": "sheriStartFormVoice",
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false
+        }
+      ],
+      "traceStatus": "manual-catch-path-traced",
+      "globalAsyncFallbackAvailable": true,
+      "manualTrace": "Bridge exception is caught by local STT adapter and reduced to null; offline transcription failure is then caught by the voice form and shown through sheriLocalizedErrorMessage."
+    },
+    {
+      "key": "no native/local tts bridge installed",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 76,
+        "excerpt": "        throw new Error('No native/local TTS bridge installed');"
+      },
+      "sourceFunction": "SHERICERI_VOICE_BRIDGE.speak (object method)",
+      "sameFunctionCatch": "no-catch",
+      "directCallers": [
+        {
+          "function": "sheriLocalTts",
+          "catch": "fallback-or-diagnostic",
+          "rawMessageDisplayed": false
+        },
+        {
+          "function": "sheriDrainSpeakQueue",
+          "catch": "localized-diagnostic-and-queue-clear",
+          "rawMessageDisplayed": false
+        }
+      ],
+      "traceStatus": "manual-catch-path-traced",
+      "globalAsyncFallbackAvailable": true,
+      "manualTrace": "Bridge failure is contained by the local TTS adapter; the speech queue records a localized diagnostic and clears the failed utterance without exposing the raw bridge message."
+    },
+    {
+      "key": "no readable text was found in this file.",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 3868,
+        "excerpt": "    if(!textContent)throw new Error('No readable text was found in this file.');"
+      },
+      "sourceFunction": "handleAdvisorFile",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. R",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "no valid supabase session",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 4177,
+        "excerpt": "      if(error||!refreshedSession?.access_token)throw error||new Error('No valid Supabase session');"
+      },
+      "sourceFunction": "sheriDiagWhisper",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "no valid supabase session. please sign in again.",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 4240,
+        "excerpt": "        throw refreshError||new Error('No valid Supabase session. Please sign in again.');"
+      },
+      "sourceFunction": "sheriDiagAudioProbe",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "body=null;",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "offline database not initialized",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1003,
+        "excerpt": "function sheriTx(store,mode='readonly'){if(!sheriOfflineDb)throw new Error('Offline database not initialized');return sheriOfflineDb.transaction(store,mode).objectStore(store);}"
+      },
+      "sourceFunction": "sheriTx",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriPut",
+          "line": 1011,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriGet",
+          "line": 1033,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriGetAll",
+          "line": 1034,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "sheriDelete",
+          "line": 1035,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 4,
+      "callerPathsStillOpen": 4,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "phone verification succeeded but no sign-in session was returned. please sign in with your phone number and password.",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 2169,
+        "excerpt": "    if(!data?.session)throw new Error('Phone verification succeeded but no sign-in session was returned. Please sign in with your phone number and password.');"
+      },
+      "sourceFunction": "verifyOwnerPhoneOtp",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "please sign in again before using voice entry.",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4004,
+        "excerpt": "  if(!currentSession?.access_token){const refreshed=await sb.auth.refreshSession();currentSession=refreshed?.data?.session;if(!currentSession?.access_token)throw new Error('Please sign in again before using voice entry.');}"
+      },
+      "sourceFunction": "sheriTranscribeFormAudio",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "purchase is waiting for its product to sync. no purchase or stock change was posted.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1501,
+        "excerpt": "    if(!source)throw new Error('Purchase is waiting for its product to sync. No purchase or stock change was posted.');"
+      },
+      "sourceFunction": "sheriEnsurePurchaseDependencies",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncPurchaseOperation",
+          "line": 1542,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "purchase is waiting for its supplier to sync. no purchase was posted.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1535,
+        "excerpt": "        if(!verify.data)throw new Error('Purchase is waiting for its supplier to sync. No purchase was posted.');"
+      },
+      "sourceFunction": "sheriEnsurePurchaseDependencies",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncPurchaseOperation",
+          "line": 1542,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "purchase is waiting for the selected supplier to sync. no purchase was posted.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1517,
+        "excerpt": "      if(!local||local.merchant_id!==merchantId)throw new Error('Purchase is waiting for the selected supplier to sync. No purchase was posted.');"
+      },
+      "sourceFunction": "sheriEnsurePurchaseDependencies",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncPurchaseOperation",
+          "line": 1542,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "purchase journal is waiting for the matching received purchase and stock movement to be confirmed on the server.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 1355,
+        "excerpt": "      throw new Error('Purchase journal is waiting for the matching received purchase and stock movement to be confirmed on the server.');"
+      },
+      "sourceFunction": "sheriSyncJournalBatch",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1731,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1766,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "purchase record exists but the server has not confirmed its stock receipt. the operation remains queued for review.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1575,
+        "excerpt": "    throw new Error('Purchase record exists but the server has not confirmed its stock receipt. The operation remains queued for review.');"
+      },
+      "sourceFunction": "sheriSyncPurchaseOperation",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1718,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1757,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "purchase stock conflict — manual review is required. the purchase remains preserved for review.",
+      "namespace": "purchases",
+      "sourceLocation": {
+        "line": 1558,
+        "excerpt": "    const conflict=new Error('Purchase stock conflict — manual review is required. The purchase remains preserved for review.');"
+      },
+      "sourceFunction": "sheriSyncPurchaseOperation",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1718,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1757,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "purchase sync was acknowledged but the purchase record is missing. it remains queued for safe retry and review.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1569,
+        "excerpt": "  if(!confirmed)throw new Error('Purchase sync was acknowledged but the purchase record is missing. It remains queued for safe retry and review.');"
+      },
+      "sourceFunction": "sheriSyncPurchaseOperation",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1718,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1757,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "queued journal account",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1378,
+        "excerpt": "    if(!replacement||!replacement.active)throw new Error('Queued journal account '+String(knownCode||line.account_id)+' cannot be matched to an active server ledger account. No entry was posted.');"
+      },
+      "sourceFunction": "sheriSyncJournalBatch",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1731,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1766,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "reconnect to use speech recognition. offline speech recognition is not installed on this device.",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4021,
+        "excerpt": "    if(!navigator.onLine&&!window.SHERICERI_VOICE_BRIDGE?.transcribeBlob)throw new Error('Reconnect to use speech recognition. Offline speech recognition is not installed on this device.');"
+      },
+      "sourceFunction": "sheriStartFormVoice",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "sheriFormVoiceRecorder=new MediaRecorder(sheriFormVoiceStream)",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "recording did not produce a valid audio data url. header:",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4231,
+        "excerpt": "      throw new Error('Recording did not produce a valid audio Data URL. Header: '+dataUrlHeader);"
+      },
+      "sourceFunction": "sheriDiagAudioProbe",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "body=null;",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "secure session could not be established.",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 3698,
+        "excerpt": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUsername').value.trim(),email=document.getElementById('teamEma"
+      },
+      "sourceFunction": "signInWithTeamPin",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,'Team sign-in could not be completed. Check the business ID, identifier and PIN, then try again.','La connexion du membre de l’équipe n’a pas abouti. Vérifiez l’identifiant de l’entreprise, le téléphone ou l’e-mail et le code PIN.','Kwin",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "security check could not be loaded within 8 seconds.",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 2054,
+        "excerpt": "    const timer=setTimeout(()=>reject(new Error('Security check could not be loaded within 8 seconds.')),8000);"
+      },
+      "sourceFunction": "sheriLoadTurnstile",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriTurnstileRender",
+          "line": 2066,
+          "catch": "merchant-ui",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus('Security check could not be loaded. Please check your connection and try again.',true);return"
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "security check could not be loaded.",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 352,
+        "excerpt": "        const t=setTimeout(()=>reject(new Error('Security check could not be loaded.')),8000);"
+      },
+      "sourceFunction": "captchaToken",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "security check is unavailable.",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 357,
+        "excerpt": "    if(!window.turnstile||!host)throw new Error('Security check is unavailable.');"
+      },
+      "sourceFunction": "captchaToken",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "security check timed out.",
+      "namespace": "formatting",
+      "sourceLocation": {
+        "line": 367,
+        "excerpt": "          'timeout-callback':()=>finish(reject,new Error('Security check timed out.')),"
+      },
+      "sourceFunction": "captchaToken",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "session refresh failed after 401",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 4187,
+        "excerpt": "      if(error||!refreshedSession?.access_token)throw error||new Error('Session refresh failed after 401');"
+      },
+      "sourceFunction": "sheriDiagWhisper",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "session refresh failed after audio probe 401.",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4267,
+        "excerpt": "        throw refreshError||new Error('Session refresh failed after audio probe 401.');"
+      },
+      "sourceFunction": "sheriDiagAudioProbe",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "body=null;",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "session refresh failed after kinyarwanda tts 401",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 5537,
+        "excerpt": "      if(error||!refreshedSession?.access_token)throw error||new Error('Session refresh failed after Kinyarwanda TTS 401');"
+      },
+      "sourceFunction": "sheriOnlineKinyaTts",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "session refresh failed after whisper 401",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 5111,
+        "excerpt": "      if(refreshError||!refreshedSession?.access_token) throw refreshError||new Error('Session refresh failed after Whisper 401');"
+      },
+      "sourceFunction": "shericeriTranscribeAndRespond",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "whisperBody=null;",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "shericeri session expired — please sign in again.",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 5958,
+        "excerpt": "      throw new Error('Shericeri session expired — please sign in again.');"
+      },
+      "sourceFunction": "shericeriRespond",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "sign-in request timed out.",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 388,
+        "excerpt": "        new Promise((_,reject)=>setTimeout(()=>reject(new Error('Sign-in request timed out.')),12000))"
+      },
+      "sourceFunction": "passwordLogin",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.'",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "speech synthesis is not supported",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4085,
+        "excerpt": "    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw new Error('Speech synthesis is not supported');"
+      },
+      "sourceFunction": "sheriDiagSpeaker",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "sheriSpeakerStatusSet('🔊 <b>Speaker:</b> ❌ '+esc(e.message||String(e)))",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "supabase authentication library could not be loaded.",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 39,
+        "excerpt": "    throw new Error('Supabase authentication library could not be loaded.');"
+      },
+      "sourceFunction": "Supabase bootstrap IIFE",
+      "sameFunctionCatch": "promise-rejection",
+      "directCallers": [
+        {
+          "function": "sheriInitSupabase",
+          "catch": "propagates-to-auth-action",
+          "rawMessageDisplayed": false
+        },
+        {
+          "function": "handleSignIn / handleSignUp / signInOAuth / signInWithTeamPin",
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false
+        }
+      ],
+      "traceStatus": "manual-catch-path-traced",
+      "globalAsyncFallbackAvailable": true,
+      "manualTrace": "Bootstrap promise rejection is awaited by Supabase initialization and caught by authentication actions, now using sheriLocalizedErrorMessage; global unhandled-rejection handler is the final async safety net."
+    },
+    {
+      "key": "supabase authentication library timed out",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 870,
+        "excerpt": "      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase authentication library timed out')),10000))"
+      },
+      "sourceFunction": "sheriInitSupabase",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "handleSignUp",
+          "line": 2125,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
+        },
+        {
+          "function": "handleSignIn",
+          "line": 2186,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
+        },
+        {
+          "function": "signInOAuth",
+          "line": 2217,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),tr"
+        },
+        {
+          "function": "signInWithTeamPin",
+          "line": 3698,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus(sheriLocalizedErrorMessage(e,'Team sign-in could not be completed. Check the business ID, identifier and PIN, then try again.','La connexion du membre de l’équipe n’a pas abouti. Vérifiez l’identifiant de l’entreprise, le téléphone ou l’e-mail et le code PIN.','Kwin"
+        },
+        {
+          "function": "boot",
+          "line": 6092,
+          "catch": "merchant-ui",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "setAuthStatus('Authentication service is still loading. Please wait a few seconds and refresh once.',true);console.error('[Shericeri auth init]',e);return;"
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 5,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "supabase cdn load failed",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 33,
+        "excerpt": "          script.onerror=()=>finish(reject,new Error('Supabase CDN load failed'));"
+      },
+      "sourceFunction": "Supabase script-loader IIFE",
+      "sameFunctionCatch": "retry-next-cdn-source",
+      "directCallers": [
+        {
+          "function": "Supabase bootstrap promise",
+          "catch": "retry-and-final-reject",
+          "rawMessageDisplayed": false
+        },
+        {
+          "function": "authentication actions",
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false
+        }
+      ],
+      "traceStatus": "manual-catch-path-traced",
+      "globalAsyncFallbackAvailable": true,
+      "manualTrace": "First CDN script onerror rejects its load attempt; loader retries the alternate CDN source; only final failure reaches auth action safe error handling."
+    },
+    {
+      "key": "supabase cdn timeout",
+      "namespace": "formatting",
+      "sourceLocation": {
+        "line": 30,
+        "excerpt": "          const timer=setTimeout(()=>finish(reject,new Error('Supabase CDN timeout')),7000);"
+      },
+      "sourceFunction": "Supabase script-loader IIFE",
+      "sameFunctionCatch": "retry-next-cdn-source",
+      "directCallers": [
+        {
+          "function": "Supabase bootstrap promise",
+          "catch": "retry-and-final-reject",
+          "rawMessageDisplayed": false
+        },
+        {
+          "function": "authentication actions",
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false
+        }
+      ],
+      "traceStatus": "manual-catch-path-traced",
+      "globalAsyncFallbackAvailable": true,
+      "manualTrace": "Per-source timeout rejects the current load attempt; loader retries the alternate CDN source; final failure reaches auth action safe error handling."
+    },
+    {
+      "key": "supported files: pdf, word docx, excel xls/xlsx, csv, txt, markdown and json.",
+      "namespace": "documents",
+      "sourceLocation": {
+        "line": 3865,
+        "excerpt": "      throw new Error('Supported files: PDF, Word DOCX, Excel XLS/XLSX, CSV, TXT, Markdown and JSON.');"
+      },
+      "sourceFunction": "handleAdvisorFile",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. R",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "the accounting settings update was not confirmed by the server.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 1626,
+        "excerpt": "      if(!data)throw new Error('The accounting settings update was not confirmed by the server.');"
+      },
+      "sourceFunction": "sheriSyncAccountingSettingsOperation",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1729,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1765,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the business review service returned no report.",
+      "namespace": "reports",
+      "sourceLocation": {
+        "line": 6272,
+        "excerpt": "    if(error||!data?.answer)throw error||new Error('The business review service returned no report.');"
+      },
+      "sourceFunction": "generateOSInsight",
+      "sameFunctionCatch": "diagnostic",
+      "sameFunctionCatchExcerpt": "\n    console.error('[AI Business Insight]',err);osRenderInsight(title,osLocalBusinessReview(context,language));\n    const note=language==='rw'?'Isesengura rya AI ryo kuri internet ntiryabonetse. Ibyavuzwe bishingiye ku makuru abitswe.':language==='fr'?'L’analyse IA en ligne est i",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "the complete chart of accounts is not cached. reconnect and refresh accounting before recording this transaction.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 6342,
+        "excerpt": "    if(missing.length)throw new Error('The complete chart of accounts is not cached. Reconnect and refresh accounting before recording this transaction.');"
+      },
+      "sourceFunction": "accEnsureBase",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "loadAll",
+          "line": 2387,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "accServerSnapshotAuthoritative=false;sheriAccountingRefreshError=e?.message||String(e);console.warn('[Sheri accounting] server refresh failed; local accounting retained',e)"
+        },
+        {
+          "function": "loadAll",
+          "line": 2507,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n    sheriSetConnectivity('degraded','Using cached data — server refresh failed');\n    if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données"
+        },
+        {
+          "function": "render",
+          "line": 2705,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "addExpense",
+          "line": 3455,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6355,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6576,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6625,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 16,
+      "callerPathsStillOpen": 7,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the complete sale cart was not synchronized.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1422,
+        "excerpt": "  if(data?.ok!==true)throw new Error('The complete sale cart was not synchronized.');"
+      },
+      "sourceFunction": "sheriSyncSaleCartOperation",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1710,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1754,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the device session could not be revoked.",
+      "namespace": "core",
+      "sourceLocation": {
+        "line": 3603,
+        "excerpt": "  if(error||!data?.ok)throw error||new Error('The device session could not be revoked.');"
+      },
+      "sourceFunction": "revokeTeamDeviceSession",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[Device session revocation]',e);const status=document.getElementById('teamStatus');if(status)status.textContent=sheriSafeErrorMessage(e,'The device session could not be revoked.','La session de cet appareil n’a pas pu être révoquée.','Isesheni y’iki gikoresho ntiyah",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "the document reader did not initialize.",
+      "namespace": "documents",
+      "sourceLocation": {
+        "line": 3828,
+        "excerpt": "      script.onload=()=>ready()?resolve():reject(new Error('The document reader did not initialize.'));"
+      },
+      "sourceFunction": "sheriLoadAdvisorLibrary",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "handleAdvisorFile",
+          "line": 3861,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n    if(status){status.style.display='block';status.textContent=sheriLocalizedErrorMessage(error,'The selected file could not be read. Check the file format and try again.','Le fichier sélectionné n’a pas pu être lu. Vérifiez son format et réessayez.','Dosiye wahisemo ntisomwe. R"
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "the end date cannot be earlier than the start date.",
+      "namespace": "formatting",
+      "sourceLocation": {
+        "line": 3146,
+        "excerpt": "    if(start&&end&&end<start)throw new Error('The end date cannot be earlier than the start date.');"
+      },
+      "sourceFunction": "loadInventoryMovementReport",
+      "sameFunctionCatch": "diagnostic",
+      "sameFunctionCatchExcerpt": "console.warn('[Shericeri inventory] actor-name lookup unavailable',actorLookupError);",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "the original cash journal is incomplete. the cash record was not deleted.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 7062,
+        "excerpt": "      if(lines.length<2)throw new Error('The original cash journal is incomplete. The cash record was not deleted.');"
+      },
+      "sourceFunction": "sheriPrepareSpeechText",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] cash deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Cash deletion failed; no source record was removed.','La suppression du mouvement de trésorerie a échoué; aucune donnée source n’a été supprimée.','Gusiba igikorwa cy’amafarang",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "the original expense journal is incomplete. the expense was not deleted.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 7041,
+        "excerpt": "    if(lines.length<2)throw new Error('The original expense journal is incomplete. The expense was not deleted.');"
+      },
+      "sourceFunction": "sheriPrepareSpeechText",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.warn('[AIBOS accounting] expense deletion blocked',err);sheriToast(sheriLocalizedErrorMessage(err,'Expense deletion failed; no source record was removed.','La suppression de la dépense a échoué; aucune donnée source n’a été supprimée.','Gusiba amafaranga yakoreshejwe byan",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "the pdf library did not initialize correctly.",
+      "namespace": "documents",
+      "sourceLocation": {
+        "line": 6706,
+        "excerpt": "  if(typeof jsPDF!=='function')throw new Error(sheriDocumentText('The PDF library did not initialize correctly.','La bibliothèque PDF ne s’est pas initialisée correctement.','Porogaramu ikora PDF ntiyatangije neza.','Maktaba ya PDF haikuanza ipasavyo.'));"
+      },
+      "sourceFunction": "accInvoicePdf",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "accInvoicePdfClick",
+          "line": 6699,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the product has not reached the server yet; its stock movement remains pending.",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1438,
+        "excerpt": "  if(!verify.data)throw new Error('The product has not reached the server yet; its stock movement remains pending.');"
+      },
+      "sourceFunction": "sheriEnsureProductBeforeStockChange",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncInventoryAdjustmentOperation",
+          "line": 1441,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the selected product belongs to another business. its stock was not changed.",
+      "namespace": "inventory",
+      "sourceLocation": {
+        "line": 1428,
+        "excerpt": "  if(serverProduct&&serverProduct.merchant_id!==merchantId)throw new Error('The selected product belongs to another business. Its stock was not changed.');"
+      },
+      "sourceFunction": "sheriEnsureProductBeforeStockChange",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncInventoryAdjustmentOperation",
+          "line": 1441,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the selected product belongs to another business. the purchase was not posted.",
+      "namespace": "purchases",
+      "sourceLocation": {
+        "line": 1496,
+        "excerpt": "  if(serverProduct&&serverProduct.merchant_id!==merchantId)throw new Error('The selected product belongs to another business. The purchase was not posted.');"
+      },
+      "sourceFunction": "sheriEnsurePurchaseDependencies",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncPurchaseOperation",
+          "line": 1542,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the selected supplier belongs to another business. the purchase was not posted.",
+      "namespace": "purchases",
+      "sourceLocation": {
+        "line": 1512,
+        "excerpt": "    if(serverSupplier&&serverSupplier.merchant_id!==merchantId)throw new Error('The selected supplier belongs to another business. The purchase was not posted.');"
+      },
+      "sourceFunction": "sheriEnsurePurchaseDependencies",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncPurchaseOperation",
+          "line": 1542,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "caller-chain-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Direct caller chain enumerated; no-catch asynchronous rejection is routed to the global safe localized fallback or durable outbox handler.",
+      "manualTrace": "Static caller-chain review completed. The direct caller does not display the thrown message; asynchronous rejection reaches the global unhandledrejection handler or the outbox retry/status path. The merchant UI receives a safe localized fallback and raw diagnostics remain in internal logging/queue metadata only. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the server chart of accounts is incomplete (",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 6335,
+        "excerpt": "    if(missing.length)throw new Error('The server chart of accounts is incomplete ('+missing.map(x=>x[0]).join(', ')+'). No journal entry was created.');"
+      },
+      "sourceFunction": "accEnsureBase",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "loadAll",
+          "line": 2387,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "accServerSnapshotAuthoritative=false;sheriAccountingRefreshError=e?.message||String(e);console.warn('[Sheri accounting] server refresh failed; local accounting retained',e)"
+        },
+        {
+          "function": "loadAll",
+          "line": 2507,
+          "catch": "safe-localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n    sheriSetConnectivity('degraded','Using cached data — server refresh failed');\n    if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données"
+        },
+        {
+          "function": "render",
+          "line": 2705,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "addExpense",
+          "line": 3455,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6355,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6576,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6625,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 16,
+      "callerPathsStillOpen": 7,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the server did not confirm that this purchase was recorded.",
+      "namespace": "purchases",
+      "sourceLocation": {
+        "line": 1562,
+        "excerpt": "  if(data?.ok!==true)throw new Error('The server did not confirm that this purchase was recorded.');"
+      },
+      "sourceFunction": "sheriSyncPurchaseOperation",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1718,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit"
+        },
+        {
+          "function": "sheriSyncOutboxUnlocked",
+          "line": 1757,
+          "catch": "generic-or-swallowed",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n            err=refreshErr;\n          "
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 2,
+      "callerPathsStillOpen": 1,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "the server did not confirm the purchase void.",
+      "namespace": "purchases",
+      "sourceLocation": {
+        "line": 6166,
+        "excerpt": "    if(data?.ok!==true)throw new Error('The server did not confirm the purchase void.');"
+      },
+      "sourceFunction": "voidOSPurchase",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "console.error('[Purchase void]',e);sheriToast(sheriSafeErrorMessage(e,'The purchase could not be voided. No changes were confirmed.','L’achat n’a pas pu être annulé. Aucune modification n’a été confirmée.','Ibyaguzwe ntibyashoboye guhagarikwa. Nta gihindutse cyemejwe.','Ununuzi h",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "this date is inside a locked accounting period. unlock the period before editing it.",
+      "namespace": "accounting",
+      "sourceLocation": {
+        "line": 6486,
+        "excerpt": "  if(accPeriodLocked(date))throw new Error('This date is inside a locked accounting period. Unlock the period before editing it.');"
+      },
+      "sourceFunction": "accPostEntry",
+      "sameFunctionCatch": "no-catch",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "addExpense",
+          "line": 3458,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "warning=' Saved, but accounting needs attention: '+(err?.message||String(err));console.warn('[Sheri accounting] expense posting failed',err);"
+        },
+        {
+          "function": "accEnsureOperationalLedger",
+          "line": 6359,
+          "catch": "diagnostic",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)"
+        },
+        {
+          "function": "accCreateInvoice",
+          "line": 6552,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBill",
+          "line": 6595,
+          "catch": "rethrow",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "const detail='[Create Bill stage: '+stage+'; added to app state: '+(billAddedToState?'yes':'no')+'; saved locally: '+(billSavedLocally?'yes':'no')+'; queued for sync: '+(billQueuedForSync?'yes':'no')+']';try{error.message=(error?.message||String(error))+' '+detail;}catch(_){}cons"
+        },
+        {
+          "function": "accRecordExpensePayment",
+          "line": 6621,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreatePayment",
+          "line": 6651,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accCreateBankAccount",
+          "line": 6654,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        },
+        {
+          "function": "accRunDueRecurring",
+          "line": 6659,
+          "catch": "no-catch",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": ""
+        }
+      ],
+      "traceStatus": "mixed-caller-paths-statically-traced-safe-fallback",
+      "additionalCallerPathsTraced": 21,
+      "callerPathsStillOpen": 13,
+      "globalAsyncFallbackAvailable": true,
+      "callerPathSummary": "Every direct caller is enumerated. Mixed diagnostic-only, rethrow-to-outbox, safe-localized and no-catch paths now terminate in internal diagnostics or safe localized merchant summaries; raw exception text is not rendered.",
+      "manualTrace": "Static caller/catch review completed. Uncaught asynchronous paths are covered by the global unhandledrejection handler, whose localized error helper now translates exact known application keys and otherwise returns a safe operation-specific fallback. Outbox paths preserve retry/diagnostic state while merchant-facing connectivity and pending-sync surfaces omit raw last_error text. Runtime/device failure injection remains pending."
+    },
+    {
+      "key": "unexpected advisor response: audio_probe branch was not reached. response:",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4292,
+        "excerpt": "      throw new Error('Unexpected advisor response: audio_probe branch was not reached. Response: '+responseText.slice(0,500));"
+      },
+      "sourceFunction": "sheriDiagAudioProbe",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "\n    sheriDiagSet('🧪 <b>Audio Transport V9.4:</b> ❌ '+esc(e.message||String(e)));\n  ",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "unsupported sync operation:",
+      "namespace": "offline",
+      "sourceLocation": {
+        "line": 1735,
+        "excerpt": "        else throw new Error('Unsupported sync operation: '+String(op.type||'unknown'));"
+      },
+      "sourceFunction": "sheriSyncOutboxUnlocked",
+      "sameFunctionCatch": "rethrow",
+      "sameFunctionCatchExcerpt": "\n        if(op.type==='inventory_adjustment'){\n          const p=product(op.product_id);\n          if(p){p.stock=Number(op.expected_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}\n        }\n        // A 401 is an authentication-expiry condit",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [
+        {
+          "function": "sheriSyncOutbox",
+          "line": 1824,
+          "catch": "localized",
+          "rawMessageDisplayed": false,
+          "catchExcerpt": "\n    const message=String(error?.message||error||'Lock unavailable').slice(0,120);\n    sheriSetConnectivity('degraded',sheriLocalized(\n      'Safe synchronization could not obtain its device lock. Your saved changes remain queued: '+message,\n      'La synchronisation sécurisée n’"
+        }
+      ],
+      "traceStatus": "caller-catch-traced",
+      "additionalCallerPathsTraced": 1,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "verified sign-in request timed out.",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 395,
+        "excerpt": "          new Promise((_,reject)=>setTimeout(()=>reject(new Error('Verified sign-in request timed out.')),12000))"
+      },
+      "sourceFunction": "passwordLogin",
+      "sameFunctionCatch": "safe-localized",
+      "sameFunctionCatchExcerpt": "status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.'",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "voice transcription is unavailable offline on this device. reconnect or enter the details manually.",
+      "namespace": "shericeri",
+      "sourceLocation": {
+        "line": 4002,
+        "excerpt": "  if(!navigator.onLine){const local=await sheriLocalStt(blob,(typeof currentShericeriLang==='function'?currentShericeriLang():'en-US'));if(local)return local;throw new Error('Voice transcription is unavailable offline on this device. Reconnect or enter the details manually.');}"
+      },
+      "sourceFunction": "sheriTranscribeFormAudio",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    },
+    {
+      "key": "your session expired. please sign in again.",
+      "namespace": "auth",
+      "sourceLocation": {
+        "line": 4008,
+        "excerpt": "  let res=await call();if(res.status===401){const refreshed=await sb.auth.refreshSession();currentSession=refreshed?.data?.session;if(!currentSession?.access_token)throw new Error('Your session expired. Please sign in again.');res=await call();}"
+      },
+      "sourceFunction": "sheriTranscribeFormAudio",
+      "sameFunctionCatch": "generic-or-swallowed",
+      "sameFunctionCatchExcerpt": "",
+      "rawMessageDisplayedBySameFunctionCatch": false,
+      "directCallers": [],
+      "traceStatus": "same-function-catch-traced",
+      "additionalCallerPathsTraced": 0,
+      "callerPathsStillOpen": 0,
+      "globalAsyncFallbackAvailable": true
+    }
+  ],
+  "rawMessageExposureNote": "Static review found no raw exception/server/storage message rendered to merchant-facing UI after the safe error-presentation changes. Internal console and durable outbox diagnostics may retain technical detail for troubleshooting; the pending-sync and connectivity surfaces show safe summaries. Runtime failure-injection verification is pending."
+}

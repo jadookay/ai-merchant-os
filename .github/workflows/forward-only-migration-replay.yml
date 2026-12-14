@@ -1,0 +1,300 @@
+name: Forward-only migration replay simulation
+
+on:
+  push:
+    branches:
+      - integration/unified-preview-localization-2026-12-13
+    paths:
+      - 'supabase/migrations/**'
+      - '.github/workflows/forward-only-migration-replay.yml'
+      - 'supabase/migration-templates/**'
+      - 'tests/preview-schema-catalog-simulation.sql'
+      - 'tests/two-device-sale-cart.integration.sql'
+      - 'tests/two-device-sale-cart-concurrency.sh'
+      - 'tests/batch-inventory-fefo.integration.sql'
+      - 'tests/mobile-money-reconciliation.integration.sql'
+      - 'tests/mobile-money-csv-parser.test.mjs'
+      - 'tests/preview-test-fixtures-legal-name.test.mjs'
+      - 'tests/shericeri-action-centre.test.mjs'
+      - 'tests/contractors.test.mjs'
+      - 'tests/payroll.test.mjs'
+  pull_request:
+    branches:
+      - roadmap/rwanda-competitive-build-2026-12-12
+    paths:
+      - 'supabase/migrations/**'
+      - '.github/workflows/forward-only-migration-replay.yml'
+      - 'tests/preview-schema-catalog-simulation.sql'
+      - 'tests/batch-inventory-fefo.integration.sql'
+      - 'tests/mobile-money-reconciliation.integration.sql'
+      - 'tests/mobile-money-csv-parser.test.mjs'
+      - 'tests/preview-test-fixtures-legal-name.test.mjs'
+      - 'tests/shericeri-action-centre.test.mjs'
+      - 'tests/contractors.test.mjs'
+      - 'tests/payroll.test.mjs'
+      - 'supabase/migration-templates/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aibos-forward-only-migration-replay-${{ github.event_name }}-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  replay-new-migrations:
+    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'integration/unified-preview-localization-2026-12-13' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17.11-bookworm
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: simulation-only-password
+          POSTGRES_DB: aibos_migration_replay
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aibos_migration_replay"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      SIM_DB_URL: postgresql://postgres:simulation-only-password@127.0.0.1:5432/aibos_migration_replay
+      BASELINE_SOURCE_COMMIT: d8ada5b228c0269bfcef9179a2768aa59819b6c6
+      BASELINE_MAX_MIGRATION_VERSION: '20261213142741'
+    steps:
+      - name: Check out complete integration history
+        uses: actions/checkout@v4
+        with:
+          ref: integration/unified-preview-localization-2026-12-13
+          fetch-depth: 0
+
+      - name: Download the pinned verified forward-only baseline
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 49127450416
+          artifact-ids: 16682090946
+          path: baseline
+          merge-multiple: true
+
+      - name: Normalize downloaded artifact paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          schema_source="$(find baseline -type f -name preview-schema.sql -print -quit)"
+          manifest_source="$(find baseline -type f -name preview-schema-baseline-manifest.txt -print -quit)"
+          if [[ -z "$schema_source" || -z "$manifest_source" ]]; then
+            echo "::error::The pinned artifact does not contain both expected files."
+            find baseline -maxdepth 4 -type f -print
+            exit 1
+          fi
+          if [[ "$schema_source" != "baseline/preview-schema.sql" ]]; then
+            cp "$schema_source" baseline/preview-schema.sql
+          fi
+          if [[ "$manifest_source" != "baseline/preview-schema-baseline-manifest.txt" ]]; then
+            cp "$manifest_source" baseline/preview-schema-baseline-manifest.txt
+          fi
+          ls -lh baseline/preview-schema.sql baseline/preview-schema-baseline-manifest.txt
+
+      - name: Verify baseline identity and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s baseline/preview-schema.sql
+          test -s baseline/preview-schema-baseline-manifest.txt
+          grep -Fx 'baseline_type=forward-only' baseline/preview-schema-baseline-manifest.txt
+          grep -Fx 'preview_project_ref=hicvgrkltwkqhnioakcg' baseline/preview-schema-baseline-manifest.txt
+          grep -Fx 'schema_scope=public,private' baseline/preview-schema-baseline-manifest.txt
+          grep -Fx 'contains_business_rows=false' baseline/preview-schema-baseline-manifest.txt
+          grep -Fx 'historical_replay_proof=false' baseline/preview-schema-baseline-manifest.txt
+          grep -Fx 'schema_sha256=1816ed8ce9f97351a6509933f1ea86922c65e9917a0b99742d126b6d04be4c3b' baseline/preview-schema-baseline-manifest.txt
+          echo '1816ed8ce9f97351a6509933f1ea86922c65e9917a0b99742d126b6d04be4c3b  baseline/preview-schema.sql' | sha256sum --check
+          if grep -Eq '^(COPY|INSERT INTO) ' baseline/preview-schema.sql; then
+            echo "::error::Pinned baseline contains row-data statements."
+            exit 1
+          fi
+          echo 'Pinned baseline identity and content checksum verified.'
+
+      - name: Confirm checkpoint ancestry and identify only new migrations
+        id: migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          git cat-file -e "${BASELINE_SOURCE_COMMIT}^{commit}"
+          SOURCE_SHA="$(git rev-parse HEAD)"
+          if ! git merge-base --is-ancestor "$BASELINE_SOURCE_COMMIT" "$SOURCE_SHA"; then
+            echo "::error::Current source is not descended from the recorded baseline source commit. Refusing to infer migration order."
+            exit 1
+          fi
+
+          git diff --name-status "$BASELINE_SOURCE_COMMIT" "$SOURCE_SHA" -- supabase/migrations > migration-changes.tsv
+          if awk '$1 != "A" { bad=1; print } END { exit bad ? 0 : 1 }' migration-changes.tsv; then
+            echo "::error::An existing migration was modified, deleted, or renamed after the checkpoint. Historical migrations are immutable."
+            cat migration-changes.tsv
+            exit 1
+          fi
+
+          awk '$1 == "A" { print $2 }' migration-changes.tsv | sort -V > new-migrations.txt
+          while IFS= read -r migration; do
+            [[ -n "$migration" ]] || continue
+            if [[ ! "$migration" =~ ^supabase/migrations/([0-9]{14})_[A-Za-z0-9_]+\.sql$ ]]; then
+              echo "::error::Unexpected migration filename: $migration"
+              exit 1
+            fi
+            version="${BASH_REMATCH[1]}"
+            if [[ "$version" -le "$BASELINE_MAX_MIGRATION_VERSION" ]]; then
+              echo "::error::Migration $migration is not newer than the checkpoint cutoff."
+              exit 1
+            fi
+          done < new-migrations.txt
+
+          count="$(grep -c . new-migrations.txt || true)"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "New migration files after checkpoint: $count"
+          cat new-migrations.txt
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Wait for disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if pg_isready --host=127.0.0.1 --port=5432 --username=postgres --dbname=aibos_migration_replay; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Disposable PostgreSQL did not become ready."
+          exit 1
+
+      - name: Bootstrap minimal Supabase roles and auth stubs
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='supabase_auth_admin') THEN CREATE ROLE supabase_auth_admin NOLOGIN; END IF;
+          END $$;
+          CREATE SCHEMA IF NOT EXISTS auth;
+          CREATE SCHEMA IF NOT EXISTS extensions;
+          CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid
+          LANGUAGE sql STABLE AS $$
+            SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+          $$;
+          CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb
+          LANGUAGE sql STABLE AS $$
+            SELECT coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb)
+          $$;
+          CREATE OR REPLACE FUNCTION auth.role() RETURNS text
+          LANGUAGE sql STABLE AS $$
+            SELECT nullif(current_setting('request.jwt.claim.role', true), '')
+          $$;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
+          GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO anon, authenticated, service_role;
+          CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY);
+          CREATE TABLE IF NOT EXISTS auth.sessions (
+            id uuid PRIMARY KEY,
+            user_id uuid,
+            created_at timestamptz DEFAULT now(),
+            updated_at timestamptz DEFAULT now(),
+            not_after timestamptz
+          );
+          CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+          CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
+          SQL
+
+      - name: Restore verified checkpoint into disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SIM_DB_URL" --no-psqlrc --single-transaction --set ON_ERROR_STOP=1 --file=baseline/preview-schema.sql
+          echo 'Pinned checkpoint restored; no hosted database was modified.'
+
+      - name: Replay only newly added migrations in timestamp order
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r migration; do
+            [[ -n "$migration" ]] || continue
+            echo "::group::Replay $migration"
+            psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file="$migration"
+            echo "::endgroup::"
+          done < new-migrations.txt
+          echo 'New migration replay completed in disposable PostgreSQL.'
+
+      - name: Exercise migration-file executor with a disposable smoke migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          smoke_dir="$RUNNER_TEMP/aibos-forward-replay-smoke"
+          mkdir -p "$smoke_dir"
+          smoke_file="$smoke_dir/20261213150000_executor_smoke.sql"
+          cat > "$smoke_file" <<'SQL'
+          CREATE SCHEMA aibos_forward_replay_smoke;
+          CREATE TABLE aibos_forward_replay_smoke.executor_check (
+            id integer PRIMARY KEY,
+            result text NOT NULL
+          );
+          INSERT INTO aibos_forward_replay_smoke.executor_check (id, result)
+          VALUES (1, 'migration-file-executor-passed');
+          SQL
+          printf '%s\n' "$smoke_file" > "$smoke_dir/migrations.txt"
+          while IFS= read -r migration; do
+            [[ -n "$migration" ]] || continue
+            psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file="$migration"
+          done < "$smoke_dir/migrations.txt"
+          result="$(psql "$SIM_DB_URL" --no-psqlrc --tuples-only --no-align --command="SELECT result FROM aibos_forward_replay_smoke.executor_check WHERE id=1")"
+          test "$result" = "migration-file-executor-passed"
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --command="DROP SCHEMA aibos_forward_replay_smoke CASCADE"
+          echo 'PASS: disposable migration-file executor smoke test.'
+
+      - name: Re-run schema and access-control assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/preview-schema-catalog-simulation.sql
+
+      - name: Run real sale-cart RPC integration and replay assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/two-device-sale-cart.integration.sql
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/batch-inventory-fefo.integration.sql
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/mobile-money-reconciliation.integration.sql
+          bash tests/two-device-sale-cart-concurrency.sh
+          echo 'PASS: real PostgreSQL sale-cart RPC replay and two-device concurrency simulations.'
+
+      - name: Run all Node application-behaviour simulations
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tests/*.test.mjs
+
+      - name: Publish replay summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## Forward-only migration replay'
+            echo
+            echo '- Baseline: pinned schema-only checkpoint from isolated preview'
+            echo '- Target: disposable PostgreSQL service only'
+            echo '- Production and populated preview: not modified'
+            echo '- Historical migration files: immutable after checkpoint'
+            echo "- Newly added migrations detected: ${{ steps.migrations.outputs.count || 'not determined' }}"
+            echo '- Historical clean replay: not claimed'
+          } >> "$GITHUB_STEP_SUMMARY"

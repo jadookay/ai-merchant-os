@@ -9,6 +9,12 @@ const previewFixtures = readFileSync(new URL("../supabase/functions/preview-test
 const serviceWorker = readFileSync(new URL("../shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
 const previewHtml = readFileSync(new URL("../preview-live/index.html", import.meta.url), "utf8");
 const previewServiceWorker = readFileSync(new URL("../preview-live/shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
+const batchInventoryMigration = readFileSync(new URL("../supabase/migrations/20261213155921_batch_inventory_fefo_and_expiry_tracking.sql", import.meta.url), "utf8");
+const batchInventorySimulation = readFileSync(new URL("./batch-inventory-fefo.integration.sql", import.meta.url), "utf8");
+const offlineOutboxSimulation = readFileSync(new URL("./browser/offline-outbox-restart-recovery.mjs", import.meta.url), "utf8");
+const mobileMoneyMigrationTemplate = readFileSync(new URL("../supabase/migration-templates/mobile_money_statement_reconciliation.sql", import.meta.url), "utf8");
+const mobileMoneySimulation = readFileSync(new URL("./mobile-money-reconciliation.integration.sql", import.meta.url), "utf8");
+const mobileMoneyHardeningTemplate = readFileSync(new URL("../supabase/migration-templates/mobile_money_statement_reconciliation_hardening.sql", import.meta.url), "utf8");
 const expenseAccrualMigration = readFileSync(new URL("../supabase/migrations/20261121230000_expense_payment_accrual_workflow.sql", import.meta.url), "utf8");
 const expenseStatusMigration = readFileSync(new URL("../supabase/migrations/20261121233000_expense_payment_status.sql", import.meta.url), "utf8");
 const supplierBillMigration = readFileSync(new URL("../supabase/migrations/20261121234500_supplier_bill_account_classification.sql", import.meta.url), "utf8");
@@ -452,11 +458,15 @@ test("preview localization covers recently identified navigation, payments and s
   ]) assert.ok(previewHtml.includes(value), "Missing preview translation: "+value);
 });
 
-test("preview locale runtime exposes an atomic language gate and only activates validated bundles", () => {
-  assert.match(previewHtml, /<option value="en">English<\/option><option value="rw" disabled>/);
-  assert.match(previewHtml, /<option value="fr" disabled>/);
-  assert.match(previewHtml, /<option value="sw" disabled>/);
-  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'2',getLanguage:.*?setLanguage:applyLanguage/s);
+test("preview locale runtime exposes an atomic draft-review gate without enabling production languages", () => {
+  assert.match(previewHtml, /const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1365/);
+  assert.match(previewHtml, /function isIsolatedLocaleReviewPreview\(\)/);
+  assert.match(previewHtml, /function validateLocalePackSet\(manifest,packs,options=\{\}\)/);
+  assert.match(previewHtml, /async function writeLocaleBundleAtomic\(manifest,packs\)/);
+  assert.match(previewHtml, /async function rollbackLocaleBundleAtomic\(\)/);
+  assert.match(previewHtml, /const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true/);
+  assert.match(previewHtml, /manifest\.previewReview\.productionEnablement===false/);
+  assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'3',getLanguage:/);
   assert.match(previewHtml, /getLocaleStatus:/);
   assert.match(previewHtml, /window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
 });
@@ -504,7 +514,8 @@ test("language switching translates dynamically rendered nodes, form attributes 
   assert.ok(previewHtml.includes("function renderReports()"));
   assert.ok(previewHtml.includes("sheriLocalized('Historical inventory valuation is not available"));
   assert.ok(previewHtml.includes("function sheriSyncLangSelectors(source)"));
-  assert.ok(previewHtml.includes("window.AIBOS_I18N?.setLanguage?.(appLang)"));
+  assert.ok(previewHtml.includes("window.AIBOS_I18N={version:'3',getLanguage:()=>current,setLanguage:applyLanguage"));
+  assert.ok(previewHtml.includes("loadPacks:loadLocalePacks"));
 });
 
 test("received purchases require a supplier and linked purchase payments roll into the matched bill balance", () => {
@@ -1079,4 +1090,152 @@ test("merchant RLS uses action-specific policies rather than broad ALL policies"
   assert.ok(migration.includes('CREATE POLICY merchants_owner_insert'));
   assert.ok(migration.includes('DROP POLICY IF EXISTS "merchant_members_manage"'));
   for (const action of ['INSERT','UPDATE','DELETE']) assert.ok(migration.includes(`merchant_members_manage_${action.toLowerCase()}`));
+});
+
+
+test("anonymous clients cannot execute journal-posting RPCs while authenticated access remains", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213141225_revoke_anon_journal_posting_rpc.sql", import.meta.url), "utf8");
+  for (const rpc of [
+    "public.shericeri_post_journal_entry(uuid,date,text,text,uuid,jsonb)",
+    "public.shericeri_post_journal_entry_v2(uuid,uuid,date,text,text,uuid,jsonb)"
+  ]) {
+    assert.ok(migration.includes(`REVOKE ALL ON FUNCTION ${rpc} FROM PUBLIC, anon`), `Missing anonymous revoke: ${rpc}`);
+    assert.ok(migration.includes(`TO authenticated`), "Authenticated RPC execution must remain available");
+  }
+  assert.ok(migration.includes("has_function_privilege('anon'"));
+  assert.ok(migration.includes("has_function_privilege('authenticated'"));
+});
+
+
+test("purchase creation RLS policy is limited to authenticated owners", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213141439_restrict_purchase_insert_to_authenticated.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes('ALTER POLICY "purchases_owner_insert"'));
+  assert.ok(migration.includes("ON public.purchases"));
+  assert.ok(migration.includes("TO authenticated"));
+  assert.ok(migration.includes("'anon' = ANY(roles)"));
+  assert.ok(migration.includes("'authenticated' = ANY(roles)"));
+});
+
+
+test("sale sync RPCs preserve idempotency and reject inactive products", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213142400_recover_inactive_product_sale_sync_guards.sql", import.meta.url), "utf8");
+  for (const functionName of ["shericeri_sync_sale_cart", "shericeri_sync_sale_stock"]) {
+    const start = migration.indexOf("CREATE OR REPLACE FUNCTION public." + functionName + "(");
+    assert.ok(start >= 0, "Missing recovered function " + functionName);
+    const next = migration.indexOf("CREATE OR REPLACE FUNCTION public.", start + 1);
+    const block = migration.slice(start, next < 0 ? migration.length : next);
+    assert.ok(block.includes("private.user_can_access_merchant"), functionName + " must enforce merchant permissions");
+    assert.ok(block.includes("v_product_inactive"), functionName + " must inspect inactive-product status");
+    assert.ok(block.includes("An inactive product cannot be sold"), functionName + " must reject inactive products");
+    assert.ok(block.includes("already_recorded"), functionName + " must preserve retry idempotency");
+  }
+  assert.ok(migration.includes("REVOKE ALL ON FUNCTION public.shericeri_sync_sale_cart"));
+  assert.ok(migration.includes("REVOKE ALL ON FUNCTION public.shericeri_sync_sale_stock"));
+  assert.ok(migration.includes("TO authenticated"));
+});
+
+
+test("batch inventory uses protected FEFO ledger, expiry enforcement and offline cache", () => {
+  assert.match(batchInventoryMigration, /CREATE TABLE IF NOT EXISTS public\.product_batches/);
+  assert.match(batchInventoryMigration, /CREATE TABLE IF NOT EXISTS public\.inventory_batch_movements/);
+  assert.match(batchInventoryMigration, /ORDER BY b\.expiry_date ASC NULLS LAST/);
+  assert.match(batchInventoryMigration, /Expired inventory cannot be sold/);
+  assert.match(batchInventoryMigration, /'sale_void'/);
+  assert.match(batchInventoryMigration, /batch_id=coalesce\(batch_id,v_batch_id\)/);
+  assert.match(batchInventoryMigration, /ENABLE ROW LEVEL SECURITY/);
+  assert.match(batchInventoryMigration, /REVOKE ALL ON TABLE public\.product_batches/);
+  assert.match(batchInventoryMigration, /shericeri_list_merchant_product_batches/);
+  assert.match(batchInventoryMigration, /shericeri_update_product_batch/);
+
+  assert.match(previewHtml, /SHERI_LOCAL_DB_VERSION=15/);
+  assert.match(previewHtml, /sheriApplyLocalBatchOperation/);
+  assert.match(previewHtml, /shericeri_list_merchant_product_batches/);
+  assert.match(previewHtml, /shericeri_update_product_batch/);
+  assert.match(previewHtml, /async function receiveOSPurchase/);
+  assert.match(previewHtml, /Expired stock cannot be sold/);
+  assert.match(previewHtml, /showProductBatches/);
+
+  assert.match(batchInventorySimulation, /LOT-EARLY/);
+  assert.match(batchInventorySimulation, /Expired inventory cannot be sold/);
+  assert.match(batchInventorySimulation, /shericeri_void_sale/);
+  assert.match(offlineOutboxSimulation, /offline sale must consume the earliest-expiring batch first/);
+  assert.match(offlineOutboxSimulation, /offline batch depletion must survive restart/);
+});
+
+
+test("mobile money statement reconciliation is provider-aware, immutable and audit-only", () => {
+  assert.match(mobileMoneyMigrationTemplate, /payment_provider text/);
+  assert.match(mobileMoneyMigrationTemplate, /payment_reference text/);
+  assert.match(mobileMoneyMigrationTemplate, /payment_statement_imports/);
+  assert.match(mobileMoneyMigrationTemplate, /payment_statement_lines/);
+  assert.match(mobileMoneyMigrationTemplate, /payment_statement_matches/);
+  assert.match(mobileMoneyMigrationTemplate, /prevent_payment_statement_line_mutation/);
+  assert.match(mobileMoneyMigrationTemplate, /opening_balance numeric/);
+  assert.match(mobileMoneyMigrationTemplate, /closing_balance numeric/);
+  assert.match(mobileMoneyMigrationTemplate, /[Ss]tatement currency must match the merchant accounting currency/);
+  assert.match(mobileMoneyMigrationTemplate, /s\.payment_provider is not distinct from/);
+  assert.match(mobileMoneyMigrationTemplate, /s\.payment_reference is not distinct from/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_import_payment_statement/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_get_payment_statement_match_candidates/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_match_payment_statement_line/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_unmatch_payment_statement_line/);
+  assert.match(mobileMoneyMigrationTemplate, /shericeri_complete_payment_statement_import/);
+  const reconciliationFunctions = mobileMoneyMigrationTemplate.slice(
+    mobileMoneyMigrationTemplate.indexOf("CREATE OR REPLACE FUNCTION public.shericeri_import_payment_statement")
+  );
+  assert.doesNotMatch(reconciliationFunctions, /INSERT INTO public\.journal_entries|INSERT INTO public\.journal_lines/);
+
+  assert.match(mobileMoneySimulation, /AIRTEL-REF-001/);
+  assert.match(mobileMoneySimulation, /already_recorded/);
+  assert.match(mobileMoneySimulation, /duplicate_count/);
+  assert.match(mobileMoneySimulation, /balance_variance/);
+  assert.match(mobileMoneySimulation, /journal count/);
+  assert.match(mobileMoneyHardeningTemplate, /opening_balance numeric/);
+  assert.match(mobileMoneyHardeningTemplate, /payment_statement_lines_immutable/);
+  assert.match(mobileMoneyHardeningTemplate, /v_merchant_currency/);
+  assert.match(mobileMoneyHardeningTemplate, /ON CONFLICT \(merchant_id,provider,source_file_sha256\)/);
+  assert.match(mobileMoneyHardeningTemplate, /phone_amount_date/);
+  assert.match(mobileMoneyHardeningTemplate, /balance_variance/);
+});
+
+
+test("Sell payment controls remain mounted, localized, and preserve the selected product", () => {
+  const inventory = JSON.parse(readFileSync(new URL("../locales/source-inventory.v14.5.0-rc.6.json", import.meta.url), "utf8"));
+  const packs = Object.fromEntries(["fr","rw","sw"].map(locale => [locale,
+    JSON.parse(readFileSync(new URL("../locales/"+locale+".v14.5.0-rc.6.json", import.meta.url), "utf8"))
+  ]));
+  const required = ["momo","on credit","confirm momo sale?","confirm sale on credit?","confirm cash sale?",
+    "receipt note (optional)","customer name","customer phone","payment due date","customer credit reminders",
+    "outstanding customer account(s)","overdue ·","call","balance","no outstanding customer credit balances.",
+    "owner and authorized finance managers only.","amount received:"];
+  for (const key of required) {
+    assert.ok(inventory.keys.some(entry => entry.key === key), "missing POS inventory key: "+key);
+    for (const locale of ["fr","rw","sw"]) assert.ok(packs[locale].translations[key], locale+": "+key);
+  }
+  const controlsStart = previewHtml.indexOf("function addControls(){");
+  const controlsEnd = previewHtml.indexOf("function toggleCredit(){", controlsStart);
+  const controls = previewHtml.slice(controlsStart, controlsEnd);
+  assert.ok(controlsStart >= 0 && controlsEnd > controlsStart);
+  for (const option of ["value='cash'","value='momo'","value='credit'"]) assert.ok(controls.includes(option), option);
+  assert.ok(controls.includes("id='salePaymentMethod'"));
+  assert.ok(controls.includes("id='saleCreditFields'"));
+  const wrapperStart = previewHtml.indexOf("const baseRender=render;");
+  const wrapperEnd = previewHtml.indexOf("const baseSaveSettings=saveSettings;", wrapperStart);
+  assert.ok(previewHtml.slice(wrapperStart, wrapperEnd).includes("baseRender();addControls()"));
+  const fillStart = previewHtml.indexOf("function fillSelects(){");
+  const fillEnd = previewHtml.indexOf("document.getElementById('saleProduct').addEventListener", fillStart);
+  const fill = previewHtml.slice(fillStart, fillEnd);
+  assert.ok(fill.includes("previouslySelectedProduct"));
+  assert.ok(fill.includes("saleSelect.value=previouslySelectedProduct"));
+  const addStart = previewHtml.indexOf("function addSaleToCart(){");
+  const addEnd = previewHtml.indexOf("function focusSaleProduct(){", addStart);
+  const add = previewHtml.slice(addStart, addEnd);
+  assert.ok(add.includes("document.getElementById('saleProduct').value"));
+  assert.doesNotMatch(add, /\brender\s*\(/, "adding a cart line must not re-render and reset the product selector");
+  const recordStart = previewHtml.indexOf("recordSale=async function(){");
+  const recordEnd = previewHtml.indexOf("printLastReceipt=function(){", recordStart);
+  const record = previewHtml.slice(recordStart, recordEnd);
+  assert.ok(record.includes("payment_method:method"));
+  assert.ok(record.includes("credit_due_date:dueDate"));
+  assert.ok(record.includes("type:'sale_cart_upsert'"));
 });
