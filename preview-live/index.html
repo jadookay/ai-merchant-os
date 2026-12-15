@@ -985,6 +985,7 @@ let advisorAvailable=null; // null=unknown, true/false once tested
 const SHERI_LOCAL_DB='shericeri_offline_v13';
 const SHERI_LOCAL_DB_VERSION=15;
 let sheriOfflineDb=null;
+let sheriOfflineDbOpenPromise=null;
 let sheriConnectivity=navigator.onLine?'online':'offline';
 let sheriSyncBusy=false;
 let sheriSyncBatchDepth=0;
@@ -1073,8 +1074,9 @@ const sheriMemoryStores=new Map();
 function sheriMemoryStore(name){if(!sheriMemoryStores.has(name))sheriMemoryStores.set(name,new Map());return sheriMemoryStores.get(name);}
 function sheriOpenLocalDb(){
   if(sheriOfflineDb){sheriSetStorageHealth('durable');return Promise.resolve(sheriOfflineDb);}
+  if(sheriOfflineDbOpenPromise)return sheriOfflineDbOpenPromise;
   if(sheriMemoryOnly||!window.indexedDB){sheriMemoryOnly=true;sheriSetStorageHealth('memory');return Promise.resolve(null);}
-  return new Promise(resolve=>{
+  const opening=new Promise(resolve=>{
     let settled=false;const finish=value=>{if(settled)return;settled=true;resolve(value)};
     let req;try{req=indexedDB.open(SHERI_LOCAL_DB,SHERI_LOCAL_DB_VERSION)}catch(_){sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null);return;}
     req.onupgradeneeded=()=>{
@@ -1086,6 +1088,9 @@ function sheriOpenLocalDb(){
     req.onerror=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
     req.onblocked=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
   });
+  sheriOfflineDbOpenPromise=opening;
+  opening.finally(()=>{if(sheriOfflineDbOpenPromise===opening)sheriOfflineDbOpenPromise=null;});
+  return opening;
 }
 function sheriTx(store,mode='readonly'){if(!sheriOfflineDb)throw new Error('Offline database not initialized');return sheriOfflineDb.transaction(store,mode).objectStore(store);}
 async function sheriPut(store,key,value){
@@ -2119,8 +2124,11 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 }
 
 async function sheriOfflineInit(){
-  await sheriOpenLocalDb();
+  const started=performance.now();
+  const db=await sheriOpenLocalDb();
+  console.info('[Shericeri offline] database ready; durable='+String(!!db)+' elapsed_ms='+Math.round(performance.now()-started));
   await sheriQueueCount();
+  console.info('[Shericeri offline] local workspace ready; durable='+String(!!sheriOfflineDb)+' elapsed_ms='+Math.round(performance.now()-started));
   sheriSetConnectivity(navigator.onLine?'online':'offline',navigator.onLine?'Checking server…':'Using on-device business data');
   if(!window._sheriOfflineEventsBound){ sheriOnlineEvents(); window._sheriOfflineEventsBound=true; }
   // Queued writes sync immediately; this slower timer is only a connectivity/device heartbeat.
@@ -2598,7 +2606,7 @@ async function sheriOnAuthedInternal(sess){
   // user trapped on the login screen because a merchant-data request is slow.
   document.getElementById('authScreen').style.display='none';
   document.getElementById('resetPasswordPanel').style.display='none';
-  try{await sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out')}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
+  try{await sheriWithTimeout(sheriOfflineInit(),10000,'Local workspace initialization timed out')}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
   let complete=false;
   try{
     complete=await ensureMerchant();
