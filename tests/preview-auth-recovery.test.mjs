@@ -42,7 +42,8 @@ test('Android WebView does not present a blank startup: it verifies a visible en
 test('Android CI includes a real emulator launch and requires the login surface to render', () => {
   const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
   assert.match(workflow, /reactivecircus\/android-emulator-runner@v2/);
-  assert.match(workflow, /DOM_ENTRY_SURFACE_VISIBLE=true/);
+  const smoke = readFileSync(new URL('../scripts/android-emulator-smoke.sh', import.meta.url), 'utf8');
+  assert.match(smoke, /DOM_ENTRY_SURFACE_VISIBLE=true/);
   assert.match(workflow, /assets\/index\.html/);
   assert.match(workflow, /AIBOSX-APK10-Package-Evidence/);
   assert.match(workflow, /aibosx-android-\$\{\{ matrix\.label \}\}\.png/);
