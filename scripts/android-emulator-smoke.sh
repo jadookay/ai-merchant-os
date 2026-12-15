@@ -48,7 +48,12 @@ done
 
 adb logcat -d -v threadtime > "$LOG"
 adb exec-out screencap -p > "$SCREEN"
+# Capture full system + WebView diagnostics for successful and failed startup checks.
 adb shell dumpsys activity activities > "android-activity-${LABEL}.txt"
+adb shell dumpsys webviewupdate > "android-webview-${LABEL}.txt" 2>&1 || true
+adb shell dumpsys meminfo rw.jadookay.aibos.preview > "android-memory-${LABEL}.txt" 2>&1 || true
+adb shell dumpsys package rw.jadookay.aibos.preview > "android-package-${LABEL}.txt" 2>&1 || true
+adb shell getprop > "android-properties-${LABEL}.txt"
 cat "$LOG"
 
 if ! grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' "$LOG"; then
