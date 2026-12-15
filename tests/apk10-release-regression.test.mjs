@@ -200,3 +200,15 @@ test('concurrent auth callbacks for the same account initialize the workspace on
  await context.__onAuthed(sess);
  assert.equal(calls,1,'the already-initialized session is not initialized again');
 });
+
+
+test('APK10 is hard-pinned to isolated preview and owner lookup restores the existing business before onboarding',()=>{
+ assert.match(html,/https:\/\/hicvgrkltwkqhnioakcg\.supabase\.co/);
+ assert.doesNotMatch(html,/https:\/\/bhtodxjhgucgwarpaqzy\.supabase\.co/);
+ const ownerLookup=html.indexOf("sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle()");
+ const onboarding=html.indexOf('onboardingScreen');
+ assert.ok(ownerLookup>=0,'owner merchant lookup is present');
+ assert.ok(onboarding>=0,'onboarding surface is present');
+ assert.ok(ownerLookup<onboarding,'owner business lookup must happen before any new-business onboarding fallback');
+ assert.match(gradle,/applicationId 'rw\\.jadookay\\.aibos\\.preview'/);
+});
