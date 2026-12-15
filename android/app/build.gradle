@@ -7,9 +7,27 @@ android {
     sourceSets {
         main {
             // Bundle the complete preview-live application into APK10 for offline-first startup.
-            assets.srcDirs += ["../../preview-live"]
+            assets.srcDirs += ["../../preview-live", layout.buildDirectory.dir("generated/aibosxLocaleAssets")]
+
         }
     }
+
+
+def generatedLocaleAssets = layout.buildDirectory.dir("generated/aibosxLocaleAssets")
+
+tasks.register("copyAibosxLocaleAssets", Copy) {
+    from("../../locales") {
+        include "manifest.v14.5.0-rc.6.json"
+        include "rw.v14.5.0-rc.6.json"
+        include "fr.v14.5.0-rc.6.json"
+        include "sw.v14.5.0-rc.6.json"
+    }
+    into(generatedLocaleAssets.map { it.dir("locales") })
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyAibosxLocaleAssets")
+}
 
     defaultConfig {
         applicationId 'rw.jadookay.aibos.preview'
