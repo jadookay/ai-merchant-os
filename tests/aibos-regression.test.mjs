@@ -1018,7 +1018,11 @@ test("Android preview wrapper is isolated from production app identity and backe
   assert.ok(activity.includes("DOM_ENTRY_SURFACE_VISIBLE="));
   assert.ok(activity.includes("Open sign-in in browser"));
   assert.ok(activity.includes("https://appassets.androidplatform.net/index.html"));
-  assert.ok(gradle.includes('assets.srcDirs += ["../../preview-live"]'));
+  assert.ok(gradle.includes('assets.srcDirs += ["../../preview-live", layout.buildDirectory.dir("generated/aibosxLocaleAssets"), layout.buildDirectory.dir("generated/aibosxSupabaseAssets")]'));
+  assert.ok(gradle.includes('copyAibosxLocaleAssets'));
+  assert.ok(gradle.includes('downloadAibosxSupabaseSdk'));
+  assert.ok(gradle.includes('@supabase/supabase-js@2.120.0/dist/umd/supabase.js'));
+  assert.ok(previewHtml.includes("load('./supabase.min.js')"));
   assert.ok(!activity.includes("https://jadookay.github.io/ai-merchant-os/"));
 });
 
