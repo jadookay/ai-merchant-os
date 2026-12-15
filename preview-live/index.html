@@ -1155,7 +1155,8 @@ async function sheriRegisterDeviceSession(merchantId){
   const device=sheriDeviceIdentity();
   const userId=session?.user?.id||'';
   if(!userId||!merchantId)throw new Error('A signed-in user and business are required for device verification.');
-  const cacheKey=userId+'|'+merchantId+'|'+device.id;
+  const sessionIdentity=String(session?.access_token||session?.refresh_token||userId);
+  const cacheKey=userId+'|'+merchantId+'|'+device.id+'|'+sessionIdentity;
   const cached=sheriDeviceSessionCache.get(cacheKey);
   if(cached&&cached.expiresAt>Date.now())return true;
   const existing=sheriDeviceSessionInFlight.get(cacheKey);
@@ -2671,6 +2672,7 @@ function onAuthed(sess){
 function showSignIn(){const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
 async function signOut(){
   sheriLastAuthedSessionKey=null;
+  sheriDeviceSessionCache.clear();
   sheriStopMerchantRealtime();
   try{if(sb)await sb.auth.signOut({scope:'local'});}catch(e){console.warn('[Shericeri sign out]',e);}
   session=null;
@@ -2993,7 +2995,7 @@ function dailyProfitTrend(windowDays=7){
 let sheriViewHistory=[];let sheriCurrentView='dashboard';
 function sheriEnsureViewBack(v){if(v==='dashboard')return;const view=document.getElementById(v),top=view?.querySelector('.top');if(!top||top.querySelector('.view-back'))return;const back=document.createElement('button');back.type='button';back.className='btn small secondary view-back';back.textContent='← Back';back.setAttribute('aria-label','Go back to previous page');back.onclick=sheriGoBack;top.insertBefore(back,top.firstChild);}
 function sheriGoBack(){const previous=sheriViewHistory.pop()||'dashboard';show(previous,true);}
-function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(!sheriDeferBackgroundRender())render();if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
+function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(!sheriDeferBackgroundRender())render();if(v==='settings'){if(sheriCan('manage_team'))loadTeamMembers();renderTeamAuditTrail();}if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 
 function sheriRecentActivitiesHtml(){
@@ -3021,8 +3023,6 @@ function sheriAiSystemSnapshot(calendar){
 
 function render(){
   if(!state.merchant)return;
-  if(typeof loadTeamMembers==='function')loadTeamMembers();
-  if(typeof renderTeamAuditTrail==='function')renderTeamAuditTrail();
   document.getElementById('merchantName').textContent=state.merchant.name;
   document.querySelectorAll('[data-currency-label]').forEach(el=>el.textContent=merchantCurrency());
   document.getElementById('today').textContent=new Date().toLocaleDateString('en-RW',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
@@ -3046,7 +3046,10 @@ function render(){
   fillSelects();renderSales();renderInventory();renderExpenses();renderCustomers();renderForecast();
   renderBusinessOS();
   renderShericeriActionCentre();
-  accEnsureBase().then(()=>{renderMoney();renderReports()}).catch(e=>console.warn('[Sheri accounting render]',e));
+  // Keep render synchronous and local-only. Server setup belongs in posting flows;
+  // team/device queries belong to Settings, not every dashboard repaint.
+  if(sheriCurrentView==='money')renderMoney();
+  if(sheriCurrentView==='reports')renderReports();
   document.getElementById('setName').value=state.merchant.name;
   const businessAddressEl=document.getElementById('setBusinessAddress');if(businessAddressEl)businessAddressEl.value=state.merchant.business_address||'';
   document.getElementById('setCat').value=state.merchant.category;
@@ -6549,7 +6552,7 @@ async function shericeriRespond(transcript){
   const offlineReady=sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out').catch(e=>console.warn('[Shericeri boot]',e));
   initProfileSelectors();initRecoveryForm();probeAuthProviders().catch(()=>{});
   try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Check your connection and retry sign-in.',true);console.error('[Shericeri auth init]',e);return;}
-  await offlineReady;try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT'){session=null;sheriLastAuthedSessionKey=null;showSignIn();}});})();
+  await offlineReady;try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT'){session=null;sheriLastAuthedSessionKey=null;sheriDeviceSessionCache.clear();showSignIn();}});})();
 
 function sheriDiagAudioIntegrity(body){try{if(!body||typeof body!=='object')return;if(body.first_bytes)sheriDiagSet('Whisper first bytes',String(body.first_bytes));if(body.webm_signature)sheriDiagSet('Whisper WebM signature',String(body.webm_signature));if(body.audio_bytes!=null)sheriDiagSet('Whisper audio bytes',String(body.audio_bytes));if(body.audio_mime)sheriDiagSet('Whisper audio MIME',String(body.audio_mime));}catch(_){}}
 

@@ -138,7 +138,7 @@ test('device authorization RPC is deduplicated across concurrent calls and expir
  class FakeDate extends Date { static now(){return now;} }
  const context={
   Date:FakeDate,
-  session:{user:{id:'test-user'}},
+  session:{user:{id:'test-user'},access_token:'token-1'},
   sheriDeviceIdentity:()=>({id:'test-device',name:'Android Chrome device',platform:'Android'}),
   sb:{rpc:async(name,args)=>{rpcCalls++;await Promise.resolve();return {data:{ok:true},error:null};}}
  };
@@ -147,9 +147,12 @@ test('device authorization RPC is deduplicated across concurrent calls and expir
  assert.equal(rpcCalls,1,'concurrent checks share a single server request');
  await context.__verifyDevice('merchant-1');
  assert.equal(rpcCalls,1,'successful verification is cached within its TTL');
+ context.session.access_token='token-2';
+ await context.__verifyDevice('merchant-1');
+ assert.equal(rpcCalls,2,'a new authenticated session on the same device is registered separately');
  now+=30001;
  await context.__verifyDevice('merchant-1');
- assert.equal(rpcCalls,2,'verification is refreshed after the short TTL');
+ assert.equal(rpcCalls,3,'verification is refreshed after the short TTL');
 });
 test('dashboard refresh requests share one in-flight data load',()=>{
  assert.match(html,/async function sheriLoadAllInternal\(silent=false\)/);
@@ -212,4 +215,18 @@ test('APK10 is hard-pinned to isolated preview and owner lookup restores the exi
  assert.ok(ownerSuccess>ownerLookup,'existing owner merchant is restored from the owner lookup');
  assert.ok(staffFallback>ownerSuccess,'staff membership fallback runs only after owner lookup');
  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview'"));
+});
+
+
+test('dashboard render stays local-only and defers team/device loading until Settings',()=>{
+ const start=html.indexOf('function render(){');
+ const end=html.indexOf('\\n}\\nfunction fillSelects()',start);
+ assert.ok(start>=0&&end>start,'dashboard renderer is present');
+ const source=html.slice(start,end);
+ assert.doesNotMatch(source,/accEnsureBase\\(/,'render must not issue accounting setup RPCs or writes');
+ assert.doesNotMatch(source,/loadTeamMembers\\(/,'dashboard render must not fetch team members');
+ assert.doesNotMatch(source,/renderTeamAuditTrail\\(/,'dashboard render must not rebuild the audit table');
+ assert.match(source,/if\\(sheriCurrentView==='money'\\)renderMoney\\(\\)/);
+ assert.match(source,/if\\(sheriCurrentView==='reports'\\)renderReports\\(\\)/);
+ assert.match(html,/if\\(v==='settings'\\)\\{if\\(sheriCan\\('manage_team'\\)\\)loadTeamMembers\\(\\);renderTeamAuditTrail\\(\\);\\}/);
 });
