@@ -202,13 +202,14 @@ test('concurrent auth callbacks for the same account initialize the workspace on
 });
 
 
-test('APK10 is hard-pinned to isolated preview and owner lookup restores the existing business before onboarding',()=>{
+test('APK10 is hard-pinned to isolated preview and owner lookup restores the existing business before staff fallback',()=>{
  assert.match(html,/https:\/\/hicvgrkltwkqhnioakcg\.supabase\.co/);
  assert.doesNotMatch(html,/https:\/\/bhtodxjhgucgwarpaqzy\.supabase\.co/);
- const ownerLookup=html.indexOf("sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle()");
- const onboarding=html.indexOf('onboardingScreen');
+ const ownerLookup=html.indexOf("const own=await sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle()");
+ const ownerSuccess=html.indexOf('if(own.data){state.merchant=own.data;',ownerLookup);
+ const staffFallback=html.indexOf("let memberQuery=sb.from('merchant_members')",ownerLookup);
  assert.ok(ownerLookup>=0,'owner merchant lookup is present');
- assert.ok(onboarding>=0,'onboarding surface is present');
- assert.ok(ownerLookup<onboarding,'owner business lookup must happen before any new-business onboarding fallback');
+ assert.ok(ownerSuccess>ownerLookup,'existing owner merchant is restored from the owner lookup');
+ assert.ok(staffFallback>ownerSuccess,'staff membership fallback runs only after owner lookup');
  assert.match(gradle,/applicationId 'rw\\.jadookay\\.aibos\\.preview'/);
 });
