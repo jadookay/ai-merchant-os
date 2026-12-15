@@ -19,6 +19,12 @@ on:
       - 'tests/payroll.test.mjs'
       - 'tests/contractors.test.mjs'
       - 'tests/full-legal-name.test.mjs'
+      - 'tests/aibos-regression.test.mjs'
+      - 'tests/index-inline-js-syntax.test.mjs'
+      - 'tests/pos-payment-summary.test.mjs'
+      - 'tests/payroll.test.mjs'
+      - 'tests/contractors.test.mjs'
+      - 'tests/full-legal-name.test.mjs'
       - 'tests/customer-credit-payment-runtime.test.mjs'
       - 'tests/staff-permission-runtime.test.mjs'
       - 'tests/preview-auth-recovery.test.mjs'
@@ -165,7 +171,7 @@ jobs:
           grep -q 'assets/staff-responsibility-presets.js' apk-contents.txt
           grep -q 'assets/assets/aibosx-logo.webp' apk-contents.txt
           # Release guard: this artifact must be the isolated preview build, never the production-connected validation APK.
-          aapt dump badging "$APK" | grep -Fq "package: name='rw.jadookay.aibos.preview'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -Fq "package: name='rw.jadookay.aibos.preview'"
           unzip -p "$APK" assets/index.html | grep -Fq 'https://hicvgrkltwkqhnioakcg.supabase.co'
           if unzip -p "$APK" assets/index.html | grep -Fq 'https://bhtodxjhgucgwarpaqzy.supabase.co'; then
             echo '::error::Production Supabase URL found in isolated-preview APK.'
