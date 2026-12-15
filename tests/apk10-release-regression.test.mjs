@@ -220,5 +220,7 @@ test('dashboard render does not trigger team membership and device-session netwo
  const renderBody=html.slice(renderStart,renderEnd);
  assert.doesNotMatch(renderBody,/loadTeamMembers\(/);
  assert.doesNotMatch(renderBody,/renderTeamAuditTrail\(/);
+ assert.doesNotMatch(renderBody,/accEnsureBase\(/,'repainting the dashboard must not perform accounting setup or IndexedDB snapshot writes');
  assert.match(html,/sheriCurrentView=v;sheriEnsureViewBack\(v\);if\(v==='settings'&&typeof loadTeamMembers==='function'\)loadTeamMembers\(\)/);
+ assert.match(html,/if\(v==='money'&&typeof renderMoney==='function'\)renderMoney\(\);if\(v==='reports'&&typeof renderReports==='function'\)renderReports\(\)/);
 });
