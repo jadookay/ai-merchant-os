@@ -220,13 +220,13 @@ test('APK10 is hard-pinned to isolated preview and owner lookup restores the exi
 
 test('dashboard render stays local-only and defers team/device loading until Settings',()=>{
  const start=html.indexOf('function render(){');
- const end=html.indexOf('\\n}\\nfunction fillSelects()',start);
+ const end=html.indexOf('\n}\nfunction fillSelects()',start);
  assert.ok(start>=0&&end>start,'dashboard renderer is present');
  const source=html.slice(start,end);
- assert.doesNotMatch(source,/accEnsureBase\\(/,'render must not issue accounting setup RPCs or writes');
- assert.doesNotMatch(source,/loadTeamMembers\\(/,'dashboard render must not fetch team members');
- assert.doesNotMatch(source,/renderTeamAuditTrail\\(/,'dashboard render must not rebuild the audit table');
- assert.match(source,/if\\(sheriCurrentView==='money'\\)renderMoney\\(\\)/);
- assert.match(source,/if\\(sheriCurrentView==='reports'\\)renderReports\\(\\)/);
- assert.match(html,/if\\(v==='settings'\\)\\{if\\(sheriCan\\('manage_team'\\)\\)loadTeamMembers\\(\\);renderTeamAuditTrail\\(\\);\\}/);
+ assert.doesNotMatch(source,/accEnsureBase\(/,'render must not issue accounting setup RPCs or writes');
+ assert.doesNotMatch(source,/loadTeamMembers\(/,'dashboard render must not fetch team members');
+ assert.doesNotMatch(source,/renderTeamAuditTrail\(/,'dashboard render must not rebuild the audit table');
+ assert.match(source,/if\(sheriCurrentView==='money'\)renderMoney\(\)/);
+ assert.match(source,/if\(sheriCurrentView==='reports'\)renderReports\(\)/);
+ assert.match(html,/if\(v==='settings'\)\{if\(sheriCan\('manage_team'\)\)loadTeamMembers\(\);renderTeamAuditTrail\(\);\}/);
 });
