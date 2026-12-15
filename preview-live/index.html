@@ -43,7 +43,10 @@
     // APK10 ships this pinned SDK locally so sign-in and cached-session
     // restoration do not depend on a CDN or an active internet connection.
     try{await load('./supabase.min.js');}catch(_){}
-    if(window.supabase?.createClient)return true;
+    if(window.supabase?.createClient){
+      console.info('[Shericeri auth] bundled SDK loaded');
+      return true;
+    }
     try{await Promise.any(sources.map(load));}catch(_){}
     if(window.supabase?.createClient)return true;
     throw new Error('Authentication service could not be loaded. Check your connection and retry.');
