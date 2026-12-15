@@ -37,6 +37,8 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ServiceWorkerController;
+import android.webkit.ServiceWorkerClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -84,7 +86,48 @@ public class MainActivity extends Activity {
         loadAppUrl();
     }
 
+    // WebViewClient does not intercept ServiceWorker fetches. Route both page
+    // and service-worker requests through the same packaged-asset handler so the
+    // offline sync worker can be loaded from appassets.androidplatform.net.
+    private WebResourceResponse interceptLocalAsset(Uri uri) {
+        if (uri == null || !"appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())) return null;
+        String assetPath = uri.getPath();
+        if (assetPath == null || "/".equals(assetPath)) assetPath = "/index.html";
+        String relative = assetPath.startsWith("/") ? assetPath.substring(1) : assetPath;
+        try {
+            java.io.InputStream stream = getAssets().open(relative);
+            String lower = relative.toLowerCase(Locale.ROOT);
+            String mime = "application/octet-stream";
+            if (lower.endsWith(".html")) mime = "text/html";
+            else if (lower.endsWith(".js") || lower.endsWith(".mjs")) mime = "application/javascript";
+            else if (lower.endsWith(".css")) mime = "text/css";
+            else if (lower.endsWith(".json") || lower.endsWith(".map")) mime = "application/json";
+            else if (lower.endsWith(".svg")) mime = "image/svg+xml";
+            else if (lower.endsWith(".png")) mime = "image/png";
+            else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) mime = "image/jpeg";
+            else if (lower.endsWith(".webp")) mime = "image/webp";
+            else if (lower.endsWith(".woff")) mime = "font/woff";
+            else if (lower.endsWith(".woff2")) mime = "font/woff2";
+            else if (lower.endsWith(".ttf")) mime = "font/ttf";
+            else if (lower.endsWith(".ico")) mime = "image/x-icon";
+            String encoding = mime.startsWith("text/") || mime.contains("javascript")
+                    || mime.contains("json") || mime.contains("svg") ? "UTF-8" : null;
+            return new WebResourceResponse(mime, encoding, stream);
+        } catch (IOException missingAsset) {
+            Log.e(TAG, "LOCAL_ASSET_NOT_FOUND path=" + relative, missingAsset);
+            return new WebResourceResponse("text/plain", "UTF-8",
+                    new java.io.ByteArrayInputStream("Asset not found".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        }
+    }
+
     private void createWebView() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+                @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                    return interceptLocalAsset(request == null ? null : request.getUrl());
+                }
+            });
+        }
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
         webView = new WebView(this);
@@ -117,36 +160,8 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                if ("appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())) {
-                    String assetPath = uri.getPath();
-                    if (assetPath == null || "/".equals(assetPath)) assetPath = "/index.html";
-                    String relative = assetPath.startsWith("/") ? assetPath.substring(1) : assetPath;
-                    try {
-                        java.io.InputStream stream = getAssets().open(relative);
-                        String lower = relative.toLowerCase(Locale.ROOT);
-                        String mime = "application/octet-stream";
-                        if (lower.endsWith(".html")) mime = "text/html";
-                        else if (lower.endsWith(".js") || lower.endsWith(".mjs")) mime = "application/javascript";
-                        else if (lower.endsWith(".css")) mime = "text/css";
-                        else if (lower.endsWith(".json") || lower.endsWith(".map")) mime = "application/json";
-                        else if (lower.endsWith(".svg")) mime = "image/svg+xml";
-                        else if (lower.endsWith(".png")) mime = "image/png";
-                        else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) mime = "image/jpeg";
-                        else if (lower.endsWith(".webp")) mime = "image/webp";
-                        else if (lower.endsWith(".woff")) mime = "font/woff";
-                        else if (lower.endsWith(".woff2")) mime = "font/woff2";
-                        else if (lower.endsWith(".ttf")) mime = "font/ttf";
-                        else if (lower.endsWith(".ico")) mime = "image/x-icon";
-                        String encoding = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime.contains("svg") ? "UTF-8" : null;
-                        return new WebResourceResponse(mime, encoding, stream);
-                    } catch (IOException missingAsset) {
-                        Log.e(TAG, "LOCAL_ASSET_NOT_FOUND path=" + relative, missingAsset);
-                        return new WebResourceResponse("text/plain", "UTF-8",
-                                new java.io.ByteArrayInputStream("Asset not found".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
-                    }
-                }
-                return super.shouldInterceptRequest(view, request);
+                WebResourceResponse local = interceptLocalAsset(request == null ? null : request.getUrl());
+                return local != null ? local : super.shouldInterceptRequest(view, request);
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
