@@ -776,7 +776,7 @@ test("sync combines the per-tab guard with an origin-wide merchant-scoped Web Lo
 test("AIBOSX official logo and product name are applied to the preview app", () => {
   assert.match(previewHtml, /<title>AIBOSX — AI Business Operating System<\/title>/);
   assert.match(previewHtml, /ISOLATED AIBOSX PREVIEW/);
-  assert.equal((previewHtml.match(/src="assets\/aibosx-logo\.webp"/g)||[]).length,3);
+  assert.equal((previewHtml.match(/src="assets\/aibosx-logo\.webp"/g)||[]).length,4);
   assert.match(previewHtml, /aibosx-official-branding-v1/);
   assert.match(previewHtml, /Do not record transactions offline; changes may be lost/);
 });
@@ -990,7 +990,7 @@ test("complete business insight mode uses only supplied records and selected lan
 
 test("preview financial statement status stays stable between transaction events and coalesces realtime bursts", () => {
   const start=previewHtml.indexOf("async function sheriRunRealtimeRefresh");
-  const end=previewHtml.indexOf("async function onAuthed",start);
+  const end=previewHtml.indexOf("function onAuthed",start);
   assert.ok(start>=0&&end>start,"coalesced financial refresh handler must exist");
   const realtime=previewHtml.slice(start,end);
   assert.ok(realtime.includes("sheriRealtimeRefreshInFlight"));
