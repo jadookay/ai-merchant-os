@@ -10,6 +10,7 @@ const receipt=readFileSync(new URL('../preview-live/receipt-workflow.js',import.
 const documents=readFileSync(new URL('../preview-live/document-workflow.js',import.meta.url),'utf8');
 const android=readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java',import.meta.url),'utf8');
 const gradle=readFileSync(new URL('../android/app/build.gradle',import.meta.url),'utf8');
+const smoke=readFileSync(new URL('../scripts/android-emulator-smoke.sh',import.meta.url),'utf8');
 const businessSettings=readFileSync(new URL('../preview-live/business-settings-localization.js',import.meta.url),'utf8');
 const productionBuildWorkflow=readFileSync(new URL('../.github/workflows/build-production-connected-validation-apk.yml',import.meta.url),'utf8');
 test('APK10 preview modules parse as JavaScript',()=>{for(const source of [credit,staff,fast,receipt,documents,businessSettings])assert.doesNotThrow(()=>new Script(source));});
@@ -94,13 +95,20 @@ test('staff duty presets include POS, payment verification, credit collection, r
  assert.match(staff,/access permissions above still control/);
 });
 
-test('APK10 bundles the complete web application and boots from local WebView assets',()=>{
- assert.match(gradle,/assets\.srcDirs \+= \["\.\.\/\.\.\/preview-live"\]/);
+test('APK10 bundles the web application, all isolated-preview locale packs and the local WebView worker',()=>{
+ assert.match(gradle,/assets\.srcDirs \+= \["\.\.\/\.\.\/preview-live", layout\.buildDirectory\.dir\("generated\/aibosxLocaleAssets"\)\]/);
+ assert.match(gradle,/from\("\.\.\/\.\.\/locales"\)/);
+ for(const pack of ['manifest.v14.5.0-rc.6.json','rw.v14.5.0-rc.6.json','fr.v14.5.0-rc.6.json','sw.v14.5.0-rc.6.json'])assert.ok(gradle.includes(pack),pack+' must be packaged');
+ assert.match(gradle,/copyAibosxLocaleAssets/);
  assert.match(android,/https:\/\/appassets\.androidplatform\.net\/index\.html/);
+ assert.match(android,/ServiceWorkerController/);
  assert.match(android,/shouldInterceptRequest/);
  assert.match(android,/getAssets\(\)\.open\(relative\)/);
  assert.match(android,/LOCAL_ASSET_NOT_FOUND/);
  assert.match(android,/appassets\.androidplatform\.net/);
+ assert.match(html,/\[Shericeri SW\] registration and update succeeded/);
+ assert.match(smoke,/registration and update succeeded/);
+ assert.match(smoke,/LOCAL_ASSET_NOT_FOUND path=locales/);
 });
 
 test('dashboard language picker remains visibly readable against the navy dashboard',()=>{
