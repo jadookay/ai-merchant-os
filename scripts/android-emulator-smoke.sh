@@ -63,6 +63,28 @@ if ! grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' "$LOG"; then
   exit 1
 fi
 
+# Do not pass startup verification until the packaged Shericeri worker has
+# actually registered and completed its update check in Android WebView.
+for attempt in $(seq 1 15); do
+  adb logcat -d -v threadtime > "$LOG"
+  if grep -q '\[Shericeri SW\] registration and update succeeded' "$LOG"; then
+    break
+  fi
+  sleep 1
+done
+adb logcat -d -v threadtime > "$LOG"
+if ! grep -q '\[Shericeri SW\] registration and update succeeded' "$LOG"; then
+  echo "::error::Shericeri service worker did not register and update successfully in Android WebView."
+  grep -E 'Shericeri SW|LOCAL_ASSET_NOT_FOUND|WEB_CONSOLE' "$LOG" || true
+  exit 1
+fi
+
+if grep -q 'LOCAL_ASSET_NOT_FOUND path=locales/' "$LOG"; then
+  echo "::error::One or more bundled locale assets are missing from the APK."
+  grep 'LOCAL_ASSET_NOT_FOUND path=locales/' "$LOG" || true
+  exit 1
+fi
+
 if ! adb shell pidof rw.jadookay.aibos.preview | tr -d '\r' | grep -q '[0-9]'; then
   echo "::error::AIBOSX exited after rendering its entry surface."
   exit 1
