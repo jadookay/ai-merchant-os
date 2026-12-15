@@ -11953,9 +11953,16 @@ window.aibosCollectCredit=async function(id){
   });
   if(error)throw error;
   if(data?.ok!==true)throw Object.assign(new Error('Payment was not confirmed.'),{error_code:data?.error_code||data?.code});
+  const {data:confirmedPayment,error:paymentReadError}=await sb.from('payments').select('*').eq('id',pending.payment_id).eq('merchant_id',merchantId).maybeSingle();
+  if(paymentReadError)throw new Error('The payment was accepted, but its server record could not yet be verified. Retry the same pending payment; it uses the same payment ID.');
+  if(!confirmedPayment)throw new Error('The payment request was accepted, but the server payment record is not visible yet. The same payment ID has been retained for a safe retry.');
+  await loadAll(true);
+  const refreshedPayment=(state.payments||[]).find(p=>p.id===pending.payment_id);
+  const refreshedBalance=creditRows().find(row=>row.id===id)?.balance||0;
+  if(!refreshedPayment||refreshedBalance>Math.max(0,x.balance-amount)+0.01)throw new Error('Payment is on the server, but the refreshed account balance is not yet consistent. Do not record a second payment; refresh the business data and retry the same pending payment.');
   await sheriDelete('meta',pendingKey);
-  await sheriLoadAccountingSnapshot(merchantId);render();
-  sheriToast(sheriLocalized('Payment recorded. Accounts Receivable reduced.','Paiement enregistré. Les créances clients ont été réduites.','Ubwishyu bwanditswe. Umwenda w’abakiriya wagabanutse.'));
+  render();
+  sheriToast(sheriLocalized('Payment recorded and customer balance refreshed.','Paiement enregistré et solde client actualisé.','Ubwishyu bwanditswe kandi umwenda w’umukiriya uravuguruwe.'));
 }catch(e){console.warn('[Customer receipt]',e);sheriToast(sheriSafeErrorMessage(e,'The payment could not be confirmed. Retry using the same pending payment details.','Le paiement n’a pas pu être confirmé. Réessayez avec les mêmes détails de paiement en attente.','Ubwishyu ntibwemejwe. Ongera ugerageze ukoresheje amakuru amwe y’ubwishyu butegereje.','Malipo hayakuweza kuthibitishwa. Jaribu tena kwa kutumia maelezo yale yale ya malipo yanayosubiri.'),'error');}
 };
 document.addEventListener('input',e=>{if(['saleQty','salePrice'].includes(e.target?.id))updateAmount();});
