@@ -5965,14 +5965,12 @@ function sheriDrainSpeakQueue(){
   setSheriStatus('Shericeri is speaking…');
   sheriDiagSet('TTS','starting');
   const lang=currentShericeriLang();
-  const utt=new SpeechSynthesisUtterance(next);
-  utt.lang=lang;
+  const utt=typeof window.SpeechSynthesisUtterance==='function'?new SpeechSynthesisUtterance(next):null;
+  if(utt)utt.lang=lang;
   const isAndroid=/Android/i.test(navigator.userAgent||'');
   const voice=pickVoice(lang);
-  if(voice)utt.voice=voice;
-  utt.rate=isAndroid?SHERI_ANDROID_TTS_RATE:1.0;
-  utt.pitch=isAndroid?SHERI_ANDROID_TTS_PITCH:1.0;
-  utt.volume=SHERI_TTS_VOLUME;
+  if(utt&&voice)utt.voice=voice;
+  if(utt){utt.rate=isAndroid?SHERI_ANDROID_TTS_RATE:1.0;utt.pitch=isAndroid?SHERI_ANDROID_TTS_PITCH:1.0;utt.volume=SHERI_TTS_VOLUME;}
   let started=false;
   let finished=false;
   let retryCount=0;
@@ -6021,7 +6019,7 @@ function sheriDrainSpeakQueue(){
     sheriDrainSpeakQueue();
   };
 
-  utt.onstart=()=>{
+  if(utt)utt.onstart=()=>{
     if(turnId!==sheriTurnId){
       // A stale utterance callback must never cancel the global speech queue:
       // it may now contain a newer turn's valid utterance.
@@ -6070,6 +6068,7 @@ function sheriDrainSpeakQueue(){
     }
   };
 
+  if(utt){
   utt.onend=()=>finish('onend');
 
   utt.onerror=e=>{
@@ -6088,6 +6087,7 @@ function sheriDrainSpeakQueue(){
     if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(_){}
     if(shericeriActive&&!sheriSleepAfterTtsTurnId)setTimeout(()=>sheriScheduleNextListen(turnId),250);
   };
+  }
 
   const speakNow=async()=>{
     if(turnId!==sheriTurnId){
@@ -6101,7 +6101,7 @@ function sheriDrainSpeakQueue(){
       if(turnId!==sheriTurnId)return;
       let selectedVoice=null;
       selectedVoice=pickVoice(lang);
-      if(selectedVoice && utt.voice!==selectedVoice) utt.voice=selectedVoice;
+      if(utt&&selectedVoice&&utt.voice!==selectedVoice)utt.voice=selectedVoice;
       if(typeof sheriDiagSet==='function')sheriDiagSet('TTS selected voice',/^rw/i.test(lang)&&navigator.onLine?'Not used — Kinyarwanda uses generated online audio':(selectedVoice?`${selectedVoice.name} (${selectedVoice.lang})`:(isAndroid?'Android platform/OS default voice':'none for requested language')));
       if(/^rw/i.test(lang) && navigator.onLine){
         sheriDiagSet('Kinyarwanda TTS route','ONLINE Pindo VoiceAI public — provider default voice; gender not guaranteed');
