@@ -211,5 +211,5 @@ test('APK10 is hard-pinned to isolated preview and owner lookup restores the exi
  assert.ok(ownerLookup>=0,'owner merchant lookup is present');
  assert.ok(ownerSuccess>ownerLookup,'existing owner merchant is restored from the owner lookup');
  assert.ok(staffFallback>ownerSuccess,'staff membership fallback runs only after owner lookup');
- assert.match(gradle,/applicationId 'rw\\.jadookay\\.aibos\\.preview'/);
+ assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview'"));
 });
