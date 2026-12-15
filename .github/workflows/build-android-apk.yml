@@ -152,6 +152,13 @@ jobs:
           grep -q 'assets/credit-payment-workflow.js' apk-contents.txt
           grep -q 'assets/staff-responsibility-presets.js' apk-contents.txt
           grep -q 'assets/assets/aibosx-logo.webp' apk-contents.txt
+          # Release guard: this artifact must be the isolated preview build, never the production-connected validation APK.
+          aapt dump badging "$APK" | grep -Fq "package: name='rw.jadookay.aibos.preview'"
+          unzip -p "$APK" assets/index.html | grep -Fq 'https://hicvgrkltwkqhnioakcg.supabase.co'
+          if unzip -p "$APK" assets/index.html | grep -Fq 'https://bhtodxjhgucgwarpaqzy.supabase.co'; then
+            echo '::error::Production Supabase URL found in isolated-preview APK.'
+            exit 1
+          fi
           sha256sum "$APK"
       - name: Upload APK package evidence
         uses: actions/upload-artifact@v4
@@ -200,7 +207,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: default
+          target: google_apis
           arch: x86_64
           profile: ${{ matrix.profile }}
           disable-animations: true
