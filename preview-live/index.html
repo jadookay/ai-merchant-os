@@ -2092,12 +2092,12 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
     try{
       const expected='./shericeri_v14_4_aibos_sync_sw.js';
       const reg=await navigator.serviceWorker.register(expected,{updateViaCache:'none'});
-      console.info('[Shericeri SW] registration succeeded; scope='+reg.scope);
       sheriDiagSet?.('Service Worker registration','REGISTERED — '+expected);
       const reportSw=()=>{const w=reg.installing||reg.waiting||reg.active;if(w)sheriDiagSet?.('Service Worker lifecycle',String(w.state||'unknown').toUpperCase())};
       [reg.installing,reg.waiting,reg.active].filter(Boolean).forEach(w=>w.addEventListener('statechange',reportSw));
       navigator.serviceWorker.addEventListener('controllerchange',()=>sheriDiagSet?.('Service Worker controller','CONTROLLING — '+(navigator.serviceWorker.controller?.scriptURL||'new worker')));
       await reg.update();
+      console.info('[Shericeri SW] registration and update succeeded; scope='+reg.scope);
       // If an older controller is still attached, let the new registration take
       // over on the next navigation rather than silently reporting a stale shell.
       if(reg.waiting)try{reg.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}
