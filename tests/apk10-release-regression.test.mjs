@@ -103,6 +103,8 @@ test('APK10 bundles the web application, all isolated-preview locale packs and t
  assert.match(gradle,/downloadAibosxSupabaseSdk/);
  assert.match(gradle,/@supabase\/supabase-js@2\.120\.0\/dist\/umd\/supabase\.js/);
  assert.match(html,/load\('\.\/supabase\.min\.js'\)/);
+ assert.match(html,/\[Shericeri auth\] bundled SDK loaded/);
+ assert.match(smoke,/bundled SDK loaded/);
  assert.match(android,/https:\/\/appassets\.androidplatform\.net\/index\.html/);
  assert.match(android,/ServiceWorkerController/);
  assert.match(android,/shouldInterceptRequest/);
