@@ -96,7 +96,7 @@ test('staff duty presets include POS, payment verification, credit collection, r
 });
 
 test('APK10 bundles the web application, all isolated-preview locale packs and the local WebView worker',()=>{
- assert.match(gradle,/assets\.srcDirs \+= \["\.\.\/\.\.\/preview-live", layout\.buildDirectory\.dir\("generated\/aibosxLocaleAssets"\)\]/);
+ assert.match(gradle,/assets\.srcDirs \+= \["\.\.\/\.\.\/preview-live", layout\.buildDirectory\.dir\("generated\/aibosxLocaleAssets"\), layout\.buildDirectory\.dir\("generated\/aibosxSupabaseAssets"\)\]/);
  assert.match(gradle,/from\("\.\.\/\.\.\/locales"\)/);
  for(const pack of ['manifest.v14.5.0-rc.6.json','rw.v14.5.0-rc.6.json','fr.v14.5.0-rc.6.json','sw.v14.5.0-rc.6.json'])assert.ok(gradle.includes(pack),pack+' must be packaged');
  assert.match(gradle,/copyAibosxLocaleAssets/);
