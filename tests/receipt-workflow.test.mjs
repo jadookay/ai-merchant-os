@@ -124,5 +124,5 @@ test('Android receipt actions use the native print dialog and stay origin-restri
   assert.match(android, /ai-merchant-os-locale-preview\/preview-live/);
   assert.match(android, /PRINT_BLOCKED_UNTRUSTED_ORIGIN/);
   assert.match(gradle, /versionCode 11/);
-  assert.match(gradle, /14\.5\.0-rc\.6-preview\.5/);
+  assert.match(gradle, /14\.5\.0-rc\.6-preview\.6/);
 });
