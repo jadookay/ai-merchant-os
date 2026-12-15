@@ -107,6 +107,11 @@ test('APK10 bundles the web application, all isolated-preview locale packs and t
  assert.match(html,/load\('\.\/supabase\.min\.js'\)/);
  assert.match(html,/\[Shericeri auth\] bundled SDK loaded/);
  assert.match(smoke,/bundled SDK loaded/);
+ assert.match(html,/let sheriOfflineDbOpenPromise=null/);
+ assert.match(html,/if\(sheriOfflineDbOpenPromise\)return sheriOfflineDbOpenPromise/);
+ assert.match(html,/\[Shericeri offline\] local workspace ready/);
+ assert.match(smoke,/local workspace ready; durable=true/);
+ assert.match(smoke,/Local workspace initialization timed out/);
  assert.match(android,/https:\/\/appassets\.androidplatform\.net\/index\.html/);
  assert.match(android,/ServiceWorkerController/);
  assert.match(android,/shouldInterceptRequest/);
