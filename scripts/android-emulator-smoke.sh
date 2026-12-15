@@ -67,7 +67,7 @@ fi
 # actually registered and completed its update check in Android WebView.
 for attempt in $(seq 1 15); do
   adb logcat -d -v threadtime > "$LOG"
-  if grep -q '\[Shericeri SW\] registration and update succeeded' "$LOG" && grep -q '\[Shericeri auth\] bundled SDK loaded' "$LOG"; then
+  if grep -q '\[Shericeri SW\] registration and update succeeded' "$LOG" && grep -q '\[Shericeri auth\] bundled SDK loaded' "$LOG" && grep -q '\[Shericeri offline\] local workspace ready; durable=true' "$LOG"; then
     break
   fi
   sleep 1
@@ -88,6 +88,18 @@ fi
 if grep -q '\[Shericeri auth init\] Error' "$LOG"; then
   echo "::error::Shericeri authentication initialization failed during Android startup."
   grep '\[Shericeri auth init\]' "$LOG" || true
+  exit 1
+fi
+
+if ! grep -q '\[Shericeri offline\] local workspace ready; durable=true' "$LOG"; then
+  echo "::error::Durable on-device business workspace did not finish initializing."
+  grep -E 'Shericeri offline|Local workspace initialization timed out|WEB_CONSOLE' "$LOG" || true
+  exit 1
+fi
+
+if grep -q 'Local workspace initialization timed out' "$LOG"; then
+  echo "::error::Durable local workspace initialization exceeded its startup limit."
+  grep 'Local workspace initialization timed out' "$LOG" || true
   exit 1
 fi
 
