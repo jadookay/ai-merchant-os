@@ -100,6 +100,9 @@ test('APK10 bundles the web application, all isolated-preview locale packs and t
  assert.match(gradle,/from\("\.\.\/\.\.\/locales"\)/);
  for(const pack of ['manifest.v14.5.0-rc.6.json','rw.v14.5.0-rc.6.json','fr.v14.5.0-rc.6.json','sw.v14.5.0-rc.6.json'])assert.ok(gradle.includes(pack),pack+' must be packaged');
  assert.match(gradle,/copyAibosxLocaleAssets/);
+ assert.match(gradle,/downloadAibosxSupabaseSdk/);
+ assert.match(gradle,/@supabase\/supabase-js@2\.120\.0\/dist\/umd\/supabase\.js/);
+ assert.match(html,/load\('\.\/supabase\.min\.js'\)/);
  assert.match(android,/https:\/\/appassets\.androidplatform\.net\/index\.html/);
  assert.match(android,/ServiceWorkerController/);
  assert.match(android,/shouldInterceptRequest/);
