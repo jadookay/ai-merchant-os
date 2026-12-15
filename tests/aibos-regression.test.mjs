@@ -1017,7 +1017,8 @@ test("Android preview wrapper is isolated from production app identity and backe
   assert.ok(activity.includes("onRenderProcessGone"));
   assert.ok(activity.includes("DOM_ENTRY_SURFACE_VISIBLE="));
   assert.ok(activity.includes("Open sign-in in browser"));
-  assert.ok(activity.includes("https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/"));
+  assert.ok(activity.includes("https://appassets.androidplatform.net/index.html"));
+  assert.ok(gradle.includes('assets.srcDirs += ["../../preview-live"]'));
   assert.ok(!activity.includes("https://jadookay.github.io/ai-merchant-os/"));
 });
 
