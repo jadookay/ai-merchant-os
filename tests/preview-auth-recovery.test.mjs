@@ -52,10 +52,10 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(workflow, /memory_mb: 1024[\s\S]*?label: low-memory/);
   assert.match(smoke, /^set -eu$/m); // emulator smoke script is explicitly POSIX sh
   assert.match(smoke, /am send-trim-memory rw\.jadookay\.aibos\.preview RUNNING_LOW/);
-  assert.match(workflow, /Capture full system \+ WebView diagnostics/);
+  assert.match(smoke, /Capture full system \+ WebView diagnostics/);
   assert.match(smoke, /dumpsys webviewupdate/);
   assert.match(smoke, /did not remain alive after launch/);
-  assert.match(workflow, /pidof rw\.jadookay\.aibos\.preview/);
+  assert.match(smoke, /pidof rw\.jadookay\.aibos\.preview/);
   assert.match(workflow, /android-device-matrix:[\s\S]*?needs: build/);
   assert.equal((workflow.match(/api-level: 34/g)||[]).length,1);
   assert.match(workflow, /target: google_apis/);
