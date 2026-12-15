@@ -54,7 +54,7 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(workflow, /pidof rw\.jadookay\.aibos\.preview/);
   assert.match(workflow, /android-device-matrix:[\s\S]*?needs: build/);
   assert.equal((workflow.match(/api-level: 34/g)||[]).length,1);
-  assert.match(workflow, /target: default/);
+  assert.match(workflow, /target: google_apis/);
   assert.match(workflow, /emulator-boot-timeout: 900/);
   assert.doesNotMatch(workflow,/api-level: 35/);
 });
