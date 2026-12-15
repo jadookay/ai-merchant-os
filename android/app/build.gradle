@@ -7,7 +7,7 @@ android {
     sourceSets {
         main {
             // Bundle the complete preview-live application into APK10 for offline-first startup.
-            assets.srcDirs += ["../../preview-live", layout.buildDirectory.dir("generated/aibosxLocaleAssets")]
+            assets.srcDirs += ["../../preview-live", layout.buildDirectory.dir("generated/aibosxLocaleAssets"), layout.buildDirectory.dir("generated/aibosxSupabaseAssets")]
 
         }
     }
@@ -25,8 +25,30 @@ tasks.register("copyAibosxLocaleAssets", Copy) {
     into(generatedLocaleAssets.map { it.dir("locales") })
 }
 
+
+def generatedSupabaseAssets = layout.buildDirectory.dir("generated/aibosxSupabaseAssets")
+
+tasks.register("downloadAibosxSupabaseSdk") {
+    def sdkFile = generatedSupabaseAssets.map { it.file("supabase.min.js") }
+    outputs.file(sdkFile)
+    doLast {
+        def output = sdkFile.get().asFile
+        output.parentFile.mkdirs()
+        def connection = new URL("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js").openConnection()
+        connection.setConnectTimeout(15000)
+        connection.setReadTimeout(30000)
+        connection.setRequestProperty("User-Agent", "AIBOSX-APK10-build")
+        connection.getInputStream().withCloseable { input ->
+            output.withOutputStream { target -> target << input }
+        }
+        if (!output.isFile() || output.length() < 100000L) {
+            throw new GradleException("Bundled Supabase SDK is missing or unexpectedly small.")
+        }
+    }
+}
+
 tasks.named("preBuild").configure {
-    dependsOn("copyAibosxLocaleAssets")
+    dependsOn("copyAibosxLocaleAssets", "downloadAibosxSupabaseSdk")
 }
 
     defaultConfig {
