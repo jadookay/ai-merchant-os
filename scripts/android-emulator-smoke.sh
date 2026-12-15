@@ -67,7 +67,7 @@ fi
 # actually registered and completed its update check in Android WebView.
 for attempt in $(seq 1 15); do
   adb logcat -d -v threadtime > "$LOG"
-  if grep -q '\[Shericeri SW\] registration and update succeeded' "$LOG"; then
+  if grep -q '\[Shericeri SW\] registration and update succeeded' "$LOG" && grep -q '\[Shericeri auth\] bundled SDK loaded' "$LOG"; then
     break
   fi
   sleep 1
@@ -76,6 +76,18 @@ adb logcat -d -v threadtime > "$LOG"
 if ! grep -q '\[Shericeri SW\] registration and update succeeded' "$LOG"; then
   echo "::error::Shericeri service worker did not register and update successfully in Android WebView."
   grep -E 'Shericeri SW|LOCAL_ASSET_NOT_FOUND|WEB_CONSOLE' "$LOG" || true
+  exit 1
+fi
+
+if ! grep -q '\[Shericeri auth\] bundled SDK loaded' "$LOG"; then
+  echo "::error::Bundled Supabase SDK did not load locally in Android WebView."
+  grep -E 'Shericeri auth|WEB_CONSOLE|LOCAL_ASSET_NOT_FOUND' "$LOG" || true
+  exit 1
+fi
+
+if grep -q '\[Shericeri auth init\] Error' "$LOG"; then
+  echo "::error::Shericeri authentication initialization failed during Android startup."
+  grep '\[Shericeri auth init\]' "$LOG" || true
   exit 1
 fi
 
