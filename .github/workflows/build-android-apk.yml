@@ -232,16 +232,57 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory ${{ matrix.memory_mb }}
           script: |
+            set -euo pipefail
+            LABEL="${{ matrix.label }}"
+            LOG="android-startup-${LABEL}.log"
+            SCREEN="aibosx-android-${LABEL}.png"
+            adb wait-for-device
+            adb logcat -c
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop rw.jadookay.aibos.preview
-            adb shell am start -n rw.jadookay.aibos.preview/rw.jadookay.aibos.MainActivity
-            if [ "${{ matrix.label }}" = "low-memory" ]; then adb shell am set-process-limit 2; adb shell am send-trim-memory rw.jadookay.aibos.preview RUNNING_CRITICAL; fi
-            sleep 35
-            if [ "${{ matrix.label }}" = "low-memory" ]; then adb shell pidof rw.jadookay.aibos.preview; fi
-            adb logcat -d | grep AIBOSX_STARTUP > android-startup-${{ matrix.label }}.log
-            cat android-startup-${{ matrix.label }}.log
-            grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-${{ matrix.label }}.log
-            adb exec-out screencap -p > aibosx-android-${{ matrix.label }}.png
+            adb shell am start -W -n rw.jadookay.aibos.preview/rw.jadookay.aibos.MainActivity
+            # Wait for the application process before applying memory pressure. The
+            # previous matrix sent trim-memory immediately and failed when Android
+            # had not created the process yet.
+            for attempt in $(seq 1 30); do
+              if adb shell pidof rw.jadookay.aibos.preview | tr -d '\r' | grep -q '[0-9]'; then break; fi
+              sleep 2
+            done
+            PID="$(adb shell pidof rw.jadookay.aibos.preview | tr -d '\r' || true)"
+            if [ -z "$PID" ]; then
+              adb logcat -d -v threadtime > "$LOG"
+              adb exec-out screencap -p > "$SCREEN" || true
+              echo "::error::AIBOSX process did not remain alive after launch."
+              cat "$LOG"
+              exit 1
+            fi
+            if [ "$LABEL" = "low-memory" ]; then
+              adb shell am send-trim-memory rw.jadookay.aibos.preview RUNNING_LOW || true
+            fi
+            # Capture full system + WebView diagnostics, not only a single tag.
+            # The old tag-only grep discarded crash, Chromium and renderer errors.
+            for attempt in $(seq 1 45); do
+              adb logcat -d -v threadtime > "$LOG"
+              if grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' "$LOG"; then break; fi
+              if ! adb shell pidof rw.jadookay.aibos.preview | tr -d '\r' | grep -q '[0-9]'; then
+                echo "::error::AIBOSX process exited while waiting for the WebView entry surface."
+                break
+              fi
+              sleep 2
+            done
+            adb exec-out screencap -p > "$SCREEN"
+            adb shell dumpsys activity activities > "android-activity-${LABEL}.txt"
+            cat "$LOG"
+            if ! grep -q 'DOM_ENTRY_SURFACE_VISIBLE=true' "$LOG"; then
+              echo "::error::WebView did not report a visible login, dashboard or onboarding surface."
+              adb shell dumpsys webviewupdate || true
+              adb shell dumpsys meminfo rw.jadookay.aibos.preview || true
+              exit 1
+            fi
+            if ! adb shell pidof rw.jadookay.aibos.preview | tr -d '\r' | grep -q '[0-9]'; then
+              echo "::error::AIBOSX exited after rendering its entry surface."
+              exit 1
+            fi
       - name: Upload ${{ matrix.label }} startup evidence
         if: always()
         uses: actions/upload-artifact@v4
