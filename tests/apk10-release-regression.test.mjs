@@ -213,3 +213,12 @@ test('APK10 is hard-pinned to isolated preview and owner lookup restores the exi
  assert.ok(staffFallback>ownerSuccess,'staff membership fallback runs only after owner lookup');
  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview'"));
 });
+
+test('dashboard render does not trigger team membership and device-session network work',()=>{
+ const renderStart=html.indexOf('function render(){');
+ const renderEnd=html.indexOf('function fillSelects(){',renderStart);
+ const renderBody=html.slice(renderStart,renderEnd);
+ assert.doesNotMatch(renderBody,/loadTeamMembers\(/);
+ assert.doesNotMatch(renderBody,/renderTeamAuditTrail\(/);
+ assert.match(html,/sheriCurrentView=v;sheriEnsureViewBack\(v\);if\(v==='settings'&&typeof loadTeamMembers==='function'\)loadTeamMembers\(\)/);
+});
