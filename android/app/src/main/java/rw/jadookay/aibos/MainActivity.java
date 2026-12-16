@@ -85,12 +85,46 @@ public class MainActivity extends Activity {
     private boolean pageLoadFailed = false;
     private boolean loadInProgress = false;
     private final Runnable startupTimeout = () -> {
-        if (!startupVerified) {
-            Log.e(TAG, "STARTUP_TIMEOUT url=" + (webView == null ? "null" : webView.getUrl()));
+        if (startupVerified || webView == null) return;
+        Log.w(TAG, "STARTUP_TIMEOUT_RECHECK url=" + webView.getUrl());
+        handler.removeCallbacks(startupRecoveryFallback);
+        handler.postDelayed(startupRecoveryFallback, 4000L);
+        verifyEntrySurface(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true);
+    };
+    private final Runnable startupRecoveryFallback = () -> {
+        if (!startupVerified && webView != null) {
+            Log.e(TAG, "STARTUP_TIMEOUT url=" + webView.getUrl());
             showRecovery("AIBOSX is taking too long to open",
-                    "The sign-in page did not finish loading. Check your internet connection and try again.");
+                    "The sign-in page did not become responsive. Check your connection and retry.");
         }
     };
+
+    private void verifyEntrySurface(WebView target, String stage, int attempt, int maxAttempts, boolean recoverOnFailure) {
+        if (target == null || target != webView || startupVerified) return;
+        String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
+        target.evaluateJavascript(probe, value -> {
+            if (target != webView || startupVerified) return;
+            Log.i(TAG, stage + "=" + value);
+            if ("true".equals(value)) {
+                startupVerified = true;
+                pageLoadFailed = false;
+                loadInProgress = false;
+                handler.removeCallbacks(startupTimeout);
+                handler.removeCallbacks(startupRecoveryFallback);
+                hideRecovery();
+                return;
+            }
+            if (attempt + 1 < maxAttempts) {
+                handler.postDelayed(() -> verifyEntrySurface(target, stage, attempt + 1, maxAttempts, recoverOnFailure), 350L);
+            } else if (recoverOnFailure) {
+                handler.removeCallbacks(startupRecoveryFallback);
+                pageLoadFailed = true;
+                loadInProgress = false;
+                showRecovery("AIBOSX opened but did not display the sign-in screen",
+                        "The page loaded, but its login, dashboard and business setup screens are not visible. Retry or open the preview in your browser.");
+            }
+        });
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -173,6 +207,7 @@ public class MainActivity extends Activity {
                 loadInProgress = true;
                 showLoading();
                 handler.removeCallbacks(startupTimeout);
+                handler.removeCallbacks(startupRecoveryFallback);
                 handler.postDelayed(startupTimeout, 18000);
             }
 
@@ -183,37 +218,14 @@ public class MainActivity extends Activity {
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.setOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.getOfflinePinProfile==='function'&&typeof window.AIBOSX_NATIVE.verifyOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.storeOfflineSession==='function'&&typeof window.AIBOSX_NATIVE.getOfflineSession==='function'})()", value -> Log.i(TAG, "NATIVE_OFFLINE_PIN_BRIDGE_READY=" + value));
                 // Reveal the real sign-in/workspace DOM at first paint rather
                 // than waiting for every deferred library and voice asset.
-                String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
-                view.evaluateJavascript(probe, value -> {
-                    Log.i(TAG, "DOM_ENTRY_SURFACE_VISIBLE_EARLY=" + value);
-                    if ("true".equals(value)) {
-                        startupVerified = true;
-                        pageLoadFailed = false;
-                        handler.removeCallbacks(startupTimeout);
-                        hideRecovery();
-                    }
-                });
+                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 5, false);
             }
 
             @Override public void onPageFinished(WebView view, String url) {
                 Log.i(TAG, "PAGE_FINISHED " + url);
                 // Do not equate HTTP completion with a rendered login screen.
                 // Verify that one of the three valid entry surfaces is visible.
-                String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
-                view.evaluateJavascript(probe, value -> {
-                    Log.i(TAG, "DOM_ENTRY_SURFACE_VISIBLE=" + value);
-                    loadInProgress = false;
-                    if ("true".equals(value)) {
-                        startupVerified = true;
-                        pageLoadFailed = false;
-                        handler.removeCallbacks(startupTimeout);
-                        hideRecovery();
-                    } else {
-                        pageLoadFailed = true;
-                        showRecovery("AIBOSX opened but did not display the sign-in screen",
-                                "The page loaded, but its login, dashboard and business setup screens are not visible. Retry or open the preview in your browser.");
-                    }
-                });
+                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true);
             }
 
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
@@ -222,6 +234,7 @@ public class MainActivity extends Activity {
                     startupVerified = false;
                     loadInProgress = false;
                     handler.removeCallbacks(startupTimeout);
+                    handler.removeCallbacks(startupRecoveryFallback);
                     Log.e(TAG, "MAIN_FRAME_ERROR code=" + error.getErrorCode() + " description=" + error.getDescription());
                     showRecovery("AIBOSX could not connect",
                             "The sign-in page could not be downloaded. Check your internet connection and retry.");
@@ -234,6 +247,7 @@ public class MainActivity extends Activity {
                     startupVerified = false;
                     loadInProgress = false;
                     handler.removeCallbacks(startupTimeout);
+                    handler.removeCallbacks(startupRecoveryFallback);
                     Log.e(TAG, "MAIN_FRAME_HTTP_ERROR status=" + response.getStatusCode() + " url=" + request.getUrl());
                     showRecovery("AIBOSX preview is temporarily unavailable",
                             "The preview server returned an error. Retry in a moment or open the preview in your browser.");
@@ -246,6 +260,7 @@ public class MainActivity extends Activity {
                 startupVerified = false;
                 pageLoadFailed = true;
                 handler.removeCallbacks(startupTimeout);
+                handler.removeCallbacks(startupRecoveryFallback);
                 if (webView != null) {
                     webView.stopLoading();
                     webView.destroy();
