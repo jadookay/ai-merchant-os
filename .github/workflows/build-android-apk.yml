@@ -108,11 +108,7 @@ jobs:
             cat android-app-pid.txt
             echo '--- Activity state ---'
             tail -n 100 android-activity-state.txt
-            if [ ! -s android-startup-log.txt ]; then
-              echo 'No AIBOSX_STARTUP messages; recent Android errors follow:'
-              grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true
-              exit 1
-            fi
+            test -s android-startup-log.txt || (echo 'No AIBOSX_STARTUP messages; recent Android errors follow:'; grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true; exit 1)
             grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
             grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
             grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
