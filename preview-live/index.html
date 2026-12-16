@@ -9,6 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>AIBOSX — AI Business Operating System</title>
 <meta name="app-version" content="V14.4.100 durable offline writes">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://hicvgrkltwkqhnioakcg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://api.pindo.io" crossorigin>
 <link rel="dns-prefetch" href="//api.pindo.io">
 <script>
@@ -21,22 +24,20 @@
   ];
   window.__SHERI_SUPABASE_READY=(async function(){
     if(window.supabase?.createClient)return true;
-    for(const src of sources){
-      try{
-        await new Promise((resolve,reject)=>{
-          const script=document.createElement('script');
-          let settled=false;
-          const finish=(fn,v)=>{if(settled)return;settled=true;clearTimeout(timer);fn(v)};
-          const timer=setTimeout(()=>finish(reject,new Error('Supabase CDN timeout')),7000);
-          script.src=src;script.async=true;script.defer=true;
-          script.onload=()=>finish(resolve,true);
-          script.onerror=()=>finish(reject,new Error('Supabase CDN load failed'));
-          document.head.appendChild(script);
-        });
-        if(window.supabase?.createClient)return true;
-      }catch(_){}
-    }
-    throw new Error('Supabase authentication library could not be loaded.');
+    const attempts=sources.map(src=>new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      let settled=false;
+      const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)};
+      const timer=setTimeout(()=>finish(reject,new Error('Supabase CDN timeout: '+src)),7000);
+      script.src=src;script.async=true;script.defer=true;
+      script.onload=()=>window.supabase?.createClient
+        ?finish(resolve,true)
+        :finish(reject,new Error('Supabase library did not initialize: '+src));
+      script.onerror=()=>finish(reject,new Error('Supabase CDN load failed: '+src));
+      document.head.appendChild(script);
+    }));
+    try{await Promise.any(attempts);return true}
+    catch(_){throw new Error('Supabase authentication library could not be loaded from either CDN.')}
   })();
 })();
 </script>
@@ -1042,12 +1043,14 @@ function sheriSetConnectivity(mode,reason=''){
   if(pendingButton)pendingButton.textContent=sheriPendingText('Pending activity')+` (${Number(sheriSyncQueued)||0})`;
 }
 let sheriMemoryOnly=false;
+let sheriOfflineDbOpening=null;
 const sheriMemoryStores=new Map();
 function sheriMemoryStore(name){if(!sheriMemoryStores.has(name))sheriMemoryStores.set(name,new Map());return sheriMemoryStores.get(name);}
 function sheriOpenLocalDb(){
   if(sheriOfflineDb){sheriSetStorageHealth('durable');return Promise.resolve(sheriOfflineDb);}
+  if(sheriOfflineDbOpening)return sheriOfflineDbOpening;
   if(sheriMemoryOnly||!window.indexedDB){sheriMemoryOnly=true;sheriSetStorageHealth('memory');return Promise.resolve(null);}
-  return new Promise(resolve=>{
+  const opening=new Promise(resolve=>{
     let settled=false;const finish=value=>{if(settled)return;settled=true;resolve(value)};
     let req;try{req=indexedDB.open(SHERI_LOCAL_DB,SHERI_LOCAL_DB_VERSION)}catch(_){sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null);return;}
     req.onupgradeneeded=()=>{
@@ -1055,10 +1058,18 @@ function sheriOpenLocalDb(){
       for(const store of ['meta','merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','productBatches','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'])if(!db.objectStoreNames.contains(store))db.createObjectStore(store,{keyPath:'key'});
       try{tx.objectStore('meta').put({key:'schema',version:15,migrated_at:new Date().toISOString()})}catch(_){}
     };
-    req.onsuccess=()=>{sheriOfflineDb=req.result;sheriSetStorageHealth('durable');finish(req.result)};
+    req.onsuccess=()=>{
+      if(settled){try{req.result.close()}catch(_){};return}
+      sheriOfflineDb=req.result;
+      req.result.onversionchange=()=>{try{req.result.close()}catch(_){};if(sheriOfflineDb===req.result)sheriOfflineDb=null};
+      sheriSetStorageHealth('durable');finish(req.result);
+    };
     req.onerror=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
     req.onblocked=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
   });
+  sheriOfflineDbOpening=opening;
+  opening.then(()=>{if(sheriOfflineDbOpening===opening)sheriOfflineDbOpening=null});
+  return opening;
 }
 function sheriTx(store,mode='readonly'){if(!sheriOfflineDb)throw new Error('Offline database not initialized');return sheriOfflineDb.transaction(store,mode).objectStore(store);}
 async function sheriPut(store,key,value){
@@ -2438,7 +2449,24 @@ function showOnboarding(){document.getElementById('authScreen').style.display='n
 async function ensureMerchant(){
   const cached=await sheriGetAll('merchants');
   const mine=cached.find(x=>x.local_user_id===session.user.id||x.record?.user_id===session.user.id||x.user_id===session.user.id);
-  if(mine){state.merchant=mine.record||mine;if(mine.local_user_id===session.user.id&&state.merchant.user_id!==session.user.id)state.currentMembership=mine.membership||state.currentMembership;if(!navigator.onLine){sheriSetConnectivity('offline','Using saved business profile');return true}try{const result=await sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle(),7000,'Business profile refresh timed out');if(result.error)throw result.error;if(result.data){state.merchant=result.data;await sheriPut('merchants',result.data.id,{user_id:result.data.user_id,record:{...result.data}})}}catch(e){sheriSetConnectivity('degraded','Using saved business profile — server refresh is slow.')}return true}
+  if(mine){
+    state.merchant=mine.record||mine;
+    if(mine.local_user_id===session.user.id&&state.merchant.user_id!==session.user.id)state.currentMembership=mine.membership||state.currentMembership;
+    if(!navigator.onLine){sheriSetConnectivity('offline','Using saved business profile');return true}
+    // A valid cached profile is enough to start the verified workspace. Refresh
+    // it in the background so a slow merchant-row query cannot stall login.
+    sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle(),7000,'Business profile refresh timed out')
+      .then(async result=>{
+        if(result.error)throw result.error;
+        if(result.data){
+          state.merchant=result.data;
+          await sheriPut('merchants',result.data.id,{user_id:result.data.user_id,record:{...result.data}});
+          if(document.getElementById('appRoot')?.style.display!=='none')render();
+        }
+      })
+      .catch(error=>{sheriSetConnectivity('degraded','Using saved business profile — server refresh is slow.');console.warn('[Shericeri profile refresh]',error)});
+    return true;
+  }
   if(!navigator.onLine)return false;
   const own=await sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle(),7000,'Business profile lookup timed out');
   if(own.error)throw own.error;
@@ -2561,11 +2589,11 @@ async function sheriRunAuthBootstrap(sess){
   if(!sess?.user)return;
   session=sess;
   sheriUpdateVoiceDiagnosticsAccess();
-  // A valid Supabase session is the authentication boundary. Never leave the
-  // user trapped on the login screen because a merchant-data request is slow.
-  document.getElementById('authScreen').style.display='none';
+  // Keep the login screen visible until membership/device authorization and
+  // local workspace hydration are complete; never flash a blank WebView.
+  setAuthStatus('Verifying business access and loading your saved workspace…');
   document.getElementById('resetPasswordPanel').style.display='none';
-  try{await sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out')}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
+  try{await (window.__SHERI_OFFLINE_READY||sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out'))}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
   let complete=false;
   try{
     complete=await ensureMerchant();
@@ -2580,12 +2608,15 @@ async function sheriRunAuthBootstrap(sess){
       return;
     }
     if(state.merchant&&merchantProfileComplete(state.merchant)){
+      const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(()=>false);
+      document.getElementById('authScreen').style.display='none';
       document.getElementById('onboardingScreen').style.display='none';
       document.getElementById('appRoot').style.display='';
       render();
       sheriSubscribeMerchantRealtime(state.merchant.id);
       const n=document.getElementById('shericeriNotice');
       if(n)n.textContent='Signed in. Using your saved business profile while the server reconnects.';
+      loadAll(true,true,localLoaded).catch(error=>console.warn('[Shericeri cached refresh]',error));
       return;
     }
     document.getElementById('onboardingScreen').style.display='flex';
@@ -2607,13 +2638,14 @@ async function sheriRunAuthBootstrap(sess){
     }
   }
   if(complete&&merchantProfileComplete(state.merchant)){
+    const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(error=>{console.warn('[Shericeri auth] local snapshot delayed',error);return false});
     document.getElementById('authScreen').style.display='none';
     document.getElementById('onboardingScreen').style.display='none';
     document.getElementById('appRoot').style.display='';
     sheriAuthBootstrapDoneUserId=sess.user.id;
     render();
     sheriSubscribeMerchantRealtime(state.merchant.id);
-    loadAll(true,true).then(()=>render()).catch(e=>{
+    loadAll(true,true,localLoaded).then(()=>render()).catch(e=>{
       console.warn('[Shericeri login] background data refresh failed',e);
       const n=document.getElementById('shericeriNotice');
       if(n)n.textContent='Signed in. Using saved business data while the server reconnects.';
@@ -2624,7 +2656,14 @@ async function sheriRunAuthBootstrap(sess){
   }else showOnboarding()
 }
 function showSignIn(){sheriAuthBootstrapDoneUserId=null;const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
-async function signOut(){sheriStopMerchantRealtime();await sb.auth.signOut({scope:'local'});session=null;location.reload()}
+async function signOut(){
+  sheriStopMerchantRealtime();
+  session=null;
+  sheriAuthBootstrapDoneUserId=null;
+  showSignIn();
+  try{await sb?.auth?.signOut({scope:'local'})}
+  catch(error){console.warn('[Shericeri sign out] local session cleanup failed',error)}
+}
 
 // ── Data loading ─────────────────────────────────────────────────────────
 let sheriAccountingRefreshError=null;
@@ -2640,14 +2679,14 @@ async function sheriFetchAllRows(buildQuery,pageSize=500){
   }
   return {data:rows,error:null};
 }
-async function loadAll(silent=false,authorizationAlreadyVerified=false){
+async function loadAll(silent=false,authorizationAlreadyVerified=false,localSnapshotAlreadyLoaded=false){
   const mId=state.merchant?.id; if(!mId)return;
   if(!authorizationAlreadyVerified&&navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return;
   accServerSnapshotRefreshing=true;
-  // Local-first: render immediately even when connectivity is poor.
-  const hadLocal=await sheriLoadLocalSnapshot(mId);
-  if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render();
-  if(!navigator.onLine){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriAccountingBaseReady=true;sheriSetConnectivity('offline','Using on-device business data');return}
+  // Local-first: reuse the already-hydrated snapshot on first login.
+  const hadLocal=localSnapshotAlreadyLoaded||await sheriLoadLocalSnapshot(mId);
+  if(hadLocal&&!localSnapshotAlreadyLoaded&&!(silent&&sheriDeferBackgroundRender()))render();
+  if(!navigator.onLine){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;if(!localSnapshotAlreadyLoaded)await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriAccountingBaseReady=true;sheriSetConnectivity('offline','Using on-device business data');return}
   try{
     const [{data:products,error:pErr},{data:sales,error:sErr},{data:expenses,error:eErr},{data:memory,error:mErr},{data:customers,error:cErr},{data:suppliers,error:supErr},{data:purchases,error:purErr},{data:cashEntries,error:cashErr},{data:budgets,error:budErr}]=await Promise.all([
       sheriFetchAllRows(()=>sb.from('products').select('*').eq('merchant_id',mId).order('created_at').order('id')),
@@ -6483,7 +6522,41 @@ async function shericeriRespond(transcript){
     ensureVoicesLoaded(350).catch(()=>{});
   }
 })();
-(async function boot(){try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Please wait a few seconds and refresh once.',true);console.error('[Shericeri auth init]',e);return;}sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out').catch(e=>console.warn('[Shericeri boot]',e));initProfileSelectors();initRecoveryForm();probeAuthProviders().catch(()=>{});try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT')location.reload()});})();
+(async function boot(){
+  // Start the offline store while Supabase downloads; neither task waits for
+  // the other, and repeated IndexedDB opens share one in-flight request.
+  initProfileSelectors();initRecoveryForm();
+  window.__SHERI_OFFLINE_READY=sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out')
+    .catch(error=>{console.warn('[Shericeri boot] offline initialization delayed',error);return false});
+  try{await sheriInitSupabase()}
+  catch(error){setAuthStatus('Authentication service is still loading. Please check your connection and try again.',true);console.error('[Shericeri auth init]',error);return}
+  probeAuthProviders().catch(()=>{});
+  try{
+    const u=new URL(window.location.href);
+    const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));
+    const errCode=hash.get('error_code'),errDesc=hash.get('error_description');
+    if(errCode||errDesc){
+      const code=String(errCode||'').toLowerCase();
+      const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));
+      const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')
+        ?'That password-reset link has expired or has already been used. Request a new password-reset link.'
+        :desc||'The authentication link could not be completed. Please try again.';
+      switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search);
+    }else if((u.hash||'').toLowerCase().includes('type=recovery'))switchAuthMode('reset-password');
+  }catch(_){}
+  try{
+    const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');
+    const existing=sessionResult?.data?.session;
+    if(existing)await onAuthed(existing);
+  }catch(error){console.warn('[Shericeri boot] session restore delayed',error);setAuthStatus('Sign-in is ready. Session restoration will retry when you sign in.',true)}
+  sheriHideInternalAccountingUi();
+  sb.auth.onAuthStateChange((event,sess)=>{
+    if(sess)session=sess;
+    if(event==='SIGNED_IN'&&sess)onAuthed(sess);
+    if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}
+    if(event==='SIGNED_OUT'){session=null;sheriAuthBootstrapDoneUserId=null;showSignIn()}
+  });
+})();
 
 function sheriDiagAudioIntegrity(body){try{if(!body||typeof body!=='object')return;if(body.first_bytes)sheriDiagSet('Whisper first bytes',String(body.first_bytes));if(body.webm_signature)sheriDiagSet('Whisper WebM signature',String(body.webm_signature));if(body.audio_bytes!=null)sheriDiagSet('Whisper audio bytes',String(body.audio_bytes));if(body.audio_mime)sheriDiagSet('Whisper audio MIME',String(body.audio_mime));}catch(_){}}
 
