@@ -3414,6 +3414,13 @@ function printLastReceipt(){
       return originalLoadAll.apply(this,arguments);
     };
   }
+  if(typeof sheriServerHeartbeat==='function'){
+    const originalHeartbeat=sheriServerHeartbeat;
+    sheriServerHeartbeat=function(){
+      if(window.__SHERI_OFFLINE_PIN_SESSION)return false;
+      return originalHeartbeat.apply(this,arguments);
+    };
+  }
   if(typeof onAuthed==='function'&&typeof loadAll==='function'){
     const originalOnAuthed=onAuthed;
     onAuthed=async function(sess){
