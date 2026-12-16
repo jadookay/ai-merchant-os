@@ -109,12 +109,5 @@ jobs:
           echo "Verified package: $PACKAGE"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK"
           sha256sum "$APK"
-      - name: Upload debug APK for device testing
-        uses: actions/upload-artifact@v4
-        with:
-          name: AIBOSX-APK8-Recovery-Test-v3
-          path: android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
       - name: Mark artifact as preview-only
         run: echo 'This APK is a side-by-side APK8 recovery test using the isolated preview backend. It does not replace APK8 and is not a production or Play Store release.'
