@@ -2231,7 +2231,8 @@ async function sheriOfflineRouteText(text){
 // ── Authentication + Business Identity V13 ────────────────────────────────
 const SHERI_RELEASE='V14.4.31';
 const SHERI_PRODUCTION_URL='https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/';
-const SHERI_IS_LOCAL=/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+/* APK-bundled appassets are immutable for this installed build; do not force a second navigation just to add a CDN cache-buster. */
+const SHERI_IS_LOCAL=/^(localhost|127\.0\.0\.1|appassets\.androidplatform\.net)$/i.test(window.location.hostname);
 const SHERI_AUTH_REDIRECT=window.location.origin+window.location.pathname;
 const SHERI_CACHE_VERSION='14.4.31';
 const SHERI_CACHE_BUSTER='sheri_v='+SHERI_CACHE_VERSION;
