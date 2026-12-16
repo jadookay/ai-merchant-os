@@ -1323,12 +1323,12 @@ test("live offline auth transition emits bounded diagnostics without changing au
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('browser-offline-event'"));
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('browser-online-event'"));
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('showSignIn-called'"));
-  assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
+  assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant?.id&&sheriAuthBootstrapDoneUserId===session.user.id&&document.getElementById('appRoot')?.style.display!=='none')"));
   assert.ok(previewHtml.includes("async function signOut()"));
 });
 
 test("offline token refresh does not force an already-authorized cached workspace back to sign-in", () => {
-  assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
+  assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant?.id&&sheriAuthBootstrapDoneUserId===session.user.id&&document.getElementById('appRoot')?.style.display!=='none')"));
   assert.ok(previewHtml.includes("Offline mode — your previously authorized workspace remains available on this device."));
   assert.ok(previewHtml.includes("let sheriOfflineAuthRecoveryPending=false"));
   assert.ok(previewHtml.includes("async function sheriRecoverOfflineAuth()"));
