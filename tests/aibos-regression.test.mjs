@@ -1294,7 +1294,7 @@ test("isolated Android preview can review draft language packs without enabling 
 
 test("document actions place the close control at top right and print/save/cancel below the preview in brand colors", () => {
   const start=previewHtml.indexOf("function sheriOpenDocumentViewer");
-  const end=html.indexOf("function ",start+10);
+  const end=previewHtml.indexOf("function ",start+10);
   const block=previewHtml.slice(start,end);
   assert.ok(block.indexOf('data-doc-action="close"')<block.indexOf('class="sheri-doc-preview"'));
   assert.ok(block.indexOf('class="sheri-doc-preview"')<block.indexOf('data-doc-action="print"'));
