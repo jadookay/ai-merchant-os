@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 APK=android/app/build/outputs/apk/debug/app-debug.apk
-PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv14
+PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv15
 adb start-server
 adb wait-for-device
 READY=0
@@ -17,7 +17,7 @@ adb logcat -c
 # Confirm no earlier test package is being silently upgraded/replaced.
 adb install "$APK"
 adb shell pm path "$PACKAGE" | grep -q 'base.apk'
-adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=14'
+adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=15'
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 25
@@ -28,7 +28,8 @@ adb shell pidof "$PACKAGE" > android-app-pid.txt || true
 adb exec-out screencap -p > aibosx-android-startup.png
 cat android-startup-log.txt
 test -s android-startup-log.txt || { grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true; exit 1; }
-grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
+grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-startup-log.txt
+ grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
 grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
 grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
 grep -q 'NATIVE_OFFLINE_PIN_BRIDGE_READY=true' android-startup-log.txt
@@ -50,7 +51,8 @@ adb logcat -d -v threadtime > android-offline-logcat.txt
 grep 'AIBOSX_STARTUP' android-offline-logcat.txt > android-offline-startup-log.txt || true
 adb shell dumpsys activity activities > android-offline-activity-state.txt
 adb exec-out screencap -p > aibosx-android-offline-startup.png
-grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-offline-startup-log.txt
+grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-offline-startup-log.txt
+ grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-offline-startup-log.txt
 # Confirm the fresh app process explicitly reads airplane mode as offline.
 grep -q 'NATIVE_VALIDATED_NETWORK=false' android-offline-startup-log.txt
 ! grep -q 'NATIVE_VALIDATED_NETWORK=true' android-offline-startup-log.txt
