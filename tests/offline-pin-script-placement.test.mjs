@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 const html = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const java = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
@@ -18,6 +19,9 @@ test('offline PIN controller is in the main app document, not the receipt templa
     'receipt document template should remain in its original section');
   assert.ok(!html.slice(receiptTemplateStart, saleAt).includes(marker),
     'offline PIN controller must not be embedded in the receipt HTML string');
+  const scriptEnd = html.indexOf('</script>', pinAt);
+  assert.ok(scriptEnd > pinAt, 'offline PIN controller must have a closing script tag');
+  assert.doesNotThrow(() => new vm.Script(html.slice(pinAt + marker.length, scriptEnd), { filename: 'aibosx-offline-pin-v1.js' }));
 });
 
 test('Android native bridge exposes the secure offline PIN and session methods', () => {
