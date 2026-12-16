@@ -1064,12 +1064,11 @@ async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
     // registration is still performed, but must not hold the first workspace
     // paint; retry on the next verification if the background RPC fails.
     const key=String(session.user.id)+':'+String(merchantId);
-    if(window.__SHERI_DEVICE_SESSION_KEY!==key){
-      window.__SHERI_DEVICE_SESSION_KEY=key;
-      Promise.resolve().then(()=>sheriRegisterDeviceSession(merchantId)).catch(error=>{
-        if(window.__SHERI_DEVICE_SESSION_KEY===key)window.__SHERI_DEVICE_SESSION_KEY=null;
-        console.warn('[Shericeri device] owner session registration failed',error);
-      });
+    if(window.__SHERI_DEVICE_SESSION_PENDING!==key){
+      window.__SHERI_DEVICE_SESSION_PENDING=key;
+      Promise.resolve().then(()=>sheriRegisterDeviceSession(merchantId))
+        .catch(error=>console.warn('[Shericeri device] owner session registration failed',error))
+        .finally(()=>{if(window.__SHERI_DEVICE_SESSION_PENDING===key)window.__SHERI_DEVICE_SESSION_PENDING=null});
     }
     return true;
   }
