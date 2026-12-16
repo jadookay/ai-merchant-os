@@ -3538,6 +3538,19 @@ function printLastReceipt(){
       }
       window.__SHERI_SUPABASE_READY=Promise.resolve(true);
       const client=await sheriInitSupabase();
+      if(!window.__SHERI_OFFLINE_PIN_AUTH_LISTENER_BOUND){
+        client.auth.onAuthStateChange((event,authSession)=>{
+          if(authSession){
+            session=authSession;
+            if(event==='TOKEN_REFRESHED'&&state.merchant?.id&&authSession.refresh_token){
+              bridge()?.storeOfflineSession?.(authSession.access_token,authSession.refresh_token,authSession.user.id,state.merchant.id);
+            }
+          }
+          if(event==='SIGNED_IN'&&authSession)onAuthed(authSession);
+          if(event==='SIGNED_OUT'&&navigator.onLine){session=null;showSignIn()}
+        });
+        window.__SHERI_OFFLINE_PIN_AUTH_LISTENER_BOUND=true;
+      }
       // Clear the PIN-only marker before Supabase emits SIGNED_IN so the full
       // online membership/device verification path runs instead of the local shortcut.
       window.__SHERI_OFFLINE_PIN_SESSION=false;
