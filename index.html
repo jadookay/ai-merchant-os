@@ -3192,16 +3192,17 @@ async function sheriEnsurePdf(){
     'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
     'https://unpkg.com/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
   ],()=>typeof window.jspdf?.jsPDF?.API?.autoTable==='function');
-  const proto=window.jspdf?.jsPDF?.prototype;
-  if(proto&&!proto.__aibosxInAppSave){
-    const originalSave=proto.save;
-    proto.save=function(filename){
+  const ctor=window.jspdf?.jsPDF;
+  const api=ctor?.API;
+  if(api&&typeof api.save==='function'&&!api.__aibosxInAppSave){
+    const originalSave=api.save;
+    api.save=function(filename){
       const blob=this.output('blob');
       sheriOpenDocumentViewer(blob,filename||'document.pdf');
       return this;
     };
-    proto.__aibosxInAppSave=true;
-    proto.__aibosxOriginalSave=originalSave;
+    api.__aibosxInAppSave=true;
+    api.__aibosxOriginalSave=originalSave;
   }
 }
 
