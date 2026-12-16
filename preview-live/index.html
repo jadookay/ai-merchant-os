@@ -311,6 +311,12 @@ window.ensurePdfJs=async function(){
 #reports.statement-open .statement-grid:not(.statement-single){display:none!important}
 @media(max-width:650px){.statement-launcher{grid-template-columns:1fr;gap:10px}.statement-tile{min-height:78px;padding:14px}.statement-detail-bar{align-items:flex-start;flex-direction:column;gap:10px}}
 </style>
+<style id="aibosx-responsive-data-surfaces-v1">
+#appRoot .table{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;table-layout:auto!important}
+#appRoot .table th,#appRoot .table td{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+#appRoot .chart-wrap,#appRoot .chart-container,#appRoot .chart-scroll,#appRoot [data-chart-scroll="true"]{max-width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#appRoot .chart-wrap canvas,#appRoot .chart-container canvas,#appRoot .chart-scroll canvas,#appRoot [data-chart-scroll="true"] canvas{max-width:none!important;flex:0 0 auto}
+</style>
 </head>
 <body>
 <div id="aibos-preview-environment-banner" role="status" style="position:sticky;top:0;z-index:10000;background:#7f1d1d;color:#fff;text-align:center;padding:9px 12px;font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.02em">ISOLATED AIBOSX PREVIEW · TEST DATA ONLY · NOT PRODUCTION</div>
@@ -3805,7 +3811,7 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
   overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(9,15,30,.76);display:flex;align-items:center;justify-content:center;padding:10px';
   const panel=document.createElement('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',sheriDocumentText('Document preview','Aperçu du document','Igaragaza inyandiko','Onyesho la hati'));
   panel.style.cssText='background:#fff;color:#172033;width:min(100%,980px);height:min(96dvh,920px);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px #0005';
-  panel.innerHTML='<header style="display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:1px solid #e5e7eb;flex-wrap:wrap"><b class="sheri-doc-name" style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button type="button" data-doc-action="print" class="btn small secondary">'+labels.print+'</button><button type="button" data-doc-action="save" class="btn small">'+labels.save+'</button><button type="button" data-doc-action="cancel" class="btn small secondary">'+labels.cancel+'</button><button type="button" data-doc-action="close" class="btn small secondary">'+labels.close+' ✕</button></header><div class="sheri-doc-preview" style="flex:1;min-height:0;background:#eef1f6;overflow:auto"></div>';
+  panel.innerHTML='<header style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #e5e7eb;background:#fff;flex:0 0 auto"><b class="sheri-doc-name" style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button type="button" data-doc-action="close" aria-label="'+labels.close+'" title="'+labels.close+'" style="border:0;border-radius:9px;background:#010080;color:#F7EB5B;font-weight:700;padding:8px 11px;min-width:40px">✕</button></header><div class="sheri-doc-preview" style="flex:1;min-height:0;background:#eef1f6;overflow:auto"></div><footer style="display:flex;justify-content:center;align-items:center;gap:9px;padding:11px 12px;border-top:1px solid #e5e7eb;background:#fff;flex:0 0 auto;flex-wrap:wrap"><button type="button" data-doc-action="print" style="border:1px solid #010080;border-radius:9px;background:#010080;color:#F7EB5B;font-weight:700;padding:10px 18px">'+labels.print+'</button><button type="button" data-doc-action="save" style="border:1px solid #010080;border-radius:9px;background:#F7EB5B;color:#010080;font-weight:700;padding:10px 18px">'+labels.save+'</button><button type="button" data-doc-action="cancel" style="border:1px solid #010080;border-radius:9px;background:#fff;color:#010080;font-weight:700;padding:10px 18px">'+labels.cancel+'</button></footer>';
   panel.querySelector('.sheri-doc-name').textContent=name;
   const host=panel.querySelector('.sheri-doc-preview'),frame=document.createElement('iframe');
   frame.title='Document preview';frame.style.cssText='display:block;width:100%;height:100%;min-height:100%;border:0;background:#fff';
@@ -9856,10 +9862,16 @@ addOSPurchase=async function(){
   const AIBOS_LOCALE_CACHE_DB='aibos_locale_cache_v1';
   function isIsolatedLocaleReviewPreview(){
     const host=String(location.hostname||'').toLowerCase(),path=String(location.pathname||'');
-    const previewHost=/^deploy-preview-\d+--/.test(host)||
+    const previewHost=/^deploy-preview-\\d+--/.test(host)||
       (host==='jadookay.github.io'&&path.includes('/preview-live/'))||
       ((host==='localhost'||host==='127.0.0.1')&&path.includes('/preview-live/'));
-    return previewHost&&new URLSearchParams(location.search).get('aibos_locale_review')==='1';
+    // Android APKs are isolated preview builds. Only the trusted local APK
+    // origin may review draft language packs; ordinary production web origins
+    // remain subject to the approved-release gate.
+    const nativePreview=host==='appassets.androidplatform.net'&&
+      typeof window.AIBOSX_NATIVE?.isPreviewBuild==='function'&&
+      window.AIBOSX_NATIVE.isPreviewBuild()===true;
+    return (previewHost&&new URLSearchParams(location.search).get('aibos_locale_review')==='1')||nativePreview;
   }
   function idbRequestResult(request){
     return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Locale cache request failed.'));});
