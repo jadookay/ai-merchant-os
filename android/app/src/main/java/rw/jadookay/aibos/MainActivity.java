@@ -408,7 +408,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean setOfflinePin(String pin, String userId, String merchantId) {
-            if (!isTrustedAppUrl() || pin == null || !pin.matches("[0-9]{4}")
+            if (!isTrustedAppUrl() || !hasValidatedNetwork() || pin == null || !pin.matches("[0-9]{4}")
                     || userId == null || userId.trim().isEmpty() || userId.length() > 128
                     || merchantId == null || merchantId.trim().isEmpty() || merchantId.length() > 128) return false;
             try {
@@ -456,7 +456,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean verifyOfflinePin(String pin, String userId, String merchantId) {
-            if (!isTrustedAppUrl() || pin == null || !pin.matches("[0-9]{4}")
+            if (!isTrustedAppUrl() || hasValidatedNetwork() || pin == null || !pin.matches("[0-9]{4}")
                     || userId == null || merchantId == null) return false;
             SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
             long now = System.currentTimeMillis();
