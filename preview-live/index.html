@@ -3356,6 +3356,10 @@ function printLastReceipt(){
       if(typeof setAuthStatus==='function')setAuthStatus(tr('The PIN is incorrect, locked, or expired. Try again later or reconnect to sign in.','Le PIN est incorrect, verrouillé ou expiré. Réessayez plus tard ou reconnectez-vous.','PIN si yo, ifunze cyangwa yarangiye. Ongera ugerageze nyuma cyangwa uhuze na internet.','PIN si sahihi, imefungwa au muda wake umeisha. Jaribu tena baadaye au unganisha intaneti.'),true);
       return;
     }
+    let savedSession=null;
+    try{const raw=bridge()?.getOfflineSession?.();savedSession=raw?JSON.parse(raw):null}catch(_){}
+    window.__SHERI_OFFLINE_SESSION_TOKENS=savedSession?.accessToken&&savedSession?.refreshToken?savedSession:null;
+    window.__SHERI_OFFLINE_PIN_PROFILE=profile;
     try{
       await sheriOpenLocalDb();
       const cached=await sheriGet('merchants',profile.merchantId);
@@ -3374,7 +3378,7 @@ function printLastReceipt(){
       render();
       sheriSetConnectivity('offline',tr('Unlocked with your offline PIN. Sign in online to verify your account and sync pending changes.','Déverrouillé avec votre PIN hors ligne. Connectez-vous en ligne pour vérifier votre compte et synchroniser les opérations en attente.','Byafunguwe na PIN yo kuri offline. Injira ukoresheje internet kugira ngo wemeze konti no kohereza ibikorwa bitegereje.','Imefunguliwa kwa PIN ya nje ya mtandao. Ingia ukiwa mtandaoni ili kuthibitisha akaunti na kusawazisha miamala inayosubiri.'));
       const notice=document.getElementById('shericeriNotice');
-      if(notice)notice.textContent=tr('Offline PIN access is active. Your saved data is available. Reconnect and sign in with your account password to synchronize pending transactions.','L’accès par PIN hors ligne est actif. Vos données enregistrées sont disponibles. Reconnectez-vous et utilisez votre mot de passe pour synchroniser les opérations en attente.','PIN yo kuri offline irakora. Amakuru wabikije arahari. Huza na internet wongere winjire ukoresheje ijambo ry’ibanga kugira ngo wohereze ibikorwa bitegereje.','Ufikiaji wa PIN ya nje ya mtandao unatumika. Data yako iliyohifadhiwa inapatikana. Unganisha intaneti na uingie kwa nenosiri ili kusawazisha miamala inayosubiri.');
+      if(notice)notice.textContent=tr('Offline PIN access is active. Your saved data is available. When internet returns, AIBOSX will verify this device session and resume synchronization.','L’accès par PIN hors ligne est actif. Vos données enregistrées sont disponibles. Au retour d’Internet, AIBOSX vérifiera cette session de l’appareil et reprendra la synchronisation.','PIN yo kuri offline irakora. Amakuru wabikije arahari. Internet igarutse, AIBOSX izongera kugenzura iki gikoresho ihite ikomeza kohereza amakuru.','Ufikiaji wa PIN ya nje ya mtandao unatumika. Data yako iliyohifadhiwa inapatikana. Intaneti ikirudi, AIBOSX itathibitisha kipindi hiki cha kifaa na kuendelea kusawazisha.');
     }catch(error){
       console.warn('[AIBOSX offline PIN unlock]',error);
       if(typeof setAuthStatus==='function')setAuthStatus(error.message||tr('The saved workspace could not be unlocked.','L’espace enregistré n’a pas pu être déverrouillé.','Ububiko bwabitswe ntibwashoboye gufungurwa.','Eneo lililohifadhiwa halikuweza kufunguliwa.'),true);
@@ -3391,6 +3395,7 @@ function printLastReceipt(){
       await sheriSaveAccountingSnapshot();
       const saved=bridge().setOfflinePin(pin,session.user.id,state.merchant.id)===true;
       if(!saved)throw new Error(tr('The offline PIN could not be saved securely on this phone.','Le PIN hors ligne n’a pas pu être enregistré de manière sécurisée sur ce téléphone.','PIN yo kuri offline ntiyabashije kubikwa mu buryo bwizewe kuri iyi telefoni.','PIN ya nje ya mtandao haikuweza kuhifadhiwa kwa usalama kwenye simu hii.'));
+      if(session.access_token&&session.refresh_token)bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
       ensureUnlockButton();
       if(typeof sheriToast==='function')sheriToast(tr('Four-digit offline PIN enabled for this phone.','PIN hors ligne à quatre chiffres activé pour ce téléphone.','PIN y’imibare ine yo kuri offline yashyizweho kuri iyi telefoni.','PIN ya tarakimu nne ya nje ya mtandao imewezeshwa kwa simu hii.'));
     }catch(error){
@@ -3398,8 +3403,21 @@ function printLastReceipt(){
       if(typeof sheriToast==='function')sheriToast(error.message||'Offline PIN setup failed.','error');
     }
   }
+  // Preserve the last verified session only as Android-Keystore encrypted data.
+  // It can be released after PIN verification, then revalidated with Supabase on reconnect.
+  if(typeof signOut==='function'){
+    const originalSignOut=signOut;
+    signOut=async function(){
+      try{
+        if(!window.__SHERI_OFFLINE_PIN_SESSION&&session?.access_token&&session?.refresh_token&&session?.user?.id&&state.merchant?.id){
+          bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
+        }
+      }catch(error){console.warn('[AIBOSX offline session] secure token backup failed',error)}
+      return originalSignOut.apply(this,arguments);
+    };
+  }
   // Never run server synchronization or server refresh while this is a PIN-only
-  // offline session. The user must perform normal online authentication first.
+  // offline session. The user must be revalidated before synchronization resumes.
   if(typeof sheriSyncOutbox==='function'){
     const originalSync=sheriSyncOutbox;
     sheriSyncOutbox=async function(){if(window.__SHERI_OFFLINE_PIN_SESSION)return false;return originalSync.apply(this,arguments)};
@@ -3425,7 +3443,13 @@ function printLastReceipt(){
     const originalOnAuthed=onAuthed;
     onAuthed=async function(sess){
       if(sess?.user&&!sess.offlinePinUnlock&&navigator.onLine)window.__SHERI_OFFLINE_PIN_SETUP_PENDING=true;
-      return originalOnAuthed.apply(this,arguments);
+      const result=await originalOnAuthed.apply(this,arguments);
+      try{
+        if(sess?.user&&navigator.onLine&&session?.access_token&&session?.refresh_token&&state.merchant?.id){
+          bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
+        }
+      }catch(error){console.warn('[AIBOSX offline session] secure token refresh backup failed',error)}
+      return result;
     };
     const wrappedLoadAll=loadAll;
     loadAll=async function(){
@@ -3437,12 +3461,62 @@ function printLastReceipt(){
       return result;
     };
   }
-  window.addEventListener('online',()=>{
-    if(window.__SHERI_OFFLINE_PIN_SESSION){
+  async function restoreVerifiedSessionOnReconnect(){
+    const tokens=window.__SHERI_OFFLINE_SESSION_TOKENS;
+    const profile=window.__SHERI_OFFLINE_PIN_PROFILE;
+    if(!tokens?.accessToken||!tokens?.refreshToken||!profile?.userId||!profile?.merchantId){
       const message=tr('Internet is back. Sign in with your account password to verify access and synchronize pending transactions.','La connexion est rétablie. Connectez-vous avec votre mot de passe pour vérifier l’accès et synchroniser les opérations en attente.','Internet yagarutse. Injira ukoresheje ijambo ry’ibanga kugira ngo wemeze uburenganzira no kohereza ibikorwa bitegereje.','Intaneti imerudi. Ingia kwa nenosiri ili kuthibitisha ufikiaji na kusawazisha miamala inayosubiri.');
       sheriSetConnectivity('degraded',message);
       const notice=document.getElementById('shericeriNotice');if(notice)notice.textContent=message;
+      return;
     }
+    try{
+      if(!window.supabase?.createClient){
+        const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+        let loaded=false;
+        for(const src of sources){
+          try{
+            await new Promise((resolve,reject)=>{
+              const script=document.createElement('script');
+              const timer=setTimeout(()=>reject(new Error('Supabase library load timed out')),9000);
+              script.src=src;script.async=true;script.onload=()=>{clearTimeout(timer);resolve(true)};
+              script.onerror=()=>{clearTimeout(timer);reject(new Error('Supabase library could not be loaded'))};
+              document.head.appendChild(script);
+            });
+            if(window.supabase?.createClient){loaded=true;break}
+          }catch(_){}
+        }
+        if(!loaded)throw new Error('Supabase authentication library is unavailable.');
+      }
+      window.__SHERI_SUPABASE_READY=Promise.resolve(true);
+      const client=await sheriInitSupabase();
+      // Clear the PIN-only marker before Supabase emits SIGNED_IN so the full
+      // online membership/device verification path runs instead of the local shortcut.
+      window.__SHERI_OFFLINE_PIN_SESSION=false;
+      sheriAuthBootstrapDoneUserId=null;
+      session=null;
+      const result=await client.auth.setSession({access_token:tokens.accessToken,refresh_token:tokens.refreshToken});
+      if(result.error||!result.data?.session)throw result.error||new Error('The saved session could not be restored.');
+      await onAuthed(result.data.session);
+      if(session?.access_token){
+        window.__SHERI_OFFLINE_SESSION_TOKENS=null;
+        const notice=document.getElementById('shericeriNotice');if(notice)notice.textContent=tr('Connection restored. Your account was verified and pending transactions are synchronizing.','Connexion rétablie. Votre compte a été vérifié et les opérations en attente sont synchronisées.','Internet yagarutse. Konti yawe yemejwe kandi ibikorwa bitegereje biri koherezwa.','Muunganisho umereje. Akaunti yako imethibitishwa na miamala inayosubiri inasawazishwa.');
+      }
+    }catch(error){
+      console.warn('[AIBOSX offline session] reconnect verification failed',error);
+      // A server rejection must not silently turn into an authenticated session.
+      if(window.__SHERI_OFFLINE_PIN_PROFILE&&state.merchant){
+        window.__SHERI_OFFLINE_PIN_SESSION=true;
+        session={user:{id:window.__SHERI_OFFLINE_PIN_PROFILE.userId},access_token:null,offlinePinUnlock:true};
+        sheriAuthBootstrapDoneUserId=window.__SHERI_OFFLINE_PIN_PROFILE.userId;
+      }
+      const message=tr('Saved-session verification failed. Your local data remains available; sign in with your account password to resume synchronization.','La vérification de la session enregistrée a échoué. Vos données locales restent disponibles ; connectez-vous avec votre mot de passe pour reprendre la synchronisation.','Kugenzura session yabitswe byanze. Amakuru ari kuri telefoni aracyahari; injira ukoresheje ijambo ry’ibanga kugira ngo ukomeze kohereza amakuru.','Uthibitishaji wa kipindi kilichohifadhiwa umeshindwa. Data yako ya ndani bado inapatikana; ingia kwa nenosiri ili kuendelea kusawazisha.');
+      sheriSetConnectivity('degraded',message);
+      const notice=document.getElementById('shericeriNotice');if(notice)notice.textContent=message;
+    }
+  }
+  window.addEventListener('online',()=>{
+    if(window.__SHERI_OFFLINE_PIN_SESSION)restoreVerifiedSessionOnReconnect();
   });
   window.addEventListener('offline',()=>{
     if(window.__SHERI_OFFLINE_PIN_SESSION)sheriSetConnectivity('offline',tr('Offline PIN access is active.','L’accès par PIN hors ligne est actif.','PIN yo kuri offline irakora.','Ufikiaji wa PIN ya nje ya mtandao unatumika.'));
