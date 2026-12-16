@@ -6729,7 +6729,30 @@ async function shericeriRespond(transcript){
     if(sess)session=sess;
     if(event==='SIGNED_IN'&&sess)onAuthed(sess);
     if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}
-    if(event==='SIGNED_OUT'){session=null;sheriAuthBootstrapDoneUserId=null;showSignIn()}
+    if(event==='SIGNED_OUT'){
+      // A failed token refresh while the device is offline is not an explicit
+      // user sign-out. Keep the already-authorized in-memory identity and
+      // merchant workspace available locally; explicit signOut() clears
+      // session before it reaches this listener and still signs out normally.
+      if(!navigator.onLine&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant)){
+        const offlineUserId=session.user.id,offlineMerchantId=state.merchant.id;
+        sheriSetConnectivity('offline','Using your saved business data. Reconnect to verify and synchronize.');
+        Promise.resolve().then(async()=>{
+          if(!navigator.onLine&&session?.user?.id===offlineUserId&&state.merchant?.id===offlineMerchantId){
+            await sheriLoadLocalSnapshot(offlineMerchantId).catch(()=>false);
+            await sheriLoadAccountingSnapshot(offlineMerchantId).catch(()=>false);
+            document.getElementById('authScreen').style.display='none';
+            document.getElementById('onboardingScreen').style.display='none';
+            document.getElementById('appRoot').style.display='';
+            render();
+            const notice=document.getElementById('shericeriNotice');
+            if(notice)notice.textContent='Offline mode — your previously authorized workspace remains available on this device.';
+          }
+        }).catch(error=>console.warn('[Shericeri offline session recovery]',error));
+        return;
+      }
+      session=null;sheriAuthBootstrapDoneUserId=null;showSignIn();
+    }
   });
 })();
 
