@@ -3315,6 +3315,9 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
   panel.querySelector('.sheri-doc-name').textContent=name;
   const host=panel.querySelector('.sheri-doc-preview'),frame=document.createElement('iframe');
   frame.title='Document preview';frame.style.cssText='display:block;width:100%;height:100%;border:0;background:#fff';
+  // Imported HTML/Office previews are untrusted content. Keep them in a
+  // sandboxed, script-disabled frame while still allowing the print dialog.
+  if(!(type.includes('pdf')||type.startsWith('image/')))frame.setAttribute('sandbox','allow-modals');
   if(previewHtml!==undefined&&previewHtml!==null){
     frame.srcdoc=String(previewHtml);
   }else if(type.includes('pdf')||type.startsWith('image/')){
