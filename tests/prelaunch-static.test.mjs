@@ -430,7 +430,7 @@ test("background refresh updates the active financial reports view after loading
   assert.ok(html.includes("return !!document.getElementById('accRepairDialog')"));
   assert.ok(html.includes("function sheriRenderAfterServerRefresh()"));
   assert.ok(html.includes("if(sheriCurrentView==='reports'&&typeof renderReports==='function'){renderReports();return;}"));
-  assert.ok(html.includes("if(hadLocal&&!localSnapshotAlreadyLoaded&&!(silent&&sheriDeferBackgroundRender()))render()"));
+  assert.ok(html.includes("if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render()"));
   assert.ok(html.includes("sheriRenderAfterServerRefresh()"));
   assert.ok(html.includes("source._serverConfirmed===false"), "pending local source records must not be reported as missing server journals");
 });
