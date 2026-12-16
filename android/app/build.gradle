@@ -1,5 +1,7 @@
 plugins { id 'com.android.application' }
 
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+
 android {
     namespace 'rw.jadookay.aibos'
     compileSdk 36
@@ -36,4 +38,15 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+
+// Bundle the approved APK8 preview web application into the APK. The login
+// shell and same-origin JS/CSS/images are available before network access.
+def copyPreviewWebAssets = tasks.register("copyPreviewWebAssets", Copy) {
+    from(rootProject.file("../preview-live"))
+    into(layout.projectDirectory.dir("src/main/assets/preview-live"))
+}
+tasks.named("preBuild").configure {
+    dependsOn(copyPreviewWebAssets)
 }
