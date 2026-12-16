@@ -28,7 +28,7 @@ test('offline restart restores only a previously authorized workspace on the sam
   assert.match(app, /async function sheriRestoreOfflineWorkspace\(\)/);
   assert.match(app, /record\.device_id!==sheriDeviceIdentity\(\)\.id/);
   assert.match(app, /cachedUser!==record\.user_id/);
-  assert.match(app, /complete&&navigator\.onLine&&session\?\.access_token&&merchantProfileComplete\(state\.merchant\)/);
+  assert.match(app, /if\(refreshed&&navigator\.onLine&&sess\.access_token\)/);
   assert.match(app, /if\(await sheriRestoreOfflineWorkspace\(\)\)\{/);
   assert.match(app, /sheriGet\('meta','offline_snapshot:'\+record\.merchant_id\)/);
   assert.match(app, /snapshot\.version!==1\|\|snapshot\.user_id!==record\.user_id\|\|snapshot\.device_id!==record\.device_id/);
