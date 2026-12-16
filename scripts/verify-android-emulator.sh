@@ -15,12 +15,9 @@ done
 if [[ "$READY" -ne 1 ]]; then adb logcat -d -v threadtime > android-full-logcat.txt 2>&1 || true; exit 1; fi
 adb logcat -c
 # Confirm no earlier test package is being silently upgraded/replaced.
-if adb shell pm list packages | grep -q 'rw.jadookay.aibos.preview.recoverytest.v6'; then
-  adb shell pm uninstall "$PACKAGE"
-fi
 adb install "$APK"
 adb shell pm path "$PACKAGE" | grep -q 'base.apk'
-adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=6'
+adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=7'
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 25
