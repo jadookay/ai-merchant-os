@@ -11,8 +11,8 @@ android {
         applicationId 'rw.jadookay.aibos.preview.recoverytest.v4'
         minSdk 23
         targetSdk 36
-        versionCode 4
-        versionName 'APK8-recovery-test.4'
+        versionCode 5
+        versionName 'APK8-recovery-test.5'
     }
 
     signingConfigs {
@@ -44,6 +44,20 @@ def copyPreviewWebAssets = tasks.register("copyPreviewWebAssets", Copy) {
     from(rootProject.file("../preview-live"))
     into(layout.projectDirectory.dir("src/main/assets/preview-live"))
 }
+
+// Locale packs live at the repository root, not inside preview-live/. The
+// app resolves ../locales from /assets/preview-live/index.html, so bundle them
+// at Android assets/locales to keep language selection available offline.
+def copyPreviewLocaleAssets = tasks.register("copyPreviewLocaleAssets", Copy) {
+    from(rootProject.file("../locales")) {
+        include "manifest.v14.5.0-rc.6.json"
+        include "rw.v14.5.0-rc.6.json"
+        include "fr.v14.5.0-rc.6.json"
+        include "sw.v14.5.0-rc.6.json"
+    }
+    into(layout.projectDirectory.dir("src/main/assets/locales"))
+}
+
 tasks.named("preBuild").configure {
-    dependsOn(copyPreviewWebAssets)
+    dependsOn(copyPreviewWebAssets, copyPreviewLocaleAssets)
 }
