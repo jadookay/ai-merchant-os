@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AIBOSX — Native Language Review</title>
+<style>
+:root{font-family:Inter,system-ui,Segoe UI,sans-serif;color:#172033;background:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;padding:20px}.wrap{max-width:1500px;margin:auto}
+header{background:#111827;color:#fff;border-bottom:4px solid #d6b25e;border-radius:12px;padding:18px 22px}
+h1{font-size:22px;margin:0 0 6px}.sub{color:#d1d5db;font-size:13px}
+.notice{margin:14px 0;padding:12px 15px;background:#fff7df;border:1px solid #e8cf8c;border-radius:9px;color:#674d12;font-size:13px}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr auto auto;gap:9px;margin:14px 0}
+input,select,button{font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033}
+button{cursor:pointer;background:#17365d;color:#fff;border-color:#17365d;font-weight:650}
+button.secondary{background:#fff;color:#17365d}
+.status{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pill{border-radius:99px;background:#e5e7eb;padding:5px 9px;font-size:12px}
+.tablewrap{overflow:auto;background:#fff;border:1px solid #dbe2ea;border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:1180px;font-size:13px}
+th,td{padding:9px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
+th{background:#edf2f7;position:sticky;top:0;z-index:1}
+td.source{min-width:210px;font-weight:650}td.translation{min-width:240px;white-space:pre-wrap}
+td.review{min-width:140px}td.review select{width:100%;font-size:12px;padding:7px}
+td.notes{min-width:200px}td.notes input{width:100%;font-size:12px;padding:7px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap;font-size:13px}
+#message{font-size:13px;color:#475569}#pageInfo{color:#475569}
+@media(max-width:850px){body{padding:10px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>AIBOSX Native Language Review</h1><div class="sub">V14.5.0-rc.6 · Isolated preview review utility · English source + French + Kinyarwanda + Kiswahili</div></header>
+<div class="notice"><strong>Review-only mode.</strong> These three language packs are drafts and remain disabled in the merchant application. This page reads the draft files directly; it does not activate a language, change merchant preferences, write to Supabase, or modify production. Review decisions are saved only in this browser until exported.</div>
+<div class="status"><span class="pill" id="packStatus">Loading draft packs…</span><span class="pill">French: fr</span><span class="pill">Kinyarwanda: rw</span><span class="pill">Kiswahili: sw</span><span class="pill" id="rowCount">0 keys</span></div>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search English or any translation…">
+<select id="namespace"><option value="">All namespaces</option></select>
+<select id="filter"><option value="all">All review states</option><option value="pending">At least one pending</option><option value="needs-revision">Needs revision</option><option value="approved">All three approved</option></select>
+<button id="exportCsv">Export review CSV</button>
+<button class="secondary" id="exportJson">Export review JSON</button>
+</div>
+<div class="tablewrap"><table><thead><tr>
+<th>Namespace</th><th>English source</th><th>French draft</th><th>FR decision</th><th>Kinyarwanda draft</th><th>RW decision</th><th>Kiswahili draft</th><th>SW decision</th><th>Reviewer note</th>
+</tr></thead><tbody id="rows"><tr><td colspan="9">Loading inventory and packs…</td></tr></tbody></table></div>
+<footer><div><button class="secondary" id="prev">Previous</button> <button class="secondary" id="next">Next</button> <span id="pageInfo"></span></div><div id="message">Review one language at a time; approve only after checking context in the app.</div></footer>
+</div>
+<script>
+(function(){
+'use strict';
+const VERSION='14.5.0-rc.6', PAGE_SIZE=50, STORE='aibosx-native-language-review-v1';
+const files={
+ inventory:'../locales/source-inventory.v14.5.0-rc.6.json',
+ fr:'../locales/fr.v14.5.0-rc.6.json',
+ rw:'../locales/rw.v14.5.0-rc.6.json',
+ sw:'../locales/sw.v14.5.0-rc.6.json'
+};
+let allRows=[],filtered=[],page=0,reviews={};
+const $=id=>document.getElementById(id);
+function loadReviews(){try{reviews=JSON.parse(localStorage.getItem(STORE)||'{}');if(!reviews||typeof reviews!=='object')reviews={};}catch(_){reviews={};}}
+function saveReviews(){try{localStorage.setItem(STORE,JSON.stringify(reviews));$('message').textContent='Review saved in this browser. Export the CSV/JSON to share feedback.';}catch(_){$('message').textContent='Browser storage is unavailable. Export feedback before leaving this page.';}}
+function getReview(key,locale){return reviews[key]?.[locale]||'pending';}
+function setReview(key,locale,value){reviews[key]=reviews[key]||{};reviews[key][locale]=value;saveReviews();}
+function getNote(key){return reviews[key]?.note||'';}
+function setNote(key,value){reviews[key]=reviews[key]||{};reviews[key].note=value;saveReviews();}
+function esc(value){return String(value??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function applyFilters(){const q=$('search').value.trim().toLocaleLowerCase();const ns=$('namespace').value;const state=$('filter').value;
+filtered=allRows.filter(r=>{
+ if(ns&&r.namespace!==ns)return false;
+ if(q&&!([r.source,r.fr,r.rw,r.sw,r.namespace].join(' ').toLocaleLowerCase().includes(q)))return false;
+ const states=['fr','rw','sw'].map(l=>getReview(r.key,l));
+ if(state==='pending'&&!states.includes('pending'))return false;
+ if(state==='needs-revision'&&!states.includes('needs-revision'))return false;
+ if(state==='approved'&&!states.every(x=>x==='approved'))return false;
+ return true;
+});page=0;render();}
+function render(){
+ const start=page*PAGE_SIZE,items=filtered.slice(start,start+PAGE_SIZE),body=$('rows');
+ if(!items.length){body.innerHTML='<tr><td colspan="9">No matching strings.</td></tr>';}
+ else body.innerHTML=items.map(r=>{
+ const select=(locale)=>'<td class="review"><select data-key="'+esc(r.key)+'" data-locale="'+locale+'"><option value="pending" '+(getReview(r.key,locale)==='pending'?'selected':'')+'>Pending</option><option value="approved" '+(getReview(r.key,locale)==='approved'?'selected':'')+'>Approved</option><option value="needs-revision" '+(getReview(r.key,locale)==='needs-revision'?'selected':'')+'>Needs revision</option></select></td>';
+ return '<tr><td>'+esc(r.namespace)+'</td><td class="source">'+esc(r.source)+'</td><td class="translation">'+esc(r.fr)+'</td>'+select('fr')+'<td class="translation">'+esc(r.rw)+'</td>'+select('rw')+'<td class="translation">'+esc(r.sw)+'</td>'+select('sw')+'<td class="notes"><input data-note="'+esc(r.key)+'" value="'+esc(getNote(r.key))+'" placeholder="Correction / context"></td></tr>';
+ }).join('');
+ body.querySelectorAll('select[data-key]').forEach(el=>el.addEventListener('change',()=>setReview(el.dataset.key,el.dataset.locale,el.value)));
+ body.querySelectorAll('input[data-note]').forEach(el=>el.addEventListener('change',()=>setNote(el.dataset.note,el.value)));
+ $('pageInfo').textContent=filtered.length?'Showing '+(start+1)+'–'+Math.min(start+PAGE_SIZE,filtered.length)+' of '+filtered.length:'0 results';
+ $('prev').disabled=page===0;$('next').disabled=(page+1)*PAGE_SIZE>=filtered.length;
+}
+function exportRows(){return allRows.map(r=>({key:r.key,namespace:r.namespace,source:r.source,fr:r.fr,rw:r.rw,sw:r.sw,review:{fr:getReview(r.key,'fr'),rw:getReview(r.key,'rw'),sw:getReview(r.key,'sw')},note:getNote(r.key)}));}
+async function init(){
+ loadReviews();
+ try{
+  const [inv,fr,rw,sw]=await Promise.all(Object.entries(files).map(async ([k,url])=>[k,await (await fetch(url,{cache:'no-store'})).json()]));
+  const data=Object.fromEntries([inv,fr,rw,sw]);
+  const inventory=data.inventory, packs={fr:data.fr,rw:data.rw,sw:data.sw};
+  const required=inventory.counts?.requiredKeys;
+  if(inventory.releaseLine!=='V14.5.0-rc.6'||!Number.isInteger(required)||inventory.keys.length!==required)throw new Error('Inventory version or declared key count mismatch.');
+  const sourceKeys=new Set(inventory.keys.map(k=>k.key));
+  if(sourceKeys.size!==required)throw new Error('Source inventory contains duplicate keys.');
+  for(const locale of ['fr','rw','sw']){
+   const p=packs[locale],translationKeys=Object.keys(p.translations||{});
+   if(p.locale!==locale||p.version!==VERSION||p.inventoryVersion!=='V14.5.0-rc.6'||p.status!=='draft'||p.complete!==false)throw new Error(locale+' pack is not the expected review draft.');
+   if(translationKeys.length!==required||translationKeys.some(key=>!sourceKeys.has(key)))throw new Error(locale+' pack key set does not match the canonical inventory.');
+  }
+  allRows=inventory.keys.map(k=>({key:k.key,source:k.source||k.key,namespace:k.namespace,fr:packs.fr.translations[k.key],rw:packs.rw.translations[k.key],sw:packs.sw.translations[k.key]}));
+  if(allRows.some(r=>![r.fr,r.rw,r.sw].every(x=>typeof x==='string'&&x.length)))throw new Error('One or more translations are missing.');
+  const namespaces=[...new Set(allRows.map(r=>r.namespace))].sort();
+  namespaces.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;$('namespace').appendChild(o);});
+  $('packStatus').textContent='All three draft packs loaded and key-aligned · not enabled';
+  $('rowCount').textContent=allRows.length.toLocaleString()+' / '+allRows.length.toLocaleString()+' keys';
+  applyFilters();
+ }catch(e){$('packStatus').textContent='Unable to load review packs';$('rows').innerHTML='<tr><td colspan="9">'+esc(e.message)+'</td></tr>';$('message').textContent='Check that the preview deployment includes the V14.5.0-rc.6 locale JSON files.';}
+}
+$('search').addEventListener('input',applyFilters);$('namespace').addEventListener('change',applyFilters);$('filter').addEventListener('change',applyFilters);
+$('prev').addEventListener('click',()=>{page=Math.max(0,page-1);render();});
+$('next').addEventListener('click',()=>{if((page+1)*PAGE_SIZE<filtered.length)page++;render();});
+$('exportCsv').addEventListener('click',()=>{
+ const cols=['key','namespace','source','fr','fr_review','rw','rw_review','sw','sw_review','reviewer_note'];
+ const rows=exportRows();const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=[cols.join(','),...rows.map(r=>[r.key,r.namespace,r.source,r.fr,r.review.fr,r.rw,r.review.rw,r.sw,r.review.sw,r.note].map(cell).join(','))].join('\r\n');
+ download('AIBOSX-native-language-review-'+VERSION+'.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+});
+$('exportJson').addEventListener('click',()=>download('AIBOSX-native-language-review-'+VERSION+'.json',JSON.stringify({version:VERSION,exportedAt:new Date().toISOString(),reviewRows:exportRows()},null,2),'application/json'));
+init();
+})();
+</script>
+</body>
+</html>

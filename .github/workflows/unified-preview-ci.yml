@@ -1,0 +1,82 @@
+name: Unified AIBOSX preview release gates
+
+on:
+  push:
+    branches:
+      - integration/unified-preview-localization-2026-12-13
+      - roadmap/rwanda-competitive-build-2026-12-12
+  pull_request:
+    branches:
+      - main
+      - roadmap/rwanda-competitive-build-2026-12-12
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic-static-gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: AIBOS regression suite
+        if: always()
+        run: node --test tests/aibos-regression.test.mjs
+      - name: Inline syntax on root entry
+        if: always()
+        run: node --test tests/index-inline-js-syntax.test.mjs
+      - name: Payroll, contractors and POS payment summaries
+        if: always()
+        run: node --test tests/payroll.test.mjs tests/contractors.test.mjs tests/pos-payment-summary.test.mjs tests/mobile-money-csv-parser.test.mjs
+      - name: Full legal name and owner/staff authentication
+        if: always()
+        run: node --test tests/full-legal-name.test.mjs tests/phone-auth.test.mjs
+      - name: Preview baseline and two-device sale simulation
+        if: always()
+        run: node --test tests/preview-baseline.test.mjs tests/two-device-sale-simulation.test.mjs
+      - name: Prelaunch static and preview reconciliation
+        if: always()
+        run: node --test tests/prelaunch-static.test.mjs tests/preview-reconciliation.test.mjs
+      - name: Multi-client lifecycle and Shericeri latency
+        if: always()
+        run: node --test tests/aibos-nine-client-lifecycle-simulation.test.mjs tests/shericeri-multiclient-latency-simulation.test.mjs
+      - name: Industry release gates and fail-closed backup restore
+        if: always()
+        run: node --test tests/aibos-industry-release-gates.test.mjs tests/aibos-safe-backup-restore.test.mjs
+      - name: Localization release inventory and call-site tests
+        if: always()
+        run: node --test tests/localization-release-gate.test.mjs
+      - name: Read-only localization workbench tests
+        if: always()
+        run: node --test tests/localization-review-workbench.test.mjs
+      - name: Localized document-output simulation tests
+        if: always()
+        run: node --test tests/localization-document-render-simulation.test.mjs
+      - name: Unified app integration and preview JavaScript syntax
+        if: always()
+        run: node --test tests/unified-preview-integration.test.mjs tests/preview-inline-js-syntax.test.mjs
+      - name: Print source-aligned locale audit
+        if: always()
+        run: node scripts/localization-release-gate.mjs
+
+  browser-offline-and-atomic-cache:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: npm install --prefix tests/browser --no-audit --no-fund
+      - name: Install Chromium
+        run: tests/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run locale cache and offline failure-injection scenarios
+        run: node tests/browser/localization-offline-failure-injection.mjs
+      - name: Simulate offline sale outbox restart and lost-response recovery
+        run: node tests/browser/offline-outbox-restart-recovery.mjs
+      - name: Generate and inspect real document exports and thermal print PDFs
+        run: node tests/browser/document-output-validation.mjs

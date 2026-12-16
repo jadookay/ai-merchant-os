@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const html=fs.readFileSync(new URL('../preview-live/index.html',import.meta.url),'utf8');
+
+test('APK8 recovery serializes duplicate Supabase sign-in bootstrap',()=>{
+  assert.match(html,/let sheriAuthBootstrapPromise=null/);
+  assert.match(html,/if\(sheriAuthBootstrapPromise&&sheriAuthBootstrapUserId===userId\)return sheriAuthBootstrapPromise/);
+  assert.match(html,/sheriAuthBootstrapDoneUserId=sess\.user\.id/);
+});
+
+test('initial authenticated hydration reuses verified authorization without weakening later checks',()=>{
+  assert.match(html,/loadAll\(true,true\)\.then\(\(\)=>render\(\)\)/);
+  assert.match(html,/async function loadAll\(silent=false,authorizationAlreadyVerified=false\)/);
+  assert.match(html,/if\(!authorizationAlreadyVerified&&navigator\.onLine&&\!\(await sheriVerifyActiveStaffMembership\(mId\)\)\)return/);
+  assert.match(html,/sheriSyncOutbox\(true\)/);
+});
+
+test('navigation does not rebuild the hydrated workspace and accounting setup is outside render',()=>{
+  assert.match(html,/if\(!sheriWorkspaceRendered\)\{if\(!sheriDeferBackgroundRender\(\)\)render\(\);\}/);
+  assert.match(html,/let sheriAccountingBaseReady=false/);
+  assert.match(html,/if\(sheriAccountingBaseReady\)\{renderMoney\(\);renderReports\(\);\}/);
+  assert.doesNotMatch(html,/accEnsureBase\(\)\.then\(\(\)=>\{renderMoney\(\);renderReports\(\)\}\)/);
+});
+
+test('locale DOM observer batches translated nodes and skips work for English',()=>{
+  assert.match(html,/const pendingTranslationNodes=new Set\(\)/);
+  assert.match(html,/if\(current==='en'\)return/);
+  assert.match(html,/requestAnimationFrame\(flushPendingTranslations\)/);
+});
+
+test('APK8 preview remains isolated from production Supabase',()=>{
+  assert.match(html,/https:\/\/hicvgrkltwkqhnioakcg\.supabase\.co/);
+  assert.doesNotMatch(html,/bhtodxjhgucgwarpaqzy/);
+});

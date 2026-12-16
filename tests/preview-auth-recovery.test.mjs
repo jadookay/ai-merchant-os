@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const app = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../supabase/migrations/20261214130801_restore_owner_select_on_merchants.sql', import.meta.url), 'utf8');
+
+test('preview auth callback stays on the exact preview origin and preserves locale-review mode', () => {
+  assert.match(app, /const REDIRECT=window\.location\.origin\+window\.location\.pathname\+window\.location\.search;/);
+  assert.doesNotMatch(app, /const REDIRECT='https:\/\/jadookay\.github\.io\/ai-merchant-os\/preview-live\//);
+});
+
+test('language review remains available without an injected blocking notice', () => {
+  assert.doesNotMatch(app, /aibosLocaleReviewNotice|PREVIEW REVIEW ONLY/);
+  assert.match(app, /function isIsolatedLocaleReviewPreview\(\)/);
+});
+
+test('merchant owners can read their own merchant profile without widening team access', () => {
+  assert.match(migration, /on public\.merchants\s+for select\s+to authenticated\s+using\s*\(\(select auth\.uid\(\)\) = user_id\)/i);
+  assert.match(migration, /merchants_owner_select/);
+});
+
+test('Android wrapper displays a retry surface instead of a blank page on main-frame load failure', () => {
+  const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+  assert.ok(activity.includes('ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1'));
+  assert.match(activity, /Retry AIBOSX/);
+  assert.match(activity, /onReceivedHttpError/);
+});
+
+test('Android WebView does not present a blank startup: it verifies a visible entry surface and exposes recovery', () => {
+  const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+  assert.match(activity, /DOM_ENTRY_SURFACE_VISIBLE=/);
+  assert.match(activity, /visible\('authScreen'\)\|\|visible\('appRoot'\)\|\|visible\('onboardingScreen'\)/);
+  assert.match(activity, /STARTUP_TIMEOUT/);
+  assert.match(activity, /Open sign-in in browser/);
+  assert.match(activity, /loadInProgress/);
+  assert.match(activity, /onConsoleMessage/);
+});
+
+test('Android CI includes a real emulator launch and requires the login surface to render', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /reactivecircus\/android-emulator-runner@v2/);
+  assert.match(workflow, /DOM_ENTRY_SURFACE_VISIBLE=true/);
+  assert.match(workflow, /aibosx-android-startup\.png/);
+});
