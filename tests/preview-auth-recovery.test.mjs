@@ -63,4 +63,6 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(emulatorScript, /WEBVIEW_FIRST_PAINT_MS=/);
   assert.match(emulatorScript, /NATIVE_DOCUMENT_BRIDGE_READY=true/);
   assert.match(emulatorScript, /aibosx-android-startup\.png/);
+  assert.match(emulatorScript, /settings put global airplane_mode_on 1/);
+  assert.match(emulatorScript, /AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true/);
 });
