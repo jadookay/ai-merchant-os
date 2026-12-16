@@ -20,6 +20,20 @@ test('merchant owners can read their own merchant profile without widening team 
   assert.match(migration, /merchants_owner_select/);
 });
 
+test('offline restart restores only a previously authorized workspace on the same device', () => {
+  assert.match(app, /const SHERI_OFFLINE_AUTH_KEY='aibosx_offline_authorized_v1'/);
+  assert.match(app, /function sheriRememberOfflineAuthorization\(userId,merchantId\)/);
+  assert.match(app, /function sheriClearOfflineAuthorization\(merchantId=null\)/);
+  assert.match(app, /async function sheriRestoreOfflineWorkspace\(\)/);
+  assert.match(app, /record\.device_id!==sheriDeviceIdentity\(\)\.id/);
+  assert.match(app, /cachedUser!==record\.user_id/);
+  assert.match(app, /complete&&navigator\.onLine&&session\?\.access_token&&merchantProfileComplete\(state\.merchant\)/);
+  assert.match(app, /if\(await sheriRestoreOfflineWorkspace\(\)\)\{/);
+  assert.match(app, /window\.addEventListener\('online',\(\)=>window\.location\.reload\(\),\{once:true\}\)/);
+  assert.match(app, /async function signOut\(\)\{\s* sheriPerfMark\('signout-start'\);\s* sheriClearOfflineAuthorization\(\);/);
+  assert.match(app, /async function sheriClearMerchantLocalData\(merchantId\)\{\s* sheriClearOfflineAuthorization\(merchantId\);/);
+});
+
 test('Android wrapper displays a retry surface instead of a blank page on main-frame load failure', () => {
   const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
   assert.ok(activity.includes('ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1'));
