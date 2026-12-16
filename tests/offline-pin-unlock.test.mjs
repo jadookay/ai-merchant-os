@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const java = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+
+test('offline PIN is a four-digit Android Keystore-backed verifier', () => {
+  assert.match(java, /KeyStore\.getInstance\("AndroidKeyStore"\)/);
+  assert.match(java, /Mac\.getInstance\("HmacSHA256"\)/);
+  assert.match(java, /pin\.matches\("\[0-9\]\{4\}"\)/);
+  assert.match(java, /MessageDigest\.isEqual\(expected, actual\)/);
+  assert.match(java, /OFFLINE_PIN_VALIDITY_MS/);
+  assert.match(java, /Cipher.getInstance\("AES\/GCM\/NoPadding"\)/);
+  assert.match(java, /KeyProperties.KEY_ALGORITHM_AES/);
+  assert.match(java, /public boolean storeOfflineSession/);
+  assert.match(java, /public String getOfflineSession/);
+  assert.match(java, /!hasValidatedNetwork\(\).*pin == null/);
+  assert.match(java, /hasValidatedNetwork\(\).*pin == null/);
+});
+
+test('offline PIN is bound to the previously authorized user and merchant', () => {
+  assert.match(java, /userId\.equals\(prefs\.getString\("user_id", ""\)\)/);
+  assert.match(java, /merchantId\.equals\(prefs\.getString\("merchant_id", ""\)\)/);
+  assert.match(html, /cached\.user_id===profile\.userId\|\|cached\.local_user_id===profile\.userId\|\|cached\.membership\?\.user_id===profile\.userId/);
+  assert.match(html, /snapshot\.device_id!==device\.id/);
+  assert.match(html, /snapshot\.user_id!==profile\.userId/);
+  assert.match(html, /verifyOfflinePin\?\.\(pin,profile\.userId,profile\.merchantId\)/);
+});
+
+test('PIN-only access restores local snapshots without creating a server session', () => {
+  assert.match(html, /session=\{user:\{id:profile\.userId\},access_token:null,offlinePinUnlock:true\}/);
+  assert.match(html, /window\.__SHERI_OFFLINE_PIN_SESSION=true/);
+  assert.match(html, /if\(window\.__SHERI_OFFLINE_PIN_SESSION\)return false/);
+  assert.match(html, /bridge\(\)\?\.getOfflineSession\?\.\(\)/);
+  assert.match(html, /client\.auth\.setSession\(\{access_token:tokens\.accessToken,refresh_token:tokens\.refreshToken\}\)/);
+  assert.match(html, /await onAuthed\(result\.data\.session\)/);
+  assert.match(html, /event==='TOKEN_REFRESHED'[\s\S]*storeOfflineSession/);
+  assert.match(html, /if\(window\.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS\|\|!session\?\.access_token\|\|session\?\.user\?\.id!==userId\|\|state\.merchant\?\.id!==merchantId\)return false/);
+  assert.match(html, /window\.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS=true/);
+  assert.match(html, /Sign in with your account password to verify access and synchronize pending transactions/);
+});
+
+test('PIN setup saves the local business snapshots before enabling unlock', () => {
+  const setup = html.indexOf('async function maybeOfferPinSetup()');
+  const snapshot = html.indexOf('await sheriSaveSnapshot();', setup);
+  const accounting = html.indexOf('await sheriSaveAccountingSnapshot();', snapshot);
+  const setPin = html.indexOf('bridge().setOfflinePin(pin,session.user.id,state.merchant.id)', accounting);
+  assert.ok(snapshot >= 0 && accounting > snapshot && setPin > accounting);
+  assert.ok(html.indexOf('bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id)', setPin) > setPin);
+  assert.match(html, /function changeOfflinePin\(\)/);
+  assert.match(html, /aibosxChangeOfflinePin/);
+});
+
+test('offline PIN client script has valid JavaScript syntax', () => {
+  const match = html.match(/<script id="aibosx-offline-pin-v1">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'offline PIN client script is present');
+  assert.doesNotThrow(() => new vm.Script(match[1], { filename: 'aibosx-offline-pin-v1.js' }));
+});

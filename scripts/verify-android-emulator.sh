@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 APK=android/app/build/outputs/apk/debug/app-debug.apk
-PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv11
+PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv13
 adb start-server
 adb wait-for-device
 READY=0
@@ -17,7 +17,7 @@ adb logcat -c
 # Confirm no earlier test package is being silently upgraded/replaced.
 adb install "$APK"
 adb shell pm path "$PACKAGE" | grep -q 'base.apk'
-adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=11'
+adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=13'
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 25
@@ -31,6 +31,7 @@ test -s android-startup-log.txt || { grep -Ei 'FATAL EXCEPTION|AndroidRuntime|ch
 grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
 grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
 grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
+grep -q 'NATIVE_OFFLINE_PIN_BRIDGE_READY=true' android-startup-log.txt
 ! grep -q 'STARTUP_TIMEOUT' android-startup-log.txt
 
 # Verify the bundled sign-in shell survives a genuine Android airplane-mode

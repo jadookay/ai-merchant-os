@@ -3,6 +3,18 @@ package rw.jadookay.aibos;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import java.security.KeyStore;
+import java.security.SecureRandom;
+import java.security.MessageDigest;
+import javax.crypto.KeyGenerator;
+import javax.crypto.Mac;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.SecretKey;
+import org.json.JSONObject;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -168,6 +180,7 @@ public class MainActivity extends Activity {
                 Log.i(TAG, "PAGE_COMMIT_VISIBLE " + url);
                 Log.i(TAG, "WEBVIEW_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - pageStartedAt));
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.saveFile==='function'&&typeof window.AIBOSX_NATIVE.printHtml==='function'})()", value -> Log.i(TAG, "NATIVE_DOCUMENT_BRIDGE_READY=" + value));
+                view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.setOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.getOfflinePinProfile==='function'&&typeof window.AIBOSX_NATIVE.verifyOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.storeOfflineSession==='function'&&typeof window.AIBOSX_NATIVE.getOfflineSession==='function'})()", value -> Log.i(TAG, "NATIVE_OFFLINE_PIN_BRIDGE_READY=" + value));
                 // Reveal the real sign-in/workspace DOM at first paint rather
                 // than waiting for every deferred library and voice asset.
                 String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
@@ -364,6 +377,208 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isNetworkConnected() {
             return hasValidatedNetwork();
+        }
+
+        // Offline unlock is a device-local convenience credential, not an account password.
+        // The PIN verifier is HMACed by a non-exportable Android Keystore key.
+        private static final String OFFLINE_PIN_PREFS = "aibosx_offline_pin_v1";
+        private static final String OFFLINE_PIN_KEY_ALIAS = "aibosx_offline_pin_hmac_v1";
+        private static final String OFFLINE_SESSION_KEY_ALIAS = "aibosx_offline_session_aes_v1";
+        private long offlinePinUnlockUntil = 0L;
+        private String offlinePinUnlockedUserId = "";
+        private String offlinePinUnlockedMerchantId = "";
+        private static final long OFFLINE_PIN_VALIDITY_MS = 30L * 24L * 60L * 60L * 1000L;
+
+        private SecretKey offlinePinKey() throws Exception {
+            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+            keyStore.load(null);
+            if (keyStore.containsAlias(OFFLINE_PIN_KEY_ALIAS)) {
+                return (SecretKey) keyStore.getKey(OFFLINE_PIN_KEY_ALIAS, null);
+            }
+            KeyGenerator generator = KeyGenerator.getInstance(
+                    KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(
+                    OFFLINE_PIN_KEY_ALIAS,
+                    KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
+                    .setDigests(KeyProperties.DIGEST_SHA256)
+                    .build());
+            return generator.generateKey();
+        }
+
+        private SecretKey offlineSessionKey() throws Exception {
+            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+            keyStore.load(null);
+            if (keyStore.containsAlias(OFFLINE_SESSION_KEY_ALIAS)) {
+                return (SecretKey) keyStore.getKey(OFFLINE_SESSION_KEY_ALIAS, null);
+            }
+            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(
+                    OFFLINE_SESSION_KEY_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setRandomizedEncryptionRequired(true)
+                    .build());
+            return generator.generateKey();
+        }
+
+        private byte[] offlinePinMac(String pin, String userId, String merchantId, String salt) throws Exception {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(offlinePinKey());
+            String payload = "AIBOSX-OFFLINE-PIN-v1|" + userId + "|" + merchantId + "|" + salt + "|" + pin;
+            return mac.doFinal(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+
+        @JavascriptInterface
+        public boolean setOfflinePin(String pin, String userId, String merchantId) {
+            if (!isTrustedAppUrl() || !hasValidatedNetwork() || pin == null || !pin.matches("[0-9]{4}")
+                    || userId == null || userId.trim().isEmpty() || userId.length() > 128
+                    || merchantId == null || merchantId.trim().isEmpty() || merchantId.length() > 128) return false;
+            try {
+                byte[] randomSalt = new byte[16];
+                new SecureRandom().nextBytes(randomSalt);
+                String salt = Base64.encodeToString(randomSalt, Base64.NO_WRAP);
+                String verifier = Base64.encodeToString(offlinePinMac(pin, userId, merchantId, salt), Base64.NO_WRAP);
+                long now = System.currentTimeMillis();
+                boolean saved = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE).edit()
+                        .putString("user_id", userId)
+                        .putString("merchant_id", merchantId)
+                        .putString("salt", salt)
+                        .putString("verifier", verifier)
+                        .putLong("created_at", now)
+                        .putLong("expires_at", now + OFFLINE_PIN_VALIDITY_MS)
+                        .putInt("failed_attempts", 0)
+                        .putLong("locked_until", 0L)
+                        .remove("session_iv")
+                        .remove("session_ciphertext")
+                        .remove("session_user_id")
+                        .remove("session_merchant_id")
+                        .remove("session_expires_at")
+                        .commit();
+                return saved;
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_PIN_SETUP_FAILED", ex);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getOfflinePinProfile() {
+            if (!isTrustedAppUrl()) return "";
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            String userId = prefs.getString("user_id", "");
+            String merchantId = prefs.getString("merchant_id", "");
+            long expiresAt = prefs.getLong("expires_at", 0L);
+            if (userId.isEmpty() || merchantId.isEmpty() || prefs.getString("verifier", "").isEmpty()
+                    || expiresAt <= System.currentTimeMillis()) return "";
+            try {
+                JSONObject profile = new JSONObject();
+                profile.put("userId", userId);
+                profile.put("merchantId", merchantId);
+                profile.put("expiresAt", expiresAt);
+                return profile.toString();
+            } catch (Exception ex) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean verifyOfflinePin(String pin, String userId, String merchantId) {
+            if (!isTrustedAppUrl() || hasValidatedNetwork() || pin == null || !pin.matches("[0-9]{4}")
+                    || userId == null || merchantId == null) return false;
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            if (!userId.equals(prefs.getString("user_id", ""))
+                    || !merchantId.equals(prefs.getString("merchant_id", ""))
+                    || prefs.getLong("expires_at", 0L) <= now
+                    || prefs.getLong("locked_until", 0L) > now) return false;
+            try {
+                String salt = prefs.getString("salt", "");
+                byte[] expected = Base64.decode(prefs.getString("verifier", ""), Base64.NO_WRAP);
+                byte[] actual = offlinePinMac(pin, userId, merchantId, salt);
+                boolean valid = MessageDigest.isEqual(expected, actual);
+                if (valid) {
+                    prefs.edit().putInt("failed_attempts", 0).putLong("locked_until", 0L).commit();
+                    offlinePinUnlockedUserId = userId;
+                    offlinePinUnlockedMerchantId = merchantId;
+                    offlinePinUnlockUntil = now + 60_000L;
+                    return true;
+                }
+                offlinePinUnlockedUserId = "";
+                offlinePinUnlockedMerchantId = "";
+                offlinePinUnlockUntil = 0L;
+                int attempts = prefs.getInt("failed_attempts", 0) + 1;
+                long lockMs = attempts < 5 ? 0L : Math.min(15L * 60L * 1000L, 30_000L * (1L << Math.min(5, attempts - 5)));
+                prefs.edit().putInt("failed_attempts", attempts)
+                        .putLong("locked_until", lockMs == 0L ? 0L : now + lockMs).commit();
+                return false;
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_PIN_VERIFY_FAILED", ex);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean storeOfflineSession(String accessToken, String refreshToken, String userId, String merchantId) {
+            if (!isTrustedAppUrl() || accessToken == null || refreshToken == null
+                    || accessToken.isEmpty() || refreshToken.isEmpty()
+                    || accessToken.length() > 16_384 || refreshToken.length() > 16_384
+                    || userId == null || merchantId == null) return false;
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            if (!userId.equals(prefs.getString("user_id", ""))
+                    || !merchantId.equals(prefs.getString("merchant_id", ""))
+                    || prefs.getLong("expires_at", 0L) <= System.currentTimeMillis()) return false;
+            try {
+                JSONObject payload = new JSONObject();
+                payload.put("accessToken", accessToken);
+                payload.put("refreshToken", refreshToken);
+                payload.put("userId", userId);
+                payload.put("merchantId", merchantId);
+                Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(Cipher.ENCRYPT_MODE, offlineSessionKey());
+                byte[] encrypted = cipher.doFinal(payload.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                return prefs.edit()
+                        .putString("session_iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
+                        .putString("session_ciphertext", Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                        .putString("session_user_id", userId)
+                        .putString("session_merchant_id", merchantId)
+                        .putLong("session_expires_at", prefs.getLong("expires_at", 0L))
+                        .commit();
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_SESSION_STORE_FAILED", ex);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getOfflineSession() {
+            long now = System.currentTimeMillis();
+            if (!isTrustedAppUrl() || hasValidatedNetwork() || offlinePinUnlockUntil < now
+                    || offlinePinUnlockedUserId.isEmpty() || offlinePinUnlockedMerchantId.isEmpty()) return "";
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            if (!offlinePinUnlockedUserId.equals(prefs.getString("user_id", ""))
+                    || !offlinePinUnlockedMerchantId.equals(prefs.getString("merchant_id", ""))
+                    || !offlinePinUnlockedUserId.equals(prefs.getString("session_user_id", ""))
+                    || !offlinePinUnlockedMerchantId.equals(prefs.getString("session_merchant_id", ""))
+                    || prefs.getLong("session_expires_at", 0L) <= now) return "";
+            try {
+                byte[] iv = Base64.decode(prefs.getString("session_iv", ""), Base64.NO_WRAP);
+                byte[] encrypted = Base64.decode(prefs.getString("session_ciphertext", ""), Base64.NO_WRAP);
+                Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(Cipher.DECRYPT_MODE, offlineSessionKey(), new GCMParameterSpec(128, iv));
+                byte[] plain = cipher.doFinal(encrypted);
+                JSONObject payload = new JSONObject(new String(plain, java.nio.charset.StandardCharsets.UTF_8));
+                if (!offlinePinUnlockedUserId.equals(payload.optString("userId"))
+                        || !offlinePinUnlockedMerchantId.equals(payload.optString("merchantId"))) return "";
+                return payload.toString();
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_SESSION_RESTORE_FAILED", ex);
+                return "";
+            } finally {
+                offlinePinUnlockUntil = 0L;
+                offlinePinUnlockedUserId = "";
+                offlinePinUnlockedMerchantId = "";
+            }
         }
 
         @JavascriptInterface
