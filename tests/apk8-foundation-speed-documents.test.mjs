@@ -18,7 +18,7 @@ test('cached merchant refresh no longer holds the login path', () => {
   const end = app.indexOf('async function completeOnboarding()', start);
   const body = app.slice(start, end);
   assert.match(body, /Cached profile is enough to start the verified workspace/);
-  assert.match(body, /sh eriWithTimeout|sh eri/); // keep function body present if refactored
+  assert.match(body, /sheriWithTimeout\(sb\.from\('merchants'\)/);
   assert.match(body, /\.then\(async result=>/);
   assert.match(body, /return true;/);
 });
