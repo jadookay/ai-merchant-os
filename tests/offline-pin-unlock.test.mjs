@@ -37,9 +37,12 @@ test('PIN-only access restores local snapshots without creating a server session
 });
 
 test('PIN setup saves the local business snapshots before enabling unlock', () => {
-  const snapshot = html.indexOf('await sheriSaveSnapshot();');
+  const setup = html.indexOf('async function maybeOfferPinSetup()');
+  const snapshot = html.indexOf('await sheriSaveSnapshot();', setup);
   const accounting = html.indexOf('await sheriSaveAccountingSnapshot();', snapshot);
   const setPin = html.indexOf('bridge().setOfflinePin(pin,session.user.id,state.merchant.id)', accounting);
   assert.ok(snapshot >= 0 && accounting > snapshot && setPin > accounting);
-  assert.ok(html.indexOf('bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id)') > setPin);
+  assert.ok(html.indexOf('bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id)', setPin) > setPin);
+  assert.match(html, /function changeOfflinePin\(\)/);
+  assert.match(html, /aibosxChangeOfflinePin/);
 });
