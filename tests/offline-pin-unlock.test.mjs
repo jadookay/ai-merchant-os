@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 const html = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const java = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
@@ -47,4 +48,10 @@ test('PIN setup saves the local business snapshots before enabling unlock', () =
   assert.ok(html.indexOf('bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id)', setPin) > setPin);
   assert.match(html, /function changeOfflinePin\(\)/);
   assert.match(html, /aibosxChangeOfflinePin/);
+});
+
+test('offline PIN client script has valid JavaScript syntax', () => {
+  const match = html.match(/<script id="aibosx-offline-pin-v1">([\\s\\S]*?)<\\/script>/);
+  assert.ok(match, 'offline PIN client script is present');
+  assert.doesNotThrow(() => new vm.Script(match[1], { filename: 'aibosx-offline-pin-v1.js' }));
 });
