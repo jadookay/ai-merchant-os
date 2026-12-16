@@ -31,6 +31,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.ServiceWorkerClientCompat;
+import androidx.webkit.ServiceWorkerControllerCompat;
+import androidx.webkit.WebViewFeature;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -84,6 +87,27 @@ public class MainActivity extends Activity {
         assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
+
+        // Service workers run outside WebViewClient.shouldInterceptRequest().
+        // Route their requests through the same APK asset loader so the offline
+        // shell and its sync worker can be fetched from the bundled APK.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE)
+                && WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST)) {
+            ServiceWorkerControllerCompat serviceWorkers = ServiceWorkerControllerCompat.getInstance();
+            serviceWorkers.setServiceWorkerClient(new ServiceWorkerClientCompat() {
+                @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                    android.webkit.WebResourceResponse local = assetLoader.shouldInterceptRequest(request.getUrl());
+                    if (local != null) {
+                        Log.i(TAG, "SERVICE_WORKER_LOCAL_ASSET " + request.getUrl());
+                    }
+                    return local;
+                }
+            });
+            Log.i(TAG, "SERVICE_WORKER_ASSET_INTERCEPTION_READY=true");
+        } else {
+            Log.w(TAG, "SERVICE_WORKER_ASSET_INTERCEPTION_UNAVAILABLE");
+        }
+
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
         webView = new WebView(this);
