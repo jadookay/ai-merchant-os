@@ -2295,7 +2295,16 @@ async function onAuthed(sess){
   }else showOnboarding()
 }
 function showSignIn(){const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
-async function signOut(){sheriStopMerchantRealtime();await sb.auth.signOut({scope:'local'});session=null;location.reload()}
+async function signOut(){
+  const client=sb;
+  // Lock the UI into the signed-out state immediately; auth cleanup must not
+  // wait behind a network request or a full WebView reload.
+  sheriStopMerchantRealtime();
+  session=null;
+  try{showSignIn()}catch(_){}
+  try{await client?.auth?.signOut({scope:'local'})}
+  catch(error){console.warn('[AIBOSX sign out] local auth cleanup reported an error',error)}
+}
 
 // ── Data loading ─────────────────────────────────────────────────────────
 let sheriAccountingRefreshError=null;
@@ -2673,11 +2682,10 @@ function renderSaleCart(){
   host.innerHTML='<div style="overflow-x:auto"><table class="table" style="min-width:520px"><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Total</th><th></th></tr>'+saleCart.map((x,i)=>{const p=product(x.productId);return '<tr><td>'+esc(p?.name||'Unavailable product')+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.qty*x.price)+'</td><td><button class="btn small danger" onclick="removeSaleCartItem('+i+')">Remove</button></td></tr>'}).join('')+'</table></div><div class="row"><b>Cart total</b><b>'+money(total)+'</b></div>';
 }
 function printLastReceipt(){
-  const r=window.__lastReceipt;if(!r?.items?.length){sheriToast('No completed receipt is available yet.','warning');return}const w=window.open('','_blank','width=420,height=680');if(!w){sheriToast('Allow pop-ups to print the receipt.','warning');return}
+  const r=window.__lastReceipt;if(!r?.items?.length){sheriToast('No completed receipt is available yet.','warning');return}
   const rows=r.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.qty*x.price)+'</td></tr>').join('');
-  w.onload=()=>w.print();
-  w.document.write('<!doctype html><html><head><title>Receipt '+esc(r.invoice)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial;padding:18px;color:#111}h2,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:7px 3px;border-bottom:1px solid #ddd;text-align:left;font-size:12px}.total{text-align:right;font-weight:bold;margin-top:16px}</style></head><body><h2>'+esc(r.business)+'</h2><p>Sales receipt</p><p>'+esc(r.invoice)+'</p><p>'+esc(new Date(r.createdAt).toLocaleString())+'</p><table><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>'+rows+'</table><div class="total">Total: '+money(r.total)+'</div><p style="margin-top:24px">Thank you for your business</p></body></html>');
-   w.document.close();
+  const html='<!doctype html><html><head><title>Receipt '+esc(r.invoice)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial;padding:18px;color:#111}h2,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:7px 3px;border-bottom:1px solid #ddd;text-align:left;font-size:12px}.total{text-align:right;font-weight:bold;margin-top:16px}</style></head><body><h2>'+esc(r.business)+'</h2><p>Sales receipt</p><p>'+esc(r.invoice)+'</p><p>'+esc(new Date(r.createdAt).toLocaleString())+'</p><table><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>'+rows+'</table><div class="total">Total: '+money(r.total)+'</div><p style="margin-top:24px">Thank you for your business</p></body></html>';
+  sheriOpenDocumentViewer(new Blob([html],{type:'text/html'}),'receipt-'+String(r.invoice||'sale')+'.html');
 }
 
 
@@ -3184,6 +3192,17 @@ async function sheriEnsurePdf(){
     'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
     'https://unpkg.com/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
   ],()=>typeof window.jspdf?.jsPDF?.API?.autoTable==='function');
+  const proto=window.jspdf?.jsPDF?.prototype;
+  if(proto&&!proto.__aibosxInAppSave){
+    const originalSave=proto.save;
+    proto.save=function(filename){
+      const blob=this.output('blob');
+      sheriOpenDocumentViewer(blob,filename||'document.pdf');
+      return this;
+    };
+    proto.__aibosxInAppSave=true;
+    proto.__aibosxOriginalSave=originalSave;
+  }
 }
 
 async function accBillPdf(id){
@@ -3228,12 +3247,52 @@ async function accReceiptPdf(id){const p=(state.payments||[]).find(x=>x.id===id)
 function accBillPdfClick(id){accBillPdf(id).catch(error=>{console.error('[AIBOS PDF] supplier bill export failed',error);alert(error?.message||'Supplier bill PDF export failed.');});}
 function accInvoicePdfClick(id){accInvoicePdf(id).catch(error=>{console.error('[AIBOS PDF] invoice export failed',error);alert(error?.message||'Invoice PDF export failed.');});}
 function accReceiptPdfClick(id){accReceiptPdf(id).catch(error=>{console.error('[AIBOS PDF] receipt export failed',error);alert(error?.message||'Payment receipt PDF export failed.');});}
-function downloadBlob(blob,filename){
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=filename;a.style.display='none';
-  document.body.appendChild(a);a.click();a.remove();
-  // Revoke only after the browser has had time to start the download.
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
+function sheriOpenDocumentViewer(blob,filename,previewHtml){
+  const old=document.getElementById('sheriDocumentViewer');if(old)old.remove();
+  const name=String(filename||'document').replace(/[<>"]/g,'');
+  const type=String(blob?.type||'').toLowerCase();
+  const url=URL.createObjectURL(blob);
+  const overlay=document.createElement('div');overlay.id='sheriDocumentViewer';
+  overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(9,15,30,.72);display:flex;align-items:center;justify-content:center;padding:12px';
+  const panel=document.createElement('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Document preview');
+  panel.style.cssText='background:#fff;color:#172033;width:min(100%,980px);height:min(94dvh,900px);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px #0005';
+  panel.innerHTML='<header style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #e5e7eb"><b class="sheri-doc-name" style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button type="button" data-doc-action="print" class="btn small secondary">Print</button><button type="button" data-doc-action="save" class="btn small">Save</button><button type="button" data-doc-action="cancel" class="btn small secondary">Cancel</button><button type="button" data-doc-action="close" class="btn small secondary" aria-label="Close document">Close ✕</button></header><div class="sheri-doc-preview" style="flex:1;min-height:0;background:#eef1f6;overflow:auto"></div>';
+  panel.querySelector('.sheri-doc-name').textContent=name;
+  const host=panel.querySelector('.sheri-doc-preview'),frame=document.createElement('iframe');
+  frame.title='Document preview';frame.style.cssText='display:block;width:100%;height:100%;border:0;background:#fff';
+  if(previewHtml!==undefined&&previewHtml!==null){
+    frame.srcdoc=String(previewHtml);
+  }else if(type.includes('pdf')||type.startsWith('image/')){
+    frame.src=url;
+  }else if(type.startsWith('text/')||type.includes('json')||type.includes('csv')||type.includes('xml')||type.includes('html')||type.includes('msword')){
+    blob.text().then(value=>{
+      if(!document.getElementById('sheriDocumentViewer'))return;
+      if(type.includes('html')||type.includes('msword'))frame.srcdoc=value;
+      else frame.srcdoc='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:13px ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;color:#172033}</style><body></body>';
+      if(!type.includes('html')&&!type.includes('msword'))frame.addEventListener('load',()=>{try{frame.contentDocument.body.textContent=value}catch(_){ }},{once:true});
+    }).catch(()=>{frame.srcdoc='<p style="padding:20px">Preview unavailable. You can still save this file.</p>'});
+  }else{
+    frame.srcdoc='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px system-ui;padding:24px;color:#172033}</style><h3>File ready</h3><p>This file is prepared inside AIBOSX. Use Save to keep it on your device.</p><p>'+name.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</p>';
+  }
+  host.appendChild(frame);overlay.appendChild(panel);document.body.appendChild(overlay);
+  const cleanup=()=>{overlay.remove();URL.revokeObjectURL(url)};
+  panel.addEventListener('click',event=>{
+    const action=event.target.closest('[data-doc-action]')?.dataset.docAction;if(!action)return;
+    if(action==='close'||action==='cancel'){cleanup();return}
+    if(action==='save'){
+      const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();return;
+    }
+    if(action==='print'){
+      try{frame.contentWindow?.focus();frame.contentWindow?.print()}catch(error){sheriToast('Printing is not available for this preview. Save the file and print it from your device.','warning')}
+    }
+  });
+  overlay.addEventListener('click',event=>{if(event.target===overlay)cleanup()});
+  const esc=e=>{if(e.key==='Escape'&&document.getElementById('sheriDocumentViewer')){cleanup();document.removeEventListener('keydown',esc)}};
+  document.addEventListener('keydown',esc);
+  return true;
+}
+function downloadBlob(blob,filename,previewHtml){
+  return sheriOpenDocumentViewer(blob,filename,previewHtml);
 }
 function exportCSV(){
   const rows=[EXPORT_HEADERS,...exportRows()];
@@ -3247,7 +3306,9 @@ async function exportExcel(){
     const ws=XLSX.utils.aoa_to_sheet(rows);
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,ws,'Inventory');
-    XLSX.writeFile(wb,`inventory-${new Date().toISOString().slice(0,10)}.xlsx`);
+    const xlsx=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    const preview='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:13px system-ui;padding:16px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px;text-align:left}</style>'+XLSX.utils.sheet_to_html(ws);
+    downloadBlob(new Blob([xlsx],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`inventory-${new Date().toISOString().slice(0,10)}.xlsx`,preview);
   }catch(error){console.error('[AIBOS export] Excel failed',error);alert(error?.message||'Excel export failed. Please try again.')}
 }
 function exportWord(){
