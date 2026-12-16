@@ -1,16 +1,18 @@
 plugins { id 'com.android.application' }
 
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+
 android {
     namespace 'rw.jadookay.aibos'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'rw.jadookay.aibos.preview'
+        // V9 was signed with an ephemeral runner key; isolate this test build so V9 and its local data remain untouched.
+        applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv11'
         minSdk 23
         targetSdk 36
-        // The APK is a WebView shell; business logic is served by the isolated preview URL.
-        versionCode 9
-        versionName '14.5.0-rc.6-preview.4'
+        versionCode 11
+        versionName 'APK8-airplane-mode-detection-test.11'
     }
 
     signingConfigs {
@@ -36,4 +38,26 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+def copyPreviewWebAssets = tasks.register("copyPreviewWebAssets", Copy) {
+    from(rootProject.file("../preview-live"))
+    into(layout.projectDirectory.dir("src/main/assets/preview-live"))
+}
+
+// Locale packs live at the repository root, not inside preview-live/. The
+// app resolves ../locales from /assets/preview-live/index.html, so bundle them
+// at Android assets/locales to keep language selection available offline.
+def copyPreviewLocaleAssets = tasks.register("copyPreviewLocaleAssets", Copy) {
+    from(rootProject.file("../locales")) {
+        include "manifest.v14.5.0-rc.6.json"
+        include "rw.v14.5.0-rc.6.json"
+        include "fr.v14.5.0-rc.6.json"
+        include "sw.v14.5.0-rc.6.json"
+    }
+    into(layout.projectDirectory.dir("src/main/assets/locales"))
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(copyPreviewWebAssets, copyPreviewLocaleAssets)
 }

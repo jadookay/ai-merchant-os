@@ -70,15 +70,15 @@ test('online cached-workspace access is gated by current membership and device a
   const ownerStart = helper.indexOf('if(state.merchant?.user_id===session.user.id)');
   const ownerEnd = helper.indexOf('const {data,error}=sb.from', ownerStart);
   const ownerBranch = helper.slice(ownerStart, ownerEnd);
-  assert.ok(ownerBranch.includes('if(!navigator.onLine)return true'));
-  assert.ok(ownerBranch.includes('await sheriRegisterDeviceSession(merchantId);return true'));
+  assert.match(ownerBranch,/if\(!navigator\.onLine\)\{sheriPerfMark\('security-verification-offline-cache'\);return true\}/);
+  assert.ok(ownerBranch.includes("await sheriRegisterDeviceSession(merchantId);sheriPerfMark('security-verification-success');return true"));
   assert.ok(ownerBranch.includes('await sheriClearMerchantLocalData(merchantId)'));
   assert.ok(ownerBranch.includes('if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e)))'));
   assert.ok(ownerBranch.includes('return false'));
   assert.ok(helper.includes('A missing or suspended membership is an explicit authorization denial.'));
   assert.ok(helper.includes('if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e)))'));
-  const authStart = html.indexOf('async function onAuthed(sess)');
-  const authEnd = html.indexOf('function showSignIn()', authStart);
+  const authStart = html.indexOf('async function sheriRunAuthBootstrap(sess)');
+  const authEnd = html.indexOf('\n}\nfunction showSignIn()', authStart);
   const onAuthed = html.slice(authStart, authEnd);
   const gate = onAuthed.indexOf('if(complete&&navigator.onLine)');
   const expose = onAuthed.indexOf("document.getElementById('appRoot').style.display=''", gate);
@@ -89,12 +89,12 @@ test('online cached-workspace access is gated by current membership and device a
 });
 
 test('offline-first cached workspace is not blocked by an unavailable network authorization check', () => {
-  const authStart = html.indexOf('async function onAuthed(sess)');
-  const authEnd = html.indexOf('function showSignIn()', authStart);
+  const authStart = html.indexOf('async function sheriRunAuthBootstrap(sess)');
+  const authEnd = html.indexOf('\n}\nfunction showSignIn()', authStart);
   const onAuthed = html.slice(authStart, authEnd);
   assert.ok(onAuthed.includes('if(complete&&navigator.onLine)'));
   assert.ok(onAuthed.includes('if(complete&&merchantProfileComplete(state.merchant))'));
-  assert.ok(html.includes('if(!navigator.onLine)return true'));
+  assert.match(html,/if\(!navigator\.onLine\)\{sheriPerfMark\('security-verification-offline-cache'\);return true\}/);
 });
 
 test('unlinked optional contact email is not falsely presented as an active login identifier', () => {
@@ -159,7 +159,7 @@ test('owner RPC access requires the registered, active device session on the ser
   assert.ok(ownerAuthzMigration.includes('a.user_id=ds.user_id'));
   assert.ok(ownerAuthzMigration.includes('REVOKE ALL ON FUNCTION private.user_can_access_merchant'));
   assert.ok(ownerAuthzMigration.includes('TO authenticated'));
-  assert.ok(html.includes('if(!navigator.onLine)return true'), 'offline owner workspace access must remain available');
+  assert.match(html,/if\(!navigator\.onLine\)\{sheriPerfMark\('security-verification-offline-cache'\);return true\}/, 'offline owner workspace access must remain available');
 });
 
 
@@ -176,10 +176,12 @@ const androidMain = await readFile(new URL('../android/app/src/main/java/rw/jado
 const androidManifest = await readFile(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
 const androidGradle = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 
-test('Android cold launch and foreground resume recover the known preview URL instead of restoring a blank WebView snapshot', () => {
+test('Android cold launch and foreground resume load the bundled APK8 app shell instead of restoring a blank WebView snapshot', () => {
   assert.match(androidMain, /onCreate\(Bundle state\)[\s\S]*?loadAppUrl\(\)/);
   assert.match(androidMain, /DOM_ENTRY_SURFACE_VISIBLE=/);
-  assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(APP_URL\)/);
+  assert.match(androidMain, /WebViewAssetLoader/);
+  assert.match(androidMain, /appassets\.androidplatform\.net\/assets\/preview-live\/index\.html/);
+  assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(LOCAL_APP_URL\)/);
   assert.match(androidMain, /protected void onResume\(\)[\s\S]*?\(!startupVerified && !loadInProgress\) \|\| pageLoadFailed[\s\S]*?loadAppUrl\(\)/);
   assert.match(androidMain, /onRenderProcessGone/);
   assert.ok(!androidMain.includes('webView.restoreState(state)'), 'cold launch must not restore a potentially blank renderer snapshot');
@@ -198,6 +200,12 @@ test('preview authentication clearly separates isolated test users from producti
 });
 
 test('updated preview APK has a higher installable version code', () => {
-  assert.match(androidGradle, /versionCode 9/);
-  assert.match(androidGradle, /versionName '14\.5\.0-rc\.6-preview\.4'/);
+  assert.match(androidGradle, /versionCode 11/);
+  assert.match(androidGradle, /versionName 'APK8-airplane-mode-detection-test.11'/);
+});
+
+
+test('Android build bundles the approved preview web app into app assets', () => {
+  assert.match(androidGradle, /copyPreviewWebAssets/);
+  assert.match(androidGradle, /androidx\.webkit:webkit/);
 });

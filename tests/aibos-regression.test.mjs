@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const androidMainActivity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
 const quickService = readFileSync(new URL("../supabase/functions/quick-service/index.ts", import.meta.url), "utf8");
 const previewFixtures = readFileSync(new URL("../supabase/functions/preview-test-fixtures/index.ts", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
@@ -1008,14 +1009,21 @@ test("Android preview wrapper is isolated from production app identity and backe
   const gradle = readFileSync(new URL("../android/app/build.gradle", import.meta.url), "utf8");
   const manifest = readFileSync(new URL("../android/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
   const activity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
-  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview'"));
-  assert.ok(gradle.includes("versionCode 9"));
-  assert.ok(gradle.includes("versionName '14.5.0-rc.6-preview.4'"));
-  assert.ok(manifest.includes('android:label="AIBOSX Preview"'));
+  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv11'"));
+  assert.ok(gradle.includes("versionCode 11"));
+  assert.ok(gradle.includes("versionName 'APK8-airplane-mode-detection-test.11'"));
+  assert.ok(gradle.includes("copyPreviewLocaleAssets"));
+  assert.ok(gradle.includes("manifest.v14.5.0-rc.6.json"));
+  assert.ok(gradle.includes("rw.v14.5.0-rc.6.json"));
+  assert.ok(gradle.includes("fr.v14.5.0-rc.6.json"));
+  assert.ok(gradle.includes("sw.v14.5.0-rc.6.json"));
+  assert.ok(manifest.includes('android:label="AIBOSX Recovery Test"'));
   assert.ok(manifest.includes('android:icon="@drawable/aibosx_logo"'));
   assert.ok(manifest.includes('android:roundIcon="@drawable/aibosx_logo"'));
   assert.ok(activity.includes("onRenderProcessGone"));
   assert.ok(activity.includes("DOM_ENTRY_SURFACE_VISIBLE="));
+  assert.ok(activity.includes("onPageCommitVisible"));
+  assert.ok(activity.includes("NATIVE_DOCUMENT_BRIDGE_READY="));
   assert.ok(activity.includes("Open sign-in in browser"));
   assert.ok(activity.includes("https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/"));
   assert.ok(!activity.includes("https://jadookay.github.io/ai-merchant-os/"));
@@ -1264,4 +1272,76 @@ test("completed mobile money statements cannot be rematched or unmatched, includ
   assert.match(mobileMoneySimulation, /Unmatching a completed statement unexpectedly succeeded/);
   assert.match(statementCompletionMigration, /REVOKE ALL ON FUNCTION public\.shericeri_unmatch_payment_statement_line/);
   assert.match(statementCompletionMigration, /TO authenticated,service_role/);
+});
+
+
+test("Android WebView routes bundled APK assets for service-worker requests", () => {
+  assert.match(androidMainActivity, /ServiceWorkerControllerCompat\.getInstance\(\)/);
+  assert.match(androidMainActivity, /SERVICE_WORKER_BASIC_USAGE/);
+  assert.match(androidMainActivity, /SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST/);
+  assert.match(androidMainActivity, /new ServiceWorkerClientCompat\(\)/);
+  assert.match(androidMainActivity, /assetLoader\.shouldInterceptRequest\(request\.getUrl\(\)\)/);
+  assert.match(androidMainActivity, /SERVICE_WORKER_LOCAL_ASSET/);
+});
+
+
+test("isolated Android preview can review draft language packs without enabling them on production web origins", () => {
+  assert.ok(previewHtml.includes("host==='appassets.androidplatform.net'&&path.startsWith('/assets/preview-live/')"));
+  assert.ok(previewHtml.includes("nativeBridge.isPreviewBuild()===true"));
+  assert.ok(previewHtml.includes("typeof nativeBridge?.saveFile==='function'&&typeof nativeBridge?.printHtml==='function'"));
+  assert.ok(previewHtml.includes("manifest.previewReview.productionEnablement===false"));
+  assert.ok(previewHtml.includes("aibos_locale_review"));
+  assert.ok(previewHtml.includes("[AIBOS locale] picker readiness"));
+  assert.ok(previewHtml.includes("[AIBOS locale] online pack load/validation failed"));
+});
+
+test("document actions place the close control at top right and print/save/cancel below the preview in brand colors", () => {
+  const start=previewHtml.indexOf("function sheriOpenDocumentViewer");
+  const end=previewHtml.indexOf("function ",start+10);
+  const block=previewHtml.slice(start,end);
+  assert.ok(block.indexOf('data-doc-action="close"')<block.indexOf('class="sheri-doc-preview"'));
+  assert.ok(block.indexOf('class="sheri-doc-preview"')<block.indexOf('data-doc-action="print"'));
+  assert.ok(block.includes("background:#010080;color:#F7EB5B"));
+  assert.ok(block.includes("background:#F7EB5B;color:#010080"));
+});
+
+test("wide data tables and chart surfaces can scroll horizontally on narrow devices", () => {
+  assert.ok(previewHtml.includes('id="aibosx-responsive-data-surfaces-v1"'));
+  assert.ok(previewHtml.includes("overflow-x:auto!important"));
+  assert.ok(previewHtml.includes("-webkit-overflow-scrolling:touch"));
+  assert.ok(previewHtml.includes("#appRoot .table th,#appRoot .table td{white-space:nowrap!important"));
+});
+
+
+test("live offline auth transition emits bounded diagnostics without changing auth behavior", () => {
+  assert.ok(previewHtml.includes("function sheriAuthDiagnostic(label,details={})"));
+  assert.ok(previewHtml.includes("function sheriIsActuallyOffline()"));
+  assert.ok(previewHtml.includes("native.isNetworkConnected()!==true"));
+  assert.ok(previewHtml.includes("window.__AIBOSX_AUTH_DIAGNOSTICS"));
+  assert.ok(previewHtml.includes("sheriAuthDiagnostic('supabase-auth-event'"));
+  assert.ok(previewHtml.includes("sheriAuthDiagnostic('signed-out-guard-evaluated'"));
+  assert.ok(previewHtml.includes("sheriAuthDiagnostic('browser-offline-event'"));
+  assert.ok(previewHtml.includes("sheriAuthDiagnostic('browser-online-event'"));
+  assert.ok(previewHtml.includes("sheriAuthDiagnostic('showSignIn-called'"));
+  assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant?.id&&sheriAuthBootstrapDoneUserId===session.user.id&&document.getElementById('appRoot')?.style.display!=='none')"));
+  assert.ok(previewHtml.includes("sheriAuthBootstrapDoneUserId===session.user.id"));
+  assert.ok(previewHtml.includes("async function signOut()"));
+});
+
+test("offline token refresh does not force an already-authorized cached workspace back to sign-in", () => {
+  assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant?.id&&sheriAuthBootstrapDoneUserId===session.user.id&&document.getElementById('appRoot')?.style.display!=='none')"));
+  assert.ok(previewHtml.includes("Offline mode — your previously authorized workspace remains available on this device."));
+  assert.ok(previewHtml.includes("let sheriOfflineAuthRecoveryPending=false"));
+  assert.ok(previewHtml.includes("async function sheriRecoverOfflineAuth()"));
+  assert.ok(previewHtml.includes("sb.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token})"));
+  assert.ok(previewHtml.includes("if(sheriOfflineAuthRecoveryPending){await sheriRecoverOfflineAuth();return}"));
+  assert.ok(previewHtml.includes("session=null;sheriAuthBootstrapDoneUserId=null;showSignIn()"));
+  assert.ok(previewHtml.includes("async function signOut()"));
+});
+
+test("keep-me-logged-in selects persistent or session-scoped auth storage", () => {
+  assert.ok(html.includes("window.__SHERI_KEEP_LOGGED_IN=true"));
+  assert.ok(html.includes("window.localStorage,window.sessionStorage"));
+  assert.ok(html.includes("const primary=keep?window.localStorage:window.sessionStorage"));
+  assert.ok(html.includes("rememberControl.addEventListener('change'"));
 });

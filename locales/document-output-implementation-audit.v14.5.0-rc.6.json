@@ -4,8 +4,8 @@
   "status": "source-localized-and-render-simulated-native-review-pending",
   "sourceSnapshot": {
     "path": "preview-live/index.html",
-    "blobSha": "89062f7cb9cd3a66787bdbc70e2cf628871421c5",
-    "lineCount": 11992,
+    "blobSha": "477ec1ab23298fc81eea645bffdf1d5fdf59d777",
+    "lineCount": 12276,
     "ref": "feature/rendered-document-validation-ci-2026-12-14"
   },
   "documentCoverage": {
@@ -22,8 +22,8 @@
       "surface": "POS thermal receipt",
       "functionName": "printLastReceipt=function(){",
       "labelOccurrences": 20,
-      "localization": "Explicit English, French, Kinyarwanda and Kiswahili labels; locale-aware date/time and currency formatting; configured 58mm/80mm width preserved.",
-      "sourceLine": 11863,
+      "localization": "Explicit English, French, Kinyarwanda and Kiswahili labels; locale-aware date/time and currency formatting; configured 58mm/80mm width preserved. All generated documents open in an in-app preview with Print, Save, Cancel and Close; Android Save uses the system document picker and Android printing uses PrintManager.",
+      "sourceLine": 12150,
       "active": true,
       "status": "source-localized"
     },
@@ -31,8 +31,8 @@
       "surface": "Invoice PDF",
       "functionName": "async function accInvoicePdf(id){",
       "labelOccurrences": 11,
-      "localization": "Explicit four-language labels; localized issue/due dates and currency formatting; jsPDF language metadata set.",
-      "sourceLine": 7156,
+      "localization": "Explicit four-language labels; localized issue/due dates and currency formatting; jsPDF language metadata set. All generated documents open in an in-app preview with Print, Save, Cancel and Close; Android Save uses the system document picker and Android printing uses PrintManager.",
+      "sourceLine": 7435,
       "active": true,
       "status": "source-localized"
     },
@@ -40,8 +40,8 @@
       "surface": "Payment receipt PDF",
       "functionName": "async function accReceiptPdf(id){",
       "labelOccurrences": 5,
-      "localization": "Explicit four-language labels; localized date and currency formatting; jsPDF language metadata set.",
-      "sourceLine": 7172,
+      "localization": "Explicit four-language labels; localized date and currency formatting; jsPDF language metadata set. All generated documents open in an in-app preview with Print, Save, Cancel and Close; Android Save uses the system document picker and Android printing uses PrintManager.",
+      "sourceLine": 7451,
       "active": true,
       "status": "source-localized"
     },
@@ -49,8 +49,8 @@
       "surface": "Supplier bill PDF",
       "functionName": "async function accBillPdf(id){",
       "labelOccurrences": 9,
-      "localization": "Locale-aware label helper; Kiswahili fallback resolves through the complete draft locale dictionary; localized dates and money; includes generated-by footer.",
-      "sourceLine": 7188,
+      "localization": "Locale-aware label helper; Kiswahili fallback resolves through the complete draft locale dictionary; localized dates and money; includes generated-by footer. All generated documents open in an in-app preview with Print, Save, Cancel and Close; Android Save uses the system document picker and Android printing uses PrintManager.",
+      "sourceLine": 7467,
       "active": true,
       "status": "source-localized"
     },
@@ -58,8 +58,8 @@
       "surface": "Financial statement export",
       "functionName": "async function exportStatement(id,title,kind){",
       "labelOccurrences": 8,
-      "localization": "Dictionary-backed document labels; locale metadata for HTML/PDF; localized report headings and reporting period; CSV/XLSX/Word/PDF outputs retain source data.",
-      "sourceLine": 7757,
+      "localization": "Dictionary-backed document labels; locale metadata for HTML/PDF; localized report headings and reporting period; CSV/XLSX/Word/PDF outputs retain source data. All generated documents open in an in-app preview with Print, Save, Cancel and Close; Android Save uses the system document picker and Android printing uses PrintManager.",
+      "sourceLine": 8036,
       "active": true,
       "status": "source-localized"
     },
@@ -67,8 +67,8 @@
       "surface": "Inventory movement report",
       "functionName": "function renderInventoryMovementReport(report){",
       "labelOccurrences": 25,
-      "localization": "Explicit four-language labels; locale-aware date/time and currency formatting; product/user-entered content remains unchanged.",
-      "sourceLine": 3498,
+      "localization": "Explicit four-language labels; locale-aware date/time and currency formatting; product/user-entered content remains unchanged. All generated documents open in an in-app preview with Print, Save, Cancel and Close; Android Save uses the system document picker and Android printing uses PrintManager.",
+      "sourceLine": 3606,
       "active": true,
       "status": "source-localized"
     }
@@ -108,5 +108,11 @@
     "outboxSyncIdempotencyChanged": false
   },
   "runtimeChanged": true,
-  "implementation": "Locale-aware source implementation added to the isolated preview; translation drafts are promoted into the versioned packs but remain unapproved and fail-closed."
+  "implementation": "APK8 preview source routes receipts, reports, bills, invoices and exports through a localized in-app document viewer. Android Save uses the Storage Access Framework document picker; Android printing uses a dedicated WebView PrintDocumentAdapter and PrintManager. Existing transaction, inventory and accounting posting paths remain unchanged.",
+  "nativeImplementation": {
+    "viewer": "Localized in-app preview with Print, Save, Cancel and Close for receipts and generated/downloaded documents.",
+    "androidSave": "ACTION_CREATE_DOCUMENT via a JavaScript bridge restricted to the isolated preview origin.",
+    "androidPrint": "PrintManager and WebView PrintDocumentAdapter; PDF pages rendered with PDF.js for native preview/print.",
+    "runtimeValidation": "Pending Android emulator run and physical Itel A06 / printer validation."
+  }
 }

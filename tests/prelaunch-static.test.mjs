@@ -477,7 +477,7 @@ test("isolated preview validates expense accruals and linked payments against th
 test("isolated preview defers background Reports renders and uses a centered copyable repair dialog", () => {
   assert.ok(previewLiveHtml.includes("function sheriDeferBackgroundRender()"));
   assert.ok(previewLiveHtml.includes("sheriCurrentView==='reports'"));
-  assert.ok(previewLiveHtml.includes("if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render()"));
+  assert.ok(previewLiveHtml.includes("if(hadLocal&&!localSnapshotAlreadyLoaded&&!(silent&&sheriDeferBackgroundRender()))render()"));
   assert.ok(previewLiveHtml.includes("if(!sheriDeferBackgroundRender())render()"));
   assert.ok(previewLiveHtml.includes("function accShowRepairConfirmation(message)"));
   assert.ok(previewLiveHtml.includes("place-items:center"));

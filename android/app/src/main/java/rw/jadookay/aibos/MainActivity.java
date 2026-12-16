@@ -3,18 +3,30 @@ package rw.jadookay.aibos;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintJob;
+import android.print.PrintManager;
 import android.util.Log;
+import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -22,24 +34,40 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.ServiceWorkerClientCompat;
+import androidx.webkit.ServiceWorkerControllerCompat;
+import androidx.webkit.WebViewFeature;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
+import java.io.OutputStream;
 
 public class MainActivity extends Activity {
     private static final String TAG = "AIBOSX_STARTUP";
     private static final int FILE_PICKER = 4102;
     private static final int MIC_PERMISSION = 4103;
+    private static final int SAVE_FILE = 4104;
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
+    private static final String LOCAL_APP_URL = "https://appassets.androidplatform.net/assets/preview-live/index.html";
 
     private WebView webView;
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
+    private WebViewAssetLoader assetLoader;
     private FrameLayout root;
     private LinearLayout recoveryPanel;
     private TextView recoveryTitle;
     private TextView recoveryMessage;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
+    private byte[] pendingSaveBytes;
+    private String pendingSaveName;
+    private String pendingSaveMimeType;
+    private volatile boolean trustedAppOrigin = false;
+    private long pageStartedAt = 0L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean startupVerified = false;
     private boolean pageLoadFailed = false;
@@ -57,11 +85,36 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(0xFF010080);
         getWindow().setNavigationBarColor(0xFF010080);
         createWebView();
+        registerNetworkMonitor();
         showLoading();
         loadAppUrl();
     }
 
     private void createWebView() {
+        assetLoader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        // Service workers run outside WebViewClient.shouldInterceptRequest().
+        // Route their requests through the same APK asset loader so the offline
+        // shell and its sync worker can be fetched from the bundled APK.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE)
+                && WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST)) {
+            ServiceWorkerControllerCompat serviceWorkers = ServiceWorkerControllerCompat.getInstance();
+            serviceWorkers.setServiceWorkerClient(new ServiceWorkerClientCompat() {
+                @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                    android.webkit.WebResourceResponse local = assetLoader.shouldInterceptRequest(request.getUrl());
+                    if (local != null) {
+                        Log.i(TAG, "SERVICE_WORKER_LOCAL_ASSET " + request.getUrl());
+                    }
+                    return local;
+                }
+            });
+            Log.i(TAG, "SERVICE_WORKER_ASSET_INTERCEPTION_READY=true");
+        } else {
+            Log.w(TAG, "SERVICE_WORKER_ASSET_INTERCEPTION_UNAVAILABLE");
+        }
+
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
         webView = new WebView(this);
@@ -77,7 +130,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
-        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
         settings.setLoadsImagesAutomatically(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -87,18 +140,46 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                android.webkit.WebResourceResponse local = assetLoader.shouldInterceptRequest(request.getUrl());
+                return local != null ? local : super.shouldInterceptRequest(view, request);
+            }
+
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
             }
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 Log.i(TAG, "PAGE_STARTED " + url);
+                pageStartedAt = SystemClock.elapsedRealtime();
+                Uri pageUri = Uri.parse(url);
+                trustedAppOrigin = "appassets.androidplatform.net".equalsIgnoreCase(pageUri.getHost())
+                        && pageUri.getPath() != null
+                        && pageUri.getPath().startsWith("/assets/preview-live/");
                 startupVerified = false;
                 pageLoadFailed = false;
                 loadInProgress = true;
                 showLoading();
                 handler.removeCallbacks(startupTimeout);
                 handler.postDelayed(startupTimeout, 18000);
+            }
+
+            @Override public void onPageCommitVisible(WebView view, String url) {
+                Log.i(TAG, "PAGE_COMMIT_VISIBLE " + url);
+                Log.i(TAG, "WEBVIEW_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - pageStartedAt));
+                view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.saveFile==='function'&&typeof window.AIBOSX_NATIVE.printHtml==='function'})()", value -> Log.i(TAG, "NATIVE_DOCUMENT_BRIDGE_READY=" + value));
+                // Reveal the real sign-in/workspace DOM at first paint rather
+                // than waiting for every deferred library and voice asset.
+                String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
+                view.evaluateJavascript(probe, value -> {
+                    Log.i(TAG, "DOM_ENTRY_SURFACE_VISIBLE_EARLY=" + value);
+                    if ("true".equals(value)) {
+                        startupVerified = true;
+                        pageLoadFailed = false;
+                        handler.removeCallbacks(startupTimeout);
+                        hideRecovery();
+                    }
+                });
             }
 
             @Override public void onPageFinished(WebView view, String url) {
@@ -205,6 +286,196 @@ public class MainActivity extends Activity {
                 });
             }
         });
+        webView.addJavascriptInterface(new AIBOSXNativeBridge(), "AIBOSX_NATIVE");
+    }
+
+    private boolean hasValidatedNetwork() {
+        try {
+            // Android can retain a Wi-Fi network while airplane mode is enabled.
+            // Treat the explicit system airplane-mode switch as offline regardless
+            // of stale or emulator-specific NetworkCapabilities.
+            if (Settings.Global.getInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) == 1) return false;
+            if (connectivityManager == null) connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivityManager == null) return false;
+            Network active = connectivityManager.getActiveNetwork();
+            if (active == null) return false;
+            NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(active);
+            return caps != null
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Exception ex) {
+            Log.w(TAG, "NETWORK_STATE_CHECK_FAILED", ex);
+            return false;
+        }
+    }
+
+    private void registerNetworkMonitor() {
+        try {
+            connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivityManager == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+                Log.w(TAG, "NATIVE_NETWORK_MONITOR_UNAVAILABLE");
+                return;
+            }
+            networkCallback = new ConnectivityManager.NetworkCallback() {
+                private void publish(boolean online) {
+                    WebView current = webView;
+                    if (current != null) current.post(() -> current.evaluateJavascript(
+                            "window.dispatchEvent(new Event('" + (online ? "online" : "offline") + "'))", null));
+                    Log.i(TAG, "NATIVE_VALIDATED_NETWORK=" + online);
+                }
+                @Override public void onAvailable(Network network) { publish(hasValidatedNetwork()); }
+                @Override public void onLost(Network network) { publish(hasValidatedNetwork()); }
+                @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) { publish(hasValidatedNetwork()); }
+            };
+            connectivityManager.registerDefaultNetworkCallback(networkCallback);
+            Log.i(TAG, "NATIVE_NETWORK_MONITOR_READY=true");
+            Log.i(TAG, "NATIVE_VALIDATED_NETWORK=" + hasValidatedNetwork());
+        } catch (Exception ex) {
+            Log.w(TAG, "NATIVE_NETWORK_MONITOR_FAILED", ex);
+        }
+    }
+
+    private void unregisterNetworkMonitor() {
+        try {
+            if (connectivityManager != null && networkCallback != null) connectivityManager.unregisterNetworkCallback(networkCallback);
+        } catch (Exception ex) {
+            Log.w(TAG, "NATIVE_NETWORK_MONITOR_CLEANUP_FAILED", ex);
+        }
+        networkCallback = null;
+    }
+
+    private boolean isTrustedAppUrl() {
+        return trustedAppOrigin;
+    }
+
+    private String safeFileName(String value) {
+        String name = value == null ? "AIBOSX-document" : value.replaceAll("[\\\\/:*?\"<>|]", "_");
+        name = name.trim();
+        return name.isEmpty() ? "AIBOSX-document" : name;
+    }
+
+    private final class AIBOSXNativeBridge {
+        // This APK is explicitly built for isolated preview testing.
+        @JavascriptInterface
+        public boolean isPreviewBuild() {
+            return isTrustedAppUrl();
+        }
+
+        @JavascriptInterface
+        public boolean isNetworkConnected() {
+            return hasValidatedNetwork();
+        }
+
+        @JavascriptInterface
+        public void saveFile(String filename, String mimeType, String base64) {
+            if (!isTrustedAppUrl()) return;
+            if (base64 == null || base64.length() > 32_000_000) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "This file is too large to save from the app.", Toast.LENGTH_LONG).show());
+                return;
+            }
+            final byte[] bytes;
+            try {
+                bytes = Base64.decode(base64, Base64.DEFAULT);
+            } catch (IllegalArgumentException ex) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "The file could not be prepared for saving.", Toast.LENGTH_LONG).show());
+                return;
+            }
+            runOnUiThread(() -> {
+                pendingSaveBytes = bytes;
+                pendingSaveName = safeFileName(filename);
+                pendingSaveMimeType = mimeType == null || mimeType.isEmpty()
+                        ? "application/octet-stream" : mimeType;
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType(pendingSaveMimeType);
+                intent.putExtra(Intent.EXTRA_TITLE, pendingSaveName);
+                try {
+                    startActivityForResult(intent, SAVE_FILE);
+                } catch (Exception ex) {
+                    clearPendingSave();
+                    Log.e(TAG, "SAVE_PICKER_FAILED", ex);
+                    Toast.makeText(MainActivity.this, "Could not open the save dialog.", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void printHtml(String jobName, String html) {
+            if (!isTrustedAppUrl()) return;
+            if (html == null || html.length() > 24_000_000) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "This document is too large to print in the app.", Toast.LENGTH_LONG).show());
+                return;
+            }
+            final String safeName = safeFileName(jobName);
+            runOnUiThread(() -> startPrintJob(safeName, html));
+        }
+    }
+
+    private void clearPendingSave() {
+        pendingSaveBytes = null;
+        pendingSaveName = null;
+        pendingSaveMimeType = null;
+    }
+
+    private void startPrintJob(String jobName, String html) {
+        if (root == null) return;
+        WebView printView = new WebView(this);
+        printView.setBackgroundColor(Color.WHITE);
+        WebSettings printSettings = printView.getSettings();
+        printSettings.setJavaScriptEnabled(false);
+        printSettings.setDomStorageEnabled(false);
+        printSettings.setAllowFileAccess(false);
+        printSettings.setAllowContentAccess(false);
+        printSettings.setBlockNetworkLoads(true);
+        printView.setVisibility(View.INVISIBLE);
+        root.addView(printView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        printView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                try {
+                    PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    if (manager == null) throw new IllegalStateException("Android print service is unavailable.");
+                    PrintDocumentAdapter adapter = printView.createPrintDocumentAdapter(jobName);
+                    PrintAttributes attributes = new PrintAttributes.Builder()
+                            .setResolution(new PrintAttributes.Resolution("aibosx", "AIBOSX", 300, 300))
+                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                            .build();
+                    PrintJob job = manager.print(jobName, adapter, attributes);
+                    if (job == null) releasePrintView(printView);
+                    else monitorPrintJob(job, printView);
+                } catch (Exception ex) {
+                    Log.e(TAG, "PRINT_JOB_FAILED", ex);
+                    Toast.makeText(MainActivity.this, "Could not open the Android print dialog.", Toast.LENGTH_LONG).show();
+                    releasePrintView(printView);
+                }
+            }
+        });
+        printView.loadDataWithBaseURL("https://aibosx.local/", html, "text/html", "UTF-8", null);
+    }
+
+    private void monitorPrintJob(PrintJob job, WebView printView) {
+        handler.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (job.isCompleted() || job.isCancelled() || job.isFailed()) {
+                    releasePrintView(printView);
+                } else {
+                    handler.postDelayed(this, 1000);
+                }
+            }
+        }, 1000);
+    }
+
+    private void releasePrintView(WebView printView) {
+        try {
+            if (root != null) root.removeView(printView);
+            printView.stopLoading();
+            printView.destroy();
+        } catch (Exception ex) {
+            Log.w(TAG, "PRINT_VIEW_CLEANUP_FAILED", ex);
+        }
     }
 
     private void showLoading() {
@@ -291,13 +562,13 @@ public class MainActivity extends Activity {
 
     private void loadAppUrl() {
         if (webView == null) return;
-        Log.i(TAG, "LOAD_URL " + APP_URL);
+        Log.i(TAG, "LOAD_LOCAL_ASSET_URL " + LOCAL_APP_URL);
         startupVerified = false;
         pageLoadFailed = false;
         loadInProgress = true;
         handler.removeCallbacks(startupTimeout);
         handler.postDelayed(startupTimeout, 18000);
-        webView.loadUrl(APP_URL);
+        webView.loadUrl(LOCAL_APP_URL);
     }
 
     @Override protected void onResume() {
@@ -325,6 +596,22 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == SAVE_FILE) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingSaveBytes != null) {
+                try (OutputStream output = getContentResolver().openOutputStream(data.getData())) {
+                    if (output == null) throw new IllegalStateException("Could not open the selected save location.");
+                    output.write(pendingSaveBytes);
+                    Toast.makeText(this, "File saved successfully.", Toast.LENGTH_LONG).show();
+                } catch (Exception ex) {
+                    Log.e(TAG, "SAVE_FILE_FAILED", ex);
+                    Toast.makeText(this, "The file could not be saved.", Toast.LENGTH_LONG).show();
+                }
+            } else {
+                Toast.makeText(this, "Save cancelled.", Toast.LENGTH_SHORT).show();
+            }
+            clearPendingSave();
+            return;
+        }
         if (requestCode == FILE_PICKER && fileCallback != null) {
             Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
             fileCallback.onReceiveValue(result);
@@ -339,7 +626,9 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        unregisterNetworkMonitor();
         if (fileCallback != null) fileCallback.onReceiveValue(null);
+        clearPendingSave();
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();

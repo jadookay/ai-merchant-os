@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script id="aibosx-native-network-state">
+(function(){
+  const descriptor=Object.getOwnPropertyDescriptor(Navigator.prototype,'onLine');
+  const browserOnline=descriptor&&descriptor.get;
+  try{Object.defineProperty(Navigator.prototype,'onLine',{configurable:true,enumerable:true,get:function(){
+    try{const native=window.AIBOSX_NATIVE;if(native&&typeof native.isNetworkConnected==='function')return native.isNetworkConnected()===true;}catch(_){}
+    try{return browserOnline?browserOnline.call(this):true}catch(_){return true}
+  }});}catch(_){}
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
@@ -9,6 +19,9 @@
 <meta http-equiv="Expires" content="0">
 <title>AIBOSX — AI Business Operating System</title>
 <meta name="app-version" content="V14.4.100 durable offline writes">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://hicvgrkltwkqhnioakcg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://api.pindo.io" crossorigin>
 <link rel="dns-prefetch" href="//api.pindo.io">
 <script>
@@ -21,22 +34,20 @@
   ];
   window.__SHERI_SUPABASE_READY=(async function(){
     if(window.supabase?.createClient)return true;
-    for(const src of sources){
-      try{
-        await new Promise((resolve,reject)=>{
-          const script=document.createElement('script');
-          let settled=false;
-          const finish=(fn,v)=>{if(settled)return;settled=true;clearTimeout(timer);fn(v)};
-          const timer=setTimeout(()=>finish(reject,new Error('Supabase CDN timeout')),7000);
-          script.src=src;script.async=true;script.defer=true;
-          script.onload=()=>finish(resolve,true);
-          script.onerror=()=>finish(reject,new Error('Supabase CDN load failed'));
-          document.head.appendChild(script);
-        });
-        if(window.supabase?.createClient)return true;
-      }catch(_){}
-    }
-    throw new Error('Supabase authentication library could not be loaded.');
+    const attempts=sources.map(src=>new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      let settled=false;
+      const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)};
+      const timer=setTimeout(()=>finish(reject,new Error('Supabase CDN timeout: '+src)),7000);
+      script.src=src;script.async=true;script.defer=true;
+      script.onload=()=>window.supabase?.createClient
+        ?finish(resolve,true)
+        :finish(reject,new Error('Supabase library did not initialize: '+src));
+      script.onerror=()=>finish(reject,new Error('Supabase CDN load failed: '+src));
+      document.head.appendChild(script);
+    }));
+    try{await Promise.any(attempts);return true}
+    catch(_){throw new Error('Supabase authentication library could not be loaded from either CDN.')}
   })();
 })();
 </script>
@@ -88,7 +99,7 @@ window.ensurePdfJs=async function(){
 </script>
 <style>
 :root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--good:#059669;--warn:#d97706;--bad:#dc2626}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}button,.btn,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,filter .08s ease}button:active,.btn:active,[role="button"]:active{transform:scale(.985);filter:brightness(.96)}button:focus-visible,.btn:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}button:disabled,.btn:disabled{cursor:wait;opacity:.68}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 .app{display:flex;min-height:100vh}.side{width:230px;background:#111827;color:white;padding:22px 14px;position:sticky;top:0;height:100vh}.brand{font-weight:800;font-size:20px;margin:4px 10px 24px}.brand span{color:#60a5fa}.nav button{width:100%;border:0;background:transparent;color:#d1d5db;text-align:left;padding:12px 12px;border-radius:10px;margin:2px 0;cursor:pointer;font-size:14px}.nav button.active,.nav button:hover{background:#1f2937;color:#fff}.main{flex:1;padding:24px;max-width:1300px;margin:auto;width:100%}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.top h1{font-size:26px;margin:0}.sub{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 1px 2px #00000008}.metric-card{display:block;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer}.metric-card:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}.metric-card:hover{border-color:var(--accent)}.metric{font-size:25px;font-weight:800;margin-top:7px}.label{font-size:12px;color:var(--muted)}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.section{margin-top:18px}.section h2{font-size:16px;margin:0 0 10px}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.list{display:flex;flex-direction:column;gap:10px}.row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.pill{font-size:11px;padding:4px 8px;border-radius:999px;background:#eef2ff;color:#3730a3}.btn{border:0;background:var(--accent);color:#fff;padding:10px 14px;border-radius:9px;font-weight:700;cursor:pointer}.btn.secondary{background:#eef2ff;color:#1d4ed8}.btn.danger{background:#fee2e2;color:#b91c1c}.btn.small{padding:7px 10px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.view{display:none}.view.active{display:block}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.chat{height:430px;display:flex;flex-direction:column}.messages{flex:1;overflow:auto;padding:6px}.msg{max-width:85%;padding:11px 13px;border-radius:12px;margin:8px 0;line-height:1.45;font-size:13px}.ai{background:#eef2ff}.me{background:#e5e7eb;margin-left:auto}.chatbar{display:flex;gap:8px;margin-top:10px}.chatbar input{flex:1}.advisor-composer{align-items:flex-end}.advisor-composer textarea{flex:1;min-width:0;min-height:48px;max-height:180px;resize:vertical;margin:0}.advisor-composer-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.advisor-composer-actions .btn{min-height:42px}.advisor-composer .export-menu{bottom:44px;top:auto;left:0;right:auto}.advisor-file-name{font-weight:700}.empty{padding:25px;text-align:center;color:var(--muted)}.notice{padding:12px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;font-size:13px;color:#1e40af}.hero{background:linear-gradient(135deg,#111827,#1d4ed8);color:white;border-radius:16px;padding:22px;margin-bottom:16px}.hero h2{margin:0 0 6px;font-size:20px}.hero p{margin:0;color:#dbeafe;font-size:13px}.footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center}
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.auth-card{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 4px 20px #0000000f}.auth-card label{margin-top:10px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.side{width:190px}.formgrid{grid-template-columns:1fr 1fr}}
@@ -310,6 +321,12 @@ window.ensurePdfJs=async function(){
 #reports.statement-open .statement-grid:not(.statement-single){display:none!important}
 @media(max-width:650px){.statement-launcher{grid-template-columns:1fr;gap:10px}.statement-tile{min-height:78px;padding:14px}.statement-detail-bar{align-items:flex-start;flex-direction:column;gap:10px}}
 </style>
+<style id="aibosx-responsive-data-surfaces-v1">
+#appRoot .table{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;table-layout:auto!important}
+#appRoot .table th,#appRoot .table td{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+#appRoot .chart-wrap,#appRoot .chart-container,#appRoot .chart-scroll,#appRoot [data-chart-scroll="true"]{max-width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#appRoot .chart-wrap canvas,#appRoot .chart-container canvas,#appRoot .chart-scroll canvas,#appRoot [data-chart-scroll="true"] canvas{max-width:none!important;flex:0 0 auto}
+</style>
 </head>
 <body>
 <div id="aibos-preview-environment-banner" role="status" style="position:sticky;top:0;z-index:10000;background:#7f1d1d;color:#fff;text-align:center;padding:9px 12px;font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.02em">ISOLATED AIBOSX PREVIEW · TEST DATA ONLY · NOT PRODUCTION</div>
@@ -427,7 +444,7 @@ window.ensurePdfJs=async function(){
       if(result.error)throw result.error;
       if(result.data?.session){
         status('Signed in. Loading your business…');
-        setTimeout(()=>location.reload(),50);
+        if(typeof window.onAuthed==='function')await window.onAuthed(result.data.session);
       }else status('Authentication completed. Please wait…');
     }catch(e){status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.','Uthibitishaji umeshindwa. Kagua taarifa zako na muunganisho kisha ujaribu tena.'),true)}
     finally{if(btn){btn.disabled=false;btn.textContent='Sign in'}}
@@ -927,6 +944,30 @@ function sheriWithTimeout(promise,ms,label='Operation timed out'){
   const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' — please check your connection and try again.')),ms)});
   return Promise.race([promise,timeout]).finally(()=>{if(timer)clearTimeout(timer)});
 }
+const SHERI_PERF_EVENTS=window.__AIBOSX_PERF_EVENTS||(window.__AIBOSX_PERF_EVENTS=[]);
+function sheriPerfMark(label){
+  try{
+    const event={label:String(label),elapsed_ms:Math.round(performance.now())};
+    SHERI_PERF_EVENTS.push(event);
+    if(SHERI_PERF_EVENTS.length>80)SHERI_PERF_EVENTS.shift();
+    performance.mark('aibosx:'+event.label);
+  }catch(_){}
+}
+try{
+  if(typeof PerformanceObserver!=='undefined'){
+    const observer=new PerformanceObserver(list=>{
+      for(const entry of list.getEntries()){
+        const event={label:'long-task',elapsed_ms:Math.round(entry.startTime),duration_ms:Math.round(entry.duration)};
+        SHERI_PERF_EVENTS.push(event);
+        if(SHERI_PERF_EVENTS.length>80)SHERI_PERF_EVENTS.shift();
+        if(entry.duration>=200)console.warn('[AIBOSX performance] Main-thread task exceeded 200 ms',event);
+      }
+    });
+    observer.observe({type:'longtask',buffered:true});
+    window.__AIBOSX_LONG_TASK_OBSERVER=observer;
+  }
+}catch(_){}
+
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function merchantCurrency(){return state?.merchant?.currency||'RWF'}
@@ -1042,12 +1083,14 @@ function sheriSetConnectivity(mode,reason=''){
   if(pendingButton)pendingButton.textContent=sheriPendingText('Pending activity')+` (${Number(sheriSyncQueued)||0})`;
 }
 let sheriMemoryOnly=false;
+let sheriOfflineDbOpening=null;
 const sheriMemoryStores=new Map();
 function sheriMemoryStore(name){if(!sheriMemoryStores.has(name))sheriMemoryStores.set(name,new Map());return sheriMemoryStores.get(name);}
 function sheriOpenLocalDb(){
   if(sheriOfflineDb){sheriSetStorageHealth('durable');return Promise.resolve(sheriOfflineDb);}
+  if(sheriOfflineDbOpening)return sheriOfflineDbOpening;
   if(sheriMemoryOnly||!window.indexedDB){sheriMemoryOnly=true;sheriSetStorageHealth('memory');return Promise.resolve(null);}
-  return new Promise(resolve=>{
+  const opening=new Promise(resolve=>{
     let settled=false;const finish=value=>{if(settled)return;settled=true;resolve(value)};
     let req;try{req=indexedDB.open(SHERI_LOCAL_DB,SHERI_LOCAL_DB_VERSION)}catch(_){sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null);return;}
     req.onupgradeneeded=()=>{
@@ -1055,10 +1098,18 @@ function sheriOpenLocalDb(){
       for(const store of ['meta','merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','productBatches','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'])if(!db.objectStoreNames.contains(store))db.createObjectStore(store,{keyPath:'key'});
       try{tx.objectStore('meta').put({key:'schema',version:15,migrated_at:new Date().toISOString()})}catch(_){}
     };
-    req.onsuccess=()=>{sheriOfflineDb=req.result;sheriSetStorageHealth('durable');finish(req.result)};
+    req.onsuccess=()=>{
+      if(settled){try{req.result.close()}catch(_){};return}
+      sheriOfflineDb=req.result;
+      req.result.onversionchange=()=>{try{req.result.close()}catch(_){};if(sheriOfflineDb===req.result)sheriOfflineDb=null};
+      sheriSetStorageHealth('durable');finish(req.result);
+    };
     req.onerror=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
     req.onblocked=()=>{sheriMemoryOnly=true;sheriSetStorageHealth('memory');finish(null)};
   });
+  sheriOfflineDbOpening=opening;
+  opening.then(()=>{if(sheriOfflineDbOpening===opening)sheriOfflineDbOpening=null});
+  return opening;
 }
 function sheriTx(store,mode='readonly'){if(!sheriOfflineDb)throw new Error('Offline database not initialized');return sheriOfflineDb.transaction(store,mode).objectStore(store);}
 async function sheriPut(store,key,value){
@@ -1094,6 +1145,7 @@ async function sheriGet(store,key){const db=await sheriOpenLocalDb();if(!db)retu
 async function sheriGetAll(store){const db=await sheriOpenLocalDb();if(!db)return [...sheriMemoryStore(store).values()];return new Promise((resolve,reject)=>{const req=sheriTx(store).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});}
 async function sheriDelete(store,key){const db=await sheriOpenLocalDb();if(!db){sheriMemoryStore(store).delete(key);return true;}return new Promise((resolve,reject)=>{const req=sheriTx(store,'readwrite').delete(key);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error)});}
 async function sheriClearMerchantLocalData(merchantId){
+  sheriClearOfflineAuthorization(merchantId);
   if(!merchantId)return;
   const stores=['merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'];
   for(const store of stores){
@@ -1125,6 +1177,58 @@ function sheriDeviceIdentity(){
   const browser=/Edg\//i.test(ua)?'Edge':/Firefox\//i.test(ua)?'Firefox':/Chrome\//i.test(ua)?'Chrome':/Safari\//i.test(ua)?'Safari':'Browser';
   return {id,name:(platform+' '+browser+' device').slice(0,100),platform};
 }
+
+const SHERI_OFFLINE_AUTH_KEY='aibosx_offline_authorized_v1';
+function sheriRememberOfflineAuthorization(userId,merchantId){
+  if(!userId||!merchantId||!state.merchant||state.merchant.id!==merchantId)return false;
+  try{
+    const device=sheriDeviceIdentity();
+    const record={version:1,user_id:String(userId),merchant_id:String(merchantId),device_id:device.id,authorized_at:new Date().toISOString(),membership:state.currentMembership||null};
+    localStorage.setItem(SHERI_OFFLINE_AUTH_KEY,JSON.stringify(record));
+    return true;
+  }catch(error){console.warn('[Shericeri offline auth] trusted-device record unavailable',error);return false}
+}
+function sheriHasTrustedOfflineAuthorization(userId,merchantId){
+  try{
+    const record=JSON.parse(localStorage.getItem(SHERI_OFFLINE_AUTH_KEY)||'null');
+    return !!(record&&record.version===1&&record.user_id===String(userId)&&record.merchant_id===String(merchantId)&&record.device_id===sheriDeviceIdentity().id);
+  }catch(_){return false}
+}
+function sheriClearOfflineAuthorization(merchantId=null){
+  try{
+    const raw=localStorage.getItem(SHERI_OFFLINE_AUTH_KEY);
+    const record=raw?JSON.parse(raw):null;
+    if(!merchantId||!record||record.merchant_id===merchantId)localStorage.removeItem(SHERI_OFFLINE_AUTH_KEY);
+  }catch(_){try{localStorage.removeItem(SHERI_OFFLINE_AUTH_KEY)}catch(__){}}
+}
+async function sheriRestoreOfflineWorkspace(){
+  if(navigator.onLine||!window.indexedDB||sheriMemoryOnly)return false;
+  let record;
+  try{record=JSON.parse(localStorage.getItem(SHERI_OFFLINE_AUTH_KEY)||'null')}catch(_){return false}
+  if(!record||record.version!==1||!record.user_id||!record.merchant_id||!record.device_id)return false;
+  if(record.device_id!==sheriDeviceIdentity().id)return false;
+  const snapshot=await sheriGet('meta','offline_snapshot:'+record.merchant_id).catch(()=>null);
+  if(!snapshot||snapshot.version!==1||snapshot.user_id!==record.user_id||snapshot.device_id!==record.device_id)return false;
+  const cached=await sheriGet('merchants',record.merchant_id).catch(()=>null);
+  if(!cached)return false;
+  const merchant=cached.record||cached;
+  const cachedUser=cached.local_user_id||merchant.user_id||cached.user_id;
+  if(cachedUser!==record.user_id)return false;
+  if(!merchantProfileComplete(merchant))return false;
+  state.currentMembership=record.membership||cached.membership||null;
+  session={user:{id:record.user_id},access_token:null,offline:true};
+  const loaded=await sheriLoadLocalSnapshot(record.merchant_id).catch(error=>{console.warn('[Shericeri offline auth] snapshot restore failed',error);return false});
+  if(!loaded)return false;
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('onboardingScreen').style.display='none';
+  document.getElementById('appRoot').style.display='';
+  sheriSetConnectivity('offline','Previously authorized device — using saved business data. Reconnect to verify access and synchronize.');
+  render();
+  const notice=document.getElementById('shericeriNotice');
+  if(notice)notice.textContent='Offline mode — this previously authorized device is using its saved business workspace. Reconnect to verify access and synchronize.';
+  sheriPerfMark('offline-trusted-workspace-restored');
+  return true;
+}
 async function sheriRegisterDeviceSession(merchantId){
   const device=sheriDeviceIdentity();
   const {data,error}=await sb.rpc('shericeri_register_device_session',{
@@ -1139,27 +1243,38 @@ async function sheriRegisterDeviceSession(merchantId){
   return true;
 }
 async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
+  sheriPerfMark('security-verification-start');
   if(!merchantId||!session?.user?.id)return true;
   if(state.merchant?.user_id===session.user.id){
     // Online owner access is granted only after the server confirms this device
     // session. Offline use remains available from the previously saved workspace.
-    if(!navigator.onLine)return true;
-    try{await sheriRegisterDeviceSession(merchantId);return true}
+    if(!navigator.onLine){sheriPerfMark('security-verification-offline-cache');return true}
+    try{await sheriRegisterDeviceSession(merchantId);sheriPerfMark('security-verification-success');return true}
     catch(e){
-      console.warn('[Shericeri device] owner session rejected',e);
-      // Preserve encrypted/local-first business data on transport or server errors.
-      // Clear it only when the server explicitly rejects this device/session.
-      if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e))){
-        await sheriClearMerchantLocalData(merchantId);
+      console.warn('[Shericeri device] owner session verification failed',e);
+      const message=String(e?.message||e);
+      const explicitDenial=/already registered to another device|device session has been revoked|did not authorize this device session/i.test(message);
+      if(!explicitDenial&&sheriHasTrustedOfflineAuthorization(session.user.id,merchantId)){
+        sheriSetConnectivity('offline','Server unavailable — continuing with this device’s previously authorized local workspace.');
+        sheriPerfMark('security-verification-local-fallback');
+        return true;
       }
+      if(explicitDenial)await sheriClearMerchantLocalData(merchantId);
       try{await sb.auth.signOut({scope:'local'})}catch(_){}
       return false;
     }
   }
   const {data,error}=await sb.from('merchant_members').select('id,merchant_id,user_id,full_name,role,permissions,responsibility,status').eq('merchant_id',merchantId).eq('user_id',session.user.id).maybeSingle();
-  if(error)throw error;
+  if(error){
+    if(sheriHasTrustedOfflineAuthorization(session.user.id,merchantId)&&state.currentMembership?.status==='active'){
+      sheriSetConnectivity('offline','Server unavailable — continuing with this device’s previously authorized local workspace.');
+      sheriPerfMark('security-verification-local-fallback');
+      return true;
+    }
+    throw error;
+  }
   if(data?.status==='active'){
-    try{await sheriRegisterDeviceSession(merchantId);state.currentMembership=data;return true;}
+    try{await sheriRegisterDeviceSession(merchantId);state.currentMembership=data;sheriPerfMark('security-verification-success');return true;}
     catch(e){
       console.warn('[Shericeri device] staff session rejected',e);
       if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e))){
@@ -1170,6 +1285,7 @@ async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
     }
   }
   // A missing or suspended membership is an explicit authorization denial.
+  sheriPerfMark('security-verification-denied');
   await sheriClearMerchantLocalData(merchantId);
   try{await sb.auth.signOut({scope:'local'})}catch(_){}
   return false;
@@ -1991,6 +2107,7 @@ async function sheriSyncOutboxUnlocked(){
 /* Origin-wide merchant-scoped mutex: prevents two tabs on this device from
    concurrently replaying the same durable outbox. */
 async function sheriSyncOutbox(authorizationAlreadyVerified=false){
+  sheriPerfMark('sync-requested');
   if(!session?.access_token||!state.merchant?.id||!navigator.onLine||sheriSyncBusy||sheriSyncBatchDepth>0)return;
   if(!navigator.locks?.request){
     sheriSetConnectivity('degraded',sheriLocalized(
@@ -2006,7 +2123,9 @@ async function sheriSyncOutbox(authorizationAlreadyVerified=false){
       if(!lock)return;
       await sheriSyncOutboxUnlocked(authorizationAlreadyVerified);
     });
+    sheriPerfMark('sync-lock-cycle-complete');
   }catch(error){
+    sheriPerfMark('sync-failed');
     const message=String(error?.message||error||'Lock unavailable').slice(0,120);
     sheriSetConnectivity('degraded',sheriLocalized(
       'Safe synchronization could not obtain its device lock. Your saved changes remain queued: '+message,
@@ -2016,11 +2135,42 @@ async function sheriSyncOutbox(authorizationAlreadyVerified=false){
   }
 }
 
+async function sheriRecoverOfflineAuth(){
+  if(!sheriOfflineAuthRecoveryPending||sheriIsActuallyOffline()||!session?.refresh_token||!session?.access_token)return false;
+  const saved=session;
+  try{
+    const {data,error}=await sb.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token});
+    if(error)throw error;
+    if(!data?.session)throw new Error('The saved session could not be restored.');
+    session=data.session;
+    sheriOfflineAuthRecoveryPending=false;
+    await onAuthed(data.session);
+    return true;
+  }catch(error){
+    const message=String(error?.message||error);
+    console.warn('[Shericeri offline auth] reconnect verification failed',error);
+    if(/invalid refresh token|refresh token.*(not found|invalid|expired)|session.*(missing|not found)/i.test(message)){
+      sheriOfflineAuthRecoveryPending=false;
+      session=null;
+      sheriAuthBootstrapDoneUserId=null;
+      showSignIn();
+      setAuthStatus('Your saved session could not be verified. Please sign in again.',true);
+      return false;
+    }
+    sheriSetConnectivity('degraded','Connection restored, but secure session verification is retrying.');
+    return false;
+  }
+}
 function sheriOnlineEvents(){
-  window.addEventListener('online',()=>{sheriSetConnectivity('online','Connection restored — syncing…');sherriSyncKick()});
+  window.addEventListener('online',async()=>{
+    sheriAuthDiagnostic('browser-online-event');
+    if(sheriOfflineAuthRecoveryPending){await sheriRecoverOfflineAuth();return}
+    sheriSetConnectivity('online','Connection restored — syncing…');
+    sherriSyncKick();
+  });
   window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine){sherriSyncKick();if(state.merchant?.id)loadAll(true).then(()=>{sheriRenderAfterServerRefresh()}).catch(e=>console.warn('[Shericeri foreground refresh]',e));}});
   window.addEventListener('focus',()=>{if(navigator.onLine&&state.merchant?.id)loadAll(true).then(()=>{sheriRenderAfterServerRefresh()}).catch(e=>console.warn('[Shericeri focus refresh]',e));});
-  window.addEventListener('offline',()=>{sheriSetConnectivity('offline','Changes will be saved on this device and synced later.')});
+  window.addEventListener('offline',()=>{sheriAuthDiagnostic('browser-offline-event');sheriSetConnectivity('offline','Changes will be saved on this device and synced later.')});
 }
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',event=>{
@@ -2070,7 +2220,7 @@ async function sheriOfflineInit(){
   await sheriQueueCount();
   sheriSetConnectivity(navigator.onLine?'online':'offline',navigator.onLine?'Checking server…':'Using on-device business data');
   if(!window._sheriOfflineEventsBound){ sheriOnlineEvents(); window._sheriOfflineEventsBound=true; }
-  if(!window._sheriSyncTimer)window._sheriSyncTimer=setInterval(()=>{if(navigator.onLine){sherriSyncKick();sheriServerHeartbeat()}},10000);
+  if(!window._sheriSyncTimer)window._sheriSyncTimer=setInterval(()=>{if(navigator.onLine){if(sheriOfflineAuthRecoveryPending)sheriRecoverOfflineAuth();else{sherriSyncKick();sheriServerHeartbeat()}}},10000);
 }
 async function sheriRetryBlockedSync(){
   const items=await sheriGetAll('outbox');
@@ -2191,7 +2341,8 @@ async function sheriOfflineRouteText(text){
 // ── Authentication + Business Identity V13 ────────────────────────────────
 const SHERI_RELEASE='V14.4.31';
 const SHERI_PRODUCTION_URL='https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/';
-const SHERI_IS_LOCAL=/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+/* APK-bundled appassets are immutable for this installed build; do not force a second navigation just to add a CDN cache-buster. */
+const SHERI_IS_LOCAL=/^(localhost|127\.0\.0\.1|appassets\.androidplatform\.net)$/i.test(window.location.hostname);
 const SHERI_AUTH_REDIRECT=window.location.origin+window.location.pathname;
 const SHERI_CACHE_VERSION='14.4.31';
 const SHERI_CACHE_BUSTER='sheri_v='+SHERI_CACHE_VERSION;
@@ -2438,7 +2589,24 @@ function showOnboarding(){document.getElementById('authScreen').style.display='n
 async function ensureMerchant(){
   const cached=await sheriGetAll('merchants');
   const mine=cached.find(x=>x.local_user_id===session.user.id||x.record?.user_id===session.user.id||x.user_id===session.user.id);
-  if(mine){state.merchant=mine.record||mine;if(mine.local_user_id===session.user.id&&state.merchant.user_id!==session.user.id)state.currentMembership=mine.membership||state.currentMembership;if(!navigator.onLine){sheriSetConnectivity('offline','Using saved business profile');return true}try{const result=await sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle(),7000,'Business profile refresh timed out');if(result.error)throw result.error;if(result.data){state.merchant=result.data;await sheriPut('merchants',result.data.id,{user_id:result.data.user_id,record:{...result.data}})}}catch(e){sheriSetConnectivity('degraded','Using saved business profile — server refresh is slow.')}return true}
+  if(mine){
+    state.merchant=mine.record||mine;
+    if(mine.local_user_id===session.user.id&&state.merchant.user_id!==session.user.id)state.currentMembership=mine.membership||state.currentMembership;
+    if(!navigator.onLine){sheriSetConnectivity('offline','Using saved business profile');return true}
+    // A valid cached profile is enough to start the verified workspace. Refresh
+    // it in the background so a slow merchant-row query cannot stall login.
+    sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle(),7000,'Business profile refresh timed out')
+      .then(async result=>{
+        if(result.error)throw result.error;
+        if(result.data){
+          state.merchant=result.data;
+          await sheriPut('merchants',result.data.id,{user_id:result.data.user_id,record:{...result.data}});
+          if(document.getElementById('appRoot')?.style.display!=='none')render();
+        }
+      })
+      .catch(error=>{sheriSetConnectivity('degraded','Using saved business profile — server refresh is slow.');console.warn('[Shericeri profile refresh]',error)});
+    return true;
+  }
   if(!navigator.onLine)return false;
   const own=await sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle(),7000,'Business profile lookup timed out');
   if(own.error)throw own.error;
@@ -2559,13 +2727,14 @@ async function onAuthed(sess){
 }
 async function sheriRunAuthBootstrap(sess){
   if(!sess?.user)return;
+  sheriPerfMark('auth-session-received');
   session=sess;
   sheriUpdateVoiceDiagnosticsAccess();
-  // A valid Supabase session is the authentication boundary. Never leave the
-  // user trapped on the login screen because a merchant-data request is slow.
-  document.getElementById('authScreen').style.display='none';
+  // Keep the login screen visible until membership/device authorization and
+  // local workspace hydration are complete; never flash a blank WebView.
+  setAuthStatus(sheriDocumentText('Verifying business access and loading your saved workspace…','Vérification de l’accès à votre entreprise et chargement de votre espace de travail…','Turimo kugenzura uburenganzira bwo kugera ku bucuruzi no gutegura amakuru yabwo…','Inathibitisha ruhusa ya biashara na kupakia nafasi yako ya kazi…'));
   document.getElementById('resetPasswordPanel').style.display='none';
-  try{await sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out')}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
+  try{await (window.__SHERI_OFFLINE_READY||sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out'))}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
   let complete=false;
   try{
     complete=await ensureMerchant();
@@ -2580,12 +2749,15 @@ async function sheriRunAuthBootstrap(sess){
       return;
     }
     if(state.merchant&&merchantProfileComplete(state.merchant)){
+      const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(()=>false);
+      document.getElementById('authScreen').style.display='none';
       document.getElementById('onboardingScreen').style.display='none';
       document.getElementById('appRoot').style.display='';
       render();
       sheriSubscribeMerchantRealtime(state.merchant.id);
       const n=document.getElementById('shericeriNotice');
       if(n)n.textContent='Signed in. Using your saved business profile while the server reconnects.';
+      loadAll(true,true,localLoaded).catch(error=>console.warn('[Shericeri cached refresh]',error));
       return;
     }
     document.getElementById('onboardingScreen').style.display='flex';
@@ -2607,13 +2779,33 @@ async function sheriRunAuthBootstrap(sess){
     }
   }
   if(complete&&merchantProfileComplete(state.merchant)){
+    sheriPerfMark('auth-access-verified');
+    const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(error=>{console.warn('[Shericeri auth] local snapshot delayed',error);return false});
+    sheriPerfMark('local-snapshot-ready');
     document.getElementById('authScreen').style.display='none';
     document.getElementById('onboardingScreen').style.display='none';
     document.getElementById('appRoot').style.display='';
     sheriAuthBootstrapDoneUserId=sess.user.id;
     render();
+    sheriPerfMark('workspace-first-paint');
     sheriSubscribeMerchantRealtime(state.merchant.id);
-    loadAll(true,true).then(()=>render()).catch(e=>{
+    loadAll(true,true,localLoaded).then(async refreshed=>{
+      sheriPerfMark('remote-refresh-complete');
+      if(refreshed&&navigator.onLine&&sess.access_token){
+        try{
+          await sheriSaveSnapshot();
+          await sheriSaveAccountingSnapshot();
+          const device=sheriDeviceIdentity();
+          await sheriPut('meta','offline_snapshot:'+state.merchant.id,{version:1,merchant_id:state.merchant.id,user_id:sess.user.id,device_id:device.id,saved_at:new Date().toISOString()});
+          if(sheriRememberOfflineAuthorization(sess.user.id,state.merchant.id))sheriPerfMark('offline-authorization-snapshot-committed');
+        }catch(snapshotError){
+          sheriClearOfflineAuthorization(state.merchant.id);
+          console.warn('[Shericeri offline auth] complete local snapshot could not be committed; offline restore remains disabled',snapshotError);
+        }
+      }
+      render();
+    }).catch(e=>{
+      sheriClearOfflineAuthorization(state.merchant?.id||null);
       console.warn('[Shericeri login] background data refresh failed',e);
       const n=document.getElementById('shericeriNotice');
       if(n)n.textContent='Signed in. Using saved business data while the server reconnects.';
@@ -2623,8 +2815,35 @@ async function sheriRunAuthBootstrap(sess){
     else{const n=document.getElementById('shericeriNotice');if(n)n.textContent='Offline mode — saved business data is still available.'}
   }else showOnboarding()
 }
-function showSignIn(){sheriAuthBootstrapDoneUserId=null;const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
-async function signOut(){sheriStopMerchantRealtime();await sb.auth.signOut({scope:'local'});session=null;location.reload()}
+function sheriIsActuallyOffline(){
+  // Prefer Android's validated-network/airplane-mode check over WebView's
+  // sometimes stale navigator.onLine value. Browser builds retain the fallback.
+  try{
+    const native=window.AIBOSX_NATIVE;
+    if(native&&typeof native.isNetworkConnected==='function')return native.isNetworkConnected()!==true;
+  }catch(error){console.warn('[Shericeri native network check]',error)}
+  return !navigator.onLine;
+}
+let sheriOfflineAuthRecoveryPending=false;
+function sheriAuthDiagnostic(label,details={}){
+  try{
+    const entry={label:String(label),at:new Date().toISOString(),online:!!navigator.onLine,sessionPresent:!!session?.user?.id,merchantPresent:!!state.merchant?.id,merchantProfileComplete:merchantProfileComplete(state.merchant),appVisible:document.getElementById('appRoot')?.style.display!=='none',authVisible:document.getElementById('authScreen')?.style.display!=='none',...details};
+    const log=window.__AIBOSX_AUTH_DIAGNOSTICS||(window.__AIBOSX_AUTH_DIAGNOSTICS=[]);
+    log.push(entry);if(log.length>100)log.shift();
+    console.warn('[AIBOSX auth diagnostic]',entry);
+  }catch(error){console.warn('[AIBOSX auth diagnostic] logging failed',error)}
+}
+function showSignIn(){sheriAuthDiagnostic('showSignIn-called',{stack:(new Error()).stack?.split('\\n').slice(1,5).join(' | ')||'unavailable'});sheriAuthBootstrapDoneUserId=null;const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
+async function signOut(){
+  sheriPerfMark('signout-start');
+  sheriClearOfflineAuthorization();
+  sheriStopMerchantRealtime();
+  session=null;
+  sheriAuthBootstrapDoneUserId=null;
+  showSignIn();
+  try{await sb?.auth?.signOut({scope:'local'})}
+  catch(error){console.warn('[Shericeri sign out] local session cleanup failed',error)}
+}
 
 // ── Data loading ─────────────────────────────────────────────────────────
 let sheriAccountingRefreshError=null;
@@ -2640,14 +2859,15 @@ async function sheriFetchAllRows(buildQuery,pageSize=500){
   }
   return {data:rows,error:null};
 }
-async function loadAll(silent=false,authorizationAlreadyVerified=false){
-  const mId=state.merchant?.id; if(!mId)return;
-  if(!authorizationAlreadyVerified&&navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return;
+async function loadAll(silent=false,authorizationAlreadyVerified=false,localSnapshotAlreadyLoaded=false){
+  const mId=state.merchant?.id; if(!mId)return false;
+  if(!authorizationAlreadyVerified&&navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return false;
+  sheriAccountingRefreshError=null;
   accServerSnapshotRefreshing=true;
-  // Local-first: render immediately even when connectivity is poor.
-  const hadLocal=await sheriLoadLocalSnapshot(mId);
-  if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render();
-  if(!navigator.onLine){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriAccountingBaseReady=true;sheriSetConnectivity('offline','Using on-device business data');return}
+  // Local-first: reuse the already-hydrated snapshot on first login.
+  const hadLocal=localSnapshotAlreadyLoaded||await sheriLoadLocalSnapshot(mId);
+  if(hadLocal&&!localSnapshotAlreadyLoaded&&!(silent&&sheriDeferBackgroundRender()))render();
+  if(!navigator.onLine){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;if(!localSnapshotAlreadyLoaded)await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriAccountingBaseReady=true;sheriSetConnectivity('offline','Using on-device business data');return false}
   try{
     const [{data:products,error:pErr},{data:sales,error:sErr},{data:expenses,error:eErr},{data:memory,error:mErr},{data:customers,error:cErr},{data:suppliers,error:supErr},{data:purchases,error:purErr},{data:cashEntries,error:cashErr},{data:budgets,error:budErr}]=await Promise.all([
       sheriFetchAllRows(()=>sb.from('products').select('*').eq('merchant_id',mId).order('created_at').order('id')),
@@ -2666,7 +2886,7 @@ async function loadAll(silent=false,authorizationAlreadyVerified=false){
       sheriAccountingRefreshError=coreErr?.message||String(coreErr);
       console.warn('[Shericeri refresh] core server refresh failed; keeping local snapshot',coreErr);
       sheriSetConnectivity('degraded','Server refresh failed — local business data retained.');
-      return;
+      return false;
     }
     // Server is authoritative for records it knows, but never erase a local
     // record that has not reached the server yet. This prevents a transient
@@ -2787,10 +3007,12 @@ async function loadAll(silent=false,authorizationAlreadyVerified=false){
     await sheriWithSyncBatch(async()=>{await accEnsureBase();await accEnsureOperationalLedger();});
     sheriAccountingBaseReady=true;
     sheriSetConnectivity('online',sheriAccountingRefreshError?'Business data refreshed; financial statements need a fresh ledger check':'Server data synced');
+    return !sheriAccountingRefreshError;
   }catch(err){
     accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;
     sheriSetConnectivity('degraded','Using cached data — server refresh failed');
     if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données et aucune copie locale n’est disponible. Vérifiez votre connexion et réessayez.','Ntibyashobotse gupakira amakuru kandi nta kopi yabitswe kuri iki gikoresho iraboneka. Reba internet wongere ugerageze.','Imeshindwa kupakia data na hakuna nakala ya ndani inayopatikana. Kagua muunganisho kisha ujaribu tena.'));
+    return false;
   }
 }
 function product(id){return state.products.find(p=>p.id===id)}
@@ -3041,14 +3263,11 @@ function renderSaleCart(){
 function printLastReceipt(){
   const r=window.__lastReceipt;
   if(!r?.items?.length){sheriToast(sheriDocumentText('No completed receipt is available yet.','Aucun reçu finalisé n’est disponible.','Nta nyemezabuguzi yuzuye iraboneka.','Hakuna risiti ya mauzo iliyokamilika.'),'warning');return;}
-  const w=window.open('','_blank','width=420,height=680');
-  if(!w){sheriToast(sheriDocumentText('Allow pop-ups to print the receipt.','Autorisez les fenêtres contextuelles pour imprimer le reçu.','Emera pop-up kugira ngo ucapishe inyemezabuguzi.','Ruhusu madirisha ibukizi ili kuchapisha risiti.'),'warning');return;}
   const locale=sheriDocumentLocale();
   const rows=r.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+sheriDocumentMoney(x.price)+'</td><td>'+sheriDocumentMoney(x.qty*x.price)+'</td></tr>').join('');
   const label=(en,fr,rw,sw)=>esc(sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)));
-  w.onload=()=>w.print();
-  w.document.write('<!doctype html><html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+label('Receipt','Reçu','Inyemezabuguzi','Risiti')+' '+esc(r.invoice)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial;padding:18px;color:#111}h2,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:7px 3px;border-bottom:1px solid #ddd;text-align:left;font-size:12px}.total{text-align:right;font-weight:bold;margin-top:16px}</style></head><body><h2>'+esc(r.business)+'</h2><p>'+label('Sales receipt','Reçu de vente','Inyemezabuguzi y’igurisha','Risiti ya mauzo')+'</p><p>'+esc(r.invoice)+'</p><p>'+esc(sheriDocumentReceiptDateTime(r.createdAt))+'</p><table><tr><th>'+label('Product','Produit','Igicuruzwa','Bidhaa')+'</th><th>'+label('Qty','Qté','Umubare','Idadi')+'</th><th>'+label('Price','Prix','Igiciro','Bei')+'</th><th>'+label('Total','Total','Igiteranyo','Jumla')+'</th></tr>'+rows+'</table><div class="total">'+label('Total','Total','Igiteranyo','Jumla')+': '+sheriDocumentMoney(r.total)+'</div><p style="margin-top:24px">'+label('Thank you for your business','Merci pour votre confiance','Murakoze gukorana natwe','Asante kwa kufanya biashara nasi')+'</p></body></html>');
-  w.document.close();
+  const html='<!doctype html><html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+label('Receipt','Reçu','Inyemezabuguzi','Risiti')+' '+esc(r.invoice)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial;padding:18px;color:#111}h2,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:7px 3px;border-bottom:1px solid #ddd;text-align:left;font-size:12px}.total{text-align:right;font-weight:bold;margin-top:16px}</style></head><body><h2>'+esc(r.business)+'</h2><p>'+label('Sales receipt','Reçu de vente','Inyemezabuguzi y’igurisha','Risiti ya mauzo')+'</p><p>'+esc(r.invoice)+'</p><p>'+esc(sheriDocumentReceiptDateTime(r.createdAt))+'</p><table><tr><th>'+label('Product','Produit','Igicuruzwa','Bidhaa')+'</th><th>'+label('Qty','Qté','Umubare','Idadi')+'</th><th>'+label('Price','Prix','Igiciro','Bei')+'</th><th>'+label('Total','Total','Igiteranyo','Jumla')+'</th></tr>'+rows+'</table><div class="total">'+label('Total','Total','Igiteranyo','Jumla')+': '+sheriDocumentMoney(r.total)+'</div><p style="margin-top:24px">'+label('Thank you for your business','Merci pour votre confiance','Murakoze gukorana natwe','Asante kwa kufanya biashara nasi')+'</p></body></html>';
+  sheriOpenDocumentViewer(new Blob([html],{type:'text/html'}),'receipt-'+String(r.invoice||'sale')+'.html');
 }
 
 async function recordSale(){
@@ -3683,13 +3902,142 @@ async function sheriEnsurePdf(){
     'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
     'https://unpkg.com/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
   ],()=>typeof window.jspdf?.jsPDF?.API?.autoTable==='function');
+  const api=window.jspdf?.jsPDF?.API;
+  if(api&&typeof api.save==='function'&&!api.__aibosxInAppSave){
+    const originalSave=api.save;
+    api.save=function(filename){
+      sheriOpenDocumentViewer(this.output('blob'),filename||'document.pdf');
+      return this;
+    };
+    api.__aibosxInAppSave=true;
+    api.__aibosxOriginalSave=originalSave;
+  }
 }
-function downloadBlob(blob,filename){
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=filename;a.style.display='none';
-  document.body.appendChild(a);a.click();a.remove();
-  // Revoke only after the browser has had time to start the download.
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
+async function sheriRenderPdfPreviewHtml(blob){
+  const pdfjs=await window.ensurePdfJs();
+  const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+  const pages=[];
+  for(let number=1;number<=pdf.numPages;number++){
+    const page=await pdf.getPage(number),viewport=page.getViewport({scale:1.08});
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    const context=canvas.getContext('2d',{alpha:false});
+    await page.render({canvasContext:context,viewport}).promise;
+    pages.push(canvas.toDataURL('image/jpeg',0.84));
+    canvas.width=0;canvas.height=0;
+  }
+  return '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:12px;background:#eef1f6}.page{margin:0 auto 14px;max-width:900px;background:#fff;box-shadow:0 2px 8px #0002;break-after:page;page-break-after:always}.page:last-child{break-after:auto;page-break-after:auto}.page img{display:block;width:100%;height:auto}@media print{body{padding:0;background:#fff}.page{max-width:none;margin:0;box-shadow:none}}</style></head><body>'+pages.map(src=>'<section class="page"><img src="'+src+'" alt="PDF page"></section>').join('')+'</body></html>';
+}
+function sheriBlobDataUrl(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('Could not read file'));reader.readAsDataURL(blob);
+  });
+}
+function sheriDocumentShell(content){
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px system-ui,Arial,sans-serif;padding:18px;color:#172033}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d1d5db;padding:6px;text-align:left}img{max-width:100%;height:auto}</style></head><body>'+content+'</body></html>';
+}
+function sheriOpenDocumentViewer(blob,filename,previewHtml){
+  sheriPerfMark('document-preview-open');
+  const old=document.getElementById('sheriDocumentViewer');if(old?.__sheriClose)old.__sheriClose();else old?.remove();
+  const name=String(filename||'document').replace(/[<>"]/g,'');
+  const type=String(blob?.type||'application/octet-stream').toLowerCase();
+  const url=URL.createObjectURL(blob);
+  const labels={
+    print:sheriDocumentText('Print','Imprimer','Gucapa','Chapisha'),
+    save:sheriDocumentText('Save','Enregistrer','Bika','Hifadhi'),
+    cancel:sheriDocumentText('Cancel','Annuler','Kureka','Ghairi'),
+    close:sheriDocumentText('Close','Fermer','Funga','Funga'),
+    preparing:sheriDocumentText('Preparing preview…','Préparation de l’aperçu…','Turimo gutegura uko inyandiko igaragara…','Inatayarisha onyesho…')
+  };
+  const overlay=document.createElement('div');overlay.id='sheriDocumentViewer';
+  overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(9,15,30,.76);display:flex;align-items:center;justify-content:center;padding:10px';
+  const panel=document.createElement('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',sheriDocumentText('Document preview','Aperçu du document','Igaragaza inyandiko','Onyesho la hati'));
+  panel.style.cssText='background:#fff;color:#172033;width:min(100%,980px);height:min(96dvh,920px);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px #0005';
+  panel.innerHTML='<header style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #e5e7eb;background:#fff;flex:0 0 auto"><b class="sheri-doc-name" style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button type="button" data-doc-action="close" aria-label="'+labels.close+'" title="'+labels.close+'" style="border:0;border-radius:9px;background:#010080;color:#F7EB5B;font-weight:700;padding:8px 11px;min-width:40px">✕</button></header><div class="sheri-doc-preview" style="flex:1;min-height:0;background:#eef1f6;overflow:auto"></div><footer style="display:flex;justify-content:center;align-items:center;gap:9px;padding:11px 12px;border-top:1px solid #e5e7eb;background:#fff;flex:0 0 auto;flex-wrap:wrap"><button type="button" data-doc-action="print" style="border:1px solid #010080;border-radius:9px;background:#010080;color:#F7EB5B;font-weight:700;padding:10px 18px">'+labels.print+'</button><button type="button" data-doc-action="save" style="border:1px solid #010080;border-radius:9px;background:#F7EB5B;color:#010080;font-weight:700;padding:10px 18px">'+labels.save+'</button><button type="button" data-doc-action="cancel" style="border:1px solid #010080;border-radius:9px;background:#fff;color:#010080;font-weight:700;padding:10px 18px">'+labels.cancel+'</button></footer>';
+  panel.querySelector('.sheri-doc-name').textContent=name;
+  const host=panel.querySelector('.sheri-doc-preview'),frame=document.createElement('iframe');
+  frame.title='Document preview';frame.style.cssText='display:block;width:100%;height:100%;min-height:100%;border:0;background:#fff';
+  frame.setAttribute('sandbox','allow-modals');
+  let documentHtml=null,previewReady=false,closed=false;
+  const loadingHtml=sheriDocumentShell('<p>'+labels.preparing+'</p>');
+  if(previewHtml!==undefined&&previewHtml!==null){
+    const raw=String(previewHtml);
+    documentHtml=/<html[s>]/i.test(raw)?raw:sheriDocumentShell(raw);
+    frame.srcdoc=documentHtml;previewReady=true;
+  }else if(type.includes('pdf')){
+    frame.srcdoc=loadingHtml;
+    if(window.AIBOSX_NATIVE?.printHtml){
+      sheriRenderPdfPreviewHtml(blob).then(html=>{
+        if(closed)return;documentHtml=html;frame.srcdoc=html;previewReady=true;
+      }).catch(error=>{
+        if(closed)return;frame.srcdoc=sheriDocumentShell('<p>'+esc(sheriDocumentText('PDF preview could not be prepared. You can still save the original file.','Impossible de préparer l’aperçu PDF. Vous pouvez toujours enregistrer le fichier original.','Ntibyashobotse gutegura PDF. Uracyashobora kubika dosiye y’umwimerere.','Onyesho la PDF halikuweza kutayarishwa. Bado unaweza kuhifadhi faili asili.'))+'</p>');
+        sheriToast(error?.message||'PDF preview could not be prepared.','warning');
+      });
+    }else{frame.removeAttribute('sandbox');frame.src=url;previewReady=true;}
+  }else if(type.startsWith('image/')){
+    frame.removeAttribute('sandbox');frame.src=url;previewReady=true;
+    if(window.AIBOSX_NATIVE?.printHtml){
+      sheriBlobDataUrl(blob).then(data=>{
+        if(!closed)documentHtml=sheriDocumentShell('<img src="'+data+'" alt="'+esc(name)+'">');
+      }).catch(()=>{});
+    }
+  }else if(type.startsWith('text/')||type.includes('json')||type.includes('csv')||type.includes('xml')||type.includes('html')||type.includes('msword')){
+    frame.srcdoc=loadingHtml;
+    blob.text().then(value=>{
+      if(closed)return;
+      if(type.includes('html')||type.includes('msword'))documentHtml=value;
+      else documentHtml=sheriDocumentShell('<pre>'+esc(value)+'</pre>');
+      frame.srcdoc=documentHtml;previewReady=true;
+    }).catch(()=>{
+      if(closed)return;documentHtml=sheriDocumentShell('<p>'+esc(sheriDocumentText('Preview unavailable. You can still save this file.','Aperçu indisponible. Vous pouvez toujours enregistrer ce fichier.','Ntibishobotse kwerekana iyi dosiye. Uracyashobora kuyibika.','Onyesho halipatikani. Bado unaweza kuhifadhi faili hii.'))+'</p>');frame.srcdoc=documentHtml;previewReady=true;
+    });
+  }else{
+    documentHtml=sheriDocumentShell('<h3>'+esc(sheriDocumentText('File ready','Fichier prêt','Dosiye iriteguye','Faili iko tayari'))+'</h3><p>'+esc(sheriDocumentText('This file is prepared inside AIBOSX. Use Save to keep it on your device.','Ce fichier est prêt dans AIBOSX. Utilisez Enregistrer pour le conserver sur votre appareil.','Iyi dosiye yateguwe muri AIBOSX. Kanda Bika kugira ngo uyibike ku gikoresho cyawe.','Faili hii imeandaliwa ndani ya AIBOSX. Tumia Hifadhi ili kuiweka kwenye kifaa chako.'))+'</p><p>'+esc(name)+'</p>');
+    frame.srcdoc=documentHtml;previewReady=true;
+  }
+  host.appendChild(frame);overlay.appendChild(panel);document.body.appendChild(overlay);
+  let escHandler=null;
+  const cleanup=()=>{
+    if(closed)return;closed=true;overlay.remove();URL.revokeObjectURL(url);
+    if(escHandler)document.removeEventListener('keydown',escHandler);
+  };
+  overlay.__sheriClose=cleanup;
+  panel.addEventListener('click',async event=>{
+    const action=event.target.closest('[data-doc-action]')?.dataset.docAction;if(!action)return;
+    if(action==='close'||action==='cancel'){cleanup();return}
+    if(action==='save'){
+      sheriPerfMark('document-save-start');
+      try{
+        if(window.AIBOSX_NATIVE?.saveFile){
+          const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
+          for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+          window.AIBOSX_NATIVE.saveFile(name,type,btoa(binary));
+          return;
+        }
+        const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      }catch(error){sheriToast(error?.message||'Could not save this file.','error')}
+      return;
+    }
+    if(action==='print'){
+      sheriPerfMark('document-print-start');
+      if(window.AIBOSX_NATIVE?.printHtml){
+        if(!documentHtml){sheriToast(labels.preparing,'warning');return}
+        try{window.AIBOSX_NATIVE.printHtml(name,documentHtml)}
+        catch(error){sheriToast(error?.message||'Could not open the print dialog.','error')}
+        return;
+      }
+      if(!previewReady){sheriToast(labels.preparing,'warning');return}
+      try{frame.contentWindow?.focus();frame.contentWindow?.print()}
+      catch(error){sheriToast(sheriDocumentText('Printing is not available for this preview. Save the file and print it from your device.','L’impression n’est pas disponible pour cet aperçu. Enregistrez le fichier puis imprimez-le depuis votre appareil.','Gucapa iyi nyandiko ntibishoboka. Bika dosiye hanyuma uyicapire ku gikoresho cyawe.','Uchapishaji haupatikani kwa onyesho hili. Hifadhi faili kisha uchapishe kutoka kwenye kifaa chako.'),'warning')}
+    }
+  });
+  overlay.addEventListener('click',event=>{if(event.target===overlay)cleanup()});
+  escHandler=e=>{if(e.key==='Escape'&&!closed)cleanup()};
+  document.addEventListener('keydown',escHandler);
+  return true;
+}
+function downloadBlob(blob,filename,previewHtml){
+  return sheriOpenDocumentViewer(blob,filename,previewHtml);
 }
 function sheriInventoryExportHeaders(){
   return [
@@ -3709,7 +4057,9 @@ async function exportExcel(){
     const rows=[sheriInventoryExportHeaders(),...exportRows()];
     const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,ws,sheriDocumentAutoText('Inventory').slice(0,31));
-    XLSX.writeFile(wb,'inventory-'+new Date().toISOString().slice(0,10)+'.xlsx');
+    const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    const preview=sheriDocumentShell(XLSX.utils.sheet_to_html(ws));
+    downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'inventory-'+new Date().toISOString().slice(0,10)+'.xlsx',preview);
   }catch(error){console.error('[AIBOS export] Excel failed',error);alert(sheriLocalizedErrorMessage(error,'Excel export failed. Please try again.','L’exportation Excel a échoué. Veuillez réessayer.','Kohereza muri Excel ntibyashobotse. Ongera ugerageze.','Uhamishaji wa Excel umeshindwa. Tafadhali jaribu tena.'))}
 }
 function exportWord(){
@@ -3726,7 +4076,7 @@ async function exportPDF(){
     doc.setFontSize(14);
     doc.text(String(state.merchant.name)+' — '+title,14,15);
     doc.autoTable({startY:22,head:[sheriInventoryExportHeaders()],body:exportRows(),styles:{fontSize:8}});
-    doc.save('inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
+    downloadBlob(doc.output('blob'),'inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
   }catch(error){console.error('[AIBOS export] PDF failed',error);alert(sheriLocalizedErrorMessage(error,'PDF export failed. Please try again.','L’exportation PDF a échoué. Veuillez réessayer.','Kohereza muri PDF ntibyashobotse. Ongera ugerageze.','Uhamishaji wa PDF umeshindwa. Tafadhali jaribu tena.'))}
 }
 // ── Import ───────────────────────────────────────────────────────────────
@@ -3740,10 +4090,11 @@ async function handleImportFile(input){
       const dataUrl=await fileToDataUrl(file);
       items=await extractBatchFromImage(dataUrl,status);
     }else if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
-      if(!window.pdfjsLib){status.textContent='PDF reading library did not load. Check your connection and try again.';input.value='';return}
+      status.textContent='Loading the PDF reader…';
+      const pdfjs=await window.ensurePdfJs();
       status.textContent='Rendering PDF page…';
       const buf=await file.arrayBuffer();
-      const pdf=await (await window.ensurePdfJs()).getDocument({data:buf}).promise;
+      const pdf=await pdfjs.getDocument({data:buf}).promise;
       const page=await pdf.getPage(1);
       const viewport=page.getViewport({scale:2});
       const canvas=document.createElement('canvas');
@@ -3753,7 +4104,9 @@ async function handleImportFile(input){
       items=await extractBatchFromImage(dataUrl,status);
       if(pdf.numPages>1)status.textContent+=` (Note: only the first of ${pdf.numPages} pages was read — import the rest separately if needed.)`;
     }else{
-      if(!window.XLSX){status.textContent='Spreadsheet reading library did not load. Check your connection and try again.';input.value='';return}
+      status.textContent='Loading the spreadsheet reader…';
+      await sheriEnsureXlsx();
+      if(!window.XLSX)throw new Error('Spreadsheet reader did not initialize.');
       status.textContent='Reading spreadsheet…';
       const buf=await file.arrayBuffer();
       const wb=XLSX.read(buf,{type:'array',cellDates:true});
@@ -4169,10 +4522,7 @@ async function seedDemoData(){
 // ── Backup / restore ─────────────────────────────────────────────────────
 function exportData(){
   const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download=`ai-merchant-os-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob,`ai-merchant-os-backup-${new Date().toISOString().slice(0,10)}.json`);
 }
 function importData(input){
   // P0 safety hold: the legacy importer can replace source records outside
@@ -4406,6 +4756,7 @@ function sheriConfirmVoiceEntry(){const p=window.__sheriPendingVoice;if(!p)retur
 function sheriDiscardVoiceEntry(){const p=window.__sheriPendingVoice;window.__sheriPendingVoice=null;const el=p&&document.getElementById(p.statusId);if(el)el.textContent='Recording discarded. No changes were applied.'}
 function sheriStopFormVoice(){if(sheriFormVoiceTimer){clearTimeout(sheriFormVoiceTimer);sheriFormVoiceTimer=null;}if(sheriFormVoiceRecorder&&sheriFormVoiceRecorder.state!=='inactive')sheriFormVoiceRecorder.stop();}
 async function sheriStartFormVoice(statusId,onTranscript,hint){
+  sheriPerfMark('voice-recording-requested');
   const status=document.getElementById(statusId);if(!status)return;
   if(sheriFormVoiceRecorder&&sheriFormVoiceRecorder.state==='recording'){status.textContent='Processing your recording…';sheriStopFormVoice();return;}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Audio recording is not supported here. Open the app in Chrome over HTTPS, or type the details.';return;}
@@ -4419,6 +4770,7 @@ async function sheriStartFormVoice(statusId,onTranscript,hint){
     recorder.ondataavailable=e=>{if(e.data&&e.data.size)sheriFormVoiceChunks.push(e.data)};
     recorder.onerror=e=>{status.textContent=sheriLocalizedErrorMessage(e.error,'Microphone recording failed. Check microphone permission and try again.','L’enregistrement du microphone a échoué. Vérifiez l’autorisation et réessayez.','Gufata amajwi byanze. Reba uruhushya rwa mikoro wongere ugerageze.','Kurekodi kwa maikrofoni kumeshindwa. Kagua ruhusa kisha ujaribu tena.');stream.getTracks().forEach(t=>t.stop());};
     recorder.onstop=async()=>{
+      sheriPerfMark('voice-recording-stopped');
       stream.getTracks().forEach(t=>t.stop());sheriFormVoiceStream=null;sheriFormVoiceRecorder=null;
       const blob=new Blob(sheriFormVoiceChunks,{type:recorder.mimeType||'audio/webm'});sheriFormVoiceChunks=[];
       if(blob.size<800){status.textContent='The recording was too short or silent. Tap Voice and try again.';return;}
@@ -4426,7 +4778,7 @@ async function sheriStartFormVoice(statusId,onTranscript,hint){
       try{const transcript=await sheriTranscribeFormAudio(blob);window.__sheriPendingVoice={transcript,onTranscript,statusId};status.innerHTML='Heard: “'+esc(transcript)+'” <div class="actions" style="margin-top:7px"><button class="btn small" onclick="sheriConfirmVoiceEntry()">Use this recording</button><button class="btn small secondary" onclick="sheriDiscardVoiceEntry()">Discard</button></div>';}
       catch(err){status.textContent=sheriLocalizedErrorMessage(err,'Voice input could not be completed. You can type the details instead.','La saisie vocale n’a pas abouti. Vous pouvez saisir les informations au clavier.','Kwinjiza amakuru ukoresheje ijwi ntibyashobotse. Ushobora kuyandika.','Uingizaji wa sauti haujakamilika. Unaweza kuandika maelezo badala yake.')}
     };
-    recorder.start(250);status.innerHTML='🔴 Recording… '+esc(hint||'Speak now')+' <button class="btn small" onclick="sheriStopFormVoice()">Done recording</button>';
+    recorder.start(250);sheriPerfMark('voice-recording-active');status.innerHTML='🔴 Recording… '+esc(hint||'Speak now')+' <button class="btn small" onclick="sheriStopFormVoice()">Done recording</button>';
     sheriFormVoiceTimer=setTimeout(()=>{if(recorder.state==='recording'){status.textContent='Recording time limit reached. Processing…';sheriStopFormVoice();}},12000);
   }catch(err){if(sheriFormVoiceStream){sheriFormVoiceStream.getTracks().forEach(t=>t.stop());sheriFormVoiceStream=null;}status.textContent=sheriLocalizedErrorMessage(err,'Voice input could not be completed. Check microphone permission or type the details instead.','La saisie vocale n’a pas abouti. Vérifiez l’autorisation du microphone ou saisissez les informations.','Kwinjiza amakuru ukoresheje ijwi ntibyashobotse. Reba uruhushya rwa mikoro cyangwa wandike amakuru.','Uingizaji wa sauti haujakamilika. Kagua ruhusa ya maikrofoni au andika maelezo badala yake.')}
 }
@@ -6483,7 +6835,96 @@ async function shericeriRespond(transcript){
     ensureVoicesLoaded(350).catch(()=>{});
   }
 })();
-(async function boot(){try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Please wait a few seconds and refresh once.',true);console.error('[Shericeri auth init]',e);return;}sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out').catch(e=>console.warn('[Shericeri boot]',e));initProfileSelectors();initRecoveryForm();probeAuthProviders().catch(()=>{});try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT')location.reload()});})();
+(async function boot(){
+  sheriPerfMark('boot-start');
+  // Start the offline store while Supabase downloads; neither task waits for
+  // the other, and repeated IndexedDB opens share one in-flight request.
+  initProfileSelectors();initRecoveryForm();
+  window.__SHERI_OFFLINE_READY=sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out')
+    .then(result=>{sheriPerfMark('offline-ready');return result})
+    .catch(error=>{console.warn('[Shericeri boot] offline initialization delayed',error);return false});
+  // If the network is already unavailable, restore only a workspace that was
+  // previously authorized online on this exact device. Do not attempt remote
+  // token refresh or convert an offline cache into a new authorization.
+  if(!navigator.onLine){
+    try{
+      await window.__SHERI_OFFLINE_READY;
+      if(await sheriRestoreOfflineWorkspace()){
+        // Resume server authorization in place when connectivity returns.
+        window.addEventListener('online',async()=>{
+          try{
+            await sheriInitSupabase();
+            const restored=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');
+            if(restored?.data?.session)await onAuthed(restored.data.session);
+            else{session=null;showSignIn();setAuthStatus('Reconnect and sign in to verify this device before synchronizing.',true)}
+            sb.auth.onAuthStateChange((event,sess)=>{
+    sheriAuthDiagnostic('supabase-auth-event',{event:String(event||'unknown'),eventSessionPresent:!!sess?.user?.id});
+              if(sess)session=sess;
+              if(event==='SIGNED_IN'&&sess)onAuthed(sess);
+              if(event==='SIGNED_OUT'&&navigator.onLine){session=null;showSignIn()}
+            });
+          }catch(error){console.warn('[Shericeri offline reconnect]',error);setAuthStatus('Connection restored. Sign in to verify this device and synchronize.',true)}
+        },{once:true});
+        return;
+      }
+    }catch(error){console.warn('[Shericeri boot] trusted offline restore unavailable',error)}
+  }
+  try{await sheriInitSupabase();sheriPerfMark('supabase-ready')}
+  catch(error){setAuthStatus(sheriDocumentText('Authentication service is still loading. Please check your connection and try again.','Le service d’authentification se charge encore. Vérifiez votre connexion puis réessayez.','Serivisi yo kwinjira iracyafunguka. Reba internet wongere ugerageze.','Huduma ya uthibitishaji bado inapakia. Angalia muunganisho kisha ujaribu tena.'),true);console.error('[Shericeri auth init]',error);return}
+  probeAuthProviders().catch(()=>{});
+  try{
+    const u=new URL(window.location.href);
+    const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));
+    const errCode=hash.get('error_code'),errDesc=hash.get('error_description');
+    if(errCode||errDesc){
+      const code=String(errCode||'').toLowerCase();
+      const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));
+      const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')
+        ?'That password-reset link has expired or has already been used. Request a new password-reset link.'
+        :desc||'The authentication link could not be completed. Please try again.';
+      switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search);
+    }else if((u.hash||'').toLowerCase().includes('type=recovery'))switchAuthMode('reset-password');
+  }catch(_){}
+  try{
+    sheriPerfMark('session-restore-start');
+    const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');
+    sheriPerfMark('session-restore-complete');
+    const existing=sessionResult?.data?.session;
+    if(existing)await onAuthed(existing);
+  }catch(error){console.warn('[Shericeri boot] session restore delayed',error);setAuthStatus(sheriDocumentText('Sign-in is ready. Session restoration will retry when you sign in.','La connexion est prête. La restauration de session sera réessayée lors de votre connexion.','Kwinjira biriteguye. Kugarura isomo bizongera kugeragezwa winjiye.','Kuingia kumetayari. Urejeshaji wa kipindi utajaribiwa tena unapoingia.'),true)}
+  sheriHideInternalAccountingUi();
+  sb.auth.onAuthStateChange((event,sess)=>{
+    if(sess)session=sess;
+    if(event==='SIGNED_IN'&&sess)onAuthed(sess);
+    if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}
+    if(event==='SIGNED_OUT'){
+      // A failed token refresh while the device is offline is not an explicit
+      // user sign-out. Keep the already-authorized in-memory identity and
+      // merchant workspace available locally; explicit signOut() clears
+      // session before it reaches this listener and still signs out normally.
+      sheriAuthDiagnostic('signed-out-guard-evaluated',{offlineGuardPassed:sheriIsActuallyOffline()&&!!session?.user?.id&&!!state.merchant?.id&&sheriAuthBootstrapDoneUserId===session.user.id&&document.getElementById('appRoot')?.style.display!=='none',nativeNetworkOffline:sheriIsActuallyOffline()});
+      if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant?.id&&sheriAuthBootstrapDoneUserId===session.user.id&&document.getElementById('appRoot')?.style.display!=='none'){
+        sheriOfflineAuthRecoveryPending=true;
+        const offlineUserId=session.user.id,offlineMerchantId=state.merchant.id;
+        sheriSetConnectivity('offline','Using your saved business data. Reconnect to verify and synchronize.');
+        Promise.resolve().then(async()=>{
+          if(sheriIsActuallyOffline()&&session?.user?.id===offlineUserId&&state.merchant?.id===offlineMerchantId){
+            await sheriLoadLocalSnapshot(offlineMerchantId).catch(()=>false);
+            await sheriLoadAccountingSnapshot(offlineMerchantId).catch(()=>false);
+            document.getElementById('authScreen').style.display='none';
+            document.getElementById('onboardingScreen').style.display='none';
+            document.getElementById('appRoot').style.display='';
+            render();
+            const notice=document.getElementById('shericeriNotice');
+            if(notice)notice.textContent='Offline mode — your previously authorized workspace remains available on this device.';
+          }
+        }).catch(error=>console.warn('[Shericeri offline session recovery]',error));
+        return;
+      }
+      session=null;sheriAuthBootstrapDoneUserId=null;showSignIn();
+    }
+  });
+})();
 
 function sheriDiagAudioIntegrity(body){try{if(!body||typeof body!=='object')return;if(body.first_bytes)sheriDiagSet('Whisper first bytes',String(body.first_bytes));if(body.webm_signature)sheriDiagSet('Whisper WebM signature',String(body.webm_signature));if(body.audio_bytes!=null)sheriDiagSet('Whisper audio bytes',String(body.audio_bytes));if(body.audio_mime)sheriDiagSet('Whisper audio MIME',String(body.audio_mime));}catch(_){}}
 
@@ -7205,7 +7646,7 @@ async function accInvoicePdf(id){
   d.text(tr('Issue date','Date d’émission','Itariki byatangiweho','Tarehe ya kutolewa')+': '+sheriDocumentDate(i.issue_date),20,40);
   d.text(tr('Due date','Date d’échéance','Itariki ntarengwa','Tarehe ya mwisho')+': '+sheriDocumentDate(i.due_date),110,40);
   d.autoTable({startY:50,head:[[tr('Description','Description','Ibisobanuro','Maelezo'),tr('Qty','Qté','Umubare','Idadi'),tr('Unit price','Prix unitaire','Igiciro kuri kimwe','Bei ya kipande'),tr('Total','Total','Igiteranyo','Jumla')]],body:(i.items||[]).map(x=>[x.description,x.qty,sheriDocumentMoney(x.unit_price),sheriDocumentMoney(x.qty*x.unit_price)]).concat([['','',tr('Subtotal','Sous-total','Igiteranyo mbere y’imisoro','Jumla ndogo'),sheriDocumentMoney(i.subtotal)],['','',tr('Tax','Taxe','Umusoro','Kodi'),sheriDocumentMoney(i.tax_amount)],['','',tr('Total','Total','Igiteranyo','Jumla'),sheriDocumentMoney(i.total)]])});
-  d.save(i.invoice_number+'.pdf');return true;
+  downloadBlob(d.output('blob'),i.invoice_number+'.pdf');return true;
 }
 async function accReceiptPdf(id){
   const p=(state.payments||[]).find(x=>x.id===id);
@@ -7221,7 +7662,7 @@ async function accReceiptPdf(id){
   d.text(tr('Amount','Montant','Amafaranga','Kiasi')+': '+sheriDocumentMoney(p.amount),20,52);
   d.text(tr('Type','Type','Ubwoko','Aina')+': '+sheriDocumentAutoText(p.direction),20,62);
   d.text(tr('Reference','Référence','Nomero iranga ubwishyu','Rejea')+': '+String(p.reference||'—'),20,72);
-  d.save('receipt-'+p.id+'.pdf');return true;
+  downloadBlob(d.output('blob'),'receipt-'+p.id+'.pdf');return true;
 }
 async function accBillPdf(id){
   const b=(state.bills||[]).find(x=>x.id===id);
@@ -7260,7 +7701,7 @@ async function accBillPdf(id){
   const pages=d.internal.getNumberOfPages();
   for(let page=1;page<=pages;page++){d.setPage(page);d.setFontSize(8);d.setTextColor(110);d.text(tr('Generated by AI Business OS','Généré par AI Business OS','Byakozwe na AI Business OS'),14,287);d.text(page+'/'+pages,196,287,{align:'right'});}
   const safeName=String(b.bill_number||'supplier-bill').replace(/[^a-z0-9._-]+/gi,'-');
-  d.save(safeName+'.pdf');return true;
+  downloadBlob(d.output('blob'),safeName+'.pdf');return true;
 }
 function accUniqueTaxRates(rows=state.taxRates||[]){const seen=new Set();return rows.filter(x=>{const key=[String(x.name||'').trim().toLowerCase(),Number(x.rate||0).toFixed(4),String(x.type||'').toLowerCase(),x.active!==false?'active':'inactive'].join('|');if(seen.has(key))return false;seen.add(key);return true})}
 function accCashAccountOptions(){
@@ -7808,7 +8249,9 @@ async function exportStatement(id,title,kind){
       await sheriEnsureXlsx();
       const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb,ws,docTitle.slice(0,31));
-      XLSX.writeFile(wb,filename+'.xlsx');return;
+      const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      const preview=sheriDocumentShell(XLSX.utils.sheet_to_html(ws));
+      downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),filename+'.xlsx',preview);return;
     }
     if(kind==='doc'){
       const html='<html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+esc(docTitle)+'</title></head><body><h2>'+esc(state.merchant?.name||sheriDocumentAutoText('Business'))+' — '+esc(docTitle)+'</h2>'+el.innerHTML+'</body></html>';
@@ -7820,7 +8263,7 @@ async function exportStatement(id,title,kind){
       d.text(String(state.merchant?.name||sheriDocumentAutoText('Business'))+' — '+docTitle,14,15);
       const body=rows.slice(1);
       d.autoTable({startY:22,head:[[sheriDocumentAutoText('Item'),sheriDocumentAutoText('Amount')]],body:body.length?body:[['',sheriDocumentAutoText('No data')]],styles:{fontSize:9}});
-      d.save(filename+'.pdf');return;
+      downloadBlob(d.output('blob'),filename+'.pdf');return;
     }
   }catch(error){console.error('[AIBOS export] Statement export failed',error);alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuhamisha taarifa hii. Tafadhali jaribu tena.'));}
 }
@@ -9612,10 +10055,26 @@ addOSPurchase=async function(){
   const AIBOS_LOCALE_CACHE_DB='aibos_locale_cache_v1';
   function isIsolatedLocaleReviewPreview(){
     const host=String(location.hostname||'').toLowerCase(),path=String(location.pathname||'');
-    const previewHost=/^deploy-preview-\d+--/.test(host)||
+    const previewHost=/^deploy-preview-\\d+--/.test(host)||
       (host==='jadookay.github.io'&&path.includes('/preview-live/'))||
       ((host==='localhost'||host==='127.0.0.1')&&path.includes('/preview-live/'));
-    return previewHost&&new URLSearchParams(location.search).get('aibos_locale_review')==='1';
+    // Android APKs are isolated preview builds. Only the trusted local APK
+    // origin may review draft language packs; ordinary production web origins
+    // remain subject to the approved-release gate.
+    const nativeBridge=window.AIBOSX_NATIVE;
+    // WebView Java bridges can be exposed a fraction later than the first
+    // document script on some Android builds. The document/print methods are
+    // injected only by this APK and the appassets origin is the bundled shell.
+    // Accept either the explicit preview flag or the paired native bridge
+    // capabilities, while never enabling draft packs on a normal web origin.
+    let nativePreview=false;
+    if(host==='appassets.androidplatform.net'&&path.startsWith('/assets/preview-live/')){
+      try{
+        nativePreview=typeof nativeBridge?.isPreviewBuild==='function'&&nativeBridge.isPreviewBuild()===true;
+        if(!nativePreview)nativePreview=typeof nativeBridge?.saveFile==='function'&&typeof nativeBridge?.printHtml==='function';
+      }catch(error){console.warn('[AIBOS locale] native preview gate probe failed',error)}
+    }
+    return (previewHost&&new URLSearchParams(location.search).get('aibos_locale_review')==='1')||nativePreview;
   }
   function idbRequestResult(request){
     return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Locale cache request failed.'));});
@@ -9735,16 +10194,21 @@ addOSPurchase=async function(){
       try{return activateLocaleBundle(manifest,packs);}
       catch(activationError){await rollbackLocaleBundleAtomic();throw activationError;}
     }catch(networkError){
+      console.error('[AIBOS locale] online pack load/validation failed',networkError);
       try{
         const cached=await readCachedLocaleBundle();
         if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){
           const allowDraftReview=isIsolatedLocaleReviewPreview()&&cached.manifest.previewReview?.enabled===true&&cached.manifest.previewReview.scope==='isolated-preview-only'&&cached.manifest.previewReview.productionEnablement===false;
           validateLocalePackSet(cached.manifest,cached.packs,{allowDraftReview});
-          return activateLocaleBundle(cached.manifest,cached.packs);
+          const activated=activateLocaleBundle(cached.manifest,cached.packs);
+          console.info('[AIBOS locale] activated cached language packs',JSON.stringify({supported,version:cached.manifest.version,reviewOnly:cached.manifest.status!=='approved'}));
+          return activated;
         }
-      }catch(cacheError){}
+      }catch(cacheError){console.error('[AIBOS locale] cached pack load/validation failed',cacheError)}
       for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest?.version||null,reason:'No complete, approved and compatible online or offline language pack is available.'};
-      supported=['en'];return false;
+      supported=['en'];
+      console.error('[AIBOS locale] non-English languages remain disabled',JSON.stringify({origin:location.origin,path:location.pathname,nativeBridge:!!window.AIBOSX_NATIVE,preview:isIsolatedLocaleReviewPreview(),manifestVersion:manifest?.version||null}));
+      return false;
     }
   }
 
@@ -10142,8 +10606,9 @@ addOSPurchase=async function(){
       window.prompt=(message,defaultValue)=>nativePrompt(translateString(String(message??''),current),defaultValue);
       window.__AIBOS_I18N_DIALOGS=true;
     }
-    try{await loadLocalePacks()}catch(_){supported=['en'];}
+    try{await loadLocalePacks()}catch(error){console.error('[AIBOS locale] initialization failed',error);supported=['en'];}
     Array.from(picker.options).forEach(option=>{option.disabled=option.value!=='en'&&!supported.includes(option.value);});
+    console.info('[AIBOS locale] picker readiness',JSON.stringify({origin:location.origin,path:location.pathname,supported,options:Array.from(picker.options).map(option=>({value:option.value,disabled:option.disabled})),status:localeBundleStatus}));
     // Draft-language review remains available in this isolated preview without a blocking banner.
     if(!applyLanguage(saved)){
       try{window.localStorage.setItem('aibos_language','en')}catch(_){try{window.sessionStorage.setItem('aibos_language','en')}catch(__){}}
@@ -11907,8 +12372,7 @@ recordSale=async function(){
 printLastReceipt=function(){
  const r=window.__lastReceipt;
  if(!r?.items?.length)return sheriToast(sheriDocumentText('No completed receipt is available yet.','Aucun reçu finalisé n’est disponible.','Nta nyemezabuguzi yuzuye iraboneka.','Hakuna risiti ya mauzo iliyokamilika.'),'warning');
- const width=r.paperWidth==='80mm'?'80mm':'58mm',inner=width==='80mm'?'76mm':'54mm',w=window.open('','_blank','width=420,height=720');
- if(!w)return sheriToast(sheriDocumentText('Allow pop-ups to print the receipt.','Autorisez les fenêtres contextuelles pour imprimer le reçu.','Emera pop-up kugira ngo ucapishe inyemezabuguzi.','Ruhusu madirisha ibukizi ili kuchapisha risiti.'),'warning');
+ const width=r.paperWidth==='80mm'?'80mm':'58mm',inner=width==='80mm'?'76mm':'54mm';
  const locale=sheriDocumentLocale(),tr=(en,fr,rw,sw)=>esc(sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)));
  const rows=r.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td style="text-align:right">'+x.qty+'</td><td style="text-align:right">'+sheriDocumentMoney(x.price)+'</td><td style="text-align:right">'+sheriDocumentMoney(x.qty*x.price)+'</td></tr>').join('');
  const dt=esc(sheriDocumentReceiptDateTime(r.createdAt)),method=esc(sheriDocumentAutoText(r.method||'Cash'));
@@ -11920,10 +12384,8 @@ printLastReceipt=function(){
  const isCredit=['On credit','À crédit','Ku nguzanyo','Kwa mkopo'].includes(r.method);
  const creditLines=isCredit?'<p>'+tr('Amount due','Montant dû','Amafaranga asigaye','Kiasi kinachodaiwa')+': '+sheriDocumentMoney(r.total)+'</p><p>'+tr('Due date','Date d’échéance','Itariki ntarengwa','Tarehe ya mwisho')+': '+esc(sheriDocumentDate(r.dueDate))+'</p>':'';
  const noteLine=r.note?'<div class="rule"></div><p>'+tr('Note','Note','Icyitonderwa','Dokezo')+': '+esc(r.note)+'</p>':'';
- let printed=false;const doPrint=()=>{if(printed||w.closed)return;printed=true;w.focus();w.print();};
- w.onload=()=>setTimeout(doPrint,150);
- w.document.write('<!doctype html><html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+tr('Sales receipt','Reçu de vente','Inyemezabuguzi y’igurisha','Risiti ya mauzo')+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:'+width+' auto;margin:2mm}*{box-sizing:border-box}html,body{width:'+inner+';margin:0;padding:0;background:#fff;color:#000;font:10px/1.35 Arial}body{padding:1mm}h2,p{text-align:center;margin:3px 0}h2{font-size:14px}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}td,th{padding:3px 1px;border-bottom:1px dotted #aaa;font-size:9px;overflow-wrap:anywhere}.total{text-align:right;font-weight:bold;font-size:12px;margin-top:8px}.rule{border-top:1px dashed #000;margin:6px 0}</style></head><body><h2>'+esc(r.business)+'</h2>'+phoneLine+'<p>'+tr('SALES RECEIPT','REÇU DE VENTE','INYEMEZABUGUZI Y’IGURISHA','RISITI YA MAUZO')+'</p><div class="rule"></div><p>'+tr('Receipt','Reçu','Inyemezabuguzi','Risiti')+': '+esc(r.invoice)+'</p><p>'+tr('Date','Date','Itariki','Tarehe')+': '+dt+'</p><p>'+tr('Cashier','Caissier','Uwakiriye ubwishyu','Mpokeaji')+': '+esc(r.cashier||'—')+'</p><p>'+tr('Payment','Paiement','Uburyo bwo kwishyura','Malipo')+': '+method+'</p>'+providerLine+referenceLine+customerLine+customerPhoneLine+'<div class="rule"></div><table><tr><th>'+tr('Item','Article','Igicuruzwa','Bidhaa')+'</th><th>'+tr('Qty','Qté','Umubare','Idadi')+'</th><th>'+tr('Price','Prix','Igiciro','Bei')+'</th><th>'+tr('Total','Total','Igiteranyo','Jumla')+'</th></tr>'+rows+'</table><div class="total">'+tr('TOTAL','TOTAL','IGITERANYO','JUMLA')+': '+sheriDocumentMoney(r.total)+'</div>'+creditLines+noteLine+'<div class="rule"></div><p><b>'+tr('Thank you for doing business with us! Please come back!','Merci pour votre confiance. À bientôt !','Murakoze gukorana natwe. Muzongere mutugane!','Asante kwa kufanya biashara nasi. Karibu tena!')+'</b></p></body></html>');
- w.document.close();setTimeout(doPrint,700);
+ const html='<!doctype html><html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+tr('Sales receipt','Reçu de vente','Inyemezabuguzi y’igurisha','Risiti ya mauzo')+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:'+width+' auto;margin:2mm}*{box-sizing:border-box}html,body{width:'+inner+';margin:0;padding:0;background:#fff;color:#000;font:10px/1.35 Arial}body{padding:1mm}h2,p{text-align:center;margin:3px 0}h2{font-size:14px}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}td,th{padding:3px 1px;border-bottom:1px dotted #aaa;font-size:9px;overflow-wrap:anywhere}.total{text-align:right;font-weight:bold;font-size:12px;margin-top:8px}.rule{border-top:1px dashed #000;margin:6px 0}</style></head><body><h2>'+esc(r.business)+'</h2>'+phoneLine+'<p>'+tr('SALES RECEIPT','REÇU DE VENTE','INYEMEZABUGUZI Y’IGURISHA','RISITI YA MAUZO')+'</p><div class="rule"></div><p>'+tr('Receipt','Reçu','Inyemezabuguzi','Risiti')+': '+esc(r.invoice)+'</p><p>'+tr('Date','Date','Itariki','Tarehe')+': '+dt+'</p><p>'+tr('Cashier','Caissier','Uwakiriye ubwishyu','Mpokeaji')+': '+esc(r.cashier||'—')+'</p><p>'+tr('Payment','Paiement','Uburyo bwo kwishyura','Malipo')+': '+method+'</p>'+providerLine+referenceLine+customerLine+customerPhoneLine+'<div class="rule"></div><table><tr><th>'+tr('Item','Article','Igicuruzwa','Bidhaa')+'</th><th>'+tr('Qty','Qté','Umubare','Idadi')+'</th><th>'+tr('Price','Prix','Igiciro','Bei')+'</th><th>'+tr('Total','Total','Igiteranyo','Jumla')+'</th></tr>'+rows+'</table><div class="total">'+tr('TOTAL','TOTAL','IGITERANYO','JUMLA')+': '+sheriDocumentMoney(r.total)+'</div>'+creditLines+noteLine+'<div class="rule"></div><p><b>'+tr('Thank you for doing business with us! Please come back!','Merci pour votre confiance. À bientôt !','Murakoze gukorana natwe. Muzongere mutugane!','Asante kwa kufanya biashara nasi. Karibu tena!')+'</b></p></body></html>';
+ sheriOpenDocumentViewer(new Blob([html],{type:'text/html'}),'receipt-'+String(r.invoice||'sale')+'.html');
 };
 printSaleTransaction=function(transactionId){
  const rows=state.sales.filter(x=>(x.transaction_id||x.id)===transactionId);
