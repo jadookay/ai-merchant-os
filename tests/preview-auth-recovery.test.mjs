@@ -66,3 +66,13 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(emulatorScript, /settings put global airplane_mode_on 1/);
   assert.match(emulatorScript, /AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true/);
 });
+
+test('offline restore APK uses a fresh side-by-side package identity', () => {
+  const gradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
+  const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
+  const emulatorScript = readFileSync(new URL('../scripts/verify-android-emulator.sh', import.meta.url), 'utf8');
+  assert.match(gradle, /applicationId 'rw\\.jadookay\\.aibos\\.preview\\.offlinerestore\\.v6'/);
+  assert.match(gradle, /versionCode 7/);
+  assert.match(workflow, /rw\\.jadookay\\.aibos\\.preview\\.offlinerestore\\.v6/);
+  assert.match(emulatorScript, /PACKAGE=rw\\.jadookay\\.aibos\\.preview\\.offlinerestore\\.v6/);
+});
