@@ -2315,9 +2315,9 @@ async function onAuthed(sess){
   sheriPerfMark('auth-session-received');
   session=sess;
   sheriUpdateVoiceDiagnosticsAccess();
-  // A valid Supabase session is the authentication boundary. Never leave the
-  // user trapped on the login screen because a merchant-data request is slow.
-  document.getElementById('authScreen').style.display='none';
+  // Keep the sign-in screen visible while authorization and cached workspace
+  // hydration finish. Avoid a blank transition between login and the app.
+  setAuthStatus('Verifying business access and loading your saved workspace…');
   document.getElementById('resetPasswordPanel').style.display='none';
   try{await (window.__SHERI_OFFLINE_READY||sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out'))}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
   let complete=false;
@@ -2335,6 +2335,7 @@ async function onAuthed(sess){
         if(!membershipVerified)return;
       }
       const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(()=>false);
+      document.getElementById('authScreen').style.display='none';
       document.getElementById('onboardingScreen').style.display='none';
       document.getElementById('appRoot').style.display='';
       render();
@@ -2344,6 +2345,7 @@ async function onAuthed(sess){
       loadAll(true,{membershipVerified,localSnapshotLoaded:localLoaded,skipLocalRender:true}).catch(error=>console.warn('[Shericeri cached refresh]',error));
       return;
     }
+    document.getElementById('authScreen').style.display='none';
     document.getElementById('onboardingScreen').style.display='flex';
     initProfileSelectors();
     return;
