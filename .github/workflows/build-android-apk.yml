@@ -56,7 +56,7 @@ jobs:
           PACKAGE=$(apkanalyzer manifest application-id "$APK")
           test "$PACKAGE" = "rw.jadookay.aibos.preview.recoverytest"
           echo "Verified package: $PACKAGE"
-          apksigner verify --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK"
           sha256sum "$APK"
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
