@@ -2,11 +2,16 @@ package rw.jadookay.aibos;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.os.Bundle;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -19,6 +24,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final int FILE_PICKER = 4102;
     private static final int MIC_PERMISSION = 4103;
+    private static final String TRUSTED_HOST = "jadookay.github.io";
     // Isolated preview only. Never point this test wrapper at the production host.
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
     private WebView webView;
@@ -41,6 +47,8 @@ public class MainActivity extends Activity {
     private void createWebView() {
         webView = new WebView(this);
         setContentView(webView);
+        // Expose only the native receipt-print action to the trusted hosted app.
+        webView.addJavascriptInterface(new AIBOSXNativePrintBridge(), "AIBOSXNativePrint");
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -60,7 +68,15 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return false;
+                Uri uri = request.getUrl();
+                if ("https".equalsIgnoreCase(uri.getScheme()) && TRUSTED_HOST.equalsIgnoreCase(uri.getHost())) {
+                    return false;
+                }
+                // Keep the JavaScript bridge away from untrusted navigation targets.
+                if ("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme())) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) { }
+                }
+                return true;
             }
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
@@ -170,6 +186,29 @@ public class MainActivity extends Activity {
         if (webView == null || webView.getUrl() == null || !pageLoadStarted || pageLoadFailed) {
             if (webView == null) createWebView();
             loadAppUrl();
+        }
+    }
+
+    private final class AIBOSXNativePrintBridge {
+        @JavascriptInterface
+        public void printReceipt(String mode, String paperWidth) {
+            runOnUiThread(() -> {
+                if (webView == null) return;
+                PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (manager == null) return;
+                boolean wide = "80mm".equalsIgnoreCase(paperWidth);
+                String jobName = "pdf".equalsIgnoreCase(mode) ? "AIBOSX Receipt PDF" : "AIBOSX Receipt";
+                PrintAttributes.MediaSize media = wide
+                        ? new PrintAttributes.MediaSize("AIBOSX_80MM", "80 mm receipt", 3150, 12000)
+                        : new PrintAttributes.MediaSize("AIBOSX_58MM", "58 mm receipt", 2283, 12000);
+                PrintAttributes attributes = new PrintAttributes.Builder()
+                        .setMediaSize(media)
+                        .setResolution(new PrintAttributes.Resolution("AIBOSX_203DPI", "203 dpi", 203, 203))
+                        .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                        .build();
+                PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(jobName);
+                manager.print(jobName, adapter, attributes);
+            });
         }
     }
 
