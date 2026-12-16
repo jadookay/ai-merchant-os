@@ -6757,7 +6757,20 @@ async function shericeriRespond(transcript){
     try{
       await window.__SHERI_OFFLINE_READY;
       if(await sheriRestoreOfflineWorkspace()){
-        window.addEventListener('online',()=>window.location.reload(),{once:true});
+        // Resume server authorization in place when connectivity returns.
+        window.addEventListener('online',async()=>{
+          try{
+            await sheriInitSupabase();
+            const restored=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');
+            if(restored?.data?.session)await onAuthed(restored.data.session);
+            else{session=null;showSignIn();setAuthStatus('Reconnect and sign in to verify this device before synchronizing.',true)}
+            sb.auth.onAuthStateChange((event,sess)=>{
+              if(sess)session=sess;
+              if(event==='SIGNED_IN'&&sess)onAuthed(sess);
+              if(event==='SIGNED_OUT'&&navigator.onLine){session=null;showSignIn()}
+            });
+          }catch(error){console.warn('[Shericeri offline reconnect]',error);setAuthStatus('Connection restored. Sign in to verify this device and synchronize.',true)}
+        },{once:true});
         return;
       }
     }catch(error){console.warn('[Shericeri boot] trusted offline restore unavailable',error)}
