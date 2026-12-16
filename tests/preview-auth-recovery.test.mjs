@@ -30,6 +30,15 @@ test('offline restart restores only a previously authorized workspace on the sam
   assert.match(app, /cachedUser!==record\.user_id/);
   assert.match(app, /complete&&navigator\.onLine&&session\?\.access_token&&merchantProfileComplete\(state\.merchant\)/);
   assert.match(app, /if\(await sheriRestoreOfflineWorkspace\(\)\)\{/);
+  assert.match(app, /sheriGet\('meta','offline_snapshot:'\+record\.merchant_id\)/);
+  assert.match(app, /snapshot\.version!==1\|\|snapshot\.user_id!==record\.user_id\|\|snapshot\.device_id!==record\.device_id/);
+  assert.match(app, /if\(refreshed&&navigator\.onLine&&sess\.access_token\)/);
+  assert.match(app, /await sheriSaveSnapshot\(\);\s*await sheriSaveAccountingSnapshot\(\);[\s\S]*?sheriPut\('meta','offline_snapshot:'/);
+  assert.match(app, /if\(sheriRememberOfflineAuthorization\(sess\.user\.id,state\.merchant\.id\)\)/);
+  assert.match(app, /return !sheriAccountingRefreshError;/);
+  const markerPosition = app.indexOf('sheriRememberOfflineAuthorization(sess.user.id,state.merchant.id)');
+  const refreshPosition = app.indexOf('loadAll(true,true,localLoaded).then(async refreshed=>');
+  assert.ok(markerPosition > refreshPosition, 'trusted offline authorization must be written only after the complete refresh and durable snapshot');
   assert.match(app, /window\.addEventListener\('online',async\(\)=>\{/);
   assert.match(app, /await sheriInitSupabase\(\)/);
   assert.match(app, /if\(restored\?\.data\?\.session\)await onAuthed\(restored\.data\.session\)/);
