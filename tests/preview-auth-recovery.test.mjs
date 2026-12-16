@@ -40,20 +40,20 @@ test('offline restart restores only a previously authorized workspace on the sam
 test('Android offline detection uses validated native connectivity rather than stale WebView onLine state', () => {
   const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
   const manifest = readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
-  assert.match(activity, /public boolean isNetworkConnected\\(\\)/);
+  assert.ok(activity.includes('public boolean isNetworkConnected()'));
   assert.match(activity, /NET_CAPABILITY_VALIDATED/);
   assert.match(activity, /registerDefaultNetworkCallback/);
   assert.match(activity, /NATIVE_VALIDATED_NETWORK=/);
   assert.match(manifest, /android.permission.ACCESS_NETWORK_STATE/);
   assert.match(app, /aibosx-native-network-state/);
-  assert.match(app, /native.isNetworkConnected\\(\\)===true/);
+  assert.ok(app.includes('native.isNetworkConnected()===true'));
 });
 
 test('trusted device authorization falls back only for transport failures and never explicit device revocation', () => {
-  assert.match(app, /function sheriHasTrustedOfflineAuthorization\\(userId,merchantId\\)/);
-  assert.match(app, /if\\(!explicitDenial&&sheriHasTrustedOfflineAuthorization\\(session.user.id,merchantId\\)\\)/);
-  assert.match(app, /if\\(explicitDenial\\)await sheriClearMerchantLocalData\\(merchantId\\)/);
-  assert.match(app, /state.currentMembership\\?\\.status==='active'/);
+  assert.ok(app.includes('function sheriHasTrustedOfflineAuthorization(userId,merchantId)'));
+  assert.ok(app.includes('if(!explicitDenial&&sheriHasTrustedOfflineAuthorization(session.user.id,merchantId))'));
+  assert.ok(app.includes('if(explicitDenial)await sheriClearMerchantLocalData(merchantId)'));
+  assert.ok(app.includes("state.currentMembership?.status==='active'"));
 });
 
 test('Android wrapper displays a retry surface instead of a blank page on main-frame load failure', () => {
@@ -91,7 +91,7 @@ test('offline restore APK uses a fresh side-by-side package identity', () => {
   const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
   const emulatorScript = readFileSync(new URL('../scripts/verify-android-emulator.sh', import.meta.url), 'utf8');
   assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.v6'"));
-  assert.match(gradle, /versionCode 7/);
+  assert.match(gradle, /versionCode 8/);
   assert.ok(workflow.includes("rw.jadookay.aibos.preview.offlinerestore.v6"));
   assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos.preview.offlinerestore.v6"));
 });
