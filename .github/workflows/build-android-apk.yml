@@ -44,8 +44,12 @@ jobs:
         with:
           node-version: '22'
       - name: Run APK8 foundation regression tests
+        id: regression
+        continue-on-error: true
         run: node --test tests/*.test.mjs
       - name: Run localization release gate
+        id: localization
+        continue-on-error: true
         run: node scripts/localization-release-gate.mjs
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -126,6 +130,16 @@ jobs:
             aibosx-android-offline-startup.png
           if-no-files-found: ignore
           retention-days: 14
+      - name: Enforce release gates after preserving diagnostic APK
+        if: always()
+        env:
+          REGRESSION_OUTCOME: ${{ steps.regression.outcome }}
+          LOCALIZATION_OUTCOME: ${{ steps.localization.outcome }}
+        run: |
+          echo "Regression gate: $REGRESSION_OUTCOME"
+          echo "Localization gate: $LOCALIZATION_OUTCOME"
+          test "$REGRESSION_OUTCOME" = "success"
+          test "$LOCALIZATION_OUTCOME" = "success"
       - name: Mark artifact as preview-only
         run: echo 'This APK is a side-by-side APK8 recovery test (V11) using the isolated preview backend. It leaves V9 installed and does not replace it. It does not replace APK8 and is not a production or Play Store release.'
 
