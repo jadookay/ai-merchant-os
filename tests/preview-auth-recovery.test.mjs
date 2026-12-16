@@ -81,7 +81,7 @@ test('Android wrapper displays a retry surface instead of a blank page on main-f
 
 test('Android WebView does not present a blank startup: it verifies a visible entry surface and exposes recovery', () => {
   const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
-  assert.match(activity, /verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true));
+  assert.ok(activity.includes('verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true)'));
   assert.match(activity, /visible\('authScreen'\)\|\|visible\('appRoot'\)\|\|visible\('onboardingScreen'\)/);
   assert.match(activity, /STARTUP_TIMEOUT/);
   assert.match(activity, /Open sign-in in browser/);
