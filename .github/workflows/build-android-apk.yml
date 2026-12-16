@@ -85,6 +85,12 @@ jobs:
           echo "Verified package: $PACKAGE"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           sha256sum "$APK"
+      - name: Enable KVM acceleration for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
       - name: Verify sign-in surface in Android WebView emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
