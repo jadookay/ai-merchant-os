@@ -1819,11 +1819,11 @@ async function sheriSyncAccountingSettingsOperation(op){
   await applyNewerSettings(current);
 }
 
-async function sheriSyncOutboxUnlocked(){
+async function sheriSyncOutboxUnlocked(authorizationAlreadyVerified=false){
   if(!session?.access_token||!state.merchant||!navigator.onLine||sheriSyncBusy||sheriSyncBatchDepth>0)return;
   sheriSyncBusy=true;
   try{
-    if(!(await sheriVerifyActiveStaffMembership(state.merchant.id)))return;
+    if(!authorizationAlreadyVerified&&!(await sheriVerifyActiveStaffMembership(state.merchant.id)))return;
     // Inheritance-safe auth guard: an expired access token must never turn a
     // perfectly valid offline queue into a permanent blocked queue item.
     try{
@@ -1989,7 +1989,7 @@ async function sheriSyncOutboxUnlocked(){
 
 /* Origin-wide merchant-scoped mutex: prevents two tabs on this device from
    concurrently replaying the same durable outbox. */
-async function sheriSyncOutbox(){
+async function sheriSyncOutbox(authorizationAlreadyVerified=false){
   if(!session?.access_token||!state.merchant?.id||!navigator.onLine||sheriSyncBusy||sheriSyncBatchDepth>0)return;
   if(!navigator.locks?.request){
     sheriSetConnectivity('degraded',sheriLocalized(
@@ -2003,7 +2003,7 @@ async function sheriSyncOutbox(){
   try{
     await navigator.locks.request(lockName,{mode:'exclusive',ifAvailable:true},async lock=>{
       if(!lock)return;
-      await sheriSyncOutboxUnlocked();
+      await sheriSyncOutboxUnlocked(authorizationAlreadyVerified);
     });
   }catch(error){
     const message=String(error?.message||error||'Lock unavailable').slice(0,120);
@@ -2535,7 +2535,28 @@ function sheriSubscribeMerchantRealtime(merchantId){
     if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('[Shericeri realtime] subscription issue',error||status);
   });
 }
+// Supabase can emit SIGNED_IN while the explicit sign-in handler also calls
+// onAuthed(). Serialize the bootstrap and skip duplicate completed bootstraps.
+let sheriAuthBootstrapPromise=null;
+let sheriAuthBootstrapUserId=null;
+let sheriAuthBootstrapDoneUserId=null;
 async function onAuthed(sess){
+  if(!sess?.user)return;
+  const userId=sess.user.id;
+  if(sheriAuthBootstrapPromise&&sheriAuthBootstrapUserId===userId)return sheriAuthBootstrapPromise;
+  if(sheriAuthBootstrapDoneUserId===userId&&state.merchant&&document.getElementById('appRoot')?.style.display!=='none'){
+    session=sess;
+    return;
+  }
+  const task=sheriRunAuthBootstrap(sess);
+  sheriAuthBootstrapPromise=task;
+  sheriAuthBootstrapUserId=userId;
+  try{return await task}
+  finally{
+    if(sheriAuthBootstrapPromise===task){sheriAuthBootstrapPromise=null;sheriAuthBootstrapUserId=null;}
+  }
+}
+async function sheriRunAuthBootstrap(sess){
   if(!sess?.user)return;
   session=sess;
   sheriUpdateVoiceDiagnosticsAccess();
@@ -2588,19 +2609,20 @@ async function onAuthed(sess){
     document.getElementById('authScreen').style.display='none';
     document.getElementById('onboardingScreen').style.display='none';
     document.getElementById('appRoot').style.display='';
+    sheriAuthBootstrapDoneUserId=sess.user.id;
     render();
     sheriSubscribeMerchantRealtime(state.merchant.id);
-    loadAll(true).then(()=>render()).catch(e=>{
+    loadAll(true,true).then(()=>render()).catch(e=>{
       console.warn('[Shericeri login] background data refresh failed',e);
       const n=document.getElementById('shericeriNotice');
       if(n)n.textContent='Signed in. Using saved business data while the server reconnects.';
       render();
     });
-    if(navigator.onLine){sheriServerHeartbeat();sheriSyncOutbox();checkAdvisor()}
+    if(navigator.onLine){sheriServerHeartbeat();sheriSyncOutbox(true);checkAdvisor()}
     else{const n=document.getElementById('shericeriNotice');if(n)n.textContent='Offline mode — saved business data is still available.'}
   }else showOnboarding()
 }
-function showSignIn(){const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
+function showSignIn(){sheriAuthBootstrapDoneUserId=null;const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
 async function signOut(){sheriStopMerchantRealtime();await sb.auth.signOut({scope:'local'});session=null;location.reload()}
 
 // ── Data loading ─────────────────────────────────────────────────────────
@@ -2617,14 +2639,14 @@ async function sheriFetchAllRows(buildQuery,pageSize=500){
   }
   return {data:rows,error:null};
 }
-async function loadAll(silent=false){
+async function loadAll(silent=false,authorizationAlreadyVerified=false){
   const mId=state.merchant?.id; if(!mId)return;
-  if(navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return;
+  if(!authorizationAlreadyVerified&&navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return;
   accServerSnapshotRefreshing=true;
   // Local-first: render immediately even when connectivity is poor.
   const hadLocal=await sheriLoadLocalSnapshot(mId);
   if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render();
-  if(!navigator.onLine){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriSetConnectivity('offline','Using on-device business data');return}
+  if(!navigator.onLine){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriAccountingBaseReady=true;sheriSetConnectivity('offline','Using on-device business data');return}
   try{
     const [{data:products,error:pErr},{data:sales,error:sErr},{data:expenses,error:eErr},{data:memory,error:mErr},{data:customers,error:cErr},{data:suppliers,error:supErr},{data:purchases,error:purErr},{data:cashEntries,error:cashErr},{data:budgets,error:budErr}]=await Promise.all([
       sheriFetchAllRows(()=>sb.from('products').select('*').eq('merchant_id',mId).order('created_at').order('id')),
@@ -2762,6 +2784,7 @@ async function loadAll(silent=false){
        accServerSnapshotRefreshing=false;
     }catch(e){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;sheriAccountingRefreshError=e?.message||String(e);console.warn('[Sheri accounting] server refresh failed; local accounting retained',e)}
     await sheriWithSyncBatch(async()=>{await accEnsureBase();await accEnsureOperationalLedger();});
+    sheriAccountingBaseReady=true;
     sheriSetConnectivity('online',sheriAccountingRefreshError?'Business data refreshed; financial statements need a fresh ledger check':'Server data synced');
   }catch(err){
     accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;
@@ -2908,7 +2931,7 @@ function dailyProfitTrend(windowDays=7){
 let sheriViewHistory=[];let sheriCurrentView='dashboard';
 function sheriEnsureViewBack(v){if(v==='dashboard')return;const view=document.getElementById(v),top=view?.querySelector('.top');if(!top||top.querySelector('.view-back'))return;const back=document.createElement('button');back.type='button';back.className='btn small secondary view-back';back.textContent='← Back';back.setAttribute('aria-label','Go back to previous page');back.onclick=sheriGoBack;top.insertBefore(back,top.firstChild);}
 function sheriGoBack(){const previous=sheriViewHistory.pop()||'dashboard';show(previous,true);}
-function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(!sheriDeferBackgroundRender())render();if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
+function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(!sheriWorkspaceRendered&&!sheriDeferBackgroundRender())render();if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 
 function sheriRecentActivitiesHtml(){
@@ -2934,8 +2957,14 @@ function sheriAiSystemSnapshot(calendar){
   return {merchant:state.merchant?{id:state.merchant.id,accountId:state.merchant.shericeri_id||state.merchant.id,shericeri_id:state.merchant.shericeri_id||null,name:state.merchant.name,category:state.merchant.category,country:state.merchant.country,currency:state.merchant.currency,fiscal_year:a.finance?state.merchant.fiscal_year:null,tin:a.finance?state.merchant.tin:null}:null,products,sales,expenses:a.expenses?state.expenses:[],customers:a.customers?state.customers:[],suppliers:a.suppliers?state.suppliers:[],purchases:a.suppliers?state.purchases:[],cashEntries:a.finance?state.cashEntries:[],budgets:a.finance?state.budgets:[],chartOfAccounts:a.finance?state.accounts:[],journalEntries:a.finance?state.journalEntries:[],journalLines:a.finance?state.journalLines:[],invoices:a.finance?state.invoices:[],bills:a.finance?state.bills:[],payments:a.finance?state.payments:[],bankAccounts:a.finance?state.bankAccounts:[],taxRates:a.finance?state.taxRates:[],recurringTransactions:a.finance?state.recurringTransactions:[],accountingSettings:a.finance?state.accountingSettings:null,auditLog:a.audit?state.auditLog:[],teamMembers:a.team?(state.teamMembers||[]):[],calendar:(calendar||[]).filter(x=>x.type==='product_expiry'?a.inventory:a.finance),productImages:a.inventory?(state.products||[]).filter(p=>p.image_url).map(p=>({product_id:p.id,name:p.name,image_url:p.image_url})):[],settings:{merchant:a.finance?state.merchant:{name:state.merchant?.name,currency:state.merchant?.currency},accounting:a.finance?state.accountingSettings:null},appNavigation:['Dashboard','Record Sale','Records','AIBOS Command Center','AI Advisor','Shericeri','Settings','Inventory','Expenses','Customers','Suppliers','Purchases','Financial Reports'],formulas:a.finance?{revenue:'sum(quantity × selling price)',cogs:'sum(quantity × unit cost)',grossProfit:'revenue − cost of goods sold',netProfit:'gross profit − operating expenses'}:null};
 }
 
+// Accounting setup is performed by loadAll(), never as a side effect of drawing the UI.
+let sheriAccountingBaseReady=false;
+// The workspace is built after authentication/data hydration. Navigation only switches views;
+// explicit mutations and server refreshes call render() when the underlying data changes.
+let sheriWorkspaceRendered=false;
 function render(){
   if(!state.merchant)return;
+  sheriWorkspaceRendered=true;
   if(typeof loadTeamMembers==='function')loadTeamMembers();
   if(typeof renderTeamAuditTrail==='function')renderTeamAuditTrail();
   document.getElementById('merchantName').textContent=state.merchant.name;
@@ -2961,7 +2990,7 @@ function render(){
   fillSelects();renderSales();renderInventory();renderExpenses();renderCustomers();renderForecast();
   renderBusinessOS();
   renderShericeriActionCentre();
-  accEnsureBase().then(()=>{renderMoney();renderReports()}).catch(e=>console.warn('[Sheri accounting render]',e));
+  if(sheriAccountingBaseReady){renderMoney();renderReports();}
   document.getElementById('setName').value=state.merchant.name;
   document.getElementById('setCat').value=state.merchant.category;
   const tinEl=document.getElementById('setTin');if(tinEl)tinEl.value=state.merchant.tin||'';
@@ -10119,13 +10148,17 @@ addOSPurchase=async function(){
       try{window.localStorage.setItem('aibos_language','en')}catch(_){try{window.sessionStorage.setItem('aibos_language','en')}catch(__){}}
       current='en';
     }
-    const observer=new MutationObserver(records=>{
+    // Batch DOM translations to one frame. The English UI is already authored
+    // in English, so observing every dashboard mutation there is unnecessary work.
+    const pendingTranslationNodes=new Set();
+    let translationFrame=0;
+    const flushPendingTranslations=()=>{
+      translationFrame=0;
+      if(current==='en'){pendingTranslationNodes.clear();return;}
       try{
-        for(const record of records){
-          if(record.type==='characterData')translateNode(record.target);
-          for(const node of record.addedNodes||[])walk(node);
-          if(record.type==='attributes')translateElement(record.target);
-        }
+        const nodes=[...pendingTranslationNodes];pendingTranslationNodes.clear();
+        const roots=nodes.filter(node=>!nodes.some(other=>other!==node&&other.contains?.(node)));
+        for(const node of roots)if(node.isConnected)walk(node);
       }catch(error){
         console.error('[AIBOS locale mutation]',error);
         if(current!=='en'&&supported.includes('en')){
@@ -10133,6 +10166,15 @@ addOSPurchase=async function(){
           if(typeof sheriToast==='function')sheriToast('The display returned to English because a new interface item was missing a required translation.','warning');
         }
       }
+    };
+    const observer=new MutationObserver(records=>{
+      if(current==='en')return;
+      for(const record of records){
+        if(record.type==='characterData')pendingTranslationNodes.add(record.target);
+        if(record.type==='attributes')pendingTranslationNodes.add(record.target);
+        for(const node of record.addedNodes||[])pendingTranslationNodes.add(node);
+      }
+      if(pendingTranslationNodes.size&&!translationFrame)translationFrame=requestAnimationFrame(flushPendingTranslations);
     });
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
     window.AIBOS_I18N={version:'3',getLanguage:()=>current,setLanguage:applyLanguage,loadPacks:loadLocalePacks,getSupportedLanguages:()=>supported.slice(),getLocaleStatus:()=>JSON.parse(JSON.stringify(localeBundleStatus)),getPackVersion:()=>AIBOS_LOCALE_RELEASE_VERSION,translate:(s,lang)=>translateString(s,lang||current),getCoverageReport:()=>Object.keys(coverageSeen).map(lang=>({language:lang,uniqueStrings:coverageSeen[lang].size,exactEnglishFallbacks:coverageMissing[lang].size,prefixTranslations:coveragePrefixHits[lang].size,unknownDynamicStrings:coverageUnknown[lang].size,exactCoveragePercent:Math.max(0,coverageSeen[lang].size-coverageUnknown[lang].size)?Math.round((1-coverageMissing[lang].size/Math.max(1,coverageSeen[lang].size-coverageUnknown[lang].size))*10000)/100:100})),resetCoverageReport:()=>{Object.values(coverageSeen).forEach(set=>set.clear());Object.values(coverageMissing).forEach(set=>set.clear());Object.values(coveragePrefixHits).forEach(set=>set.clear());Object.values(coverageUnknown).forEach(set=>set.clear());}};
