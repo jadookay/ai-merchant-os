@@ -176,10 +176,12 @@ const androidMain = await readFile(new URL('../android/app/src/main/java/rw/jado
 const androidManifest = await readFile(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
 const androidGradle = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 
-test('Android cold launch and foreground resume recover the known preview URL instead of restoring a blank WebView snapshot', () => {
+test('Android cold launch and foreground resume load the bundled APK8 app shell instead of restoring a blank WebView snapshot', () => {
   assert.match(androidMain, /onCreate\(Bundle state\)[\s\S]*?loadAppUrl\(\)/);
   assert.match(androidMain, /DOM_ENTRY_SURFACE_VISIBLE=/);
-  assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(APP_URL\)/);
+  assert.match(androidMain, /WebViewAssetLoader/);
+  assert.match(androidMain, /appassets\.androidplatform\.net\/assets\/preview-live\/index\.html/);
+  assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(LOCAL_APP_URL\)/);
   assert.match(androidMain, /protected void onResume\(\)[\s\S]*?\(!startupVerified && !loadInProgress\) \|\| pageLoadFailed[\s\S]*?loadAppUrl\(\)/);
   assert.match(androidMain, /onRenderProcessGone/);
   assert.ok(!androidMain.includes('webView.restoreState(state)'), 'cold launch must not restore a potentially blank renderer snapshot');
@@ -200,4 +202,10 @@ test('preview authentication clearly separates isolated test users from producti
 test('updated preview APK has a higher installable version code', () => {
   assert.match(androidGradle, /versionCode 3/);
   assert.match(androidGradle, /versionName 'APK8-recovery-test\.3'/);
+});
+
+
+test('Android build bundles the approved preview web app into app assets', () => {
+  assert.match(androidGradle, /copyPreviewWebAssets/);
+  assert.match(androidGradle, /androidx\.webkit:webkit/);
 });
