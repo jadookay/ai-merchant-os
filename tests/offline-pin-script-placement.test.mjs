@@ -26,5 +26,5 @@ test('Android native bridge exposes the secure offline PIN and session methods',
       'missing Android bridge method: ' + method);
   }
   assert.match(java, /AndroidKeyStore/, 'offline PIN/session storage must use Android Keystore');
-  assert.match(java, /AES\\/GCM\\/NoPadding/, 'saved session tokens must use authenticated encryption');
+  assert.ok(java.includes('AES/GCM/NoPadding'), 'saved session tokens must use authenticated encryption');
 });
