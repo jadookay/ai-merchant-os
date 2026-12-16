@@ -20,7 +20,7 @@ test('merchant owners can read their own merchant profile without widening team 
   assert.match(migration, /merchants_owner_select/);
 });
 
-// Guard the offline trusted-device fallback independently of live Supabase availability.
+// Guard the offline trusted-device fallback and its online reauthorization independently of live Supabase availability.
 test('offline restart restores only a previously authorized workspace on the same device', () => {
   assert.match(app, /const SHERI_OFFLINE_AUTH_KEY='aibosx_offline_authorized_v1'/);
   assert.match(app, /function sheriRememberOfflineAuthorization\(userId,merchantId\)/);
