@@ -1135,6 +1135,7 @@ async function sheriGet(store,key){const db=await sheriOpenLocalDb();if(!db)retu
 async function sheriGetAll(store){const db=await sheriOpenLocalDb();if(!db)return [...sheriMemoryStore(store).values()];return new Promise((resolve,reject)=>{const req=sheriTx(store).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});}
 async function sheriDelete(store,key){const db=await sheriOpenLocalDb();if(!db){sheriMemoryStore(store).delete(key);return true;}return new Promise((resolve,reject)=>{const req=sheriTx(store,'readwrite').delete(key);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error)});}
 async function sheriClearMerchantLocalData(merchantId){
+  sheriClearOfflineAuthorization(merchantId);
   if(!merchantId)return;
   const stores=['merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'];
   for(const store of stores){
@@ -1165,6 +1166,50 @@ function sheriDeviceIdentity(){
   const platform=/Android/i.test(ua)?'Android':/iPhone|iPad|iPod/i.test(ua)?'iOS':/Windows/i.test(ua)?'Windows':/Macintosh/i.test(ua)?'macOS':'Web';
   const browser=/Edg\//i.test(ua)?'Edge':/Firefox\//i.test(ua)?'Firefox':/Chrome\//i.test(ua)?'Chrome':/Safari\//i.test(ua)?'Safari':'Browser';
   return {id,name:(platform+' '+browser+' device').slice(0,100),platform};
+}
+
+const SHERI_OFFLINE_AUTH_KEY='aibosx_offline_authorized_v1';
+function sheriRememberOfflineAuthorization(userId,merchantId){
+  if(!userId||!merchantId||!state.merchant||state.merchant.id!==merchantId)return false;
+  try{
+    const device=sheriDeviceIdentity();
+    const record={version:1,user_id:String(userId),merchant_id:String(merchantId),device_id:device.id,authorized_at:new Date().toISOString(),membership:state.currentMembership||null};
+    localStorage.setItem(SHERI_OFFLINE_AUTH_KEY,JSON.stringify(record));
+    return true;
+  }catch(error){console.warn('[Shericeri offline auth] trusted-device record unavailable',error);return false}
+}
+function sheriClearOfflineAuthorization(merchantId=null){
+  try{
+    const raw=localStorage.getItem(SHERI_OFFLINE_AUTH_KEY);
+    const record=raw?JSON.parse(raw):null;
+    if(!merchantId||!record||record.merchant_id===merchantId)localStorage.removeItem(SHERI_OFFLINE_AUTH_KEY);
+  }catch(_){try{localStorage.removeItem(SHERI_OFFLINE_AUTH_KEY)}catch(__){}}
+}
+async function sheriRestoreOfflineWorkspace(){
+  if(navigator.onLine||!window.indexedDB)return false;
+  let record;
+  try{record=JSON.parse(localStorage.getItem(SHERI_OFFLINE_AUTH_KEY)||'null')}catch(_){return false}
+  if(!record||record.version!==1||!record.user_id||!record.merchant_id||!record.device_id)return false;
+  if(record.device_id!==sheriDeviceIdentity().id)return false;
+  const cached=await sheriGet('merchants',record.merchant_id).catch(()=>null);
+  if(!cached)return false;
+  const merchant=cached.record||cached;
+  const cachedUser=cached.local_user_id||merchant.user_id||cached.user_id;
+  if(cachedUser!==record.user_id)return false;
+  if(!merchantProfileComplete(merchant))return false;
+  state.currentMembership=record.membership||cached.membership||null;
+  session={user:{id:record.user_id},access_token:null,offline:true};
+  const loaded=await sheriLoadLocalSnapshot(record.merchant_id).catch(error=>{console.warn('[Shericeri offline auth] snapshot restore failed',error);return false});
+  if(!loaded)return false;
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('onboardingScreen').style.display='none';
+  document.getElementById('appRoot').style.display='';
+  sheriSetConnectivity('offline','Previously authorized device — using saved business data. Reconnect to verify access and synchronize.');
+  render();
+  const notice=document.getElementById('shericeriNotice');
+  if(notice)notice.textContent='Offline mode — this previously authorized device is using its saved business workspace. Reconnect to verify access and synchronize.';
+  sheriPerfMark('offline-trusted-workspace-restored');
+  return true;
 }
 async function sheriRegisterDeviceSession(merchantId){
   const device=sheriDeviceIdentity();
@@ -2674,6 +2719,9 @@ async function sheriRunAuthBootstrap(sess){
       return;
     }
   }
+  if(complete&&navigator.onLine&&session?.access_token&&merchantProfileComplete(state.merchant)){
+    sheriRememberOfflineAuthorization(sess.user.id,state.merchant.id);
+  }
   if(complete&&merchantProfileComplete(state.merchant)){
     sheriPerfMark('auth-access-verified');
     const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(error=>{console.warn('[Shericeri auth] local snapshot delayed',error);return false});
@@ -2698,6 +2746,7 @@ async function sheriRunAuthBootstrap(sess){
 function showSignIn(){sheriAuthBootstrapDoneUserId=null;const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
 async function signOut(){
   sheriPerfMark('signout-start');
+  sheriClearOfflineAuthorization();
   sheriStopMerchantRealtime();
   session=null;
   sheriAuthBootstrapDoneUserId=null;
@@ -6701,6 +6750,18 @@ async function shericeriRespond(transcript){
   window.__SHERI_OFFLINE_READY=sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out')
     .then(result=>{sheriPerfMark('offline-ready');return result})
     .catch(error=>{console.warn('[Shericeri boot] offline initialization delayed',error);return false});
+  // If the network is already unavailable, restore only a workspace that was
+  // previously authorized online on this exact device. Do not attempt remote
+  // token refresh or convert an offline cache into a new authorization.
+  if(!navigator.onLine){
+    try{
+      await window.__SHERI_OFFLINE_READY;
+      if(await sheriRestoreOfflineWorkspace()){
+        window.addEventListener('online',()=>window.location.reload(),{once:true});
+        return;
+      }
+    }catch(error){console.warn('[Shericeri boot] trusted offline restore unavailable',error)}
+  }
   try{await sheriInitSupabase();sheriPerfMark('supabase-ready')}
   catch(error){setAuthStatus(sheriDocumentText('Authentication service is still loading. Please check your connection and try again.','Le service d’authentification se charge encore. Vérifiez votre connexion puis réessayez.','Serivisi yo kwinjira iracyafunguka. Reba internet wongere ugerageze.','Huduma ya uthibitishaji bado inapakia. Angalia muunganisho kisha ujaribu tena.'),true);console.error('[Shericeri auth init]',error);return}
   probeAuthProviders().catch(()=>{});
