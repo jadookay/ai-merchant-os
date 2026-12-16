@@ -3722,13 +3722,138 @@ async function sheriEnsurePdf(){
     'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
     'https://unpkg.com/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
   ],()=>typeof window.jspdf?.jsPDF?.API?.autoTable==='function');
+  const api=window.jspdf?.jsPDF?.API;
+  if(api&&typeof api.save==='function'&&!api.__aibosxInAppSave){
+    const originalSave=api.save;
+    api.save=function(filename){
+      sheriOpenDocumentViewer(this.output('blob'),filename||'document.pdf');
+      return this;
+    };
+    api.__aibosxInAppSave=true;
+    api.__aibosxOriginalSave=originalSave;
+  }
 }
-function downloadBlob(blob,filename){
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=filename;a.style.display='none';
-  document.body.appendChild(a);a.click();a.remove();
-  // Revoke only after the browser has had time to start the download.
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
+async function sheriRenderPdfPreviewHtml(blob){
+  const pdfjs=await window.ensurePdfJs();
+  const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+  const pages=[];
+  for(let number=1;number<=pdf.numPages;number++){
+    const page=await pdf.getPage(number),viewport=page.getViewport({scale:1.08});
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    const context=canvas.getContext('2d',{alpha:false});
+    await page.render({canvasContext:context,viewport}).promise;
+    pages.push(canvas.toDataURL('image/jpeg',0.84));
+    canvas.width=0;canvas.height=0;
+  }
+  return '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:12px;background:#eef1f6}.page{margin:0 auto 14px;max-width:900px;background:#fff;box-shadow:0 2px 8px #0002;break-after:page;page-break-after:always}.page:last-child{break-after:auto;page-break-after:auto}.page img{display:block;width:100%;height:auto}@media print{body{padding:0;background:#fff}.page{max-width:none;margin:0;box-shadow:none}}</style></head><body>'+pages.map(src=>'<section class="page"><img src="'+src+'" alt="PDF page"></section>').join('')+'</body></html>';
+}
+function sheriBlobDataUrl(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('Could not read file'));reader.readAsDataURL(blob);
+  });
+}
+function sheriDocumentShell(content){
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px system-ui,Arial,sans-serif;padding:18px;color:#172033}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d1d5db;padding:6px;text-align:left}img{max-width:100%;height:auto}</style></head><body>'+content+'</body></html>';
+}
+function sheriOpenDocumentViewer(blob,filename,previewHtml){
+  const old=document.getElementById('sheriDocumentViewer');if(old?.__sheriClose)old.__sheriClose();else old?.remove();
+  const name=String(filename||'document').replace(/[<>"]/g,'');
+  const type=String(blob?.type||'application/octet-stream').toLowerCase();
+  const url=URL.createObjectURL(blob);
+  const labels={
+    print:sheriDocumentText('Print','Imprimer','Gucapa','Chapisha'),
+    save:sheriDocumentText('Save','Enregistrer','Bika','Hifadhi'),
+    cancel:sheriDocumentText('Cancel','Annuler','Kureka','Ghairi'),
+    close:sheriDocumentText('Close','Fermer','Funga','Funga'),
+    preparing:sheriDocumentText('Preparing preview…','Préparation de l’aperçu…','Turimo gutegura uko inyandiko igaragara…','Inatayarisha onyesho…')
+  };
+  const overlay=document.createElement('div');overlay.id='sheriDocumentViewer';
+  overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(9,15,30,.76);display:flex;align-items:center;justify-content:center;padding:10px';
+  const panel=document.createElement('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',sheriDocumentText('Document preview','Aperçu du document','Igaragaza inyandiko','Onyesho la hati'));
+  panel.style.cssText='background:#fff;color:#172033;width:min(100%,980px);height:min(96dvh,920px);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px #0005';
+  panel.innerHTML='<header style="display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:1px solid #e5e7eb;flex-wrap:wrap"><b class="sheri-doc-name" style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button type="button" data-doc-action="print" class="btn small secondary">'+labels.print+'</button><button type="button" data-doc-action="save" class="btn small">'+labels.save+'</button><button type="button" data-doc-action="cancel" class="btn small secondary">'+labels.cancel+'</button><button type="button" data-doc-action="close" class="btn small secondary">'+labels.close+' ✕</button></header><div class="sheri-doc-preview" style="flex:1;min-height:0;background:#eef1f6;overflow:auto"></div>';
+  panel.querySelector('.sheri-doc-name').textContent=name;
+  const host=panel.querySelector('.sheri-doc-preview'),frame=document.createElement('iframe');
+  frame.title='Document preview';frame.style.cssText='display:block;width:100%;height:100%;min-height:100%;border:0;background:#fff';
+  frame.setAttribute('sandbox','allow-modals');
+  let documentHtml=null,previewReady=false,closed=false;
+  const loadingHtml=sheriDocumentShell('<p>'+labels.preparing+'</p>');
+  if(previewHtml!==undefined&&previewHtml!==null){
+    const raw=String(previewHtml);
+    documentHtml=/<html[s>]/i.test(raw)?raw:sheriDocumentShell(raw);
+    frame.srcdoc=documentHtml;previewReady=true;
+  }else if(type.includes('pdf')){
+    frame.srcdoc=loadingHtml;
+    if(window.AIBOSX_NATIVE?.printHtml){
+      sheriRenderPdfPreviewHtml(blob).then(html=>{
+        if(closed)return;documentHtml=html;frame.srcdoc=html;previewReady=true;
+      }).catch(error=>{
+        if(closed)return;frame.srcdoc=sheriDocumentShell('<p>'+esc(sheriDocumentText('PDF preview could not be prepared. You can still save the original file.','Impossible de préparer l’aperçu PDF. Vous pouvez toujours enregistrer le fichier original.','Ntibyashobotse gutegura PDF. Uracyashobora kubika dosiye y’umwimerere.','Onyesho la PDF halikuweza kutayarishwa. Bado unaweza kuhifadhi faili asili.'))+'</p>');
+        sheriToast(error?.message||'PDF preview could not be prepared.','warning');
+      });
+    }else{frame.removeAttribute('sandbox');frame.src=url;previewReady=true;}
+  }else if(type.startsWith('image/')){
+    frame.removeAttribute('sandbox');frame.src=url;previewReady=true;
+    if(window.AIBOSX_NATIVE?.printHtml){
+      sheriBlobDataUrl(blob).then(data=>{
+        if(!closed)documentHtml=sheriDocumentShell('<img src="'+data+'" alt="'+esc(name)+'">');
+      }).catch(()=>{});
+    }
+  }else if(type.startsWith('text/')||type.includes('json')||type.includes('csv')||type.includes('xml')||type.includes('html')||type.includes('msword')){
+    frame.srcdoc=loadingHtml;
+    blob.text().then(value=>{
+      if(closed)return;
+      if(type.includes('html')||type.includes('msword'))documentHtml=value;
+      else documentHtml=sheriDocumentShell('<pre>'+esc(value)+'</pre>');
+      frame.srcdoc=documentHtml;previewReady=true;
+    }).catch(()=>{
+      if(closed)return;documentHtml=sheriDocumentShell('<p>Preview unavailable. You can still save this file.</p>');frame.srcdoc=documentHtml;previewReady=true;
+    });
+  }else{
+    documentHtml=sheriDocumentShell('<h3>File ready</h3><p>This file is prepared inside AIBOSX. Use Save to keep it on your device.</p><p>'+esc(name)+'</p>');
+    frame.srcdoc=documentHtml;previewReady=true;
+  }
+  host.appendChild(frame);overlay.appendChild(panel);document.body.appendChild(overlay);
+  let escHandler=null;
+  const cleanup=()=>{
+    if(closed)return;closed=true;overlay.remove();URL.revokeObjectURL(url);
+    if(escHandler)document.removeEventListener('keydown',escHandler);
+  };
+  overlay.__sheriClose=cleanup;
+  panel.addEventListener('click',async event=>{
+    const action=event.target.closest('[data-doc-action]')?.dataset.docAction;if(!action)return;
+    if(action==='close'||action==='cancel'){cleanup();return}
+    if(action==='save'){
+      try{
+        if(window.AIBOSX_NATIVE?.saveFile){
+          const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
+          for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+          window.AIBOSX_NATIVE.saveFile(name,type,btoa(binary));
+          return;
+        }
+        const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      }catch(error){sheriToast(error?.message||'Could not save this file.','error')}
+      return;
+    }
+    if(action==='print'){
+      if(window.AIBOSX_NATIVE?.printHtml&&documentHtml){
+        try{window.AIBOSX_NATIVE.printHtml(name,documentHtml)}
+        catch(error){sheriToast(error?.message||'Could not open the print dialog.','error')}
+        return;
+      }
+      if(!previewReady){sheriToast(labels.preparing,'warning');return}
+      try{frame.contentWindow?.focus();frame.contentWindow?.print()}
+      catch(error){sheriToast(sheriDocumentText('Printing is not available for this preview. Save the file and print it from your device.','L’impression n’est pas disponible pour cet aperçu. Enregistrez le fichier puis imprimez-le depuis votre appareil.','Gucapa iyi nyandiko ntibishoboka. Bika dosiye hanyuma uyicapire ku gikoresho cyawe.','Uchapishaji haupatikani kwa onyesho hili. Hifadhi faili kisha uchapishe kutoka kwenye kifaa chako.'),'warning')}
+    }
+  });
+  overlay.addEventListener('click',event=>{if(event.target===overlay)cleanup()});
+  escHandler=e=>{if(e.key==='Escape'&&!closed)cleanup()};
+  document.addEventListener('keydown',escHandler);
+  return true;
+}
+function downloadBlob(blob,filename,previewHtml){
+  return sheriOpenDocumentViewer(blob,filename,previewHtml);
 }
 function sheriInventoryExportHeaders(){
   return [
@@ -3748,7 +3873,9 @@ async function exportExcel(){
     const rows=[sheriInventoryExportHeaders(),...exportRows()];
     const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,ws,sheriDocumentAutoText('Inventory').slice(0,31));
-    XLSX.writeFile(wb,'inventory-'+new Date().toISOString().slice(0,10)+'.xlsx');
+    const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    const preview=sheriDocumentShell(XLSX.utils.sheet_to_html(ws));
+    downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'inventory-'+new Date().toISOString().slice(0,10)+'.xlsx',preview);
   }catch(error){console.error('[AIBOS export] Excel failed',error);alert(sheriLocalizedErrorMessage(error,'Excel export failed. Please try again.','L’exportation Excel a échoué. Veuillez réessayer.','Kohereza muri Excel ntibyashobotse. Ongera ugerageze.','Uhamishaji wa Excel umeshindwa. Tafadhali jaribu tena.'))}
 }
 function exportWord(){
@@ -4208,10 +4335,7 @@ async function seedDemoData(){
 // ── Backup / restore ─────────────────────────────────────────────────────
 function exportData(){
   const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download=`ai-merchant-os-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob,`ai-merchant-os-backup-${new Date().toISOString().slice(0,10)}.json`);
 }
 function importData(input){
   // P0 safety hold: the legacy importer can replace source records outside
@@ -7881,7 +8005,9 @@ async function exportStatement(id,title,kind){
       await sheriEnsureXlsx();
       const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb,ws,docTitle.slice(0,31));
-      XLSX.writeFile(wb,filename+'.xlsx');return;
+      const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      const preview=sheriDocumentShell(XLSX.utils.sheet_to_html(ws));
+      downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),filename+'.xlsx',preview);return;
     }
     if(kind==='doc'){
       const html='<html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+esc(docTitle)+'</title></head><body><h2>'+esc(state.merchant?.name||sheriDocumentAutoText('Business'))+' — '+esc(docTitle)+'</h2>'+el.innerHTML+'</body></html>';
