@@ -7,12 +7,12 @@ android {
     compileSdk 36
 
     defaultConfig {
-        // A fresh package identity prevents Android update/signature conflicts with all earlier recovery test APKs.
-        applicationId 'rw.jadookay.aibos.preview.offlinerestore.v8'
+        // V9 was signed with an ephemeral runner key; isolate this test build so V9 and its local data remain untouched.
+        applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv11'
         minSdk 23
         targetSdk 36
-        versionCode 10
-        versionName 'APK8-airplane-mode-detection-test.10'
+        versionCode 11
+        versionName 'APK8-airplane-mode-detection-test.11'
     }
 
     signingConfigs {
