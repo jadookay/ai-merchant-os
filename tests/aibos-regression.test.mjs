@@ -1286,10 +1286,13 @@ test("Android WebView routes bundled APK assets for service-worker requests", ()
 
 
 test("isolated Android preview can review draft language packs without enabling them on production web origins", () => {
-  assert.ok(previewHtml.includes("nativePreview=host==='appassets.androidplatform.net'"));
-  assert.ok(previewHtml.includes("window.AIBOSX_NATIVE.isPreviewBuild()===true"));
+  assert.ok(previewHtml.includes("host==='appassets.androidplatform.net'&&path.startsWith('/assets/preview-live/')"));
+  assert.ok(previewHtml.includes("nativeBridge.isPreviewBuild()===true"));
+  assert.ok(previewHtml.includes("typeof nativeBridge?.saveFile==='function'&&typeof nativeBridge?.printHtml==='function'"));
   assert.ok(previewHtml.includes("manifest.previewReview.productionEnablement===false"));
   assert.ok(previewHtml.includes("aibos_locale_review"));
+  assert.ok(previewHtml.includes("[AIBOS locale] picker readiness"));
+  assert.ok(previewHtml.includes("[AIBOS locale] online pack load/validation failed"));
 });
 
 test("document actions place the close control at top right and print/save/cancel below the preview in brand colors", () => {
