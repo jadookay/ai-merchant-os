@@ -178,7 +178,7 @@ const androidGradle = await readFile(new URL('../android/app/build.gradle', impo
 
 test('Android cold launch and foreground resume load the bundled APK8 app shell instead of restoring a blank WebView snapshot', () => {
   assert.match(androidMain, /onCreate\(Bundle state\)[\s\S]*?loadAppUrl\(\)/);
-  assert.match(androidMain, /verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true));
+  assert.ok(androidMain.includes('verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true)'));
   assert.match(androidMain, /WebViewAssetLoader/);
   assert.match(androidMain, /appassets\.androidplatform\.net\/assets\/preview-live\/index\.html/);
   assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(LOCAL_APP_URL\)/);
