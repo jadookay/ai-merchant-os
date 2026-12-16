@@ -180,7 +180,7 @@ public class MainActivity extends Activity {
                 Log.i(TAG, "PAGE_COMMIT_VISIBLE " + url);
                 Log.i(TAG, "WEBVIEW_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - pageStartedAt));
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.saveFile==='function'&&typeof window.AIBOSX_NATIVE.printHtml==='function'})()", value -> Log.i(TAG, "NATIVE_DOCUMENT_BRIDGE_READY=" + value));
-                view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.setOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.getOfflinePinProfile==='function'&&typeof window.AIBOSX_NATIVE.verifyOfflinePin==='function'})()", value -> Log.i(TAG, "NATIVE_OFFLINE_PIN_BRIDGE_READY=" + value));
+                view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.setOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.getOfflinePinProfile==='function'&&typeof window.AIBOSX_NATIVE.verifyOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.storeOfflineSession==='function'&&typeof window.AIBOSX_NATIVE.getOfflineSession==='function'})()", value -> Log.i(TAG, "NATIVE_OFFLINE_PIN_BRIDGE_READY=" + value));
                 // Reveal the real sign-in/workspace DOM at first paint rather
                 // than waiting for every deferred library and voice asset.
                 String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
