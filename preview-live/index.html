@@ -3834,7 +3834,8 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
       return;
     }
     if(action==='print'){
-      if(window.AIBOSX_NATIVE?.printHtml&&documentHtml){
+      if(window.AIBOSX_NATIVE?.printHtml){
+        if(!documentHtml){sheriToast(labels.preparing,'warning');return}
         try{window.AIBOSX_NATIVE.printHtml(name,documentHtml)}
         catch(error){sheriToast(error?.message||'Could not open the print dialog.','error')}
         return;
