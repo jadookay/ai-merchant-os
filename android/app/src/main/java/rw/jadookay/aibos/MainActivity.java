@@ -416,7 +416,7 @@ public class MainActivity extends Activity {
                 String salt = Base64.encodeToString(randomSalt, Base64.NO_WRAP);
                 String verifier = Base64.encodeToString(offlinePinMac(pin, userId, merchantId, salt), Base64.NO_WRAP);
                 long now = System.currentTimeMillis();
-                getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE).edit()
+                boolean saved = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE).edit()
                         .putString("user_id", userId)
                         .putString("merchant_id", merchantId)
                         .putString("salt", salt)
@@ -426,7 +426,7 @@ public class MainActivity extends Activity {
                         .putInt("failed_attempts", 0)
                         .putLong("locked_until", 0L)
                         .commit();
-                return true;
+                return saved;
             } catch (Exception ex) {
                 Log.w(TAG, "OFFLINE_PIN_SETUP_FAILED", ex);
                 return false;
