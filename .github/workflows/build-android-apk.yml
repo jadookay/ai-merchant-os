@@ -71,7 +71,7 @@ jobs:
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-APK8-Recovery-Test-v5
+          name: AIBOSX-APK8-Recovery-Test-v6
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -81,10 +81,12 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           PACKAGE=$(apkanalyzer manifest application-id "$APK")
-          test "$PACKAGE" = "rw.jadookay.aibos.preview.recoverytest.v4"
+          test "$PACKAGE" = "rw.jadookay.aibos.preview.recoverytest.v6"
+          VERSION_CODE=$(apkanalyzer manifest version-code "$APK")
+          test "$VERSION_CODE" = "6"
           MIN_SDK=$(apkanalyzer manifest min-sdk "$APK")
           TARGET_SDK=$(apkanalyzer manifest target-sdk "$APK")
-          echo "Verified minSdk=$MIN_SDK targetSdk=$TARGET_SDK"
+          echo "Verified versionCode=$VERSION_CODE minSdk=$MIN_SDK targetSdk=$TARGET_SDK"
           test "$MIN_SDK" -le 23
           echo "Verified package: $PACKAGE"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
@@ -95,7 +97,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
-      - name: Verify sign-in surface in Android WebView emulator
+      - name: Verify sign-in surface and fresh-install behavior in Android WebView emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
@@ -123,4 +125,4 @@ jobs:
       - name: Mark artifact as preview-only
         run: echo 'This APK is a side-by-side APK8 recovery test using the isolated preview backend. It does not replace APK8 and is not a production or Play Store release.'
 
-# APK8 recovery v5 locale-bundling and startup verification refresh.
+# APK8 recovery v6: unique package identity and install verification.
