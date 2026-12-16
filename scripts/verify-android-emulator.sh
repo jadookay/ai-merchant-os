@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 APK=android/app/build/outputs/apk/debug/app-debug.apk
-PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv12
+PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv13
 adb start-server
 adb wait-for-device
 READY=0
