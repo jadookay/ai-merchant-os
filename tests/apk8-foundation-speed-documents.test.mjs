@@ -70,14 +70,15 @@ test('receipts and generated documents stay in the in-app viewer', () => {
 });
 
 test('every generated PDF uses the same in-app document viewer instead of direct downloads', () => {
-  assert.match(app, /downloadBlob\\(doc\\.output\\('blob'\\),/);
-  assert.match(app, /downloadBlob\\(d\\.output\\('blob'\\),i\\.invoice_number/);
-  assert.match(app, /downloadBlob\\(d\\.output\\('blob'\\),'receipt-'/);
-  assert.match(app, /downloadBlob\\(d\\.output\\('blob'\\),safeName/);
-  assert.match(app, /downloadBlob\\(d\\.output\\('blob'\\),filename/);
-  assert.doesNotMatch(app, /\\.save\\(/);
+  for (const fragment of [
+    "downloadBlob(doc.output('blob'),",
+    "downloadBlob(d.output('blob'),i.invoice_number",
+    "downloadBlob(d.output('blob'),'receipt-'",
+    "downloadBlob(d.output('blob'),safeName",
+    "downloadBlob(d.output('blob'),filename"
+  ]) assert.ok(app.includes(fragment), 'missing in-app PDF route: ' + fragment);
+  assert.ok(!app.includes('.save('), 'a PDF export still bypasses the in-app document viewer');
 });
-
 test('Android Save and Print actions use native in-app system services', () => {
   assert.match(native, /addJavascriptInterface\(new AIBOSXNativeBridge\(\), "AIBOSX_NATIVE"\)/);
   assert.match(native, /@JavascriptInterface\s+public void saveFile\(/);
