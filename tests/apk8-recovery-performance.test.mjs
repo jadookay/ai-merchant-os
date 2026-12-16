@@ -11,8 +11,8 @@ test('APK8 recovery serializes duplicate Supabase sign-in bootstrap',()=>{
 });
 
 test('initial authenticated hydration reuses verified authorization without weakening later checks',()=>{
-  assert.match(html,/loadAll\(true,true\)\.then\(\(\)=>render\(\)\)/);
-  assert.match(html,/async function loadAll\(silent=false,authorizationAlreadyVerified=false\)/);
+  assert.match(html,/loadAll\(true,true,localLoaded\)\.then\(\(\)=>\{sheriPerfMark\('remote-refresh-complete'\);render\(\)\}/);
+  assert.match(html,/async function loadAll\(silent=false,authorizationAlreadyVerified=false,localSnapshotAlreadyLoaded=false\)/);
   assert.match(html,/if\(!authorizationAlreadyVerified&&navigator\.onLine&&\!\(await sheriVerifyActiveStaffMembership\(mId\)\)\)return/);
   assert.match(html,/sheriSyncOutbox\(true\)/);
 });
