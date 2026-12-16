@@ -2784,6 +2784,15 @@ async function sheriRunAuthBootstrap(sess){
     else{const n=document.getElementById('shericeriNotice');if(n)n.textContent='Offline mode — saved business data is still available.'}
   }else showOnboarding()
 }
+function sheriIsActuallyOffline(){
+  // Prefer Android's validated-network/airplane-mode check over WebView's
+  // sometimes stale navigator.onLine value. Browser builds retain the fallback.
+  try{
+    const native=window.AIBOSX_NATIVE;
+    if(native&&typeof native.isNetworkConnected==='function')return native.isNetworkConnected()!==true;
+  }catch(error){console.warn('[Shericeri native network check]',error)}
+  return !navigator.onLine;
+}
 function sheriAuthDiagnostic(label,details={}){
   try{
     const entry={label:String(label),at:new Date().toISOString(),online:!!navigator.onLine,sessionPresent:!!session?.user?.id,merchantPresent:!!state.merchant?.id,merchantProfileComplete:merchantProfileComplete(state.merchant),appVisible:document.getElementById('appRoot')?.style.display!=='none',authVisible:document.getElementById('authScreen')?.style.display!=='none',...details};
@@ -6861,12 +6870,12 @@ async function shericeriRespond(transcript){
       // user sign-out. Keep the already-authorized in-memory identity and
       // merchant workspace available locally; explicit signOut() clears
       // session before it reaches this listener and still signs out normally.
-      sheriAuthDiagnostic('signed-out-guard-evaluated',{offlineGuardPassed:!navigator.onLine&&!!session?.user?.id&&!!state.merchant&&merchantProfileComplete(state.merchant)});
-      if(!navigator.onLine&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant)){
+      sheriAuthDiagnostic('signed-out-guard-evaluated',{offlineGuardPassed:sheriIsActuallyOffline()&&!!session?.user?.id&&!!state.merchant&&merchantProfileComplete(state.merchant),nativeNetworkOffline:sheriIsActuallyOffline()});
+      if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant)){
         const offlineUserId=session.user.id,offlineMerchantId=state.merchant.id;
         sheriSetConnectivity('offline','Using your saved business data. Reconnect to verify and synchronize.');
         Promise.resolve().then(async()=>{
-          if(!navigator.onLine&&session?.user?.id===offlineUserId&&state.merchant?.id===offlineMerchantId){
+          if(sheriIsActuallyOffline()&&session?.user?.id===offlineUserId&&state.merchant?.id===offlineMerchantId){
             await sheriLoadLocalSnapshot(offlineMerchantId).catch(()=>false);
             await sheriLoadAccountingSnapshot(offlineMerchantId).catch(()=>false);
             document.getElementById('authScreen').style.display='none';
