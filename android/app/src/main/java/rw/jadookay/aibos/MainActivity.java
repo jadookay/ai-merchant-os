@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
     private byte[] pendingSaveBytes;
     private String pendingSaveName;
     private String pendingSaveMimeType;
+    private volatile boolean trustedAppOrigin = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean startupVerified = false;
     private boolean pageLoadFailed = false;
@@ -106,6 +107,10 @@ public class MainActivity extends Activity {
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 Log.i(TAG, "PAGE_STARTED " + url);
+                Uri pageUri = Uri.parse(url);
+                trustedAppOrigin = "jadookay.github.io".equalsIgnoreCase(pageUri.getHost())
+                        && pageUri.getPath() != null
+                        && pageUri.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/");
                 startupVerified = false;
                 pageLoadFailed = false;
                 loadInProgress = true;
@@ -238,14 +243,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean isTrustedAppUrl() {
-        try {
-            Uri uri = Uri.parse(webView == null ? "" : webView.getUrl());
-            return "jadookay.github.io".equalsIgnoreCase(uri.getHost())
-                    && uri.getPath() != null
-                    && uri.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/");
-        } catch (Exception ex) {
-            return false;
-        }
+        return trustedAppOrigin;
     }
 
     private String safeFileName(String value) {
