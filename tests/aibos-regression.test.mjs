@@ -1315,18 +1315,20 @@ test("wide data tables and chart surfaces can scroll horizontally on narrow devi
 
 test("live offline auth transition emits bounded diagnostics without changing auth behavior", () => {
   assert.ok(previewHtml.includes("function sheriAuthDiagnostic(label,details={})"));
+  assert.ok(previewHtml.includes("function sheriIsActuallyOffline()"));
+  assert.ok(previewHtml.includes("native.isNetworkConnected()!==true"));
   assert.ok(previewHtml.includes("window.__AIBOSX_AUTH_DIAGNOSTICS"));
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('supabase-auth-event'"));
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('signed-out-guard-evaluated'"));
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('browser-offline-event'"));
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('browser-online-event'"));
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('showSignIn-called'"));
-  assert.ok(previewHtml.includes("if(!navigator.onLine&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
+  assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
   assert.ok(previewHtml.includes("async function signOut()"));
 });
 
 test("offline token refresh does not force an already-authorized cached workspace back to sign-in", () => {
-  assert.ok(previewHtml.includes("if(!navigator.onLine&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
+  assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
   assert.ok(previewHtml.includes("Offline mode — your previously authorized workspace remains available on this device."));
   assert.ok(previewHtml.includes("session=null;sheriAuthBootstrapDoneUserId=null;showSignIn()"));
   assert.ok(previewHtml.includes("async function signOut()"));
