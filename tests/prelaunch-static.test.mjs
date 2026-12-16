@@ -430,7 +430,7 @@ test("background refresh updates the active financial reports view after loading
   assert.ok(html.includes("return !!document.getElementById('accRepairDialog')"));
   assert.ok(html.includes("function sheriRenderAfterServerRefresh()"));
   assert.ok(html.includes("if(sheriCurrentView==='reports'&&typeof renderReports==='function'){renderReports();return;}"));
-  assert.ok(html.includes("if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render()"));
+  assert.ok(html.includes("if(hadLocal&&!localSnapshotAlreadyLoaded&&!(silent&&sheriDeferBackgroundRender()))render()"));
   assert.ok(html.includes("sheriRenderAfterServerRefresh()"));
   assert.ok(html.includes("source._serverConfirmed===false"), "pending local source records must not be reported as missing server journals");
 });
@@ -477,7 +477,7 @@ test("isolated preview validates expense accruals and linked payments against th
 test("isolated preview defers background Reports renders and uses a centered copyable repair dialog", () => {
   assert.ok(previewLiveHtml.includes("function sheriDeferBackgroundRender()"));
   assert.ok(previewLiveHtml.includes("sheriCurrentView==='reports'"));
-  assert.ok(previewLiveHtml.includes("if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render()"));
+  assert.ok(previewLiveHtml.includes("if(hadLocal&&!localSnapshotAlreadyLoaded&&!(silent&&sheriDeferBackgroundRender()))render()"));
   assert.ok(previewLiveHtml.includes("if(!sheriDeferBackgroundRender())render()"));
   assert.ok(previewLiveHtml.includes("function accShowRepairConfirmation(message)"));
   assert.ok(previewLiveHtml.includes("place-items:center"));
