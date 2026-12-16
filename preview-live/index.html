@@ -2135,8 +2135,39 @@ async function sheriSyncOutbox(authorizationAlreadyVerified=false){
   }
 }
 
+async function sheriRecoverOfflineAuth(){
+  if(!sheriOfflineAuthRecoveryPending||sheriIsActuallyOffline()||!session?.refresh_token||!session?.access_token)return false;
+  const saved=session;
+  try{
+    const {data,error}=await sb.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token});
+    if(error)throw error;
+    if(!data?.session)throw new Error('The saved session could not be restored.');
+    session=data.session;
+    sheriOfflineAuthRecoveryPending=false;
+    await onAuthed(data.session);
+    return true;
+  }catch(error){
+    const message=String(error?.message||error);
+    console.warn('[Shericeri offline auth] reconnect verification failed',error);
+    if(/invalid refresh token|refresh token.*(not found|invalid|expired)|session.*(missing|not found)/i.test(message)){
+      sheriOfflineAuthRecoveryPending=false;
+      session=null;
+      sheriAuthBootstrapDoneUserId=null;
+      showSignIn();
+      setAuthStatus('Your saved session could not be verified. Please sign in again.',true);
+      return false;
+    }
+    sheriSetConnectivity('degraded','Connection restored, but secure session verification is retrying.');
+    return false;
+  }
+}
 function sheriOnlineEvents(){
-  window.addEventListener('online',()=>{sheriAuthDiagnostic('browser-online-event');sheriSetConnectivity('online','Connection restored — syncing…');sherriSyncKick()});
+  window.addEventListener('online',async()=>{
+    sheriAuthDiagnostic('browser-online-event');
+    if(sheriOfflineAuthRecoveryPending){await sheriRecoverOfflineAuth();return}
+    sheriSetConnectivity('online','Connection restored — syncing…');
+    sherriSyncKick();
+  });
   window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine){sherriSyncKick();if(state.merchant?.id)loadAll(true).then(()=>{sheriRenderAfterServerRefresh()}).catch(e=>console.warn('[Shericeri foreground refresh]',e));}});
   window.addEventListener('focus',()=>{if(navigator.onLine&&state.merchant?.id)loadAll(true).then(()=>{sheriRenderAfterServerRefresh()}).catch(e=>console.warn('[Shericeri focus refresh]',e));});
   window.addEventListener('offline',()=>{sheriAuthDiagnostic('browser-offline-event');sheriSetConnectivity('offline','Changes will be saved on this device and synced later.')});
@@ -2189,7 +2220,7 @@ async function sheriOfflineInit(){
   await sheriQueueCount();
   sheriSetConnectivity(navigator.onLine?'online':'offline',navigator.onLine?'Checking server…':'Using on-device business data');
   if(!window._sheriOfflineEventsBound){ sheriOnlineEvents(); window._sheriOfflineEventsBound=true; }
-  if(!window._sheriSyncTimer)window._sheriSyncTimer=setInterval(()=>{if(navigator.onLine){sherriSyncKick();sheriServerHeartbeat()}},10000);
+  if(!window._sheriSyncTimer)window._sheriSyncTimer=setInterval(()=>{if(navigator.onLine){if(sheriOfflineAuthRecoveryPending)sheriRecoverOfflineAuth();else{sherriSyncKick();sheriServerHeartbeat()}}},10000);
 }
 async function sheriRetryBlockedSync(){
   const items=await sheriGetAll('outbox');
@@ -2793,6 +2824,7 @@ function sheriIsActuallyOffline(){
   }catch(error){console.warn('[Shericeri native network check]',error)}
   return !navigator.onLine;
 }
+let sheriOfflineAuthRecoveryPending=false;
 function sheriAuthDiagnostic(label,details={}){
   try{
     const entry={label:String(label),at:new Date().toISOString(),online:!!navigator.onLine,sessionPresent:!!session?.user?.id,merchantPresent:!!state.merchant?.id,merchantProfileComplete:merchantProfileComplete(state.merchant),appVisible:document.getElementById('appRoot')?.style.display!=='none',authVisible:document.getElementById('authScreen')?.style.display!=='none',...details};
@@ -6872,6 +6904,7 @@ async function shericeriRespond(transcript){
       // session before it reaches this listener and still signs out normally.
       sheriAuthDiagnostic('signed-out-guard-evaluated',{offlineGuardPassed:sheriIsActuallyOffline()&&!!session?.user?.id&&!!state.merchant&&merchantProfileComplete(state.merchant),nativeNetworkOffline:sheriIsActuallyOffline()});
       if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant)){
+        sheriOfflineAuthRecoveryPending=true;
         const offlineUserId=session.user.id,offlineMerchantId=state.merchant.id;
         sheriSetConnectivity('offline','Using your saved business data. Reconnect to verify and synchronize.');
         Promise.resolve().then(async()=>{
