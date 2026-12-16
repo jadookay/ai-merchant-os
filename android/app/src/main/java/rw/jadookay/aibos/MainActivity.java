@@ -293,6 +293,12 @@ public class MainActivity extends Activity {
     }
 
     private final class AIBOSXNativeBridge {
+        // This APK is explicitly built for isolated preview testing.
+        @JavascriptInterface
+        public boolean isPreviewBuild() {
+            return isTrustedAppUrl();
+        }
+
         @JavascriptInterface
         public void saveFile(String filename, String mimeType, String base64) {
             if (!isTrustedAppUrl()) return;
