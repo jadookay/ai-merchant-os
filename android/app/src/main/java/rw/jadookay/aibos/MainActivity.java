@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintJob;
@@ -54,6 +55,7 @@ public class MainActivity extends Activity {
     private String pendingSaveName;
     private String pendingSaveMimeType;
     private volatile boolean trustedAppOrigin = false;
+    private long pageStartedAt = 0L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean startupVerified = false;
     private boolean pageLoadFailed = false;
@@ -107,6 +109,7 @@ public class MainActivity extends Activity {
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 Log.i(TAG, "PAGE_STARTED " + url);
+                pageStartedAt = SystemClock.elapsedRealtime();
                 Uri pageUri = Uri.parse(url);
                 trustedAppOrigin = "jadookay.github.io".equalsIgnoreCase(pageUri.getHost())
                         && pageUri.getPath() != null
@@ -121,6 +124,8 @@ public class MainActivity extends Activity {
 
             @Override public void onPageCommitVisible(WebView view, String url) {
                 Log.i(TAG, "PAGE_COMMIT_VISIBLE " + url);
+                Log.i(TAG, "WEBVIEW_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - pageStartedAt));
+                view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.saveFile==='function'&&typeof window.AIBOSX_NATIVE.printHtml==='function'})()", value -> Log.i(TAG, "NATIVE_DOCUMENT_BRIDGE_READY=" + value));
                 // Reveal the real sign-in/workspace DOM at first paint rather
                 // than waiting for every deferred library and voice asset.
                 String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
