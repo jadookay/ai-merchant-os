@@ -71,15 +71,27 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Verify side-by-side package identity and APK signature
+        working-directory: android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          PACKAGE=$(apkanalyzer manifest application-id "$APK")
+          test "$PACKAGE" = "rw.jadookay.aibos.preview.recoverytest"
+          echo "Verified package: $PACKAGE"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          sha256sum "$APK"
       - name: Verify sign-in surface in Android WebView emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
           script: |
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk || { adb logcat -d -t 250; exit 1; }
             adb shell am force-stop rw.jadookay.aibos.preview.recoverytest
             adb shell am start -n rw.jadookay.aibos.preview.recoverytest/rw.jadookay.aibos.MainActivity
             sleep 25
@@ -100,14 +112,5 @@ jobs:
             aibosx-android-startup.png
           if-no-files-found: ignore
           retention-days: 14
-      - name: Verify side-by-side package identity and APK signature
-        working-directory: android
-        run: |
-          APK=app/build/outputs/apk/debug/app-debug.apk
-          PACKAGE=$(apkanalyzer manifest application-id "$APK")
-          test "$PACKAGE" = "rw.jadookay.aibos.preview.recoverytest"
-          echo "Verified package: $PACKAGE"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK"
-          sha256sum "$APK"
       - name: Mark artifact as preview-only
         run: echo 'This APK is a side-by-side APK8 recovery test using the isolated preview backend. It does not replace APK8 and is not a production or Play Store release.'
