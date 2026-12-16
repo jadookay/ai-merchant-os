@@ -7,10 +7,10 @@ const app = fs.readFileSync(new URL('../preview-live/index.html', import.meta.ur
 const native = fs.readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
 
 test('all inline APK8 application JavaScript parses before Android packaging', () => {
-  const blocks = [...app.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const blocks = [...app.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   let parsed = 0;
   for (const [, attributes, source] of blocks) {
-    if (/\\bsrc\\s*=/.test(attributes)) continue;
+    if (/\bsrc\s*=/.test(attributes)) continue;
     new vm.Script(source, { filename: 'preview-live-inline-' + parsed + '.js' });
     parsed++;
   }
