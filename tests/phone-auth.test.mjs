@@ -159,7 +159,7 @@ test('owner RPC access requires the registered, active device session on the ser
   assert.ok(ownerAuthzMigration.includes('a.user_id=ds.user_id'));
   assert.ok(ownerAuthzMigration.includes('REVOKE ALL ON FUNCTION private.user_can_access_merchant'));
   assert.ok(ownerAuthzMigration.includes('TO authenticated'));
-  assert.ok(html.includes('if(!navigator.onLine)return true'), 'offline owner workspace access must remain available');
+  assert.match(html,/if\(!navigator\.onLine\)\{sheriPerfMark\('security-verification-offline-cache'\);return true\}/, 'offline owner workspace access must remain available');
 });
 
 
