@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const androidMainActivity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
 const quickService = readFileSync(new URL("../supabase/functions/quick-service/index.ts", import.meta.url), "utf8");
 const previewFixtures = readFileSync(new URL("../supabase/functions/preview-test-fixtures/index.ts", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../shericeri_v14_4_aibos_sync_sw.js", import.meta.url), "utf8");
@@ -1266,4 +1267,14 @@ test("completed mobile money statements cannot be rematched or unmatched, includ
   assert.match(mobileMoneySimulation, /Unmatching a completed statement unexpectedly succeeded/);
   assert.match(statementCompletionMigration, /REVOKE ALL ON FUNCTION public\.shericeri_unmatch_payment_statement_line/);
   assert.match(statementCompletionMigration, /TO authenticated,service_role/);
+});
+
+
+test("Android WebView routes bundled APK assets for service-worker requests", () => {
+  assert.match(androidMainActivity, /ServiceWorkerControllerCompat\.getInstance\(\)/);
+  assert.match(androidMainActivity, /SERVICE_WORKER_BASIC_USAGE/);
+  assert.match(androidMainActivity, /SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST/);
+  assert.match(androidMainActivity, /new ServiceWorkerClientCompat\(\)/);
+  assert.match(androidMainActivity, /assetLoader\.shouldInterceptRequest\(request\.getUrl\(\)\)/);
+  assert.match(androidMainActivity, /SERVICE_WORKER_LOCAL_ASSET/);
 });
