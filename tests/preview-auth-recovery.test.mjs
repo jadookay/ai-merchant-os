@@ -81,7 +81,7 @@ test('Android wrapper displays a retry surface instead of a blank page on main-f
 
 test('Android WebView does not present a blank startup: it verifies a visible entry surface and exposes recovery', () => {
   const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
-  assert.match(activity, /DOM_ENTRY_SURFACE_VISIBLE=/);
+  assert.ok(activity.includes('verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true)'));
   assert.match(activity, /visible\('authScreen'\)\|\|visible\('appRoot'\)\|\|visible\('onboardingScreen'\)/);
   assert.match(activity, /STARTUP_TIMEOUT/);
   assert.match(activity, /Open sign-in in browser/);
@@ -106,8 +106,8 @@ test('offline restore APK uses a fresh side-by-side package identity', () => {
   const gradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
   const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
   const emulatorScript = readFileSync(new URL('../scripts/verify-android-emulator.sh', import.meta.url), 'utf8');
-  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv13'"));
-  assert.match(gradle, /versionCode 13/);
-  assert.ok(workflow.includes("rw.jadookay.aibos.preview.offlinerestore.testv13"));
-  assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv13"));
+  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv14'"));
+  assert.match(gradle, /versionCode 14/);
+  assert.ok(workflow.includes("rw.jadookay.aibos.preview.offlinerestore.testv14"));
+  assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv14"));
 });

@@ -8,6 +8,7 @@ on:
       - feature/rendered-document-validation-ci-2026-12-14
       - foundation/apk8-locked-preview-live-2026-12-16
       - feature/offline-pin-unlock-4digit-2026-12-16
+      - feature/android-signin-cold-start-2026-12-16
     paths:
       - 'android/**'
       - 'preview-live/**'
@@ -22,6 +23,7 @@ on:
       - feature/rendered-document-validation-ci-2026-12-14
       - foundation/apk8-locked-preview-live-2026-12-16
       - feature/offline-pin-unlock-4digit-2026-12-16
+      - feature/android-signin-cold-start-2026-12-16
     paths:
       - 'android/**'
       - 'preview-live/**'
@@ -78,7 +80,7 @@ jobs:
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-APK8-Offline-PIN-v13
+          name: AIBOSX-APK8-Signin-Cold-Start-v14
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -88,9 +90,9 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           PACKAGE=$(apkanalyzer manifest application-id "$APK")
-          test "$PACKAGE" = "rw.jadookay.aibos.preview.offlinerestore.testv13"
+          test "$PACKAGE" = "rw.jadookay.aibos.preview.offlinerestore.testv14"
           VERSION_CODE=$(apkanalyzer manifest version-code "$APK")
-          test "$VERSION_CODE" = "13"
+          test "$VERSION_CODE" = "14"
           MIN_SDK=$(apkanalyzer manifest min-sdk "$APK")
           TARGET_SDK=$(apkanalyzer manifest target-sdk "$APK")
           echo "Verified versionCode=$VERSION_CODE minSdk=$MIN_SDK targetSdk=$TARGET_SDK"
@@ -146,4 +148,4 @@ jobs:
       - name: Mark artifact as preview-only
         run: echo 'This APK is a side-by-side APK8 recovery test (V11) using the isolated preview backend. It leaves V9 installed and does not replace it. It does not replace APK8 and is not a production or Play Store release.'
 
-# APK8 recovery v12: four-digit offline PIN unlock test; isolated package identity to preserve V9 and V11.
+# APK8 recovery v14: cold-start sign-in verification; preserves the offline PIN and APK8 foundations.
