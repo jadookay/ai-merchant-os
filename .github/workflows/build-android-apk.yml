@@ -64,6 +64,13 @@ jobs:
       - name: Build debug APK for device testing
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
+      - name: Upload debug APK for device testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIBOSX-APK8-Recovery-Test-v3
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
       - name: Verify sign-in surface in Android WebView emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
