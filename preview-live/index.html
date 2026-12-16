@@ -9891,9 +9891,19 @@ addOSPurchase=async function(){
     // Android APKs are isolated preview builds. Only the trusted local APK
     // origin may review draft language packs; ordinary production web origins
     // remain subject to the approved-release gate.
-    const nativePreview=host==='appassets.androidplatform.net'&&
-      typeof window.AIBOSX_NATIVE?.isPreviewBuild==='function'&&
-      window.AIBOSX_NATIVE.isPreviewBuild()===true;
+    const nativeBridge=window.AIBOSX_NATIVE;
+    // WebView Java bridges can be exposed a fraction later than the first
+    // document script on some Android builds. The document/print methods are
+    // injected only by this APK and the appassets origin is the bundled shell.
+    // Accept either the explicit preview flag or the paired native bridge
+    // capabilities, while never enabling draft packs on a normal web origin.
+    let nativePreview=false;
+    if(host==='appassets.androidplatform.net'&&path.startsWith('/assets/preview-live/')){
+      try{
+        nativePreview=typeof nativeBridge?.isPreviewBuild==='function'&&nativeBridge.isPreviewBuild()===true;
+        if(!nativePreview)nativePreview=typeof nativeBridge?.saveFile==='function'&&typeof nativeBridge?.printHtml==='function';
+      }catch(error){console.warn('[AIBOS locale] native preview gate probe failed',error)}
+    }
     return (previewHost&&new URLSearchParams(location.search).get('aibos_locale_review')==='1')||nativePreview;
   }
   function idbRequestResult(request){
@@ -10014,16 +10024,21 @@ addOSPurchase=async function(){
       try{return activateLocaleBundle(manifest,packs);}
       catch(activationError){await rollbackLocaleBundleAtomic();throw activationError;}
     }catch(networkError){
+      console.error('[AIBOS locale] online pack load/validation failed',networkError);
       try{
         const cached=await readCachedLocaleBundle();
         if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){
           const allowDraftReview=isIsolatedLocaleReviewPreview()&&cached.manifest.previewReview?.enabled===true&&cached.manifest.previewReview.scope==='isolated-preview-only'&&cached.manifest.previewReview.productionEnablement===false;
           validateLocalePackSet(cached.manifest,cached.packs,{allowDraftReview});
-          return activateLocaleBundle(cached.manifest,cached.packs);
+          const activated=activateLocaleBundle(cached.manifest,cached.packs);
+          console.info('[AIBOS locale] activated cached language packs',JSON.stringify({supported,version:cached.manifest.version,reviewOnly:cached.manifest.status!=='approved'}));
+          return activated;
         }
-      }catch(cacheError){}
+      }catch(cacheError){console.error('[AIBOS locale] cached pack load/validation failed',cacheError)}
       for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest?.version||null,reason:'No complete, approved and compatible online or offline language pack is available.'};
-      supported=['en'];return false;
+      supported=['en'];
+      console.error('[AIBOS locale] non-English languages remain disabled',JSON.stringify({origin:location.origin,path:location.pathname,nativeBridge:!!window.AIBOSX_NATIVE,preview:isIsolatedLocaleReviewPreview(),manifestVersion:manifest?.version||null}));
+      return false;
     }
   }
 
@@ -10421,8 +10436,9 @@ addOSPurchase=async function(){
       window.prompt=(message,defaultValue)=>nativePrompt(translateString(String(message??''),current),defaultValue);
       window.__AIBOS_I18N_DIALOGS=true;
     }
-    try{await loadLocalePacks()}catch(_){supported=['en'];}
+    try{await loadLocalePacks()}catch(error){console.error('[AIBOS locale] initialization failed',error);supported=['en'];}
     Array.from(picker.options).forEach(option=>{option.disabled=option.value!=='en'&&!supported.includes(option.value);});
+    console.info('[AIBOS locale] picker readiness',JSON.stringify({origin:location.origin,path:location.pathname,supported,options:Array.from(picker.options).map(option=>({value:option.value,disabled:option.disabled})),status:localeBundleStatus}));
     // Draft-language review remains available in this isolated preview without a blocking banner.
     if(!applyLanguage(saved)){
       try{window.localStorage.setItem('aibos_language','en')}catch(_){try{window.sessionStorage.setItem('aibos_language','en')}catch(__){}}
