@@ -31,6 +31,7 @@ test -s android-startup-log.txt || { grep -Ei 'FATAL EXCEPTION|AndroidRuntime|ch
 grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
 grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
 grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
+grep -q 'NATIVE_OFFLINE_PIN_BRIDGE_READY=true' android-startup-log.txt
 ! grep -q 'STARTUP_TIMEOUT' android-startup-log.txt
 
 # Verify the bundled sign-in shell survives a genuine Android airplane-mode
