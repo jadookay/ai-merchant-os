@@ -54,7 +54,7 @@ test('PIN setup saves the local business snapshots before enabling unlock', () =
 });
 
 test('offline PIN client script has valid JavaScript syntax', () => {
-  const match = html.match(/<script id="aibosx-offline-pin-v1">([\\s\\S]*?)<\\/script>/);
+  const match = html.match(/<script id="aibosx-offline-pin-v1">([\s\S]*?)<\/script>/);
   assert.ok(match, 'offline PIN client script is present');
   assert.doesNotThrow(() => new vm.Script(match[1], { filename: 'aibosx-offline-pin-v1.js' }));
 });
