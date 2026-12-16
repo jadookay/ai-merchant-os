@@ -56,6 +56,12 @@ test('trusted device authorization falls back only for transport failures and ne
   assert.ok(app.includes("state.currentMembership?.status==='active'"));
 });
 
+test('saved owner credentials expose standard password-manager autofill hints', () => {
+  assert.match(app, /id="authEmail"[^>]*autocomplete="username"/);
+  assert.match(app, /id="authPassword"[^>]*type="password" autocomplete="current-password"/);
+  assert.match(app, /id="keepMeLoggedIn"[^>]*checked/);
+});
+
 test('Android wrapper displays a retry surface instead of a blank page on main-frame load failure', () => {
   const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
   assert.ok(activity.includes('ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1'));
