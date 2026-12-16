@@ -6902,8 +6902,8 @@ async function shericeriRespond(transcript){
       // user sign-out. Keep the already-authorized in-memory identity and
       // merchant workspace available locally; explicit signOut() clears
       // session before it reaches this listener and still signs out normally.
-      sheriAuthDiagnostic('signed-out-guard-evaluated',{offlineGuardPassed:sheriIsActuallyOffline()&&!!session?.user?.id&&!!state.merchant&&merchantProfileComplete(state.merchant),nativeNetworkOffline:sheriIsActuallyOffline()});
-      if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant)){
+      sheriAuthDiagnostic('signed-out-guard-evaluated',{offlineGuardPassed:sheriIsActuallyOffline()&&!!session?.user?.id&&!!state.merchant?.id&&sheriAuthBootstrapDoneUserId===session.user.id&&document.getElementById('appRoot')?.style.display!=='none',nativeNetworkOffline:sheriIsActuallyOffline()});
+      if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant?.id&&sheriAuthBootstrapDoneUserId===session.user.id&&document.getElementById('appRoot')?.style.display!=='none'){
         sheriOfflineAuthRecoveryPending=true;
         const offlineUserId=session.user.id,offlineMerchantId=state.merchant.id;
         sheriSetConnectivity('offline','Using your saved business data. Reconnect to verify and synchronize.');
