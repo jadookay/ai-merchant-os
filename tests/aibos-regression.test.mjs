@@ -1286,16 +1286,16 @@ test("Android WebView routes bundled APK assets for service-worker requests", ()
 
 
 test("isolated Android preview can review draft language packs without enabling them on production web origins", () => {
-  assert.ok(html.includes("nativePreview=host==='appassets.androidplatform.net'"));
-  assert.ok(html.includes("window.AIBOSX_NATIVE.isPreviewBuild()===true"));
-  assert.ok(html.includes("manifest.previewReview.productionEnablement===false"));
-  assert.ok(html.includes("aibos_locale_review"));
+  assert.ok(previewHtml.includes("nativePreview=host==='appassets.androidplatform.net'"));
+  assert.ok(previewHtml.includes("window.AIBOSX_NATIVE.isPreviewBuild()===true"));
+  assert.ok(previewHtml.includes("manifest.previewReview.productionEnablement===false"));
+  assert.ok(previewHtml.includes("aibos_locale_review"));
 });
 
 test("document actions place the close control at top right and print/save/cancel below the preview in brand colors", () => {
-  const start=html.indexOf("function sheriOpenDocumentViewer");
+  const start=previewHtml.indexOf("function sheriOpenDocumentViewer");
   const end=html.indexOf("function ",start+10);
-  const block=html.slice(start,end);
+  const block=previewHtml.slice(start,end);
   assert.ok(block.indexOf('data-doc-action="close"')<block.indexOf('class="sheri-doc-preview"'));
   assert.ok(block.indexOf('class="sheri-doc-preview"')<block.indexOf('data-doc-action="print"'));
   assert.ok(block.includes("background:#010080;color:#F7EB5B"));
@@ -1303,18 +1303,18 @@ test("document actions place the close control at top right and print/save/cance
 });
 
 test("wide data tables and chart surfaces can scroll horizontally on narrow devices", () => {
-  assert.ok(html.includes('id="aibosx-responsive-data-surfaces-v1"'));
-  assert.ok(html.includes("overflow-x:auto!important"));
-  assert.ok(html.includes("-webkit-overflow-scrolling:touch"));
-  assert.ok(html.includes("#appRoot .table th,#appRoot .table td{white-space:nowrap!important"));
+  assert.ok(previewHtml.includes('id="aibosx-responsive-data-surfaces-v1"'));
+  assert.ok(previewHtml.includes("overflow-x:auto!important"));
+  assert.ok(previewHtml.includes("-webkit-overflow-scrolling:touch"));
+  assert.ok(previewHtml.includes("#appRoot .table th,#appRoot .table td{white-space:nowrap!important"));
 });
 
 
 test("offline token refresh does not force an already-authorized cached workspace back to sign-in", () => {
-  assert.ok(html.includes("if(!navigator.onLine&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
-  assert.ok(html.includes("Offline mode — your previously authorized workspace remains available on this device."));
-  assert.ok(html.includes("session=null;sheriAuthBootstrapDoneUserId=null;showSignIn()"));
-  assert.ok(html.includes("async function signOut()"));
+  assert.ok(previewHtml.includes("if(!navigator.onLine&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
+  assert.ok(previewHtml.includes("Offline mode — your previously authorized workspace remains available on this device."));
+  assert.ok(previewHtml.includes("session=null;sheriAuthBootstrapDoneUserId=null;showSignIn()"));
+  assert.ok(previewHtml.includes("async function signOut()"));
 });
 
 test("keep-me-logged-in selects persistent or session-scoped auth storage", () => {
