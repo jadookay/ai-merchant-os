@@ -2621,7 +2621,7 @@ async function sheriRunAuthBootstrap(sess){
   sheriUpdateVoiceDiagnosticsAccess();
   // Keep the login screen visible until membership/device authorization and
   // local workspace hydration are complete; never flash a blank WebView.
-  setAuthStatus('Verifying business access and loading your saved workspace…');
+  setAuthStatus(sheriDocumentText('Verifying business access and loading your saved workspace…','Vérification de l’accès à votre entreprise et chargement de votre espace de travail…','Turimo kugenzura uburenganzira bwo kugera ku bucuruzi no gutegura amakuru yabwo…','Inathibitisha ruhusa ya biashara na kupakia nafasi yako ya kazi…'));
   document.getElementById('resetPasswordPanel').style.display='none';
   try{await (window.__SHERI_OFFLINE_READY||sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out'))}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
   let complete=false;
@@ -3840,10 +3840,10 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
       else documentHtml=sheriDocumentShell('<pre>'+esc(value)+'</pre>');
       frame.srcdoc=documentHtml;previewReady=true;
     }).catch(()=>{
-      if(closed)return;documentHtml=sheriDocumentShell('<p>Preview unavailable. You can still save this file.</p>');frame.srcdoc=documentHtml;previewReady=true;
+      if(closed)return;documentHtml=sheriDocumentShell('<p>'+esc(sheriDocumentText('Preview unavailable. You can still save this file.','Aperçu indisponible. Vous pouvez toujours enregistrer ce fichier.','Ntibishobotse kwerekana iyi dosiye. Uracyashobora kuyibika.','Onyesho halipatikani. Bado unaweza kuhifadhi faili hii.'))+'</p>');frame.srcdoc=documentHtml;previewReady=true;
     });
   }else{
-    documentHtml=sheriDocumentShell('<h3>File ready</h3><p>This file is prepared inside AIBOSX. Use Save to keep it on your device.</p><p>'+esc(name)+'</p>');
+    documentHtml=sheriDocumentShell('<h3>'+esc(sheriDocumentText('File ready','Fichier prêt','Dosiye iriteguye','Faili iko tayari'))+'</h3><p>'+esc(sheriDocumentText('This file is prepared inside AIBOSX. Use Save to keep it on your device.','Ce fichier est prêt dans AIBOSX. Utilisez Enregistrer pour le conserver sur votre appareil.','Iyi dosiye yateguwe muri AIBOSX. Kanda Bika kugira ngo uyibike ku gikoresho cyawe.','Faili hii imeandaliwa ndani ya AIBOSX. Tumia Hifadhi ili kuiweka kwenye kifaa chako.'))+'</p><p>'+esc(name)+'</p>');
     frame.srcdoc=documentHtml;previewReady=true;
   }
   host.appendChild(frame);overlay.appendChild(panel);document.body.appendChild(overlay);
@@ -6695,7 +6695,7 @@ async function shericeriRespond(transcript){
     .then(result=>{sheriPerfMark('offline-ready');return result})
     .catch(error=>{console.warn('[Shericeri boot] offline initialization delayed',error);return false});
   try{await sheriInitSupabase();sheriPerfMark('supabase-ready')}
-  catch(error){setAuthStatus('Authentication service is still loading. Please check your connection and try again.',true);console.error('[Shericeri auth init]',error);return}
+  catch(error){setAuthStatus(sheriDocumentText('Authentication service is still loading. Please check your connection and try again.','Le service d’authentification se charge encore. Vérifiez votre connexion puis réessayez.','Serivisi yo kwinjira iracyafunguka. Reba internet wongere ugerageze.','Huduma ya uthibitishaji bado inapakia. Angalia muunganisho kisha ujaribu tena.'),true);console.error('[Shericeri auth init]',error);return}
   probeAuthProviders().catch(()=>{});
   try{
     const u=new URL(window.location.href);
@@ -6716,7 +6716,7 @@ async function shericeriRespond(transcript){
     sheriPerfMark('session-restore-complete');
     const existing=sessionResult?.data?.session;
     if(existing)await onAuthed(existing);
-  }catch(error){console.warn('[Shericeri boot] session restore delayed',error);setAuthStatus('Sign-in is ready. Session restoration will retry when you sign in.',true)}
+  }catch(error){console.warn('[Shericeri boot] session restore delayed',error);setAuthStatus(sheriDocumentText('Sign-in is ready. Session restoration will retry when you sign in.','La connexion est prête. La restauration de session sera réessayée lors de votre connexion.','Kwinjira biriteguye. Kugarura isomo bizongera kugeragezwa winjiye.','Kuingia kumetayari. Urejeshaji wa kipindi utajaribiwa tena unapoingia.'),true)}
   sheriHideInternalAccountingUi();
   sb.auth.onAuthStateChange((event,sess)=>{
     if(sess)session=sess;
