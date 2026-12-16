@@ -39,8 +39,7 @@ grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
 # Verify the bundled sign-in shell survives a genuine Android airplane-mode
 # cold restart. This does not claim an authenticated merchant workspace was
 # restored; that requires a provisioned test account and cached business data.
-adb shell settings put global airplane_mode_on 1
-adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >/dev/null
+adb shell cmd connectivity airplane-mode enable
 sleep 2
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
@@ -54,5 +53,4 @@ grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' a
 ! grep -q 'MAIN_FRAME_ERROR' android-offline-startup-log.txt
 echo "AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true"
 # Restore the emulator network state for subsequent jobs and diagnostics.
-adb shell settings put global airplane_mode_on 0
-adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false >/dev/null
+adb shell cmd connectivity airplane-mode disable
