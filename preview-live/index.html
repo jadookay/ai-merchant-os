@@ -2813,6 +2813,7 @@ async function sheriFetchAllRows(buildQuery,pageSize=500){
 async function loadAll(silent=false,authorizationAlreadyVerified=false,localSnapshotAlreadyLoaded=false){
   const mId=state.merchant?.id; if(!mId)return false;
   if(!authorizationAlreadyVerified&&navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return false;
+  sheriAccountingRefreshError=null;
   accServerSnapshotRefreshing=true;
   // Local-first: reuse the already-hydrated snapshot on first login.
   const hadLocal=localSnapshotAlreadyLoaded||await sheriLoadLocalSnapshot(mId);
