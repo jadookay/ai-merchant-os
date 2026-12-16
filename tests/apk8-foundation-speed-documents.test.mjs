@@ -80,8 +80,17 @@ test('PDF and spreadsheet imports load readers only when requested', () => {
   assert.match(app, /showImportPreview\(items,status\)/);
 });
 
-test('performance marks and long-task observations are local diagnostics only', () => {
+test('performance marks cover auth, security, refresh, sync, voice and documents', () => {
   assert.match(app, /window\.__AIBOSX_PERF_EVENTS/);
   assert.match(app, /PerformanceObserver/);
-  assert.match(app, /workspace-first-paint/);
+  for (const mark of [
+    'workspace-first-paint',
+    'security-verification-start',
+    'remote-refresh-complete',
+    'sync-requested',
+    'voice-recording-active',
+    'document-print-start',
+    'document-save-start'
+  ]) assert.ok(app.includes(mark), 'missing performance mark: ' + mark);
+  assert.match(app, /touch-action:manipulation/);
 });
