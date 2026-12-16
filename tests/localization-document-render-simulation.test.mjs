@@ -12,17 +12,14 @@ const locales = {
 const select = (locale, en, fr, rw, sw) => ({en,fr,rw,sw})[locale] || en;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function renderReceipt(locale, paperWidth, method = 'cash') {
+async function renderReceipt(locale, paperWidth, method = 'cash') {
   const start = app.indexOf('printLastReceipt=function(){');
   const end = app.indexOf('printSaleTransaction=function(', start);
   assert.ok(start >= 0 && end > start, 'active receipt renderer must exist');
   const source = app.slice(start, end);
   let html = '';
-  const receiptWindow = {
-    closed: false,
-    document: { write(value) { html = value; }, close() {} },
-    focus() {}, print() {}
-  };
+  let documentBlob = null;
+  const openViewer = blob => { documentBlob = blob; };
   const window = {
     __lastReceipt: {
       business: 'AIBOSX Demo Shop', shopPhone: '+250780000000', paperWidth,
@@ -33,22 +30,23 @@ function renderReceipt(locale, paperWidth, method = 'cash') {
       customerName: 'Test customer', customerPhone: '+250780000001',
       dueDate: '2026-12-20', note: 'Review fixture only',
       items: [{name:'Rice',qty:2,price:625}]
-    },
-    open() { return receiptWindow; }
+    }
   };
   const factory = new Function(
-    'window','sheriToast','sheriDocumentLocale','sheriDocumentText',
+    'window','sheriToast','sheriOpenDocumentViewer','sheriDocumentLocale','sheriDocumentText',
     'sheriDocumentPdfText','sheriDocumentMoney','sheriDocumentReceiptDateTime',
     'sheriDocumentAutoText','esc',
     'let printLastReceipt;\n'+source+'\nreturn printLastReceipt;'
   );
   const print = factory(
-    window, () => {}, () => ({en:'en-US',fr:'fr-FR',rw:'rw-RW',sw:'sw-TZ'}[locale]),
+    window, () => {}, openViewer, () => ({en:'en-US',fr:'fr-FR',rw:'rw-RW',sw:'sw-TZ'}[locale]),
     (en,fr,rw,sw) => select(locale,en,fr,rw,sw),
     value => String(value), value => 'RWF '+Number(value).toFixed(2),
     () => '13 Dec 2026, 10:30', value => value, esc
   );
   print();
+  assert.ok(documentBlob, 'receipt must open through the in-app document viewer');
+  html = await documentBlob.text();
   return html;
 }
 
@@ -92,11 +90,11 @@ function renderInventoryReport(locale) {
   return nodes;
 }
 
-test('active POS receipt renders four-language labels and preserves configured paper width', () => {
+test('active POS receipt renders four-language labels and preserves configured paper width', async () => {
   for (const locale of ['en','fr','rw','sw']) {
     for (const width of ['58mm','80mm']) {
       for (const method of ['cash','momo']) {
-        const html = renderReceipt(locale, width, method);
+        const html = await renderReceipt(locale, width, method);
         assert.ok(html.includes(locales[locale].receipt), locale+' receipt title missing');
         assert.ok(html.includes(width), locale+' configured paper width missing');
         assert.ok(html.includes('AIBOSX Demo Shop'));
