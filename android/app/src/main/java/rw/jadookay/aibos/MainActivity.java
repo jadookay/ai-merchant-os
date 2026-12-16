@@ -11,6 +11,8 @@ import java.security.SecureRandom;
 import java.security.MessageDigest;
 import javax.crypto.KeyGenerator;
 import javax.crypto.Mac;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.SecretKey;
 import org.json.JSONObject;
 import android.content.Context;
@@ -381,6 +383,10 @@ public class MainActivity extends Activity {
         // The PIN verifier is HMACed by a non-exportable Android Keystore key.
         private static final String OFFLINE_PIN_PREFS = "aibosx_offline_pin_v1";
         private static final String OFFLINE_PIN_KEY_ALIAS = "aibosx_offline_pin_hmac_v1";
+        private static final String OFFLINE_SESSION_KEY_ALIAS = "aibosx_offline_session_aes_v1";
+        private long offlinePinUnlockUntil = 0L;
+        private String offlinePinUnlockedUserId = "";
+        private String offlinePinUnlockedMerchantId = "";
         private static final long OFFLINE_PIN_VALIDITY_MS = 30L * 24L * 60L * 60L * 1000L;
 
         private SecretKey offlinePinKey() throws Exception {
@@ -395,6 +401,23 @@ public class MainActivity extends Activity {
                     OFFLINE_PIN_KEY_ALIAS,
                     KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
                     .setDigests(KeyProperties.DIGEST_SHA256)
+                    .build());
+            return generator.generateKey();
+        }
+
+        private SecretKey offlineSessionKey() throws Exception {
+            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+            keyStore.load(null);
+            if (keyStore.containsAlias(OFFLINE_SESSION_KEY_ALIAS)) {
+                return (SecretKey) keyStore.getKey(OFFLINE_SESSION_KEY_ALIAS, null);
+            }
+            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(
+                    OFFLINE_SESSION_KEY_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setRandomizedEncryptionRequired(true)
                     .build());
             return generator.generateKey();
         }
@@ -426,6 +449,11 @@ public class MainActivity extends Activity {
                         .putLong("expires_at", now + OFFLINE_PIN_VALIDITY_MS)
                         .putInt("failed_attempts", 0)
                         .putLong("locked_until", 0L)
+                        .remove("session_iv")
+                        .remove("session_ciphertext")
+                        .remove("session_user_id")
+                        .remove("session_merchant_id")
+                        .remove("session_expires_at")
                         .commit();
                 return saved;
             } catch (Exception ex) {
@@ -471,8 +499,14 @@ public class MainActivity extends Activity {
                 boolean valid = MessageDigest.isEqual(expected, actual);
                 if (valid) {
                     prefs.edit().putInt("failed_attempts", 0).putLong("locked_until", 0L).commit();
+                    offlinePinUnlockedUserId = userId;
+                    offlinePinUnlockedMerchantId = merchantId;
+                    offlinePinUnlockUntil = now + 60_000L;
                     return true;
                 }
+                offlinePinUnlockedUserId = "";
+                offlinePinUnlockedMerchantId = "";
+                offlinePinUnlockUntil = 0L;
                 int attempts = prefs.getInt("failed_attempts", 0) + 1;
                 long lockMs = attempts < 5 ? 0L : Math.min(15L * 60L * 1000L, 30_000L * (1L << Math.min(5, attempts - 5)));
                 prefs.edit().putInt("failed_attempts", attempts)
@@ -481,6 +515,69 @@ public class MainActivity extends Activity {
             } catch (Exception ex) {
                 Log.w(TAG, "OFFLINE_PIN_VERIFY_FAILED", ex);
                 return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean storeOfflineSession(String accessToken, String refreshToken, String userId, String merchantId) {
+            if (!isTrustedAppUrl() || accessToken == null || refreshToken == null
+                    || accessToken.isEmpty() || refreshToken.isEmpty()
+                    || accessToken.length() > 16_384 || refreshToken.length() > 16_384
+                    || userId == null || merchantId == null) return false;
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            if (!userId.equals(prefs.getString("user_id", ""))
+                    || !merchantId.equals(prefs.getString("merchant_id", ""))
+                    || prefs.getLong("expires_at", 0L) <= System.currentTimeMillis()) return false;
+            try {
+                JSONObject payload = new JSONObject();
+                payload.put("accessToken", accessToken);
+                payload.put("refreshToken", refreshToken);
+                payload.put("userId", userId);
+                payload.put("merchantId", merchantId);
+                Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(Cipher.ENCRYPT_MODE, offlineSessionKey());
+                byte[] encrypted = cipher.doFinal(payload.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                return prefs.edit()
+                        .putString("session_iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
+                        .putString("session_ciphertext", Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                        .putString("session_user_id", userId)
+                        .putString("session_merchant_id", merchantId)
+                        .putLong("session_expires_at", prefs.getLong("expires_at", 0L))
+                        .commit();
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_SESSION_STORE_FAILED", ex);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getOfflineSession() {
+            long now = System.currentTimeMillis();
+            if (!isTrustedAppUrl() || hasValidatedNetwork() || offlinePinUnlockUntil < now
+                    || offlinePinUnlockedUserId.isEmpty() || offlinePinUnlockedMerchantId.isEmpty()) return "";
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            if (!offlinePinUnlockedUserId.equals(prefs.getString("user_id", ""))
+                    || !offlinePinUnlockedMerchantId.equals(prefs.getString("merchant_id", ""))
+                    || !offlinePinUnlockedUserId.equals(prefs.getString("session_user_id", ""))
+                    || !offlinePinUnlockedMerchantId.equals(prefs.getString("session_merchant_id", ""))
+                    || prefs.getLong("session_expires_at", 0L) <= now) return "";
+            try {
+                byte[] iv = Base64.decode(prefs.getString("session_iv", ""), Base64.NO_WRAP);
+                byte[] encrypted = Base64.decode(prefs.getString("session_ciphertext", ""), Base64.NO_WRAP);
+                Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(Cipher.DECRYPT_MODE, offlineSessionKey(), new GCMParameterSpec(128, iv));
+                byte[] plain = cipher.doFinal(encrypted);
+                JSONObject payload = new JSONObject(new String(plain, java.nio.charset.StandardCharsets.UTF_8));
+                if (!offlinePinUnlockedUserId.equals(payload.optString("userId"))
+                        || !offlinePinUnlockedMerchantId.equals(payload.optString("merchantId"))) return "";
+                return payload.toString();
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_SESSION_RESTORE_FAILED", ex);
+                return "";
+            } finally {
+                offlinePinUnlockUntil = 0L;
+                offlinePinUnlockedUserId = "";
+                offlinePinUnlockedMerchantId = "";
             }
         }
 
