@@ -91,17 +91,32 @@ jobs:
           arch: x86_64
           profile: pixel_2
           script: |
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk || { adb logcat -d -t 250; exit 1; }
+            adb logcat -c
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk || { adb logcat -d -v threadtime > android-full-logcat.txt; exit 1; }
             adb shell am force-stop rw.jadookay.aibos.preview.recoverytest
-            adb shell am start -n rw.jadookay.aibos.preview.recoverytest/rw.jadookay.aibos.MainActivity
+            adb shell am start -W -n rw.jadookay.aibos.preview.recoverytest/rw.jadookay.aibos.MainActivity
             sleep 25
-            adb logcat -d | grep AIBOSX_STARTUP > android-startup-log.txt
+            # Capture evidence before assertions so a failed startup remains diagnosable.
+            adb logcat -d -v threadtime > android-full-logcat.txt
+            grep 'AIBOSX_STARTUP' android-full-logcat.txt > android-startup-log.txt || true
+            adb shell dumpsys activity activities > android-activity-state.txt
+            adb shell pidof rw.jadookay.aibos.preview.recoverytest > android-app-pid.txt || true
+            adb exec-out screencap -p > aibosx-android-startup.png
+            echo '--- AIBOSX startup log ---'
             cat android-startup-log.txt
+            echo '--- App process ---'
+            cat android-app-pid.txt
+            echo '--- Activity state ---'
+            tail -n 100 android-activity-state.txt
+            if [ ! -s android-startup-log.txt ]; then
+              echo 'No AIBOSX_STARTUP messages; recent Android errors follow:'
+              grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true
+              exit 1
+            fi
             grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
             grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
             grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
             ! grep -q 'STARTUP_TIMEOUT' android-startup-log.txt
-            adb exec-out screencap -p > aibosx-android-startup.png
       - name: Upload Android startup evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -109,6 +124,9 @@ jobs:
           name: AIBOSX-Android-Startup-Evidence
           path: |
             android-startup-log.txt
+            android-full-logcat.txt
+            android-activity-state.txt
+            android-app-pid.txt
             aibosx-android-startup.png
           if-no-files-found: ignore
           retention-days: 14
