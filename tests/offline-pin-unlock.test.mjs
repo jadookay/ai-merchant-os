@@ -36,6 +36,7 @@ test('PIN-only access restores local snapshots without creating a server session
   assert.match(html, /bridge\(\)\?\.getOfflineSession\?\.\(\)/);
   assert.match(html, /client\.auth\.setSession\(\{access_token:tokens\.accessToken,refresh_token:tokens\.refreshToken\}\)/);
   assert.match(html, /await onAuthed\(result\.data\.session\)/);
+  assert.match(html, /event==='TOKEN_REFRESHED'.*storeOfflineSession/);
   assert.match(html, /if\(window\.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS\|\|!session\?\.access_token\|\|session\?\.user\?\.id!==userId\|\|state\.merchant\?\.id!==merchantId\)return false/);
   assert.match(html, /window\.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS=true/);
   assert.match(html, /Sign in with your account password to verify access and synchronize pending transactions/);
