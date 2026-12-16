@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
+const java = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+
+test('offline PIN is a four-digit Android Keystore-backed verifier', () => {
+  assert.match(java, /KeyStore\.getInstance\("AndroidKeyStore"\)/);
+  assert.match(java, /Mac\.getInstance\("HmacSHA256"\)/);
+  assert.match(java, /pin\.matches\("\[0-9\]\{4\}"\)/);
+  assert.match(java, /MessageDigest\.isEqual\(expected, actual\)/);
+  assert.match(java, /OFFLINE_PIN_VALIDITY_MS/);
+});
+
+test('offline PIN is bound to the previously authorized user and merchant', () => {
+  assert.match(java, /userId\.equals\(prefs\.getString\("user_id", ""\)\)/);
+  assert.match(java, /merchantId\.equals\(prefs\.getString\("merchant_id", ""\)\)/);
+  assert.match(html, /cached\.user_id===profile\.userId\|\|cached\.local_user_id===profile\.userId\|\|cached\.membership\?\.user_id===profile\.userId/);
+  assert.match(html, /verifyOfflinePin\?\.\(pin,profile\.userId,profile\.merchantId\)/);
+});
+
+test('PIN-only access restores local snapshots without creating a server session', () => {
+  assert.match(html, /session=\{user:\{id:profile\.userId\},access_token:null,offlinePinUnlock:true\}/);
+  assert.match(html, /window\.__SHERI_OFFLINE_PIN_SESSION=true/);
+  assert.match(html, /if\(window\.__SHERI_OFFLINE_PIN_SESSION\)return false/);
+  assert.match(html, /Sign in with your account password to verify access and synchronize pending transactions/);
+});
+
+test('PIN setup saves the local business snapshots before enabling unlock', () => {
+  const snapshot = html.indexOf('await sheriSaveSnapshot();');
+  const accounting = html.indexOf('await sheriSaveAccountingSnapshot();', snapshot);
+  const setPin = html.indexOf('bridge().setOfflinePin(pin,session.user.id,state.merchant.id)', accounting);
+  assert.ok(snapshot >= 0 && accounting > snapshot && setPin > accounting);
+});
