@@ -106,8 +106,8 @@ test('offline restore APK uses a fresh side-by-side package identity', () => {
   const gradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
   const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
   const emulatorScript = readFileSync(new URL('../scripts/verify-android-emulator.sh', import.meta.url), 'utf8');
-  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv12'"));
-  assert.match(gradle, /versionCode 12/);
-  assert.ok(workflow.includes("rw.jadookay.aibos.preview.offlinerestore.testv12"));
-  assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv12"));
+  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv13'"));
+  assert.match(gradle, /versionCode 13/);
+  assert.ok(workflow.includes("rw.jadookay.aibos.preview.offlinerestore.testv13"));
+  assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv13"));
 });
