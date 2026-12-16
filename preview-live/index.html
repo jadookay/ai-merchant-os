@@ -3266,7 +3266,185 @@ function printLastReceipt(){
   const locale=sheriDocumentLocale();
   const rows=r.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+sheriDocumentMoney(x.price)+'</td><td>'+sheriDocumentMoney(x.qty*x.price)+'</td></tr>').join('');
   const label=(en,fr,rw,sw)=>esc(sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)));
-  const html='<!doctype html><html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+label('Receipt','Reçu','Inyemezabuguzi','Risiti')+' '+esc(r.invoice)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial;padding:18px;color:#111}h2,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:7px 3px;border-bottom:1px solid #ddd;text-align:left;font-size:12px}.total{text-align:right;font-weight:bold;margin-top:16px}</style></head><body><h2>'+esc(r.business)+'</h2><p>'+label('Sales receipt','Reçu de vente','Inyemezabuguzi y’igurisha','Risiti ya mauzo')+'</p><p>'+esc(r.invoice)+'</p><p>'+esc(sheriDocumentReceiptDateTime(r.createdAt))+'</p><table><tr><th>'+label('Product','Produit','Igicuruzwa','Bidhaa')+'</th><th>'+label('Qty','Qté','Umubare','Idadi')+'</th><th>'+label('Price','Prix','Igiciro','Bei')+'</th><th>'+label('Total','Total','Igiteranyo','Jumla')+'</th></tr>'+rows+'</table><div class="total">'+label('Total','Total','Igiteranyo','Jumla')+': '+sheriDocumentMoney(r.total)+'</div><p style="margin-top:24px">'+label('Thank you for your business','Merci pour votre confiance','Murakoze gukorana natwe','Asante kwa kufanya biashara nasi')+'</p></body></html>';
+  const html='<!doctype html><html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+label('Receipt','Reçu','Inyemezabuguzi','Risiti')+' '+esc(r.invoice)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial;padding:18px;color:#111}h2,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:7px 3px;border-bottom:1px solid #ddd;text-align:left;font-size:12px}.total{text-align:right;font-weight:bold;margin-top:16px}</style></head><body><h2>'+esc(r.business)+'</h2><p>'+label('Sales receipt','Reçu de vente','Inyemezabuguzi y’igurisha','Risiti ya mauzo')+'</p><p>'+esc(r.invoice)+'</p><p>'+esc(sheriDocumentReceiptDateTime(r.createdAt))+'</p><table><tr><th>'+label('Product','Produit','Igicuruzwa','Bidhaa')+'</th><th>'+label('Qty','Qté','Umubare','Idadi')+'</th><th>'+label('Price','Prix','Igiciro','Bei')+'</th><th>'+label('Total','Total','Igiteranyo','Jumla')+'</th></tr>'+rows+'</table><div class="total">'+label('Total','Total','Igiteranyo','Jumla')+': '+sheriDocumentMoney(r.total)+'</div><p style="margin-top:24px">'+label('Thank you for your business','Merci pour votre confiance','Murakoze gukorana natwe','Asante kwa kufanya biashara nasi')+'</p><script id="aibosx-offline-pin-v1">
+(function(){
+  'use strict';
+  const bridge=()=>window.AIBOSX_NATIVE;
+  const tr=(en,fr,rw,sw)=>typeof sheriLocalized==='function'?sheriLocalized(en,fr,rw,sw):en;
+  const readProfile=()=>{
+    try{
+      const raw=bridge()?.getOfflinePinProfile?.();
+      return raw?JSON.parse(raw):null;
+    }catch(_){return null}
+  };
+  let pinDialogOpen=false;
+  function showPinDialog(mode){
+    if(pinDialogOpen)return Promise.resolve(null);
+    pinDialogOpen=true;
+    return new Promise(resolve=>{
+      const setup=mode==='setup';
+      const overlay=document.createElement('div');
+      overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:20px';
+      const card=document.createElement('div');
+      card.style.cssText='width:min(390px,100%);background:var(--card,#fff);color:var(--text,#111827);border:1px solid var(--border,#d1d5db);border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.32)';
+      const title=document.createElement('h2');
+      title.style.cssText='margin:0 0 8px;font-size:21px';
+      title.textContent=setup?tr('Create your offline PIN','Créer votre code PIN hors ligne','Shyiraho PIN yo gukoresha udafite internet','Weka PIN yako ya nje ya mtandao'):tr('Unlock your saved workspace','Déverrouiller votre espace enregistré','Fungura ububiko bwawe bwabitswe','Fungua eneo lako la kazi lililohifadhiwa');
+      const desc=document.createElement('p');
+      desc.style.cssText='margin:0 0 16px;color:var(--muted,#64748b);font-size:13px;line-height:1.5';
+      desc.textContent=setup?tr('Choose a four-digit PIN for this phone. It works only for a business account already verified on this device.','Choisissez un code PIN à quatre chiffres pour ce téléphone. Il fonctionne uniquement pour un compte professionnel déjà vérifié sur cet appareil.','Hitamo PIN y’imibare ine kuri iyi telefoni. Ikora gusa kuri konti y’ubucuruzi yigeze kwemezwa kuri iki gikoresho.','Chagua PIN ya tarakimu nne kwa simu hii. Itafanya kazi tu kwa akaunti ya biashara iliyothibitishwa awali kwenye kifaa hiki.'):tr('Enter your four-digit PIN. This unlocks only the business workspace previously authorized on this phone.','Saisissez votre code PIN à quatre chiffres. Il déverrouille uniquement l’espace professionnel déjà autorisé sur ce téléphone.','Andika PIN y’imibare ine. Ifungura gusa ububiko bw’ubucuruzi bwemejwe mbere kuri iyi telefoni.','Weka PIN yako ya tarakimu nne. Hii hufungua tu eneo la biashara lililoidhinishwa awali kwenye simu hii.');
+      const makeInput=(placeholder)=>{
+        const input=document.createElement('input');
+        input.type='password';input.inputMode='numeric';input.autocomplete='one-time-code';
+        input.maxLength=4;input.pattern='[0-9]{4}';input.placeholder=placeholder;
+        input.style.cssText='width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid var(--border,#cbd5e1);border-radius:11px;font-size:22px;letter-spacing:.45em;text-align:center;margin:7px 0;background:var(--input-bg,#fff);color:inherit';
+        input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,4)});
+        return input;
+      };
+      const pin=makeInput(tr('4-digit PIN','Code PIN à 4 chiffres','PIN y’imibare 4','PIN ya tarakimu 4'));
+      card.append(title,desc,pin);
+      let confirmPin=null;
+      if(setup){confirmPin=makeInput(tr('Confirm PIN','Confirmer le PIN','Emeza PIN','Thibitisha PIN'));card.appendChild(confirmPin)}
+      const status=document.createElement('div');
+      status.style.cssText='min-height:20px;margin:4px 0 12px;color:#b91c1c;font-size:12px';
+      card.appendChild(status);
+      const actions=document.createElement('div');
+      actions.style.cssText='display:flex;gap:10px;justify-content:flex-end';
+      const cancel=document.createElement('button');
+      cancel.type='button';cancel.className='btn secondary';
+      cancel.textContent=tr('Cancel','Annuler','Hagarika','Ghairi');
+      const submit=document.createElement('button');
+      submit.type='button';submit.className='btn';
+      submit.textContent=setup?tr('Save PIN','Enregistrer le PIN','Bika PIN','Hifadhi PIN'):tr('Unlock','Déverrouiller','Fungura','Fungua');
+      actions.append(cancel,submit);card.appendChild(actions);overlay.appendChild(card);document.body.appendChild(overlay);
+      const finish=value=>{pinDialogOpen=false;overlay.remove();resolve(value)};
+      cancel.addEventListener('click',()=>finish(null));
+      submit.addEventListener('click',()=>{
+        if(!/^[0-9]{4}$/.test(pin.value)){status.textContent=tr('Enter exactly four digits.','Saisissez exactement quatre chiffres.','Andika imibare ine neza.','Weka tarakimu nne kamili.');pin.focus();return}
+        if(setup&&confirmPin.value!==pin.value){status.textContent=tr('The PINs do not match.','Les codes PIN ne correspondent pas.','PIN ntizihuye.','PIN hazilingani.');confirmPin.focus();return}
+        finish(pin.value);
+      });
+      overlay.addEventListener('keydown',event=>{if(event.key==='Enter')submit.click();if(event.key==='Escape')finish(null)});
+      pin.focus();
+    });
+  }
+  function ensureUnlockButton(){
+    const panel=document.getElementById('signinPanel'),signIn=document.getElementById('authSignInBtn');
+    if(!panel||!signIn)return;
+    let button=document.getElementById('aibosxOfflinePinButton');
+    if(!button){
+      button=document.createElement('button');button.id='aibosxOfflinePinButton';button.type='button';
+      button.className='btn secondary';button.style.cssText='width:100%;margin-top:9px';
+      button.textContent=tr('Unlock with offline PIN','Déverrouiller avec le PIN hors ligne','Fungura ukoresheje PIN yo kuri offline','Fungua kwa PIN ya nje ya mtandao');
+      signIn.insertAdjacentElement('afterend',button);
+      button.addEventListener('click',unlockWithPin);
+    }
+    const profile=readProfile();
+    button.style.display=profile&&profile.userId&&profile.merchantId?'block':'none';
+  }
+  async function unlockWithPin(){
+    if(typeof sheriIsActuallyOffline==='function'&&!sheriIsActuallyOffline()){
+      if(typeof setAuthStatus==='function')setAuthStatus(tr('You are connected. Use your normal account sign-in.','Vous êtes connecté. Utilisez votre connexion habituelle.','Ufite internet. Koresha uburyo busanzwe bwo kwinjira.','Umeunganishwa. Tumia njia ya kawaida ya kuingia.'),true);
+      return;
+    }
+    const profile=readProfile();
+    if(!profile||!profile.userId||!profile.merchantId)return;
+    const pin=await showPinDialog('unlock');if(!pin)return;
+    let valid=false;
+    try{valid=bridge()?.verifyOfflinePin?.(pin,profile.userId,profile.merchantId)===true}catch(_){}
+    if(!valid){
+      if(typeof setAuthStatus==='function')setAuthStatus(tr('The PIN is incorrect, locked, or expired. Try again later or reconnect to sign in.','Le PIN est incorrect, verrouillé ou expiré. Réessayez plus tard ou reconnectez-vous.','PIN si yo, ifunze cyangwa yarangiye. Ongera ugerageze nyuma cyangwa uhuze na internet.','PIN si sahihi, imefungwa au muda wake umeisha. Jaribu tena baadaye au unganisha intaneti.'),true);
+      return;
+    }
+    try{
+      await sheriOpenLocalDb();
+      const cached=await sheriGet('merchants',profile.merchantId);
+      const belongs=cached&&(cached.user_id===profile.userId||cached.local_user_id===profile.userId||cached.membership?.user_id===profile.userId);
+      if(!belongs)throw new Error('This phone no longer has the saved workspace for this account.');
+      const loaded=await sheriLoadLocalSnapshot(profile.merchantId);
+      if(!loaded||!state.merchant||!merchantProfileComplete(state.merchant))throw new Error('The saved business workspace is incomplete on this phone.');
+      state.currentMembership=cached.membership||null;
+      session={user:{id:profile.userId},access_token:null,offlinePinUnlock:true};
+      window.__SHERI_OFFLINE_PIN_SESSION=true;
+      sheriAuthBootstrapDoneUserId=profile.userId;
+      document.getElementById('authScreen').style.display='none';
+      document.getElementById('onboardingScreen').style.display='none';
+      document.getElementById('appRoot').style.display='';
+      await sheriLoadAccountingSnapshot(profile.merchantId);
+      render();
+      sheriSetConnectivity('offline',tr('Unlocked with your offline PIN. Sign in online to verify your account and sync pending changes.','Déverrouillé avec votre PIN hors ligne. Connectez-vous en ligne pour vérifier votre compte et synchroniser les opérations en attente.','Byafunguwe na PIN yo kuri offline. Injira ukoresheje internet kugira ngo wemeze konti no kohereza ibikorwa bitegereje.','Imefunguliwa kwa PIN ya nje ya mtandao. Ingia ukiwa mtandaoni ili kuthibitisha akaunti na kusawazisha miamala inayosubiri.'));
+      const notice=document.getElementById('shericeriNotice');
+      if(notice)notice.textContent=tr('Offline PIN access is active. Your saved data is available. Reconnect and sign in with your account password to synchronize pending transactions.','L’accès par PIN hors ligne est actif. Vos données enregistrées sont disponibles. Reconnectez-vous et utilisez votre mot de passe pour synchroniser les opérations en attente.','PIN yo kuri offline irakora. Amakuru wabikije arahari. Huza na internet wongere winjire ukoresheje ijambo ry’ibanga kugira ngo wohereze ibikorwa bitegereje.','Ufikiaji wa PIN ya nje ya mtandao unatumika. Data yako iliyohifadhiwa inapatikana. Unganisha intaneti na uingie kwa nenosiri ili kusawazisha miamala inayosubiri.');
+    }catch(error){
+      console.warn('[AIBOSX offline PIN unlock]',error);
+      if(typeof setAuthStatus==='function')setAuthStatus(error.message||tr('The saved workspace could not be unlocked.','L’espace enregistré n’a pas pu être déverrouillé.','Ububiko bwabitswe ntibwashoboye gufungurwa.','Eneo lililohifadhiwa halikuweza kufunguliwa.'),true);
+    }
+  }
+  async function maybeOfferPinSetup(){
+    if(!bridge()?.setOfflinePin||!session?.user?.id||!state.merchant?.id||!navigator.onLine||window.__SHERI_OFFLINE_PIN_PROMPTED)return;
+    const existing=readProfile();
+    if(existing&&existing.userId===session.user.id&&existing.merchantId===state.merchant.id)return;
+    window.__SHERI_OFFLINE_PIN_PROMPTED=true;
+    const pin=await showPinDialog('setup');if(!pin)return;
+    try{
+      await sheriSaveSnapshot();
+      await sheriSaveAccountingSnapshot();
+      const saved=bridge().setOfflinePin(pin,session.user.id,state.merchant.id)===true;
+      if(!saved)throw new Error(tr('The offline PIN could not be saved securely on this phone.','Le PIN hors ligne n’a pas pu être enregistré de manière sécurisée sur ce téléphone.','PIN yo kuri offline ntiyabashije kubikwa mu buryo bwizewe kuri iyi telefoni.','PIN ya nje ya mtandao haikuweza kuhifadhiwa kwa usalama kwenye simu hii.'));
+      ensureUnlockButton();
+      if(typeof sheriToast==='function')sheriToast(tr('Four-digit offline PIN enabled for this phone.','PIN hors ligne à quatre chiffres activé pour ce téléphone.','PIN y’imibare ine yo kuri offline yashyizweho kuri iyi telefoni.','PIN ya tarakimu nne ya nje ya mtandao imewezeshwa kwa simu hii.'));
+    }catch(error){
+      console.warn('[AIBOSX offline PIN setup]',error);
+      if(typeof sheriToast==='function')sheriToast(error.message||'Offline PIN setup failed.','error');
+    }
+  }
+  // Never run server synchronization or server refresh while this is a PIN-only
+  // offline session. The user must perform normal online authentication first.
+  if(typeof sheriSyncOutbox==='function'){
+    const originalSync=sheriSyncOutbox;
+    sheriSyncOutbox=async function(){if(window.__SHERI_OFFLINE_PIN_SESSION)return false;return originalSync.apply(this,arguments)};
+  }
+  if(typeof loadAll==='function'){
+    const originalLoadAll=loadAll;
+    loadAll=async function(){
+      if(window.__SHERI_OFFLINE_PIN_SESSION){
+        if(state.merchant?.id){await sheriLoadLocalSnapshot(state.merchant.id);await sheriLoadAccountingSnapshot(state.merchant.id);render()}
+        return false;
+      }
+      return originalLoadAll.apply(this,arguments);
+    };
+  }
+  if(typeof onAuthed==='function'&&typeof loadAll==='function'){
+    const originalOnAuthed=onAuthed;
+    onAuthed=async function(sess){
+      if(sess?.user&&!sess.offlinePinUnlock&&navigator.onLine)window.__SHERI_OFFLINE_PIN_SETUP_PENDING=true;
+      return originalOnAuthed.apply(this,arguments);
+    };
+    const wrappedLoadAll=loadAll;
+    loadAll=async function(){
+      const result=await wrappedLoadAll.apply(this,arguments);
+      if(window.__SHERI_OFFLINE_PIN_SETUP_PENDING&&navigator.onLine&&session?.user?.id&&state.merchant?.id){
+        window.__SHERI_OFFLINE_PIN_SETUP_PENDING=false;
+        await maybeOfferPinSetup();
+      }
+      return result;
+    };
+  }
+  window.addEventListener('online',()=>{
+    if(window.__SHERI_OFFLINE_PIN_SESSION){
+      const message=tr('Internet is back. Sign in with your account password to verify access and synchronize pending transactions.','La connexion est rétablie. Connectez-vous avec votre mot de passe pour vérifier l’accès et synchroniser les opérations en attente.','Internet yagarutse. Injira ukoresheje ijambo ry’ibanga kugira ngo wemeze uburenganzira no kohereza ibikorwa bitegereje.','Intaneti imerudi. Ingia kwa nenosiri ili kuthibitisha ufikiaji na kusawazisha miamala inayosubiri.');
+      sheriSetConnectivity('degraded',message);
+      const notice=document.getElementById('shericeriNotice');if(notice)notice.textContent=message;
+    }
+  });
+  window.addEventListener('offline',()=>{
+    if(window.__SHERI_OFFLINE_PIN_SESSION)sheriSetConnectivity('offline',tr('Offline PIN access is active.','L’accès par PIN hors ligne est actif.','PIN yo kuri offline irakora.','Ufikiaji wa PIN ya nje ya mtandao unatumika.'));
+  });
+  ensureUnlockButton();
+  window.addEventListener('pageshow',ensureUnlockButton);
+})();
+</script>
+</body></html>';
   sheriOpenDocumentViewer(new Blob([html],{type:'text/html'}),'receipt-'+String(r.invoice||'sale')+'.html');
 }
 
