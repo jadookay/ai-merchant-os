@@ -37,6 +37,25 @@ test('offline restart restores only a previously authorized workspace on the sam
   assert.match(app, /async function sheriClearMerchantLocalData\(merchantId\)\{\s* sheriClearOfflineAuthorization\(merchantId\);/);
 });
 
+test('Android offline detection uses validated native connectivity rather than stale WebView onLine state', () => {
+  const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+  const manifest = readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  assert.match(activity, /public boolean isNetworkConnected\\(\\)/);
+  assert.match(activity, /NET_CAPABILITY_VALIDATED/);
+  assert.match(activity, /registerDefaultNetworkCallback/);
+  assert.match(activity, /NATIVE_VALIDATED_NETWORK=/);
+  assert.match(manifest, /android.permission.ACCESS_NETWORK_STATE/);
+  assert.match(app, /aibosx-native-network-state/);
+  assert.match(app, /native.isNetworkConnected\\(\\)===true/);
+});
+
+test('trusted device authorization falls back only for transport failures and never explicit device revocation', () => {
+  assert.match(app, /function sheriHasTrustedOfflineAuthorization\\(userId,merchantId\\)/);
+  assert.match(app, /if\\(!explicitDenial&&sheriHasTrustedOfflineAuthorization\\(session.user.id,merchantId\\)\\)/);
+  assert.match(app, /if\\(explicitDenial\\)await sheriClearMerchantLocalData\\(merchantId\\)/);
+  assert.match(app, /state.currentMembership\\?\\.status==='active'/);
+});
+
 test('Android wrapper displays a retry surface instead of a blank page on main-frame load failure', () => {
   const activity = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
   assert.ok(activity.includes('ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1'));
