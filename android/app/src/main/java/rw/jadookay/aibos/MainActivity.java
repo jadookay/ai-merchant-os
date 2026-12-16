@@ -3,6 +3,16 @@ package rw.jadookay.aibos;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import java.security.KeyStore;
+import java.security.SecureRandom;
+import java.security.MessageDigest;
+import javax.crypto.KeyGenerator;
+import javax.crypto.Mac;
+import javax.crypto.SecretKey;
+import org.json.JSONObject;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -364,6 +374,113 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isNetworkConnected() {
             return hasValidatedNetwork();
+        }
+
+        // Offline unlock is a device-local convenience credential, not an account password.
+        // The PIN verifier is HMACed by a non-exportable Android Keystore key.
+        private static final String OFFLINE_PIN_PREFS = "aibosx_offline_pin_v1";
+        private static final String OFFLINE_PIN_KEY_ALIAS = "aibosx_offline_pin_hmac_v1";
+        private static final long OFFLINE_PIN_VALIDITY_MS = 30L * 24L * 60L * 60L * 1000L;
+
+        private SecretKey offlinePinKey() throws Exception {
+            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+            keyStore.load(null);
+            if (keyStore.containsAlias(OFFLINE_PIN_KEY_ALIAS)) {
+                return (SecretKey) keyStore.getKey(OFFLINE_PIN_KEY_ALIAS, null);
+            }
+            KeyGenerator generator = KeyGenerator.getInstance(
+                    KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(
+                    OFFLINE_PIN_KEY_ALIAS,
+                    KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
+                    .setDigests(KeyProperties.DIGEST_SHA256)
+                    .build());
+            return generator.generateKey();
+        }
+
+        private byte[] offlinePinMac(String pin, String userId, String merchantId, String salt) throws Exception {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(offlinePinKey());
+            String payload = "AIBOSX-OFFLINE-PIN-v1|" + userId + "|" + merchantId + "|" + salt + "|" + pin;
+            return mac.doFinal(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+
+        @JavascriptInterface
+        public boolean setOfflinePin(String pin, String userId, String merchantId) {
+            if (!isTrustedAppUrl() || pin == null || !pin.matches("[0-9]{4}")
+                    || userId == null || userId.trim().isEmpty() || userId.length() > 128
+                    || merchantId == null || merchantId.trim().isEmpty() || merchantId.length() > 128) return false;
+            try {
+                byte[] randomSalt = new byte[16];
+                new SecureRandom().nextBytes(randomSalt);
+                String salt = Base64.encodeToString(randomSalt, Base64.NO_WRAP);
+                String verifier = Base64.encodeToString(offlinePinMac(pin, userId, merchantId, salt), Base64.NO_WRAP);
+                long now = System.currentTimeMillis();
+                getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE).edit()
+                        .putString("user_id", userId)
+                        .putString("merchant_id", merchantId)
+                        .putString("salt", salt)
+                        .putString("verifier", verifier)
+                        .putLong("created_at", now)
+                        .putLong("expires_at", now + OFFLINE_PIN_VALIDITY_MS)
+                        .putInt("failed_attempts", 0)
+                        .putLong("locked_until", 0L)
+                        .commit();
+                return true;
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_PIN_SETUP_FAILED", ex);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getOfflinePinProfile() {
+            if (!isTrustedAppUrl()) return "";
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            String userId = prefs.getString("user_id", "");
+            String merchantId = prefs.getString("merchant_id", "");
+            long expiresAt = prefs.getLong("expires_at", 0L);
+            if (userId.isEmpty() || merchantId.isEmpty() || prefs.getString("verifier", "").isEmpty()
+                    || expiresAt <= System.currentTimeMillis()) return "";
+            try {
+                JSONObject profile = new JSONObject();
+                profile.put("userId", userId);
+                profile.put("merchantId", merchantId);
+                profile.put("expiresAt", expiresAt);
+                return profile.toString();
+            } catch (Exception ex) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean verifyOfflinePin(String pin, String userId, String merchantId) {
+            if (!isTrustedAppUrl() || pin == null || !pin.matches("[0-9]{4}")
+                    || userId == null || merchantId == null) return false;
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            if (!userId.equals(prefs.getString("user_id", ""))
+                    || !merchantId.equals(prefs.getString("merchant_id", ""))
+                    || prefs.getLong("expires_at", 0L) <= now
+                    || prefs.getLong("locked_until", 0L) > now) return false;
+            try {
+                String salt = prefs.getString("salt", "");
+                byte[] expected = Base64.decode(prefs.getString("verifier", ""), Base64.NO_WRAP);
+                byte[] actual = offlinePinMac(pin, userId, merchantId, salt);
+                boolean valid = MessageDigest.isEqual(expected, actual);
+                if (valid) {
+                    prefs.edit().putInt("failed_attempts", 0).putLong("locked_until", 0L).commit();
+                    return true;
+                }
+                int attempts = prefs.getInt("failed_attempts", 0) + 1;
+                long lockMs = attempts < 5 ? 0L : Math.min(15L * 60L * 1000L, 30_000L * (1L << Math.min(5, attempts - 5)));
+                prefs.edit().putInt("failed_attempts", attempts)
+                        .putLong("locked_until", lockMs == 0L ? 0L : now + lockMs).commit();
+                return false;
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_PIN_VERIFY_FAILED", ex);
+                return false;
+            }
         }
 
         @JavascriptInterface
