@@ -30,6 +30,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.webkit.WebViewAssetLoader;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -43,8 +44,10 @@ public class MainActivity extends Activity {
     private static final int MIC_PERMISSION = 4103;
     private static final int SAVE_FILE = 4104;
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
+    private static final String LOCAL_APP_URL = "https://appassets.androidplatform.net/assets/preview-live/index.html";
 
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
     private FrameLayout root;
     private LinearLayout recoveryPanel;
     private TextView recoveryTitle;
@@ -78,6 +81,9 @@ public class MainActivity extends Activity {
     }
 
     private void createWebView() {
+        assetLoader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
         webView = new WebView(this);
@@ -103,6 +109,11 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                android.webkit.WebResourceResponse local = assetLoader.shouldInterceptRequest(request.getUrl());
+                return local != null ? local : super.shouldInterceptRequest(view, request);
+            }
+
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
             }
@@ -111,9 +122,9 @@ public class MainActivity extends Activity {
                 Log.i(TAG, "PAGE_STARTED " + url);
                 pageStartedAt = SystemClock.elapsedRealtime();
                 Uri pageUri = Uri.parse(url);
-                trustedAppOrigin = "jadookay.github.io".equalsIgnoreCase(pageUri.getHost())
+                trustedAppOrigin = "appassets.androidplatform.net".equalsIgnoreCase(pageUri.getHost())
                         && pageUri.getPath() != null
-                        && pageUri.getPath().startsWith("/ai-merchant-os-locale-preview/preview-live/");
+                        && pageUri.getPath().startsWith("/assets/preview-live/");
                 startupVerified = false;
                 pageLoadFailed = false;
                 loadInProgress = true;
@@ -454,13 +465,13 @@ public class MainActivity extends Activity {
 
     private void loadAppUrl() {
         if (webView == null) return;
-        Log.i(TAG, "LOAD_URL " + APP_URL);
+        Log.i(TAG, "LOAD_LOCAL_ASSET_URL " + LOCAL_APP_URL);
         startupVerified = false;
         pageLoadFailed = false;
         loadInProgress = true;
         handler.removeCallbacks(startupTimeout);
         handler.postDelayed(startupTimeout, 18000);
-        webView.loadUrl(APP_URL);
+        webView.loadUrl(LOCAL_APP_URL);
     }
 
     @Override protected void onResume() {
