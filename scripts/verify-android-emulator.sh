@@ -36,8 +36,12 @@ grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
 # Verify the bundled sign-in shell survives a genuine Android airplane-mode
 # cold restart. This does not claim an authenticated merchant workspace was
 # restored; that requires a provisioned test account and cached business data.
+adb shell svc wifi disable || true
 adb shell cmd connectivity airplane-mode enable
-sleep 2
+sleep 3
+AIRPLANE=$(adb shell settings get global airplane_mode_on | tr -d '\\r')
+test "$AIRPLANE" = "1"
+adb logcat -c
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 12
@@ -46,10 +50,13 @@ grep 'AIBOSX_STARTUP' android-offline-logcat.txt > android-offline-startup-log.t
 adb shell dumpsys activity activities > android-offline-activity-state.txt
 adb exec-out screencap -p > aibosx-android-offline-startup.png
 grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-offline-startup-log.txt
-# Confirm Android itself reports no validated internet route in airplane mode.
-grep -q 'NATIVE_VALIDATED_NETWORK=false' android-offline-logcat.txt
+# Confirm the fresh app process explicitly reads airplane mode as offline.
+grep -q 'NATIVE_VALIDATED_NETWORK=false' android-offline-startup-log.txt
+! grep -q 'NATIVE_VALIDATED_NETWORK=true' android-offline-startup-log.txt
+# Confirm Android's airplane-mode setting remains enabled during the cold launch.
+test "$(adb shell settings get global airplane_mode_on | tr -d '\\r')" = "1"
 ! grep -q 'STARTUP_TIMEOUT' android-offline-startup-log.txt
 ! grep -q 'MAIN_FRAME_ERROR' android-offline-startup-log.txt
 echo "AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true"
 # Restore the emulator network state for subsequent jobs and diagnostics.
-adb shell cmd connectivity airplane-mode disable
+adb shell cmd connectivity airplane-mode disable\nadb shell svc wifi enable || true
