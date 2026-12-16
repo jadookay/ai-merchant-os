@@ -1060,7 +1060,17 @@ async function sheriRegisterDeviceSession(merchantId){
 async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
   if(!merchantId||!session?.user?.id)return true;
   if(state.merchant?.user_id===session.user.id){
-    try{await sheriRegisterDeviceSession(merchantId)}catch(e){console.warn('[Shericeri device] owner session registration failed',e)}
+    // Owner access is already established by Supabase Auth. Device-session
+    // registration is still performed, but must not hold the first workspace
+    // paint; retry on the next verification if the background RPC fails.
+    const key=String(session.user.id)+':'+String(merchantId);
+    if(window.__SHERI_DEVICE_SESSION_KEY!==key){
+      window.__SHERI_DEVICE_SESSION_KEY=key;
+      Promise.resolve().then(()=>sheriRegisterDeviceSession(merchantId)).catch(error=>{
+        if(window.__SHERI_DEVICE_SESSION_KEY===key)window.__SHERI_DEVICE_SESSION_KEY=null;
+        console.warn('[Shericeri device] owner session registration failed',error);
+      });
+    }
     return true;
   }
   const {data,error}=await sb.from('merchant_members').select('id,merchant_id,user_id,full_name,role,permissions,responsibility,status').eq('merchant_id',merchantId).eq('user_id',session.user.id).maybeSingle();
