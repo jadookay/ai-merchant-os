@@ -1819,7 +1819,8 @@ async function sheriSyncAccountingSettingsOperation(op){
   await applyNewerSettings(current);
 }
 
-async function sheriSyncOutboxUnlocked(authorizationAlreadyVerified=false){
+async function sheriSyncOutboxUnlocked(){
+  const authorizationAlreadyVerified=arguments[0]===true;
   if(!session?.access_token||!state.merchant||!navigator.onLine||sheriSyncBusy||sheriSyncBatchDepth>0)return;
   sheriSyncBusy=true;
   try{
