@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 APK=android/app/build/outputs/apk/debug/app-debug.apk
-PACKAGE=rw.jadookay.aibos.preview.offlinerestore.v6
+PACKAGE=rw.jadookay.aibos.preview.offlinerestore.v7
 adb start-server
 adb wait-for-device
 READY=0
@@ -17,7 +17,7 @@ adb logcat -c
 # Confirm no earlier test package is being silently upgraded/replaced.
 adb install "$APK"
 adb shell pm path "$PACKAGE" | grep -q 'base.apk'
-adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=8'
+adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=9'
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 25
