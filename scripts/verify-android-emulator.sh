@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 APK=android/app/build/outputs/apk/debug/app-debug.apk
-PACKAGE=rw.jadookay.aibos.preview.recoverytest.v4
+PACKAGE=rw.jadookay.aibos.preview.recoverytest.v6
 adb start-server
 adb wait-for-device
 READY=0
@@ -14,7 +14,13 @@ for attempt in $(seq 1 90); do
 done
 if [[ "$READY" -ne 1 ]]; then adb logcat -d -v threadtime > android-full-logcat.txt 2>&1 || true; exit 1; fi
 adb logcat -c
-adb install -r "$APK"
+# Confirm no earlier test package is being silently upgraded/replaced.
+if adb shell pm list packages | grep -q 'rw.jadookay.aibos.preview.recoverytest.v6'; then
+  adb shell pm uninstall "$PACKAGE"
+fi
+adb install "$APK"
+adb shell pm path "$PACKAGE" | grep -q 'base.apk'
+adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=6'
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 25
