@@ -17,7 +17,7 @@ adb logcat -c
 # Confirm no earlier test package is being silently upgraded/replaced.
 adb install "$APK"
 adb shell pm path "$PACKAGE" | grep -q 'base.apk'
-adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=11'
+adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=12'
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 25
