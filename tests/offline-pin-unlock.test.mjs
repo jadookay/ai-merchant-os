@@ -23,6 +23,8 @@ test('offline PIN is bound to the previously authorized user and merchant', () =
   assert.match(java, /userId\.equals\(prefs\.getString\("user_id", ""\)\)/);
   assert.match(java, /merchantId\.equals\(prefs\.getString\("merchant_id", ""\)\)/);
   assert.match(html, /cached\.user_id===profile\.userId\|\|cached\.local_user_id===profile\.userId\|\|cached\.membership\?\.user_id===profile\.userId/);
+  assert.match(html, /snapshot\.device_id!==device\.id/);
+  assert.match(html, /snapshot\.user_id!==profile\.userId/);
   assert.match(html, /verifyOfflinePin\?\.\(pin,profile\.userId,profile\.merchantId\)/);
 });
 
