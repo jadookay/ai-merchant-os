@@ -1174,12 +1174,13 @@ async function sheriRegisterDeviceSession(merchantId){
   return true;
 }
 async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
+  sheriPerfMark('security-verification-start');
   if(!merchantId||!session?.user?.id)return true;
   if(state.merchant?.user_id===session.user.id){
     // Online owner access is granted only after the server confirms this device
     // session. Offline use remains available from the previously saved workspace.
-    if(!navigator.onLine)return true;
-    try{await sheriRegisterDeviceSession(merchantId);return true}
+    if(!navigator.onLine){sheriPerfMark('security-verification-offline-cache');return true}
+    try{await sheriRegisterDeviceSession(merchantId);sheriPerfMark('security-verification-success');return true}
     catch(e){
       console.warn('[Shericeri device] owner session rejected',e);
       // Preserve encrypted/local-first business data on transport or server errors.
@@ -1194,7 +1195,7 @@ async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
   const {data,error}=await sb.from('merchant_members').select('id,merchant_id,user_id,full_name,role,permissions,responsibility,status').eq('merchant_id',merchantId).eq('user_id',session.user.id).maybeSingle();
   if(error)throw error;
   if(data?.status==='active'){
-    try{await sheriRegisterDeviceSession(merchantId);state.currentMembership=data;return true;}
+    try{await sheriRegisterDeviceSession(merchantId);state.currentMembership=data;sheriPerfMark('security-verification-success');return true;}
     catch(e){
       console.warn('[Shericeri device] staff session rejected',e);
       if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e))){
@@ -1205,6 +1206,7 @@ async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
     }
   }
   // A missing or suspended membership is an explicit authorization denial.
+  sheriPerfMark('security-verification-denied');
   await sheriClearMerchantLocalData(merchantId);
   try{await sb.auth.signOut({scope:'local'})}catch(_){}
   return false;
@@ -2026,6 +2028,7 @@ async function sheriSyncOutboxUnlocked(){
 /* Origin-wide merchant-scoped mutex: prevents two tabs on this device from
    concurrently replaying the same durable outbox. */
 async function sheriSyncOutbox(authorizationAlreadyVerified=false){
+  sheriPerfMark('sync-requested');
   if(!session?.access_token||!state.merchant?.id||!navigator.onLine||sheriSyncBusy||sheriSyncBatchDepth>0)return;
   if(!navigator.locks?.request){
     sheriSetConnectivity('degraded',sheriLocalized(
@@ -2041,7 +2044,9 @@ async function sheriSyncOutbox(authorizationAlreadyVerified=false){
       if(!lock)return;
       await sheriSyncOutboxUnlocked(authorizationAlreadyVerified);
     });
+    sheriPerfMark('sync-lock-cycle-complete');
   }catch(error){
+    sheriPerfMark('sync-failed');
     const message=String(error?.message||error||'Lock unavailable').slice(0,120);
     sheriSetConnectivity('degraded',sheriLocalized(
       'Safe synchronization could not obtain its device lock. Your saved changes remain queued: '+message,
@@ -3783,6 +3788,7 @@ function sheriDocumentShell(content){
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px system-ui,Arial,sans-serif;padding:18px;color:#172033}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d1d5db;padding:6px;text-align:left}img{max-width:100%;height:auto}</style></head><body>'+content+'</body></html>';
 }
 function sheriOpenDocumentViewer(blob,filename,previewHtml){
+  sheriPerfMark('document-preview-open');
   const old=document.getElementById('sheriDocumentViewer');if(old?.__sheriClose)old.__sheriClose();else old?.remove();
   const name=String(filename||'document').replace(/[<>"]/g,'');
   const type=String(blob?.type||'application/octet-stream').toLowerCase();
@@ -3851,6 +3857,7 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
     const action=event.target.closest('[data-doc-action]')?.dataset.docAction;if(!action)return;
     if(action==='close'||action==='cancel'){cleanup();return}
     if(action==='save'){
+      sheriPerfMark('document-save-start');
       try{
         if(window.AIBOSX_NATIVE?.saveFile){
           const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
@@ -3863,6 +3870,7 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
       return;
     }
     if(action==='print'){
+      sheriPerfMark('document-print-start');
       if(window.AIBOSX_NATIVE?.printHtml){
         if(!documentHtml){sheriToast(labels.preparing,'warning');return}
         try{window.AIBOSX_NATIVE.printHtml(name,documentHtml)}
@@ -4599,6 +4607,7 @@ function sheriConfirmVoiceEntry(){const p=window.__sheriPendingVoice;if(!p)retur
 function sheriDiscardVoiceEntry(){const p=window.__sheriPendingVoice;window.__sheriPendingVoice=null;const el=p&&document.getElementById(p.statusId);if(el)el.textContent='Recording discarded. No changes were applied.'}
 function sheriStopFormVoice(){if(sheriFormVoiceTimer){clearTimeout(sheriFormVoiceTimer);sheriFormVoiceTimer=null;}if(sheriFormVoiceRecorder&&sheriFormVoiceRecorder.state!=='inactive')sheriFormVoiceRecorder.stop();}
 async function sheriStartFormVoice(statusId,onTranscript,hint){
+  sheriPerfMark('voice-recording-requested');
   const status=document.getElementById(statusId);if(!status)return;
   if(sheriFormVoiceRecorder&&sheriFormVoiceRecorder.state==='recording'){status.textContent='Processing your recording…';sheriStopFormVoice();return;}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Audio recording is not supported here. Open the app in Chrome over HTTPS, or type the details.';return;}
@@ -4612,6 +4621,7 @@ async function sheriStartFormVoice(statusId,onTranscript,hint){
     recorder.ondataavailable=e=>{if(e.data&&e.data.size)sheriFormVoiceChunks.push(e.data)};
     recorder.onerror=e=>{status.textContent=sheriLocalizedErrorMessage(e.error,'Microphone recording failed. Check microphone permission and try again.','L’enregistrement du microphone a échoué. Vérifiez l’autorisation et réessayez.','Gufata amajwi byanze. Reba uruhushya rwa mikoro wongere ugerageze.','Kurekodi kwa maikrofoni kumeshindwa. Kagua ruhusa kisha ujaribu tena.');stream.getTracks().forEach(t=>t.stop());};
     recorder.onstop=async()=>{
+      sheriPerfMark('voice-recording-stopped');
       stream.getTracks().forEach(t=>t.stop());sheriFormVoiceStream=null;sheriFormVoiceRecorder=null;
       const blob=new Blob(sheriFormVoiceChunks,{type:recorder.mimeType||'audio/webm'});sheriFormVoiceChunks=[];
       if(blob.size<800){status.textContent='The recording was too short or silent. Tap Voice and try again.';return;}
@@ -4619,7 +4629,7 @@ async function sheriStartFormVoice(statusId,onTranscript,hint){
       try{const transcript=await sheriTranscribeFormAudio(blob);window.__sheriPendingVoice={transcript,onTranscript,statusId};status.innerHTML='Heard: “'+esc(transcript)+'” <div class="actions" style="margin-top:7px"><button class="btn small" onclick="sheriConfirmVoiceEntry()">Use this recording</button><button class="btn small secondary" onclick="sheriDiscardVoiceEntry()">Discard</button></div>';}
       catch(err){status.textContent=sheriLocalizedErrorMessage(err,'Voice input could not be completed. You can type the details instead.','La saisie vocale n’a pas abouti. Vous pouvez saisir les informations au clavier.','Kwinjiza amakuru ukoresheje ijwi ntibyashobotse. Ushobora kuyandika.','Uingizaji wa sauti haujakamilika. Unaweza kuandika maelezo badala yake.')}
     };
-    recorder.start(250);status.innerHTML='🔴 Recording… '+esc(hint||'Speak now')+' <button class="btn small" onclick="sheriStopFormVoice()">Done recording</button>';
+    recorder.start(250);sheriPerfMark('voice-recording-active');status.innerHTML='🔴 Recording… '+esc(hint||'Speak now')+' <button class="btn small" onclick="sheriStopFormVoice()">Done recording</button>';
     sheriFormVoiceTimer=setTimeout(()=>{if(recorder.state==='recording'){status.textContent='Recording time limit reached. Processing…';sheriStopFormVoice();}},12000);
   }catch(err){if(sheriFormVoiceStream){sheriFormVoiceStream.getTracks().forEach(t=>t.stop());sheriFormVoiceStream=null;}status.textContent=sheriLocalizedErrorMessage(err,'Voice input could not be completed. Check microphone permission or type the details instead.','La saisie vocale n’a pas abouti. Vérifiez l’autorisation du microphone ou saisissez les informations.','Kwinjiza amakuru ukoresheje ijwi ntibyashobotse. Reba uruhushya rwa mikoro cyangwa wandike amakuru.','Uingizaji wa sauti haujakamilika. Kagua ruhusa ya maikrofoni au andika maelezo badala yake.')}
 }
