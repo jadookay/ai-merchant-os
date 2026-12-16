@@ -1330,6 +1330,10 @@ test("live offline auth transition emits bounded diagnostics without changing au
 test("offline token refresh does not force an already-authorized cached workspace back to sign-in", () => {
   assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
   assert.ok(previewHtml.includes("Offline mode — your previously authorized workspace remains available on this device."));
+  assert.ok(previewHtml.includes("let sheriOfflineAuthRecoveryPending=false"));
+  assert.ok(previewHtml.includes("async function sheriRecoverOfflineAuth()"));
+  assert.ok(previewHtml.includes("sb.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token})"));
+  assert.ok(previewHtml.includes("if(sheriOfflineAuthRecoveryPending){await sheriRecoverOfflineAuth();return}"));
   assert.ok(previewHtml.includes("session=null;sheriAuthBootstrapDoneUserId=null;showSignIn()"));
   assert.ok(previewHtml.includes("async function signOut()"));
 });
