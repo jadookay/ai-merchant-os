@@ -428,7 +428,7 @@ window.ensurePdfJs=async function(){
       if(result.error)throw result.error;
       if(result.data?.session){
         status('Signed in. Loading your business…');
-        setTimeout(()=>location.reload(),50);
+        if(typeof window.onAuthed==='function')await window.onAuthed(result.data.session);
       }else status('Authentication completed. Please wait…');
     }catch(e){status(sheriLocalizedErrorMessage(e,'Authentication failed. Check your credentials and connection, then try again.','L’authentification a échoué. Vérifiez vos identifiants et votre connexion, puis réessayez.','Kwinjira byanze. Reba amakuru ukoresha na internet wongere ugerageze.','Uthibitishaji umeshindwa. Kagua taarifa zako na muunganisho kisha ujaribu tena.'),true)}
     finally{if(btn){btn.disabled=false;btn.textContent='Sign in'}}
