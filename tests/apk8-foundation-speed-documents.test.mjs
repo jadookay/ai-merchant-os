@@ -1,9 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 
 const app = fs.readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const native = fs.readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+
+test('all inline APK8 application JavaScript parses before Android packaging', () => {
+  const blocks = [...app.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  let parsed = 0;
+  for (const [, attributes, source] of blocks) {
+    if (/\\bsrc\\s*=/.test(attributes)) continue;
+    new vm.Script(source, { filename: 'preview-live-inline-' + parsed + '.js' });
+    parsed++;
+  }
+  assert.ok(parsed >= 10, 'expected to parse the inline application scripts');
+});
 
 test('startup warms IndexedDB alongside Supabase and shares one open request', () => {
   assert.match(app, /window\.__SHERI_OFFLINE_READY=sheriWithTimeout\(sheriOfflineInit\(\)/);
