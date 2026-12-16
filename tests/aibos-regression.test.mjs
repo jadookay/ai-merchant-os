@@ -1012,6 +1012,11 @@ test("Android preview wrapper is isolated from production app identity and backe
   assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.recoverytest.v4'"));
   assert.ok(gradle.includes("versionCode 5"));
   assert.ok(gradle.includes("versionName 'APK8-recovery-test.5'"));
+  assert.ok(gradle.includes("copyPreviewLocaleAssets"));
+  assert.ok(gradle.includes("manifest.v14.5.0-rc.6.json"));
+  assert.ok(gradle.includes("rw.v14.5.0-rc.6.json"));
+  assert.ok(gradle.includes("fr.v14.5.0-rc.6.json"));
+  assert.ok(gradle.includes("sw.v14.5.0-rc.6.json"));
   assert.ok(manifest.includes('android:label="AIBOSX Recovery Test"'));
   assert.ok(manifest.includes('android:icon="@drawable/aibosx_logo"'));
   assert.ok(manifest.includes('android:roundIcon="@drawable/aibosx_logo"'));
