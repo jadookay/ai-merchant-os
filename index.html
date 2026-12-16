@@ -3798,10 +3798,7 @@ async function seedDemoData(){
 // ── Backup / restore ─────────────────────────────────────────────────────
 function exportData(){
   const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download=`ai-merchant-os-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob,`ai-merchant-os-backup-${new Date().toISOString().slice(0,10)}.json`);
 }
 async function importData(input){
   // P0 safety hold: the legacy importer can replace source records outside
@@ -5989,7 +5986,7 @@ async function shericeriRespond(transcript){
     ensureVoicesLoaded(350).catch(()=>{});
   }
 })();
-(async function boot(){try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Please wait a few seconds and refresh once.',true);console.error('[Shericeri auth init]',e);return;}sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out').catch(e=>console.warn('[Shericeri boot]',e));initProfileSelectors();initRecoveryForm();probeAuthProviders().catch(()=>{});try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT')location.reload()});})();
+(async function boot(){try{await sheriInitSupabase();}catch(e){setAuthStatus('Authentication service is still loading. Please wait a few seconds and refresh once.',true);console.error('[Shericeri auth init]',e);return;}sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out').catch(e=>console.warn('[Shericeri boot]',e));initProfileSelectors();initRecoveryForm();probeAuthProviders().catch(()=>{});try{const u=new URL(window.location.href);const hash=new URLSearchParams((u.hash||'').replace(/^#/,'').replace(/^\?/,'&'));const errCode=hash.get('error_code');const errDesc=hash.get('error_description');if(errCode||errDesc){const code=String(errCode||'').toLowerCase();const desc=decodeURIComponent(String(errDesc||'').replace(/\+/g,' '));const msg=code==='otp_expired'||desc.toLowerCase().includes('otp_expired')?'That password-reset link has expired or has already been used. Request a new password-reset link.':desc||'The authentication link could not be completed. Please try again.';switchAuthMode('forgot-password');setAuthStatus(msg,true);history.replaceState({},document.title,u.pathname+u.search)}else if((u.hash||'').toLowerCase().includes('type=recovery')){switchAuthMode('reset-password')}}catch(_){}const sessionResult=await sheriWithTimeout(sb.auth.getSession(),8000,'Session check timed out');const existing=sessionResult?.data?.session;if(existing)await onAuthed(existing);sheriHideInternalAccountingUi();sb.auth.onAuthStateChange((event,sess)=>{if(sess)session=sess;if(event==='SIGNED_IN'&&sess)onAuthed(sess);if(event==='PASSWORD_RECOVERY'){switchAuthMode('reset-password');setAuthStatus('Enter your new password.')}if(event==='SIGNED_OUT'){session=null;try{showSignIn()}catch(_){}}});})();
 
 function sheriDiagAudioIntegrity(body){try{if(!body||typeof body!=='object')return;if(body.first_bytes)sheriDiagSet('Whisper first bytes',String(body.first_bytes));if(body.webm_signature)sheriDiagSet('Whisper WebM signature',String(body.webm_signature));if(body.audio_bytes!=null)sheriDiagSet('Whisper audio bytes',String(body.audio_bytes));if(body.audio_mime)sheriDiagSet('Whisper audio MIME',String(body.audio_mime));}catch(_){}}
 
@@ -6779,7 +6776,9 @@ async function exportStatement(id,title,kind){
       await sheriEnsureXlsx();
       const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb,ws,title.slice(0,31));
-      XLSX.writeFile(wb,filename+'.xlsx');return;
+      const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      const preview='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:13px system-ui;padding:16px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px;text-align:left}</style>'+XLSX.utils.sheet_to_html(ws);
+      downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),filename+'.xlsx',preview);return;
     }
     if(kind==='doc'){
       const html=`<html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body><h2>${esc(state.merchant?.name||'Business')} — ${esc(title)}</h2>${el.innerHTML}
