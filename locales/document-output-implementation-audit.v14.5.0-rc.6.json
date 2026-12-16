@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "releaseLine": "V14.5.0-rc.6",
-  "status": "in-app document workflows implemented; Android emulator and physical-device validation pending",
+  "status": "source-localized-and-render-simulated-native-review-pending",
   "sourceSnapshot": {
     "path": "preview-live/index.html",
     "blobSha": "c802c860c6eafb969b62761e695810d8a38a5330",
@@ -85,16 +85,16 @@
     "placeholderParity": "passed",
     "jsPdfLanguageMetadata": "present",
     "localeDateAndCurrencyHelpers": "present",
-    "renderedPdfValidation": "jsPDF generation is routed to an in-app PDF.js preview; Android PrintManager bridge implemented; emulator/physical runtime validation pending",
-    "thermalPrinterValidation": "58mm/80mm receipt layout retained in the in-app preview; native Android PrintManager bridge implemented; physical printer not yet tested",
-    "wordExcelCsvRoundTrip": "Word-compatible HTML, Excel and CSV exports open in the in-app document viewer; Android Save uses ACTION_CREATE_DOCUMENT; device round-trip pending",
-    "desktopAndroidVisualValidation": "Android first-paint and native document bridge checks added to emulator workflow; emulator/physical device run pending",
+    "renderedPdfValidation": "invoice-payment-receipt-supplier-bill-and-financial-statement-PDF-browser-generation-passed",
+    "thermalPrinterValidation": "58mm-and-80mm-print-PDF-simulation-passed; physical-printer-not-tested",
+    "wordExcelCsvRoundTrip": "Word-compatible-HTML-DOC-Excel-CSV-export-simulation-passed",
+    "desktopAndroidVisualValidation": "pending",
     "nativeTerminologyReview": "pending"
   },
   "releaseGate": {
     "humanReview": "not-approved",
     "voiceReview": "not-approved",
-    "documentOutputGate": "in-app viewer and native Android Save/Print bridges implemented; emulator and physical-device validation pending",
+    "documentOutputGate": "render-simulation-passed; native terminology and physical-device review pending",
     "languageEnablement": false,
     "productionMerge": false,
     "deployment": false
@@ -108,5 +108,11 @@
     "outboxSyncIdempotencyChanged": false
   },
   "runtimeChanged": true,
-  "implementation": "APK8 preview source now routes receipts, reports, bills, invoices and exports through a localized in-app document viewer. Android Save uses the Storage Access Framework document picker; Android printing uses a dedicated WebView PrintDocumentAdapter and PrintManager. Existing transaction, inventory and accounting posting paths remain unchanged."
+  "implementation": "APK8 preview source routes receipts, reports, bills, invoices and exports through a localized in-app document viewer. Android Save uses the Storage Access Framework document picker; Android printing uses a dedicated WebView PrintDocumentAdapter and PrintManager. Existing transaction, inventory and accounting posting paths remain unchanged.",
+  "nativeImplementation": {
+    "viewer": "Localized in-app preview with Print, Save, Cancel and Close for receipts and generated/downloaded documents.",
+    "androidSave": "ACTION_CREATE_DOCUMENT via a JavaScript bridge restricted to the isolated preview origin.",
+    "androidPrint": "PrintManager and WebView PrintDocumentAdapter; PDF pages rendered with PDF.js for native preview/print.",
+    "runtimeValidation": "Pending Android emulator run and physical Itel A06 / printer validation."
+  }
 }
