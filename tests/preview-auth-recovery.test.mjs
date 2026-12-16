@@ -51,6 +51,7 @@ test('Android offline detection uses validated native connectivity rather than s
   const manifest = readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
   assert.ok(activity.includes('public boolean isNetworkConnected()'));
   assert.match(activity, /NET_CAPABILITY_VALIDATED/);
+  assert.match(activity, /Settings\.Global\.AIRPLANE_MODE_ON/);
   assert.match(activity, /registerDefaultNetworkCallback/);
   assert.match(activity, /NATIVE_VALIDATED_NETWORK=/);
   assert.match(manifest, /android.permission.ACCESS_NETWORK_STATE/);
@@ -105,8 +106,8 @@ test('offline restore APK uses a fresh side-by-side package identity', () => {
   const gradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
   const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
   const emulatorScript = readFileSync(new URL('../scripts/verify-android-emulator.sh', import.meta.url), 'utf8');
-  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.v7'"));
-  assert.match(gradle, /versionCode 9/);
-  assert.ok(workflow.includes("rw.jadookay.aibos.preview.offlinerestore.v7"));
-  assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos.preview.offlinerestore.v7"));
+  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.v8'"));
+  assert.match(gradle, /versionCode 10/);
+  assert.ok(workflow.includes("rw.jadookay.aibos.preview.offlinerestore.v8"));
+  assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos.preview.offlinerestore.v8"));
 });
