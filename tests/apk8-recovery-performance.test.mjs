@@ -18,7 +18,7 @@ test('initial authenticated hydration reuses verified authorization without weak
 });
 
 test('navigation does not rebuild the hydrated workspace and accounting setup is outside render',()=>{
-  assert.match(html,/if\(!sheriWorkspaceRendered&&!sheriDeferBackgroundRender\(\)\)render\(\)/);
+  assert.match(html,/if\(!sheriWorkspaceRendered\)\{if\(!sheriDeferBackgroundRender\(\)\)render\(\);\}/);
   assert.match(html,/let sheriAccountingBaseReady=false/);
   assert.match(html,/if\(sheriAccountingBaseReady\)\{renderMoney\(\);renderReports\(\);\}/);
   assert.doesNotMatch(html,/accEnsureBase\(\)\.then\(\(\)=>\{renderMoney\(\);renderReports\(\)\}\)/);
