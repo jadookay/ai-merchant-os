@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintJob;
@@ -290,6 +291,10 @@ public class MainActivity extends Activity {
 
     private boolean hasValidatedNetwork() {
         try {
+            // Android can retain a Wi-Fi network while airplane mode is enabled.
+            // Treat the explicit system airplane-mode switch as offline regardless
+            // of stale or emulator-specific NetworkCapabilities.
+            if (Settings.Global.getInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) == 1) return false;
             if (connectivityManager == null) connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             if (connectivityManager == null) return false;
             Network active = connectivityManager.getActiveNetwork();
@@ -324,6 +329,7 @@ public class MainActivity extends Activity {
             };
             connectivityManager.registerDefaultNetworkCallback(networkCallback);
             Log.i(TAG, "NATIVE_NETWORK_MONITOR_READY=true");
+            Log.i(TAG, "NATIVE_VALIDATED_NETWORK=" + hasValidatedNetwork());
         } catch (Exception ex) {
             Log.w(TAG, "NATIVE_NETWORK_MONITOR_FAILED", ex);
         }
