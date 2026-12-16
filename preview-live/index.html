@@ -3439,17 +3439,28 @@ function printLastReceipt(){
       if(typeof sheriToast==='function')sheriToast(error.message||'Offline PIN setup failed.','error');
     }
   }
+  // An asynchronous bootstrap callback must never recreate the legacy no-PIN
+  // offline authorization after an explicit logout has cleared it.
+  if(typeof sheriRememberOfflineAuthorization==='function'){
+    const originalRememberOfflineAuthorization=sheriRememberOfflineAuthorization;
+    sheriRememberOfflineAuthorization=function(userId,merchantId){
+      if(window.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS||!session?.access_token||session?.user?.id!==userId||state.merchant?.id!==merchantId)return false;
+      return originalRememberOfflineAuthorization.apply(this,arguments);
+    };
+  }
   // Preserve the last verified session only as Android-Keystore encrypted data.
   // It can be released after PIN verification, then revalidated with Supabase on reconnect.
   if(typeof signOut==='function'){
     const originalSignOut=signOut;
     signOut=async function(){
+      window.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS=true;
       try{
         if(!window.__SHERI_OFFLINE_PIN_SESSION&&session?.access_token&&session?.refresh_token&&session?.user?.id&&state.merchant?.id){
           bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
         }
       }catch(error){console.warn('[AIBOSX offline session] secure token backup failed',error)}
-      return originalSignOut.apply(this,arguments);
+      try{return await originalSignOut.apply(this,arguments)}
+      finally{window.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS=false}
     };
   }
   // Never run server synchronization or server refresh while this is a PIN-only
