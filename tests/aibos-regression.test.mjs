@@ -1324,6 +1324,7 @@ test("live offline auth transition emits bounded diagnostics without changing au
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('browser-online-event'"));
   assert.ok(previewHtml.includes("sheriAuthDiagnostic('showSignIn-called'"));
   assert.ok(previewHtml.includes("if(sheriIsActuallyOffline()&&session?.user?.id&&state.merchant?.id&&sheriAuthBootstrapDoneUserId===session.user.id&&document.getElementById('appRoot')?.style.display!=='none')"));
+  assert.ok(previewHtml.includes("sheriAuthBootstrapDoneUserId===session.user.id"));
   assert.ok(previewHtml.includes("async function signOut()"));
 });
 
