@@ -7,6 +7,9 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.os.Build;
 import android.os.Handler;
@@ -50,6 +53,8 @@ public class MainActivity extends Activity {
     private static final String LOCAL_APP_URL = "https://appassets.androidplatform.net/assets/preview-live/index.html";
 
     private WebView webView;
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
     private WebViewAssetLoader assetLoader;
     private FrameLayout root;
     private LinearLayout recoveryPanel;
@@ -79,6 +84,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(0xFF010080);
         getWindow().setNavigationBarColor(0xFF010080);
         createWebView();
+        registerNetworkMonitor();
         showLoading();
         loadAppUrl();
     }
@@ -282,6 +288,56 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AIBOSXNativeBridge(), "AIBOSX_NATIVE");
     }
 
+    private boolean hasValidatedNetwork() {
+        try {
+            if (connectivityManager == null) connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivityManager == null) return false;
+            Network active = connectivityManager.getActiveNetwork();
+            if (active == null) return false;
+            NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(active);
+            return caps != null
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Exception ex) {
+            Log.w(TAG, "NETWORK_STATE_CHECK_FAILED", ex);
+            return false;
+        }
+    }
+
+    private void registerNetworkMonitor() {
+        try {
+            connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivityManager == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+                Log.w(TAG, "NATIVE_NETWORK_MONITOR_UNAVAILABLE");
+                return;
+            }
+            networkCallback = new ConnectivityManager.NetworkCallback() {
+                private void publish(boolean online) {
+                    WebView current = webView;
+                    if (current != null) current.post(() -> current.evaluateJavascript(
+                            "window.dispatchEvent(new Event('" + (online ? "online" : "offline") + "'))", null));
+                    Log.i(TAG, "NATIVE_VALIDATED_NETWORK=" + online);
+                }
+                @Override public void onAvailable(Network network) { publish(hasValidatedNetwork()); }
+                @Override public void onLost(Network network) { publish(hasValidatedNetwork()); }
+                @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) { publish(hasValidatedNetwork()); }
+            };
+            connectivityManager.registerDefaultNetworkCallback(networkCallback);
+            Log.i(TAG, "NATIVE_NETWORK_MONITOR_READY=true");
+        } catch (Exception ex) {
+            Log.w(TAG, "NATIVE_NETWORK_MONITOR_FAILED", ex);
+        }
+    }
+
+    private void unregisterNetworkMonitor() {
+        try {
+            if (connectivityManager != null && networkCallback != null) connectivityManager.unregisterNetworkCallback(networkCallback);
+        } catch (Exception ex) {
+            Log.w(TAG, "NATIVE_NETWORK_MONITOR_CLEANUP_FAILED", ex);
+        }
+        networkCallback = null;
+    }
+
     private boolean isTrustedAppUrl() {
         return trustedAppOrigin;
     }
@@ -297,6 +353,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isPreviewBuild() {
             return isTrustedAppUrl();
+        }
+
+        @JavascriptInterface
+        public boolean isNetworkConnected() {
+            return hasValidatedNetwork();
         }
 
         @JavascriptInterface
@@ -559,6 +620,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        unregisterNetworkMonitor();
         if (fileCallback != null) fileCallback.onReceiveValue(null);
         clearPendingSave();
         if (webView != null) {
