@@ -3362,6 +3362,9 @@ function printLastReceipt(){
     window.__SHERI_OFFLINE_PIN_PROFILE=profile;
     try{
       await sheriOpenLocalDb();
+      const device=sheriDeviceIdentity();
+      const snapshot=await sheriGet('meta','offline_snapshot:'+profile.merchantId).catch(()=>null);
+      if(!snapshot||snapshot.version!==1||snapshot.user_id!==profile.userId||snapshot.device_id!==device.id)throw new Error('This phone no longer has a complete authorized offline snapshot for this account.');
       const cached=await sheriGet('merchants',profile.merchantId);
       const belongs=cached&&(cached.user_id===profile.userId||cached.local_user_id===profile.userId||cached.membership?.user_id===profile.userId);
       if(!belongs)throw new Error('This phone no longer has the saved workspace for this account.');
@@ -3392,6 +3395,8 @@ function printLastReceipt(){
     const pin=await showPinDialog('setup');if(!pin)return;
     try{
       await sheriSaveSnapshot();await sheriSaveAccountingSnapshot();
+      const device=sheriDeviceIdentity();
+      await sheriPut('meta','offline_snapshot:'+state.merchant.id,{version:1,merchant_id:state.merchant.id,user_id:session.user.id,device_id:device.id,saved_at:new Date().toISOString()});
       if(bridge()?.setOfflinePin?.(pin,session.user.id,state.merchant.id)!==true)throw new Error(tr('The offline PIN could not be updated securely.','Le PIN hors ligne n’a pas pu être mis à jour de manière sécurisée.','PIN yo kuri offline ntiyabashije kuvugururwa mu mutekano.','PIN ya nje ya mtandao haikuweza kusasishwa kwa usalama.'));
       bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
       ensureUnlockButton();
@@ -3422,6 +3427,8 @@ function printLastReceipt(){
     try{
       await sheriSaveSnapshot();
       await sheriSaveAccountingSnapshot();
+      const device=sheriDeviceIdentity();
+      await sheriPut('meta','offline_snapshot:'+state.merchant.id,{version:1,merchant_id:state.merchant.id,user_id:session.user.id,device_id:device.id,saved_at:new Date().toISOString()});
       const saved=bridge().setOfflinePin(pin,session.user.id,state.merchant.id)===true;
       if(!saved)throw new Error(tr('The offline PIN could not be saved securely on this phone.','Le PIN hors ligne n’a pas pu être enregistré de manière sécurisée sur ce téléphone.','PIN yo kuri offline ntiyabashije kubikwa mu buryo bwizewe kuri iyi telefoni.','PIN ya nje ya mtandao haikuweza kuhifadhiwa kwa usalama kwenye simu hii.'));
       window.__SHERI_OFFLINE_SESSION_BACKUP_READY=!!(session.access_token&&session.refresh_token&&bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id)===true);
