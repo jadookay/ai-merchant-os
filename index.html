@@ -3398,10 +3398,11 @@ async function handleImportFile(input){
       const dataUrl=await fileToDataUrl(file);
       items=await extractBatchFromImage(dataUrl,status);
     }else if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
-      if(!window.pdfjsLib){status.textContent='PDF reading library did not load. Check your connection and try again.';input.value='';return}
+      status.textContent='Loading the PDF reader…';
+      const pdfjs=await window.ensurePdfJs();
       status.textContent='Rendering PDF page…';
       const buf=await file.arrayBuffer();
-      const pdf=await (await window.ensurePdfJs()).getDocument({data:buf}).promise;
+      const pdf=await pdfjs.getDocument({data:buf}).promise;
       const page=await pdf.getPage(1);
       const viewport=page.getViewport({scale:2});
       const canvas=document.createElement('canvas');
@@ -3411,7 +3412,9 @@ async function handleImportFile(input){
       items=await extractBatchFromImage(dataUrl,status);
       if(pdf.numPages>1)status.textContent+=` (Note: only the first of ${pdf.numPages} pages was read — import the rest separately if needed.)`;
     }else{
-      if(!window.XLSX){status.textContent='Spreadsheet reading library did not load. Check your connection and try again.';input.value='';return}
+      status.textContent='Loading the spreadsheet reader…';
+      await sheriEnsureXlsx();
+      if(!window.XLSX)throw new Error('Spreadsheet reader did not initialize.');
       status.textContent='Reading spreadsheet…';
       const buf=await file.arrayBuffer();
       const wb=XLSX.read(buf,{type:'array',cellDates:true});
