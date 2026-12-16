@@ -7,8 +7,12 @@ const gradle = fs.readFileSync(new URL('../android/app/build.gradle', import.met
 const workflow = fs.readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
 const emulator = fs.readFileSync(new URL('../scripts/verify-android-emulator.sh', import.meta.url), 'utf8');
 
-test('Android startup timeout rechecks the real sign-in surface before showing recovery', () => {
-  assert.match(activity, /STARTUP_TIMEOUT_RECHECK/);
+test('Android reveals locally rendered sign-in content immediately at first paint', () => {
+  assert.match(activity, /startupContentCommitted = true/);
+  assert.match(activity, /NATIVE_FIRST_PAINT_REVEALED=true/);
+  assert.match(activity, /hideRecovery\(\)/);
+  assert.match(activity, /if \(!startupVerified && !startupContentCommitted && webView != null\)/);
+  assert.match(activity, /if \(startupVerified \|\| startupContentCommitted \|\| webView == null\) return/);
   assert.match(activity, /verifyEntrySurface\(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true\)/);
   assert.match(activity, /private void verifyEntrySurface\(/);
   assert.match(activity, /visible\('authScreen'\)\|\|visible\('appRoot'\)\|\|visible\('onboardingScreen'\)/);
@@ -16,20 +20,21 @@ test('Android startup timeout rechecks the real sign-in surface before showing r
   assert.match(activity, /if \("true"\.equals\(value\)\)/);
 });
 
-test('slow first paint receives repeated DOM checks rather than an immediate false recovery screen', () => {
+test('background DOM checks remain available without blocking the first visible screen', () => {
   assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 5, false\)/);
   assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true\)/);
   assert.match(activity, /postDelayed\(\(\) -> verifyEntrySurface\(target, stage, attempt \+ 1, maxAttempts, recoverOnFailure\), 350L\)/);
   assert.match(activity, /startupRecoveryFallback = \(\) ->/);
   assert.match(activity, /postDelayed\(startupRecoveryFallback, 4000L\)/);
+  assert.match(activity, /handler.removeCallbacks\(startupTimeout\);\s*handler.removeCallbacks\(startupRecoveryFallback\);\s*hideRecovery\(\);/);
 });
 
-test('V14 is isolated from V13 and keeps the offline PIN native bridge in the APK', () => {
-  assert.match(gradle, /applicationId 'rw\.jadookay\.aibos\.preview\.offlinerestore\.testv14'/);
-  assert.match(gradle, /versionCode 14/);
-  assert.match(workflow, /AIBOSX-APK8-Signin-Cold-Start-v14/);
-  assert.match(workflow, /testv14/);
-  assert.match(emulator, /testv14/);
+test('V15 is isolated from earlier builds and keeps the offline PIN native bridge in the APK', () => {
+  assert.match(gradle, /applicationId 'rw\.jadookay\.aibos\.preview\.offlinerestore\.testv15'/);
+  assert.match(gradle, /versionCode 15/);
+  assert.match(workflow, /AIBOSX-APK8-Signin-First-Paint-v15/);
+  assert.match(workflow, /testv15/);
+  assert.match(emulator, /testv15/);
   for (const method of ['setOfflinePin', 'getOfflinePinProfile', 'verifyOfflinePin', 'storeOfflineSession', 'getOfflineSession']) {
     assert.ok(activity.includes(method), `Missing native offline PIN method: ${method}`);
   }
