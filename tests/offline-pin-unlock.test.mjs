@@ -11,6 +11,8 @@ test('offline PIN is a four-digit Android Keystore-backed verifier', () => {
   assert.match(java, /pin\.matches\("\[0-9\]\{4\}"\)/);
   assert.match(java, /MessageDigest\.isEqual\(expected, actual\)/);
   assert.match(java, /OFFLINE_PIN_VALIDITY_MS/);
+  assert.match(java, /!hasValidatedNetwork\(\).*pin == null/);
+  assert.match(java, /hasValidatedNetwork\(\).*pin == null/);
 });
 
 test('offline PIN is bound to the previously authorized user and merchant', () => {
