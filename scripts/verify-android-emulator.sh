@@ -46,6 +46,8 @@ grep 'AIBOSX_STARTUP' android-offline-logcat.txt > android-offline-startup-log.t
 adb shell dumpsys activity activities > android-offline-activity-state.txt
 adb exec-out screencap -p > aibosx-android-offline-startup.png
 grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-offline-startup-log.txt
+# Confirm Android itself reports no validated internet route in airplane mode.
+grep -q 'NATIVE_VALIDATED_NETWORK=false' android-offline-logcat.txt
 ! grep -q 'STARTUP_TIMEOUT' android-offline-startup-log.txt
 ! grep -q 'MAIN_FRAME_ERROR' android-offline-startup-log.txt
 echo "AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true"
