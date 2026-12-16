@@ -200,8 +200,8 @@ test('preview authentication clearly separates isolated test users from producti
 });
 
 test('updated preview APK has a higher installable version code', () => {
-  assert.match(androidGradle, /versionCode 12/);
-  assert.match(androidGradle, /versionName 'APK8-offline-pin-unlock-test.12'/);
+  assert.match(androidGradle, /versionCode 13/);
+  assert.match(androidGradle, /versionName 'APK8-offline-pin-unlock-test.13'/);
 });
 
 
