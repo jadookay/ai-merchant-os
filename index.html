@@ -2187,7 +2187,24 @@ function showOnboarding(){document.getElementById('authScreen').style.display='n
 async function ensureMerchant(){
   const cached=await sheriGetAll('merchants');
   const mine=cached.find(x=>x.local_user_id===session.user.id||x.record?.user_id===session.user.id||x.user_id===session.user.id);
-  if(mine){state.merchant=mine.record||mine;if(mine.local_user_id===session.user.id&&state.merchant.user_id!==session.user.id)state.currentMembership=mine.membership||state.currentMembership;if(!navigator.onLine){sheriSetConnectivity('offline','Using saved business profile');return true}try{const result=await sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle(),7000,'Business profile refresh timed out');if(result.error)throw result.error;if(result.data){state.merchant=result.data;await sheriPut('merchants',result.data.id,{user_id:result.data.user_id,record:{...result.data}})}}catch(e){sheriSetConnectivity('degraded','Using saved business profile — server refresh is slow.')}return true}
+  if(mine){
+    state.merchant=mine.record||mine;
+    if(mine.local_user_id===session.user.id&&state.merchant.user_id!==session.user.id)state.currentMembership=mine.membership||state.currentMembership;
+    if(!navigator.onLine){sheriSetConnectivity('offline','Using saved business profile');return true}
+    // Cached profile is enough to enter the workspace. Refresh it in the
+    // background instead of making login wait for a round-trip to Supabase.
+    sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle(),7000,'Business profile refresh timed out')
+      .then(async result=>{
+        if(result.error)throw result.error;
+        if(result.data){
+          state.merchant=result.data;
+          await sheriPut('merchants',result.data.id,{user_id:result.data.user_id,record:{...result.data}});
+          if(document.getElementById('appRoot')?.style.display!=='none')render();
+        }
+      })
+      .catch(error=>{sheriSetConnectivity('degraded','Using saved business profile — server refresh is slow.');console.warn('[Shericeri profile refresh]',error)});
+    return true;
+  }
   if(!navigator.onLine)return false;
   const own=await sheriWithTimeout(sb.from('merchants').select('*').eq('user_id',session.user.id).maybeSingle(),7000,'Business profile lookup timed out');
   if(own.error)throw own.error;
@@ -2268,7 +2285,7 @@ async function onAuthed(sess){
   // user trapped on the login screen because a merchant-data request is slow.
   document.getElementById('authScreen').style.display='none';
   document.getElementById('resetPasswordPanel').style.display='none';
-  try{await sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out')}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
+  try{await (window.__SHERI_OFFLINE_READY||sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out'))}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
   let complete=false;
   try{
     complete=await ensureMerchant();
@@ -2277,12 +2294,20 @@ async function onAuthed(sess){
     // Keep the authenticated user in the app. Existing local business data
     // can still be used, while the server profile is retried later.
     if(state.merchant&&merchantProfileComplete(state.merchant)){
+      let membershipVerified=false;
+      if(navigator.onLine){
+        try{membershipVerified=await sheriVerifyActiveStaffMembership(state.merchant.id)}
+        catch(verifyError){console.warn('[Shericeri auth] membership verification delayed',verifyError);setAuthStatus('Your business access could not be verified. Please retry when connected.',true);return}
+        if(!membershipVerified)return;
+      }
+      const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(()=>false);
       document.getElementById('onboardingScreen').style.display='none';
       document.getElementById('appRoot').style.display='';
       render();
       sheriSubscribeMerchantRealtime(state.merchant.id);
       const n=document.getElementById('shericeriNotice');
       if(n)n.textContent='Signed in. Using your saved business profile while the server reconnects.';
+      loadAll(true,{membershipVerified,localSnapshotLoaded:localLoaded,skipLocalRender:true}).catch(error=>console.warn('[Shericeri cached refresh]',error));
       return;
     }
     document.getElementById('onboardingScreen').style.display='flex';
@@ -2290,12 +2315,21 @@ async function onAuthed(sess){
     return;
   }
   if(complete&&merchantProfileComplete(state.merchant)){
+    let membershipVerified=false;
+    if(navigator.onLine){
+      try{membershipVerified=await sheriVerifyActiveStaffMembership(state.merchant.id)}
+      catch(verifyError){console.warn('[Shericeri auth] membership verification delayed',verifyError);setAuthStatus('Your business access could not be verified. Please retry when connected.',true);return}
+      if(!membershipVerified)return;
+    }
+    // Hydrate the local snapshot before the first workspace paint. Remote
+    // refresh continues after the user can already interact with cached data.
+    const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(error=>{console.warn('[Shericeri auth] local snapshot delayed',error);return false});
     document.getElementById('authScreen').style.display='none';
     document.getElementById('onboardingScreen').style.display='none';
     document.getElementById('appRoot').style.display='';
     render();
     sheriSubscribeMerchantRealtime(state.merchant.id);
-    loadAll(true).then(()=>render()).catch(e=>{
+    loadAll(true,{membershipVerified,localSnapshotLoaded:localLoaded,skipLocalRender:true}).then(()=>render()).catch(e=>{
       console.warn('[Shericeri login] background data refresh failed',e);
       const n=document.getElementById('shericeriNotice');
       if(n)n.textContent='Signed in. Using saved business data while the server reconnects.';
@@ -2331,13 +2365,13 @@ async function sheriFetchAllRows(buildQuery,pageSize=500){
   }
   return {data:rows,error:null};
 }
-async function loadAll(silent=false){
+async function loadAll(silent=false,options={}){
   accServerSnapshotAuthoritative=false;
   const mId=state.merchant?.id; if(!mId)return;
-  if(navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return;
+  if(navigator.onLine&&!options.membershipVerified&&!(await sheriVerifyActiveStaffMembership(mId)))return;
   // Local-first: render immediately even when connectivity is poor.
-  const hadLocal=await sheriLoadLocalSnapshot(mId);
-  if(hadLocal&&!(silent&&sheriDeferBackgroundRender()))render();
+  const hadLocal=options.localSnapshotLoaded??await sheriLoadLocalSnapshot(mId);
+  if(hadLocal&&!options.skipLocalRender&&!(silent&&sheriDeferBackgroundRender()))render();
   if(!navigator.onLine){await accEnsureBase();await accEnsureOperationalLedger();sheriSetConnectivity('offline','Using on-device business data');return}
   try{
     const [{data:products,error:pErr},{data:sales,error:sErr},{data:expenses,error:eErr},{data:memory,error:mErr},{data:customers,error:cErr},{data:suppliers,error:supErr},{data:purchases,error:purErr},{data:cashEntries,error:cashErr},{data:budgets,error:budErr}]=await Promise.all([
