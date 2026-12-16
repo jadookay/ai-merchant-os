@@ -1009,9 +1009,9 @@ test("Android preview wrapper is isolated from production app identity and backe
   const gradle = readFileSync(new URL("../android/app/build.gradle", import.meta.url), "utf8");
   const manifest = readFileSync(new URL("../android/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
   const activity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
-  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv12'"));
-  assert.ok(gradle.includes("versionCode 12"));
-  assert.ok(gradle.includes("versionName 'APK8-offline-pin-unlock-test.12'"));
+  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv13'"));
+  assert.ok(gradle.includes("versionCode 13"));
+  assert.ok(gradle.includes("versionName 'APK8-offline-pin-unlock-test.13'"));
   assert.ok(gradle.includes("copyPreviewLocaleAssets"));
   assert.ok(gradle.includes("manifest.v14.5.0-rc.6.json"));
   assert.ok(gradle.includes("rw.v14.5.0-rc.6.json"));
