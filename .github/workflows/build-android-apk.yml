@@ -14,6 +14,7 @@ on:
       - roadmap/rwanda-competitive-build-2026-12-12
       - integration/unified-preview-localization-2026-12-13
       - feature/apk8-requested-fixes-2026-12-15
+      - recovery/apk8-side-by-side-test-2026-12-16
     paths:
       - 'android/**'
       - '.github/workflows/build-android-apk.yml'
@@ -48,12 +49,21 @@ jobs:
       - name: Build debug APK for device testing
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
+      - name: Verify separate package identity and APK signature
+        working-directory: android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          PACKAGE=$(apkanalyzer manifest application-id "$APK")
+          test "$PACKAGE" = "rw.jadookay.aibos.preview.recoverytest"
+          echo "Verified package: $PACKAGE"
+          apksigner verify --print-certs "$APK"
+          sha256sum "$APK"
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-Preview-Android-API36-Test-APK
+          name: AIBOSX-APK8-Recovery-Side-by-Side-Test
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
       - name: Mark artifact as preview-only
-        run: echo 'This APK uses the isolated preview application ID and preview backend. It is not a production or Play Store release.'
+        run: echo 'This APK uses a distinct side-by-side recovery-test application ID and isolated preview backend. It does not replace APK8 and is not a production or Play Store release.'
