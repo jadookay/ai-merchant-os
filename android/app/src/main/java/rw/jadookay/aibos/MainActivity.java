@@ -84,19 +84,19 @@ public class MainActivity extends Activity {
     private boolean startupVerified = false;
     private boolean pageLoadFailed = false;
     private boolean loadInProgress = false;
-    private final Runnable startupTimeout = () -> {
-        if (startupVerified || webView == null) return;
-        Log.w(TAG, "STARTUP_TIMEOUT_RECHECK url=" + webView.getUrl());
-        handler.removeCallbacks(startupRecoveryFallback);
-        handler.postDelayed(startupRecoveryFallback, 4000L);
-        verifyEntrySurface(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true);
-    };
     private final Runnable startupRecoveryFallback = () -> {
         if (!startupVerified && webView != null) {
             Log.e(TAG, "STARTUP_TIMEOUT url=" + webView.getUrl());
             showRecovery("AIBOSX is taking too long to open",
                     "The sign-in page did not become responsive. Check your connection and retry.");
         }
+    };
+    private final Runnable startupTimeout = () -> {
+        if (startupVerified || webView == null) return;
+        Log.w(TAG, "STARTUP_TIMEOUT_RECHECK url=" + webView.getUrl());
+        handler.removeCallbacks(startupRecoveryFallback);
+        handler.postDelayed(startupRecoveryFallback, 4000L);
+        verifyEntrySurface(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true);
     };
 
     private void verifyEntrySurface(WebView target, String stage, int attempt, int maxAttempts, boolean recoverOnFailure) {
