@@ -1202,11 +1202,13 @@ function sheriClearOfflineAuthorization(merchantId=null){
   }catch(_){try{localStorage.removeItem(SHERI_OFFLINE_AUTH_KEY)}catch(__){}}
 }
 async function sheriRestoreOfflineWorkspace(){
-  if(navigator.onLine||!window.indexedDB)return false;
+  if(navigator.onLine||!window.indexedDB||sheriMemoryOnly)return false;
   let record;
   try{record=JSON.parse(localStorage.getItem(SHERI_OFFLINE_AUTH_KEY)||'null')}catch(_){return false}
   if(!record||record.version!==1||!record.user_id||!record.merchant_id||!record.device_id)return false;
   if(record.device_id!==sheriDeviceIdentity().id)return false;
+  const snapshot=await sheriGet('meta','offline_snapshot:'+record.merchant_id).catch(()=>null);
+  if(!snapshot||snapshot.version!==1||snapshot.user_id!==record.user_id||snapshot.device_id!==record.device_id)return false;
   const cached=await sheriGet('merchants',record.merchant_id).catch(()=>null);
   if(!cached)return false;
   const merchant=cached.record||cached;
@@ -2745,9 +2747,6 @@ async function sheriRunAuthBootstrap(sess){
       return;
     }
   }
-  if(complete&&navigator.onLine&&session?.access_token&&merchantProfileComplete(state.merchant)){
-    sheriRememberOfflineAuthorization(sess.user.id,state.merchant.id);
-  }
   if(complete&&merchantProfileComplete(state.merchant)){
     sheriPerfMark('auth-access-verified');
     const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(error=>{console.warn('[Shericeri auth] local snapshot delayed',error);return false});
@@ -2759,7 +2758,23 @@ async function sheriRunAuthBootstrap(sess){
     render();
     sheriPerfMark('workspace-first-paint');
     sheriSubscribeMerchantRealtime(state.merchant.id);
-    loadAll(true,true,localLoaded).then(()=>{sheriPerfMark('remote-refresh-complete');render()}).catch(e=>{
+    loadAll(true,true,localLoaded).then(async refreshed=>{
+      sheriPerfMark('remote-refresh-complete');
+      if(refreshed&&navigator.onLine&&sess.access_token){
+        try{
+          await sheriSaveSnapshot();
+          await sheriSaveAccountingSnapshot();
+          const device=sheriDeviceIdentity();
+          await sheriPut('meta','offline_snapshot:'+state.merchant.id,{version:1,merchant_id:state.merchant.id,user_id:sess.user.id,device_id:device.id,saved_at:new Date().toISOString()});
+          if(sheriRememberOfflineAuthorization(sess.user.id,state.merchant.id))sheriPerfMark('offline-authorization-snapshot-committed');
+        }catch(snapshotError){
+          sheriClearOfflineAuthorization(state.merchant.id);
+          console.warn('[Shericeri offline auth] complete local snapshot could not be committed; offline restore remains disabled',snapshotError);
+        }
+      }
+      render();
+    }).catch(e=>{
+      sheriClearOfflineAuthorization(state.merchant?.id||null);
       console.warn('[Shericeri login] background data refresh failed',e);
       const n=document.getElementById('shericeriNotice');
       if(n)n.textContent='Signed in. Using saved business data while the server reconnects.';
@@ -2796,13 +2811,13 @@ async function sheriFetchAllRows(buildQuery,pageSize=500){
   return {data:rows,error:null};
 }
 async function loadAll(silent=false,authorizationAlreadyVerified=false,localSnapshotAlreadyLoaded=false){
-  const mId=state.merchant?.id; if(!mId)return;
-  if(!authorizationAlreadyVerified&&navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return;
+  const mId=state.merchant?.id; if(!mId)return false;
+  if(!authorizationAlreadyVerified&&navigator.onLine&&!(await sheriVerifyActiveStaffMembership(mId)))return false;
   accServerSnapshotRefreshing=true;
   // Local-first: reuse the already-hydrated snapshot on first login.
   const hadLocal=localSnapshotAlreadyLoaded||await sheriLoadLocalSnapshot(mId);
   if(hadLocal&&!localSnapshotAlreadyLoaded&&!(silent&&sheriDeferBackgroundRender()))render();
-  if(!navigator.onLine){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;if(!localSnapshotAlreadyLoaded)await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriAccountingBaseReady=true;sheriSetConnectivity('offline','Using on-device business data');return}
+  if(!navigator.onLine){accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;if(!localSnapshotAlreadyLoaded)await sheriLoadAccountingSnapshot(mId);await accEnsureBase();await accEnsureOperationalLedger();sheriAccountingBaseReady=true;sheriSetConnectivity('offline','Using on-device business data');return false}
   try{
     const [{data:products,error:pErr},{data:sales,error:sErr},{data:expenses,error:eErr},{data:memory,error:mErr},{data:customers,error:cErr},{data:suppliers,error:supErr},{data:purchases,error:purErr},{data:cashEntries,error:cashErr},{data:budgets,error:budErr}]=await Promise.all([
       sheriFetchAllRows(()=>sb.from('products').select('*').eq('merchant_id',mId).order('created_at').order('id')),
@@ -2821,7 +2836,7 @@ async function loadAll(silent=false,authorizationAlreadyVerified=false,localSnap
       sheriAccountingRefreshError=coreErr?.message||String(coreErr);
       console.warn('[Shericeri refresh] core server refresh failed; keeping local snapshot',coreErr);
       sheriSetConnectivity('degraded','Server refresh failed — local business data retained.');
-      return;
+      return false;
     }
     // Server is authoritative for records it knows, but never erase a local
     // record that has not reached the server yet. This prevents a transient
@@ -2942,10 +2957,12 @@ async function loadAll(silent=false,authorizationAlreadyVerified=false,localSnap
     await sheriWithSyncBatch(async()=>{await accEnsureBase();await accEnsureOperationalLedger();});
     sheriAccountingBaseReady=true;
     sheriSetConnectivity('online',sheriAccountingRefreshError?'Business data refreshed; financial statements need a fresh ledger check':'Server data synced');
+    return !sheriAccountingRefreshError;
   }catch(err){
     accServerSnapshotRefreshing=false;accServerSnapshotAuthoritative=false;
     sheriSetConnectivity('degraded','Using cached data — server refresh failed');
     if(!hadLocal&&!silent)alert(sheriLocalizedErrorMessage(err,'Could not load your data and no local copy is available yet. Check your connection and try again.','Impossible de charger vos données et aucune copie locale n’est disponible. Vérifiez votre connexion et réessayez.','Ntibyashobotse gupakira amakuru kandi nta kopi yabitswe kuri iki gikoresho iraboneka. Reba internet wongere ugerageze.','Imeshindwa kupakia data na hakuna nakala ya ndani inayopatikana. Kagua muunganisho kisha ujaribu tena.'));
+    return false;
   }
 }
 function product(id){return state.products.find(p=>p.id===id)}
