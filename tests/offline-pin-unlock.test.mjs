@@ -11,6 +11,10 @@ test('offline PIN is a four-digit Android Keystore-backed verifier', () => {
   assert.match(java, /pin\.matches\("\[0-9\]\{4\}"\)/);
   assert.match(java, /MessageDigest\.isEqual\(expected, actual\)/);
   assert.match(java, /OFFLINE_PIN_VALIDITY_MS/);
+  assert.match(java, /Cipher.getInstance\("AES\/GCM\/NoPadding"\)/);
+  assert.match(java, /KeyProperties.KEY_ALGORITHM_AES/);
+  assert.match(java, /public boolean storeOfflineSession/);
+  assert.match(java, /public String getOfflineSession/);
   assert.match(java, /!hasValidatedNetwork\(\).*pin == null/);
   assert.match(java, /hasValidatedNetwork\(\).*pin == null/);
 });
@@ -26,6 +30,9 @@ test('PIN-only access restores local snapshots without creating a server session
   assert.match(html, /session=\{user:\{id:profile\.userId\},access_token:null,offlinePinUnlock:true\}/);
   assert.match(html, /window\.__SHERI_OFFLINE_PIN_SESSION=true/);
   assert.match(html, /if\(window\.__SHERI_OFFLINE_PIN_SESSION\)return false/);
+  assert.match(html, /bridge\(\)\?\.getOfflineSession\?\.\(\)/);
+  assert.match(html, /client\.auth\.setSession\(\{access_token:tokens\.accessToken,refresh_token:tokens\.refreshToken\}\)/);
+  assert.match(html, /await onAuthed\(result\.data\.session\)/);
   assert.match(html, /Sign in with your account password to verify access and synchronize pending transactions/);
 });
 
@@ -34,4 +41,5 @@ test('PIN setup saves the local business snapshots before enabling unlock', () =
   const accounting = html.indexOf('await sheriSaveAccountingSnapshot();', snapshot);
   const setPin = html.indexOf('bridge().setOfflinePin(pin,session.user.id,state.merchant.id)', accounting);
   assert.ok(snapshot >= 0 && accounting > snapshot && setPin > accounting);
+  assert.ok(html.indexOf('bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id)') > setPin);
 });
