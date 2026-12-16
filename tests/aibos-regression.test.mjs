@@ -1308,3 +1308,18 @@ test("wide data tables and chart surfaces can scroll horizontally on narrow devi
   assert.ok(html.includes("-webkit-overflow-scrolling:touch"));
   assert.ok(html.includes("#appRoot .table th,#appRoot .table td{white-space:nowrap!important"));
 });
+
+
+test("offline token refresh does not force an already-authorized cached workspace back to sign-in", () => {
+  assert.ok(html.includes("if(!navigator.onLine&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant))"));
+  assert.ok(html.includes("Offline mode — your previously authorized workspace remains available on this device."));
+  assert.ok(html.includes("session=null;sheriAuthBootstrapDoneUserId=null;showSignIn()"));
+  assert.ok(html.includes("async function signOut()"));
+});
+
+test("keep-me-logged-in selects persistent or session-scoped auth storage", () => {
+  assert.ok(html.includes("window.__SHERI_KEEP_LOGGED_IN=true"));
+  assert.ok(html.includes("window.localStorage,window.sessionStorage"));
+  assert.ok(html.includes("const primary=keep?window.localStorage:window.sessionStorage"));
+  assert.ok(html.includes("rememberControl.addEventListener('change'"));
+});
