@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script id="aibosx-native-network-state">
+(function(){
+  const descriptor=Object.getOwnPropertyDescriptor(Navigator.prototype,'onLine');
+  const browserOnline=descriptor&&descriptor.get;
+  try{Object.defineProperty(Navigator.prototype,'onLine',{configurable:true,enumerable:true,get:function(){
+    try{const native=window.AIBOSX_NATIVE;if(native&&typeof native.isNetworkConnected==='function')return native.isNetworkConnected()===true;}catch(_){}
+    try{return browserOnline?browserOnline.call(this):true}catch(_){return true}
+  }});}catch(_){}
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
@@ -1178,6 +1188,12 @@ function sheriRememberOfflineAuthorization(userId,merchantId){
     return true;
   }catch(error){console.warn('[Shericeri offline auth] trusted-device record unavailable',error);return false}
 }
+function sheriHasTrustedOfflineAuthorization(userId,merchantId){
+  try{
+    const record=JSON.parse(localStorage.getItem(SHERI_OFFLINE_AUTH_KEY)||'null');
+    return !!(record&&record.version===1&&record.user_id===String(userId)&&record.merchant_id===String(merchantId)&&record.device_id===sheriDeviceIdentity().id);
+  }catch(_){return false}
+}
 function sheriClearOfflineAuthorization(merchantId=null){
   try{
     const raw=localStorage.getItem(SHERI_OFFLINE_AUTH_KEY);
@@ -1233,18 +1249,28 @@ async function sheriVerifyActiveStaffMembership(merchantId=state.merchant?.id){
     if(!navigator.onLine){sheriPerfMark('security-verification-offline-cache');return true}
     try{await sheriRegisterDeviceSession(merchantId);sheriPerfMark('security-verification-success');return true}
     catch(e){
-      console.warn('[Shericeri device] owner session rejected',e);
-      // Preserve encrypted/local-first business data on transport or server errors.
-      // Clear it only when the server explicitly rejects this device/session.
-      if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e))){
-        await sheriClearMerchantLocalData(merchantId);
+      console.warn('[Shericeri device] owner session verification failed',e);
+      const message=String(e?.message||e);
+      const explicitDenial=/already registered to another device|device session has been revoked|did not authorize this device session/i.test(message);
+      if(!explicitDenial&&sheriHasTrustedOfflineAuthorization(session.user.id,merchantId)){
+        sheriSetConnectivity('offline','Server unavailable — continuing with this device’s previously authorized local workspace.');
+        sheriPerfMark('security-verification-local-fallback');
+        return true;
       }
+      if(explicitDenial)await sheriClearMerchantLocalData(merchantId);
       try{await sb.auth.signOut({scope:'local'})}catch(_){}
       return false;
     }
   }
   const {data,error}=await sb.from('merchant_members').select('id,merchant_id,user_id,full_name,role,permissions,responsibility,status').eq('merchant_id',merchantId).eq('user_id',session.user.id).maybeSingle();
-  if(error)throw error;
+  if(error){
+    if(sheriHasTrustedOfflineAuthorization(session.user.id,merchantId)&&state.currentMembership?.status==='active'){
+      sheriSetConnectivity('offline','Server unavailable — continuing with this device’s previously authorized local workspace.');
+      sheriPerfMark('security-verification-local-fallback');
+      return true;
+    }
+    throw error;
+  }
   if(data?.status==='active'){
     try{await sheriRegisterDeviceSession(merchantId);state.currentMembership=data;sheriPerfMark('security-verification-success');return true;}
     catch(e){
