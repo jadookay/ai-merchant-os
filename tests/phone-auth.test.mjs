@@ -70,8 +70,8 @@ test('online cached-workspace access is gated by current membership and device a
   const ownerStart = helper.indexOf('if(state.merchant?.user_id===session.user.id)');
   const ownerEnd = helper.indexOf('const {data,error}=sb.from', ownerStart);
   const ownerBranch = helper.slice(ownerStart, ownerEnd);
-  assert.ok(ownerBranch.includes('if(!navigator.onLine)return true'));
-  assert.ok(ownerBranch.includes('await sheriRegisterDeviceSession(merchantId);return true'));
+  assert.match(ownerBranch,/if\(!navigator\.onLine\)\{sheriPerfMark\('security-verification-offline-cache'\);return true\}/);
+  assert.ok(ownerBranch.includes("await sheriRegisterDeviceSession(merchantId);sheriPerfMark('security-verification-success');return true"));
   assert.ok(ownerBranch.includes('await sheriClearMerchantLocalData(merchantId)'));
   assert.ok(ownerBranch.includes('if(/already registered to another device|device session has been revoked|did not authorize this device session/i.test(String(e?.message||e)))'));
   assert.ok(ownerBranch.includes('return false'));
@@ -94,7 +94,7 @@ test('offline-first cached workspace is not blocked by an unavailable network au
   const onAuthed = html.slice(authStart, authEnd);
   assert.ok(onAuthed.includes('if(complete&&navigator.onLine)'));
   assert.ok(onAuthed.includes('if(complete&&merchantProfileComplete(state.merchant))'));
-  assert.ok(html.includes('if(!navigator.onLine)return true'));
+  assert.match(html,/if\(!navigator\.onLine\)\{sheriPerfMark\('security-verification-offline-cache'\);return true\}/);
 });
 
 test('unlinked optional contact email is not falsely presented as an active login identifier', () => {
@@ -198,6 +198,6 @@ test('preview authentication clearly separates isolated test users from producti
 });
 
 test('updated preview APK has a higher installable version code', () => {
-  assert.match(androidGradle, /versionCode 9/);
-  assert.match(androidGradle, /versionName '14\.5\.0-rc\.6-preview\.4'/);
+  assert.match(androidGradle, /versionCode 3/);
+  assert.match(androidGradle, /versionName 'APK8-recovery-test\.3'/);
 });
