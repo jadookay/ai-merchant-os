@@ -2136,10 +2136,10 @@ async function sheriSyncOutbox(authorizationAlreadyVerified=false){
 }
 
 function sheriOnlineEvents(){
-  window.addEventListener('online',()=>{sheriSetConnectivity('online','Connection restored — syncing…');sherriSyncKick()});
+  window.addEventListener('online',()=>{sheriAuthDiagnostic('browser-online-event');sheriSetConnectivity('online','Connection restored — syncing…');sherriSyncKick()});
   window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine){sherriSyncKick();if(state.merchant?.id)loadAll(true).then(()=>{sheriRenderAfterServerRefresh()}).catch(e=>console.warn('[Shericeri foreground refresh]',e));}});
   window.addEventListener('focus',()=>{if(navigator.onLine&&state.merchant?.id)loadAll(true).then(()=>{sheriRenderAfterServerRefresh()}).catch(e=>console.warn('[Shericeri focus refresh]',e));});
-  window.addEventListener('offline',()=>{sheriSetConnectivity('offline','Changes will be saved on this device and synced later.')});
+  window.addEventListener('offline',()=>{sheriAuthDiagnostic('browser-offline-event');sheriSetConnectivity('offline','Changes will be saved on this device and synced later.')});
 }
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',event=>{
@@ -2784,7 +2784,15 @@ async function sheriRunAuthBootstrap(sess){
     else{const n=document.getElementById('shericeriNotice');if(n)n.textContent='Offline mode — saved business data is still available.'}
   }else showOnboarding()
 }
-function showSignIn(){sheriAuthBootstrapDoneUserId=null;const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
+function sheriAuthDiagnostic(label,details={}){
+  try{
+    const entry={label:String(label),at:new Date().toISOString(),online:!!navigator.onLine,sessionPresent:!!session?.user?.id,merchantPresent:!!state.merchant?.id,merchantProfileComplete:merchantProfileComplete(state.merchant),appVisible:document.getElementById('appRoot')?.style.display!=='none',authVisible:document.getElementById('authScreen')?.style.display!=='none',...details};
+    const log=window.__AIBOSX_AUTH_DIAGNOSTICS||(window.__AIBOSX_AUTH_DIAGNOSTICS=[]);
+    log.push(entry);if(log.length>100)log.shift();
+    console.warn('[AIBOSX auth diagnostic]',entry);
+  }catch(error){console.warn('[AIBOSX auth diagnostic] logging failed',error)}
+}
+function showSignIn(){sheriAuthDiagnostic('showSignIn-called',{stack:(new Error()).stack?.split('\\n').slice(1,5).join(' | ')||'unavailable'});sheriAuthBootstrapDoneUserId=null;const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
 async function signOut(){
   sheriPerfMark('signout-start');
   sheriClearOfflineAuthorization();
@@ -6809,6 +6817,7 @@ async function shericeriRespond(transcript){
             if(restored?.data?.session)await onAuthed(restored.data.session);
             else{session=null;showSignIn();setAuthStatus('Reconnect and sign in to verify this device before synchronizing.',true)}
             sb.auth.onAuthStateChange((event,sess)=>{
+    sheriAuthDiagnostic('supabase-auth-event',{event:String(event||'unknown'),eventSessionPresent:!!sess?.user?.id});
               if(sess)session=sess;
               if(event==='SIGNED_IN'&&sess)onAuthed(sess);
               if(event==='SIGNED_OUT'&&navigator.onLine){session=null;showSignIn()}
@@ -6852,6 +6861,7 @@ async function shericeriRespond(transcript){
       // user sign-out. Keep the already-authorized in-memory identity and
       // merchant workspace available locally; explicit signOut() clears
       // session before it reaches this listener and still signs out normally.
+      sheriAuthDiagnostic('signed-out-guard-evaluated',{offlineGuardPassed:!navigator.onLine&&!!session?.user?.id&&!!state.merchant&&merchantProfileComplete(state.merchant)});
       if(!navigator.onLine&&session?.user?.id&&state.merchant&&merchantProfileComplete(state.merchant)){
         const offlineUserId=session.user.id,offlineMerchantId=state.merchant.id;
         sheriSetConnectivity('offline','Using your saved business data. Reconnect to verify and synchronize.');
