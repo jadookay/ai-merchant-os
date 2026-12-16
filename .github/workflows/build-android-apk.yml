@@ -90,99 +90,78 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
-            set -e
-            # The hosted emulator can report boot-complete before Android's package
-            # manager is ready. Reconnect and probe the system service before install.
+            set -euo pipefail
+            APK=android/app/build/outputs/apk/debug/app-debug.apk
+            PACKAGE=rw.jadookay.aibos.preview.recoverytest
+            adb start-server
             adb wait-for-device
+
+            # Wait for both Android boot completion and a responsive package manager.
             READY=0
-            for attempt in $(seq 1 24); do
-              if adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' | grep -q '^1
-            adb shell am force-stop rw.jadookay.aibos.preview.recoverytest
-            adb shell am start -W -n rw.jadookay.aibos.preview.recoverytest/rw.jadookay.aibos.MainActivity
-            sleep 25
-            # Capture evidence before assertions so a failed startup remains diagnosable.
-            adb logcat -d -v threadtime > android-full-logcat.txt
-            grep 'AIBOSX_STARTUP' android-full-logcat.txt > android-startup-log.txt || true
-            adb shell dumpsys activity activities > android-activity-state.txt
-            adb shell pidof rw.jadookay.aibos.preview.recoverytest > android-app-pid.txt || true
-            adb exec-out screencap -p > aibosx-android-startup.png
-            echo '--- AIBOSX startup log ---'
-            cat android-startup-log.txt
-            echo '--- App process ---'
-            cat android-app-pid.txt
-            echo '--- Activity state ---'
-            tail -n 100 android-activity-state.txt
-            test -s android-startup-log.txt || (echo 'No AIBOSX_STARTUP messages; recent Android errors follow:'; grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true; exit 1)
-            grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
-            grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
-            grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
-            ! grep -q 'STARTUP_TIMEOUT' android-startup-log.txt
-      - name: Upload Android startup evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: AIBOSX-Android-Startup-Evidence
-          path: |
-            android-startup-log.txt
-            android-full-logcat.txt
-            android-activity-state.txt
-            android-app-pid.txt
-            aibosx-android-startup.png
-          if-no-files-found: ignore
-          retention-days: 14
-      - name: Mark artifact as preview-only
-        run: echo 'This APK is a side-by-side APK8 recovery test using the isolated preview backend. It does not replace APK8 and is not a production or Play Store release.'
- &&
-                 adb shell cmd package list packages >/dev/null 2>&1; then
+            for attempt in $(seq 1 90); do
+              BOOT=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+              if [ "$BOOT" = "1" ] && adb shell cmd package list packages >/dev/null 2>&1; then
                 READY=1
                 break
               fi
-              echo "Android package manager not ready (attempt $attempt/24); restarting adb connection"
+              echo "Android not ready (attempt $attempt/90; boot=$BOOT); reconnecting ADB"
               adb reconnect || true
               sleep 5
             done
             if [ "$READY" -ne 1 ]; then
-              adb logcat -d -v threadtime > android-full-logcat.txt || true
-              echo "Android package manager never became ready"
+              adb logcat -d -v threadtime > android-full-logcat.txt 2>&1 || true
+              echo "Android boot or package manager did not become ready"
               exit 1
             fi
+
             adb logcat -c
             INSTALLED=0
-            for attempt in $(seq 1 5); do
-              if adb install -r android/app/build/outputs/apk/debug/app-debug.apk; then
+            for attempt in $(seq 1 8); do
+              echo "APK install attempt $attempt/8"
+              if adb install -r "$APK"; then
                 INSTALLED=1
                 break
               fi
-              echo "APK install failed (attempt $attempt/5); waiting for package manager"
-              adb reconnect || true
-              sleep 6
+              echo "Install failed; restarting ADB and allowing package manager to settle"
+              adb kill-server || true
+              sleep 3
+              adb start-server
+              adb wait-for-device
+              sleep 8
+              adb shell cmd package list packages >/dev/null 2>&1 || true
             done
             if [ "$INSTALLED" -ne 1 ]; then
-              adb logcat -d -v threadtime > android-full-logcat.txt || true
+              adb logcat -d -v threadtime > android-full-logcat.txt 2>&1 || true
               adb shell dumpsys activity activities > android-activity-state.txt 2>&1 || true
               exit 1
             fi
-            adb shell am force-stop rw.jadookay.aibos.preview.recoverytest
-            adb shell am start -W -n rw.jadookay.aibos.preview.recoverytest/rw.jadookay.aibos.MainActivity
+
+            adb shell am force-stop "$PACKAGE"
+            adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
             sleep 25
-            # Capture evidence before assertions so a failed startup remains diagnosable.
+
+            # Capture evidence before assertions so failed startup remains diagnosable.
             adb logcat -d -v threadtime > android-full-logcat.txt
             grep 'AIBOSX_STARTUP' android-full-logcat.txt > android-startup-log.txt || true
             adb shell dumpsys activity activities > android-activity-state.txt
-            adb shell pidof rw.jadookay.aibos.preview.recoverytest > android-app-pid.txt || true
+            adb shell pidof "$PACKAGE" > android-app-pid.txt || true
             adb exec-out screencap -p > aibosx-android-startup.png
+
             echo '--- AIBOSX startup log ---'
             cat android-startup-log.txt
             echo '--- App process ---'
             cat android-app-pid.txt
             echo '--- Activity state ---'
             tail -n 100 android-activity-state.txt
-            test -s android-startup-log.txt || (echo 'No AIBOSX_STARTUP messages; recent Android errors follow:'; grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true; exit 1)
+            test -s android-startup-log.txt || (echo 'No AIBOSX_STARTUP messages; Android errors follow:'; grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true; exit 1)
             grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
             grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
             grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
             ! grep -q 'STARTUP_TIMEOUT' android-startup-log.txt
+
       - name: Upload Android startup evidence
         if: always()
         uses: actions/upload-artifact@v4
