@@ -13,6 +13,7 @@ test('Android reveals locally rendered sign-in content immediately at first pain
   assert.match(activity, /hideRecovery\(\)/);
   assert.match(activity, /if \(!startupVerified && !startupContentCommitted && webView != null\)/);
   assert.match(activity, /if \(startupVerified \|\| startupContentCommitted \|\| webView == null\) return/);
+  assert.match(activity, /\(!startupVerified && !startupContentCommitted && !loadInProgress\) \|\| pageLoadFailed/);
   assert.match(activity, /verifyEntrySurface\(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true\)/);
   assert.match(activity, /private void verifyEntrySurface\(/);
   assert.match(activity, /visible\('authScreen'\)\|\|visible\('appRoot'\)\|\|visible\('onboardingScreen'\)/);
