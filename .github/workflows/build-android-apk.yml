@@ -92,7 +92,7 @@ jobs:
           PACKAGE=$(apkanalyzer manifest application-id "$APK")
           test "$PACKAGE" = "rw.jadookay.aibos.preview.offlinerestore.testv15"
           VERSION_CODE=$(apkanalyzer manifest version-code "$APK")
-          test "$VERSION_CODE" = "14"
+          test "$VERSION_CODE" = "15"
           MIN_SDK=$(apkanalyzer manifest min-sdk "$APK")
           TARGET_SDK=$(apkanalyzer manifest target-sdk "$APK")
           echo "Verified versionCode=$VERSION_CODE minSdk=$MIN_SDK targetSdk=$TARGET_SDK"
