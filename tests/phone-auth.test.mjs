@@ -179,6 +179,7 @@ const androidGradle = await readFile(new URL('../android/app/build.gradle', impo
 test('Android cold launch and foreground resume load the bundled APK8 app shell instead of restoring a blank WebView snapshot', () => {
   assert.match(androidMain, /onCreate\(Bundle state\)[\s\S]*?loadAppUrl\(\)/);
   assert.ok(androidMain.includes('verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true)'));
+  assert.ok(androidMain.includes('NATIVE_FIRST_PAINT_REVEALED=true'));
   assert.match(androidMain, /WebViewAssetLoader/);
   assert.match(androidMain, /appassets\.androidplatform\.net\/assets\/preview-live\/index\.html/);
   assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(LOCAL_APP_URL\)/);
@@ -200,8 +201,8 @@ test('preview authentication clearly separates isolated test users from producti
 });
 
 test('updated preview APK has a higher installable version code', () => {
-  assert.match(androidGradle, /versionCode 14/);
-  assert.match(androidGradle, /versionName 'APK8-signin-cold-start-test.14'/);
+  assert.match(androidGradle, /versionCode 15/);
+  assert.match(androidGradle, /versionName 'APK8-first-paint-test.15'/);
 });
 
 

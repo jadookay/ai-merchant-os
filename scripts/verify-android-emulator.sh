@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 APK=android/app/build/outputs/apk/debug/app-debug.apk
-PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv14
+PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv15
 adb start-server
 adb wait-for-device
 READY=0
@@ -17,7 +17,7 @@ adb logcat -c
 # Confirm no earlier test package is being silently upgraded/replaced.
 adb install "$APK"
 adb shell pm path "$PACKAGE" | grep -q 'base.apk'
-adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=14'
+adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=15'
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 25
@@ -28,7 +28,8 @@ adb shell pidof "$PACKAGE" > android-app-pid.txt || true
 adb exec-out screencap -p > aibosx-android-startup.png
 cat android-startup-log.txt
 test -s android-startup-log.txt || { grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true; exit 1; }
-grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
+grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-startup-log.txt
+ grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
 grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
 grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
 grep -q 'NATIVE_OFFLINE_PIN_BRIDGE_READY=true' android-startup-log.txt
@@ -40,22 +41,45 @@ grep -q 'NATIVE_OFFLINE_PIN_BRIDGE_READY=true' android-startup-log.txt
 adb shell svc wifi disable || true
 adb shell cmd connectivity airplane-mode enable
 sleep 3
-AIRPLANE=$(adb shell settings get global airplane_mode_on | tr -d '\\r')
+AIRPLANE=$(adb shell settings get global airplane_mode_on | tr -d '\r')
 test "$AIRPLANE" = "1"
-adb logcat -c
-adb shell am force-stop "$PACKAGE"
-adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
-sleep 12
-adb logcat -d -v threadtime > android-offline-logcat.txt
-grep 'AIBOSX_STARTUP' android-offline-logcat.txt > android-offline-startup-log.txt || true
-adb shell dumpsys activity activities > android-offline-activity-state.txt
+
+# Some hosted emulator images briefly kill newly launched apps when the
+# Google Play fonts provider process is restarted. Capture that condition and
+# retry the app launch rather than misclassifying an emulator-side SIGKILL as
+# an AIBOSX offline-startup failure.
+OFFLINE_LAUNCH_OK=0
+for attempt in 1 2 3; do
+  adb logcat -c
+  adb shell am force-stop "$PACKAGE"
+  adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
+  sleep 8
+  adb logcat -d -v threadtime > android-offline-logcat.txt
+  grep 'AIBOSX_STARTUP' android-offline-logcat.txt > android-offline-startup-log.txt || true
+  adb shell dumpsys activity activities > android-offline-activity-state.txt
+  adb shell pidof "$PACKAGE" > android-offline-app-pid.txt || true
+  if [[ -s android-offline-app-pid.txt ]] \
+      && grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-offline-startup-log.txt \
+      && grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-offline-startup-log.txt; then
+    OFFLINE_LAUNCH_OK=1
+    break
+  fi
+  if grep -q "Killing .*fonts.provider.FontsProvider" android-offline-logcat.txt; then
+    echo "Hosted emulator terminated the app with its Google Play fonts provider; retrying offline launch ($attempt/3)."
+    sleep 3
+    continue
+  fi
+  echo "Offline app launch did not reach the visible sign-in surface; not retrying an application-side failure."
+  break
+done
+
 adb exec-out screencap -p > aibosx-android-offline-startup.png
-grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-offline-startup-log.txt
+test "$OFFLINE_LAUNCH_OK" = "1"
 # Confirm the fresh app process explicitly reads airplane mode as offline.
 grep -q 'NATIVE_VALIDATED_NETWORK=false' android-offline-startup-log.txt
 ! grep -q 'NATIVE_VALIDATED_NETWORK=true' android-offline-startup-log.txt
 # Confirm Android's airplane-mode setting remains enabled during the cold launch.
-test "$(adb shell settings get global airplane_mode_on | tr -d '\\r')" = "1"
+test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = "1"
 ! grep -q 'STARTUP_TIMEOUT' android-offline-startup-log.txt
 ! grep -q 'MAIN_FRAME_ERROR' android-offline-startup-log.txt
 echo "AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true"
