@@ -821,7 +821,7 @@ public class MainActivity extends Activity {
             createWebView();
             showLoading();
             loadAppUrl();
-        } else if ((!startupVerified && !loadInProgress) || pageLoadFailed) {
+        } else if ((!startupVerified && !startupContentCommitted && !loadInProgress) || pageLoadFailed) {
             showLoading();
             loadAppUrl();
         }
