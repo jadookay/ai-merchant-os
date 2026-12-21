@@ -90,17 +90,31 @@
     const el=document.getElementById('payrollRunsList');if(!el||!sb||!state.merchant)return;
     el.textContent=t('loading');
     try{
-      const {data,error}=await sb.from('payroll_pay_runs').select('id,run_number,period_start,period_end,pay_date,status,employee_count,gross_total,employee_deductions_total,employer_contributions_total,net_pay_total,amount_paid_total').eq('merchant_id',state.merchant.id).order('created_at',{ascending:false}).limit(20);
-      if(error)throw error;
-      if(!data||!data.length){el.textContent=t('noRuns');return}
-      el.innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>'+t('runNumber')+'</th><th>'+t('period')+'</th><th>'+t('status')+'</th><th>'+t('grossTotal')+'</th><th>'+t('employerCost')+'</th><th>'+t('netTotal')+'</th><th>'+t('actions')+'</th></tr></thead><tbody>'+data.map(r=>{
+      let records=[];
+      if(payrollIsOffline()){
+        const cached=await sheriLoadSecureDrafts('payroll_runs_cache');
+        records=cached.find(x=>x.record_id==='recent')?.record||[];
+        if(!Array.isArray(records))records=[];
+      }else{
+        const {data,error}=await sb.from('payroll_pay_runs').select('id,run_number,period_start,period_end,pay_date,status,employee_count,gross_total,employee_deductions_total,employer_contributions_total,net_pay_total,amount_paid_total').eq('merchant_id',state.merchant.id).order('created_at',{ascending:false}).limit(20);
+        if(error)throw error;
+        records=data||[];
+        try{await sheriStoreSecureDraft('payroll_runs_cache','recent',records)}catch(e){console.warn('[AIBOSX payroll] encrypted run cache unavailable:',e.message||e)}
+      }
+      const drafts=await sheriLoadSecureDrafts('payroll_run_draft');
+      records=[...records,...drafts.map(x=>({...x.record,status:'draft_local',_offlineDraft:true}))];
+      if(!records.length){el.textContent=payrollIsOffline()?t('offlineNoCache'):t('noRuns');return}
+      el.innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>'+t('runNumber')+'</th><th>'+t('period')+'</th><th>'+t('status')+'</th><th>'+t('grossTotal')+'</th><th>'+t('employerCost')+'</th><th>'+t('netTotal')+'</th><th>'+t('actions')+'</th></tr></thead><tbody>'+records.map(r=>{
         let action='';
-        if(r.status==='draft')action='<button class="btn" onclick="aibosPayrollRunAction(\''+r.id+'\',\'submit\')">'+t('submit')+'</button>';
-        if(r.status==='submitted')action='<button class="btn" onclick="aibosPayrollRunAction(\''+r.id+'\',\'approve\')">'+t('approve')+'</button>';
-        if(r.status==='approved')action='<button class="btn" onclick="aibosPayrollRunAction(\''+r.id+'\',\'post\')">'+t('post')+'</button>';
-        if(['posted','partially_paid'].includes(r.status))action='<button class="btn" onclick="aibosPayrollPayRun(\''+r.id+'\',\''+r.net_pay_total+'\',\''+r.amount_paid_total+'\')">'+t('pay')+'</button>';
-        const runStatus=({draft:t('draft'),submitted:t('submitted'),approved:t('approvedStatus'),posted:t('posted'),partially_paid:t('partiallyPaid'),paid:t('paidStatus'),void:t('voidStatus')}[r.status]||r.status);return '<tr><td><strong>'+esc(r.run_number)+'</strong><div class="sub">'+esc(r.pay_date)+'</div></td><td>'+esc(r.period_start)+' – '+esc(r.period_end)+'</td><td>'+esc(runStatus)+'</td><td>'+money(r.gross_total)+'</td><td>'+money(r.net_pay_total)+'</td><td>'+action+' <button class="btn secondary" onclick="aibosPayrollPayslips(\''+r.id+'\')">'+t('payslips')+'</button></td></tr>';
+        if(!r._offlineDraft&&r.status==='draft')action='<button class="btn" onclick="aibosPayrollRunAction(\\''+r.id+'\\',\\'submit\\')">'+t('submit')+'</button>';
+        if(!r._offlineDraft&&r.status==='submitted')action='<button class="btn" onclick="aibosPayrollRunAction(\\''+r.id+'\\',\\'approve\\')">'+t('approve')+'</button>';
+        if(!r._offlineDraft&&r.status==='approved')action='<button class="btn" onclick="aibosPayrollRunAction(\\''+r.id+'\\',\\'post\\')">'+t('post')+'</button>';
+        if(!r._offlineDraft&&['posted','partially_paid'].includes(r.status))action='<button class="btn" onclick="aibosPayrollPayRun(\\''+r.id+'\\',\\''+r.net_pay_total+'\\',\\''+r.amount_paid_total+'\\')">'+t('pay')+'</button>';
+        const runStatus=r._offlineDraft?t('offlineDraft'):({draft:t('draft'),submitted:t('submitted'),approved:t('approvedStatus'),posted:t('posted'),partially_paid:t('partiallyPaid'),paid:t('paidStatus'),void:t('voidStatus')}[r.status]||r.status);
+        return '<tr><td><strong>'+esc(r.run_number)+'</strong><div class="sub">'+esc(r.pay_date)+'</div></td><td>'+esc(r.period_start)+' – '+esc(r.period_end)+'</td><td>'+esc(runStatus)+'</td><td>'+money(r.gross_total||0)+'</td><td>'+money(r.net_pay_total||0)+'</td><td>'+action+(!r._offlineDraft?' <button class="btn secondary" onclick="aibosPayrollPayslips(\\''+r.id+'\\')">'+t('payslips')+'</button>':'')+'</td></tr>';
       }).join('')+'</tbody></table></div>';
+      if(drafts.length&&!payrollIsOffline())el.insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:8px">'+drafts.length+' '+t('offlinePending')+'</div><button class="btn secondary" data-payroll-sync-runs>'+t('offlineSync')+'</button>');
+      el.querySelector('[data-payroll-sync-runs]')?.addEventListener('click',async()=>{const status=document.getElementById('payrollRunStatus');try{const result=await syncPendingPayrollDrafts();if(status)status.textContent=t('offlineSyncDone')+' '+result.synced+'/'+result.total+(result.conflicts?' '+t('offlineSyncConflict')+' '+t('offlineRunConflict'):'');await loadRuns()}catch(e){if(status)status.textContent=t('runFailed')+(e.message||String(e))}});
     }catch(e){el.textContent='Payroll runs unavailable: '+(e.message||String(e))}
   }
   async function createPayrollRun(){
@@ -110,6 +124,11 @@
       if(!sb||!state.merchant)throw new Error('Open a merchant account first.');
       const args={p_merchant_id:state.merchant.id,p_run_number:document.getElementById('payrollRunNumber').value.trim(),p_period_start:document.getElementById('payrollRunStart').value,p_period_end:document.getElementById('payrollRunEnd').value,p_pay_date:document.getElementById('payrollRunPayDate').value};
       if(!args.p_run_number||!args.p_period_start||!args.p_period_end||!args.p_pay_date)throw new Error('Complete the payroll run number and dates.');
+      if(args.p_period_end<args.p_period_start)throw new Error('Payroll period end cannot precede its start.');
+      if(payrollIsOffline()){
+        const localId=sheriUuid();await sheriStoreSecureDraft('payroll_run_draft',localId,args);
+        status.textContent=t('offlineSaved');await loadRuns();return;
+      }
       const {data,error}=await sb.rpc('shericeri_create_payroll_run',args);if(error)throw error;
       status.textContent=t('createdRun')+' '+String(data||'');
       await loadRuns();
@@ -201,7 +220,20 @@
       await sheriDeleteSecureDraft('payroll_employee_draft',item.record_id);
       synced++;
     }
-    return {synced,total:drafts.length,conflicts};
+    const runDrafts=await sheriLoadSecureDrafts('payroll_run_draft');
+    for(const item of runDrafts){
+      const args=item.record;
+      const {data:existing,error:lookupError}=await sb.from('payroll_pay_runs').select('id,period_start,period_end,pay_date').eq('merchant_id',state.merchant.id).eq('run_number',args.p_run_number).maybeSingle();
+      if(lookupError)throw lookupError;
+      if(existing){
+        const same=String(existing.period_start)===String(args.p_period_start)&&String(existing.period_end)===String(args.p_period_end)&&String(existing.pay_date)===String(args.p_pay_date);
+        if(!same){conflicts++;continue;}
+      }else{
+        const {error}=await sb.rpc('shericeri_create_payroll_run',args);if(error)throw error;
+      }
+      await sheriDeleteSecureDraft('payroll_run_draft',item.record_id);synced++;
+    }
+    return {synced,total:drafts.length+runDrafts.length,conflicts};
   }
   window.aibosPayrollEditEmployee=async function(id){
     try{if(payrollIsOffline())throw new Error(t('offlineOnlineOnly'));
