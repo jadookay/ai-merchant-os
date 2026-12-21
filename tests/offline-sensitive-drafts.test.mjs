@@ -37,6 +37,10 @@ test('payroll employee cache and offline employee drafts use the encrypted vault
   assert.match(payroll,/async function syncPendingPayrollDrafts\(/);
   assert.match(payroll,/matching payroll record already exists/i);
   assert.match(payroll,/payrollIsOffline\(\)\)throw new Error\(t\('offlineOnlineOnly'\)\)/);
+  assert.match(payroll,/sheriStoreSecureDraft\('payroll_rules_cache','rwanda',rules\)/);
+  assert.match(payroll,/sheriStoreSecureDraft\('payroll_reminders_cache','open',data\)/);
+  assert.match(payroll,/if\(payrollIsOffline\(\)\)throw new Error\(t\('offlineOnlineOnly'\)\)/);
+  assert.match(payroll,/offlineReadOnly/);
 });
 
 test('contractor and invoice drafts are encrypted and synced through authorized RPCs only',()=>{
