@@ -78,6 +78,11 @@ test('V14-to-V15 migration uses a checksum-verified IndexedDB-only backup and sa
   assert.match(migration,/adb install -r/);
   assert.match(migration,/AIBOSX-V14-IndexedDB-Backup/);
   assert.match(migration,/SharedPreferences and Android Keystore material are intentionally excluded/);
+  assert.match(migration,/Rfc2898DeriveBytes/);
+  assert.match(migration,/310000/);
+  assert.match(migration,/AES\]::Create/);
+  assert.match(migration,/HMACSHA256/);
+  assert.match(migration,/Backup passphrase is incorrect or the file has been changed/);
   assert.match(gradle,/if \(System\.getenv\('AIBOS_UPLOAD_STORE_FILE'\)\)/);
   assert.match(gradle,/signingConfig signingConfigs\.release/);
   assert.match(workflow,/AIBOS_UPLOAD_KEYSTORE_BASE64/);
