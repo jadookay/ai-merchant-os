@@ -3,12 +3,13 @@ param(
     [ValidateSet('Backup','Restore')]
     [string]$Mode,
 
-    [string]$BackupFile = (Join-Path (Get-Location) 'AIBOSX-V14-IndexedDB-Backup.tar.gz'),
+    [string]$BackupFile = (Join-Path (Get-Location) 'AIBOSX-V14-IndexedDB-Backup.tar'),
     [string]$DebugApk,
     [string]$ReleaseApk
 )
 
 $ErrorActionPreference = 'Stop'
+# Only WebView IndexedDB is copied. SharedPreferences and Android Keystore material are intentionally excluded.
 $Package = 'rw.jadookay.aibos.preview.offlinerestore.testv14'
 $Activity = "$Package/rw.jadookay.aibos.MainActivity"
 $DbRelative = 'app_webview/Default/IndexedDB'
