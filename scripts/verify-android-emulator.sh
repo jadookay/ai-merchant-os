@@ -97,7 +97,7 @@ test -s "$MIGRATION_ARCHIVE"
 adb uninstall "$PACKAGE"
 adb install "$APK"
 adb shell pm path "$PACKAGE" | grep -q 'base.apk'
-adb shell run-as "$PACKAGE" sh -c "cat > 'files/$MIGRATION_ARCHIVE'" < "$MIGRATION_ARCHIVE"
+adb exec-in run-as "$PACKAGE" sh -c "cat > files/$MIGRATION_ARCHIVE" < "$MIGRATION_ARCHIVE"
 adb shell run-as "$PACKAGE" tar -xf "files/$MIGRATION_ARCHIVE" -C "/data/user/0/$PACKAGE"
 adb shell run-as "$PACKAGE" test -f "$MIGRATION_REL/marker.txt"
 adb shell run-as "$PACKAGE" rm -f "files/$MIGRATION_ARCHIVE"
