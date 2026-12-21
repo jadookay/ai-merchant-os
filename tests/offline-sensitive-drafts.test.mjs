@@ -105,6 +105,26 @@ test('V14-to-V15 migration uses a checksum-verified IndexedDB-only backup and sa
   assert.match(workflow,/1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b/);
 });
 
+test('V15 migration restore commits business records and re-encrypted private drafts atomically',()=>{
+  const helperStart=html.indexOf('async function sheriMigrationCommitRestoreAtomically(');
+  const helperEnd=html.indexOf('function sheriRenderMigrationBackupPanel()',helperStart);
+  assert.ok(helperStart>=0&&helperEnd>helperStart,'atomic migration helper must exist');
+  const helper=html.slice(helperStart,helperEnd);
+  assert.match(helper,/db\.transaction\(stores,'readwrite'\)/);
+  assert.match(helper,/for\(const store of SHERI_MIGRATION_STORES\)/);
+  assert.match(helper,/tx\.objectStore\('meta'\)\.put\(row\)/);
+  assert.match(helper,/tx\.oncomplete/);
+  assert.match(helper,/tx\.onabort/);
+  const importStart=html.indexOf('async function sheriImportMigrationBackup(');
+  const importEnd=html.indexOf('async function sheriClearMerchantLocalData',importStart);
+  assert.ok(importStart>=0&&importEnd>importStart,'migration importer must exist');
+  const importer=html.slice(importStart,importEnd);
+  assert.match(importer,/bridge\.encryptOfflineDraft/);
+  assert.match(importer,/sheriMigrationCommitRestoreAtomically\(db,additions,draftRows\)/);
+  assert.doesNotMatch(importer,/await sheriBulkPut\(/);
+  assert.doesNotMatch(importer,/await sheriStoreSecureDraft\(/);
+});
+
 test('all newly introduced offline payroll and contractor messages include Kiswahili',()=>{
   for(const source of [payroll,contractors]){
     assert.match(source,/sw:\{/);
