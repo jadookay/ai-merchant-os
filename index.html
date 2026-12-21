@@ -2673,13 +2673,24 @@ function renderSaleCart(){
   host.innerHTML='<div style="overflow-x:auto"><table class="table" style="min-width:520px"><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Total</th><th></th></tr>'+saleCart.map((x,i)=>{const p=product(x.productId);return '<tr><td>'+esc(p?.name||'Unavailable product')+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.qty*x.price)+'</td><td><button class="btn small danger" onclick="removeSaleCartItem('+i+')">Remove</button></td></tr>'}).join('')+'</table></div><div class="row"><b>Cart total</b><b>'+money(total)+'</b></div>';
 }
 function printLastReceipt(){
-  const r=window.__lastReceipt;if(!r?.items?.length){sheriToast('No completed receipt is available yet.','warning');return}const w=window.open('','_blank','width=420,height=680');if(!w){sheriToast('Allow pop-ups to print the receipt.','warning');return}
+  const r=window.__lastReceipt;
+  if(!r?.items?.length){sheriToast('No completed receipt is available yet.','warning');return}
   const rows=r.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.qty*x.price)+'</td></tr>').join('');
-  w.onload=()=>w.print();
-  w.document.write('<!doctype html><html><head><title>Receipt '+esc(r.invoice)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial;padding:18px;color:#111}h2,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:7px 3px;border-bottom:1px solid #ddd;text-align:left;font-size:12px}.total{text-align:right;font-weight:bold;margin-top:16px}</style></head><body><h2>'+esc(r.business)+'</h2><p>Sales receipt</p><p>'+esc(r.invoice)+'</p><p>'+esc(new Date(r.createdAt).toLocaleString())+'</p><table><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>'+rows+'</table><div class="total">Total: '+money(r.total)+'</div><p style="margin-top:24px">Thank you for your business</p></body></html>');
-   w.document.close();
+  const paperWidth='80mm';
+  const receiptHtml='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipt '+esc(r.invoice)+'</title><style>@page{size:'+paperWidth+' auto;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;width:'+paperWidth+';color:#111;background:#fff;font:12px Arial,sans-serif}body{padding:4mm}h2,p{text-align:center;margin:4px 0}table{width:100%;border-collapse:collapse;margin-top:12px;table-layout:fixed}td,th{padding:5px 1px;border-bottom:1px dashed #999;text-align:left;font-size:10px;overflow-wrap:anywhere}td:nth-child(2),td:nth-child(3),td:nth-child(4),th:nth-child(2),th:nth-child(3),th:nth-child(4){text-align:right}.total{text-align:right;font-weight:bold;margin-top:12px}.thanks{text-align:center;margin-top:18px}</style></head><body><h2>'+esc(r.business)+'</h2><p>Sales receipt</p><p>'+esc(r.invoice)+'</p><p>'+esc(new Date(r.createdAt).toLocaleString())+'</p><table><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>'+rows+'</table><div class="total">Total: '+money(r.total)+'</div><p class="thanks">Thank you for your business</p></body></html>';
+  // Android WebView must use the native print bridge: window.open() is not supported
+  // by this wrapper's single-window configuration and silently loses the print request.
+  if(window.AIBOSXNativePrint&&typeof window.AIBOSXNativePrint.printReceipt==='function'){
+    try{window.AIBOSXNativePrint.printReceipt(receiptHtml,paperWidth);return}
+    catch(error){console.error('[AIBOSX] native receipt print failed',error);sheriToast('Android could not start printing. Check the tablet printer service.','error');return}
+  }
+  // Browser/PWA fallback stays in-app and does not depend on pop-up permission.
+  let frame=document.getElementById('aibosxReceiptPrintFrame');
+  if(!frame){frame=document.createElement('iframe');frame.id='aibosxReceiptPrintFrame';frame.title='Receipt print preview';frame.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';document.body.appendChild(frame)}
+  const doc=frame.contentDocument||frame.contentWindow.document;
+  doc.open();doc.write(receiptHtml);doc.close();
+  frame.onload=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(error){console.error('[AIBOSX] browser receipt print failed',error);sheriToast('The browser could not start printing.','error')}};
 }
-
 
 
 async function recordSale(){
