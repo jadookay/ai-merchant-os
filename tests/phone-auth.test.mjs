@@ -182,7 +182,7 @@ test('Android cold launch and foreground resume load the bundled APK8 app shell 
   assert.match(androidMain, /WebViewAssetLoader/);
   assert.match(androidMain, /appassets\.androidplatform\.net\/assets\/preview-live\/index\.html/);
   assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(LOCAL_APP_URL\)/);
-  assert.match(androidMain, /protected void onResume\(\)[\s\S]*?\(!startupVerified && !loadInProgress\) \|\| pageLoadFailed[\s\S]*?loadAppUrl\(\)/);
+  assert.match(androidMain, /protected void onResume\(\)[\s\S]*?\(!startupVerified && !startupContentCommitted && !loadInProgress\) \|\| pageLoadFailed[\s\S]*?loadAppUrl\(\)/);
   assert.match(androidMain, /onRenderProcessGone/);
   assert.ok(!androidMain.includes('webView.restoreState(state)'), 'cold launch must not restore a potentially blank renderer snapshot');
   assert.match(androidMain, /setDomStorageEnabled\(true\)/);
@@ -200,8 +200,8 @@ test('preview authentication clearly separates isolated test users from producti
 });
 
 test('updated preview APK has a higher installable version code', () => {
-  assert.match(androidGradle, /versionCode 14/);
-  assert.match(androidGradle, /versionName 'APK8-signin-cold-start-test.14'/);
+  assert.match(androidGradle, /versionCode 15/);
+  assert.match(androidGradle, /versionName 'APK8-first-paint-test.15'/);
 });
 
 

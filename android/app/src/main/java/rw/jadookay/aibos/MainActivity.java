@@ -82,17 +82,18 @@ public class MainActivity extends Activity {
     private long pageStartedAt = 0L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean startupVerified = false;
+    private boolean startupContentCommitted = false;
     private boolean pageLoadFailed = false;
     private boolean loadInProgress = false;
     private final Runnable startupRecoveryFallback = () -> {
-        if (!startupVerified && webView != null) {
+        if (!startupVerified && !startupContentCommitted && webView != null) {
             Log.e(TAG, "STARTUP_TIMEOUT url=" + webView.getUrl());
             showRecovery("AIBOSX is taking too long to open",
                     "The sign-in page did not become responsive. Check your connection and retry.");
         }
     };
     private final Runnable startupTimeout = () -> {
-        if (startupVerified || webView == null) return;
+        if (startupVerified || startupContentCommitted || webView == null) return;
         Log.w(TAG, "STARTUP_TIMEOUT_RECHECK url=" + webView.getUrl());
         handler.removeCallbacks(startupRecoveryFallback);
         handler.postDelayed(startupRecoveryFallback, 4000L);
@@ -107,6 +108,7 @@ public class MainActivity extends Activity {
             Log.i(TAG, stage + "=" + value);
             if ("true".equals(value)) {
                 startupVerified = true;
+                startupContentCommitted = true;
                 pageLoadFailed = false;
                 loadInProgress = false;
                 handler.removeCallbacks(startupTimeout);
@@ -203,6 +205,7 @@ public class MainActivity extends Activity {
                         && pageUri.getPath() != null
                         && pageUri.getPath().startsWith("/assets/preview-live/");
                 startupVerified = false;
+                startupContentCommitted = false;
                 pageLoadFailed = false;
                 loadInProgress = true;
                 showLoading();
@@ -214,6 +217,14 @@ public class MainActivity extends Activity {
             @Override public void onPageCommitVisible(WebView view, String url) {
                 Log.i(TAG, "PAGE_COMMIT_VISIBLE " + url);
                 Log.i(TAG, "WEBVIEW_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - pageStartedAt));
+                // The WebView has committed visible local content. Reveal it now;
+                // authentication and remote services must never gate first paint.
+                startupContentCommitted = true;
+                loadInProgress = false;
+                handler.removeCallbacks(startupTimeout);
+                handler.removeCallbacks(startupRecoveryFallback);
+                hideRecovery();
+                Log.i(TAG, "NATIVE_FIRST_PAINT_REVEALED=true");
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.saveFile==='function'&&typeof window.AIBOSX_NATIVE.printHtml==='function'})()", value -> Log.i(TAG, "NATIVE_DOCUMENT_BRIDGE_READY=" + value));
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.setOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.getOfflinePinProfile==='function'&&typeof window.AIBOSX_NATIVE.verifyOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.storeOfflineSession==='function'&&typeof window.AIBOSX_NATIVE.getOfflineSession==='function'})()", value -> Log.i(TAG, "NATIVE_OFFLINE_PIN_BRIDGE_READY=" + value));
                 // Reveal the real sign-in/workspace DOM at first paint rather
@@ -232,6 +243,7 @@ public class MainActivity extends Activity {
                 if (request.isForMainFrame()) {
                     pageLoadFailed = true;
                     startupVerified = false;
+                    startupContentCommitted = false;
                     loadInProgress = false;
                     handler.removeCallbacks(startupTimeout);
                     handler.removeCallbacks(startupRecoveryFallback);
@@ -258,6 +270,7 @@ public class MainActivity extends Activity {
                 boolean rendererCrashed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && detail.didCrash();
                 Log.e(TAG, "WEBVIEW_RENDERER_GONE crashed=" + rendererCrashed);
                 startupVerified = false;
+                startupContentCommitted = false;
                 pageLoadFailed = true;
                 handler.removeCallbacks(startupTimeout);
                 handler.removeCallbacks(startupRecoveryFallback);
@@ -794,6 +807,7 @@ public class MainActivity extends Activity {
         if (webView == null) return;
         Log.i(TAG, "LOAD_LOCAL_ASSET_URL " + LOCAL_APP_URL);
         startupVerified = false;
+        startupContentCommitted = false;
         pageLoadFailed = false;
         loadInProgress = true;
         handler.removeCallbacks(startupTimeout);
@@ -807,7 +821,7 @@ public class MainActivity extends Activity {
             createWebView();
             showLoading();
             loadAppUrl();
-        } else if ((!startupVerified && !loadInProgress) || pageLoadFailed) {
+        } else if ((!startupVerified && !startupContentCommitted && !loadInProgress) || pageLoadFailed) {
             showLoading();
             loadAppUrl();
         }
