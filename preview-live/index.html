@@ -3000,8 +3000,8 @@ function sheriAuthDiagnostic(label,details={}){
 function showSignIn(){sheriAuthDiagnostic('showSignIn-called',{stack:(new Error()).stack?.split('\\n').slice(1,5).join(' | ')||'unavailable'});sheriAuthBootstrapDoneUserId=null;const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
 async function signOut(){
   sheriPerfMark('signout-start');
-  try{sheriNativeOfflineVault()?.clearOfflineVaultGrant?.()}catch(_){}
   sheriClearOfflineAuthorization();
+  try{sheriNativeOfflineVault()?.clearOfflineVaultGrant?.()}catch(_){}
   sheriStopMerchantRealtime();
   session=null;
   sheriAuthBootstrapDoneUserId=null;
