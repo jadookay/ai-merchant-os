@@ -213,24 +213,29 @@ if ($expectedHash -ne $actualHash) { throw 'Backup checksum mismatch. V14 will n
 if (!(Test-Path $DebugApk)) { throw 'Provide the persistent-signed V15 debug migration APK.' }
 if (!(Test-Path $ReleaseApk)) { throw 'Provide the persistent-signed V15 release APK.' }
 
-$installed = Invoke-AdbText @('shell','pm','path',$Package)
-if ($installed -match 'package:') {
-    Write-Host 'The current V14 installation will be removed only after the verified backup is available.'
-    $confirmation = Read-Host 'Type UNINSTALL to continue'
-    if ($confirmation -cne 'UNINSTALL') { throw 'Cancelled. V14 remains installed.' }
-    Invoke-Adb @('shell','am','force-stop',$Package)
-    Invoke-Adb @('uninstall',$Package)
-}
-
-Invoke-Adb @('install',$DebugApk)
-Assert-RunAs
-
-$remoteDir = "/sdcard/Android/data/$Package/files"
-Invoke-Adb @('shell','mkdir','-p',$remoteDir)
 $rawTar = [IO.Path]::GetTempFileName()
 try {
     $passphrase = Get-BackupPassphrase
     Unprotect-BackupFile -InputPath $BackupFile -OutputPath $rawTar -Passphrase $passphrase
+    $tarEntries = & tar -tf $rawTar
+    if ($LASTEXITCODE -ne 0 -or -not ($tarEntries -match 'app_webview/Default/IndexedDB')) {
+        throw 'The decrypted backup does not contain the expected IndexedDB archive. V14 has not been uninstalled.'
+    }
+
+    $installed = Invoke-AdbText @('shell','pm','path',$Package)
+    if ($installed -match 'package:') {
+        Write-Host 'The current V14 installation will be removed only after the encrypted backup has been decrypted and validated.'
+        $confirmation = Read-Host 'Type UNINSTALL to continue'
+        if ($confirmation -cne 'UNINSTALL') { throw 'Cancelled. V14 remains installed.' }
+        Invoke-Adb @('shell','am','force-stop',$Package)
+        Invoke-Adb @('uninstall',$Package)
+    }
+
+    Invoke-Adb @('install',$DebugApk)
+    Assert-RunAs
+
+    $remoteDir = "/sdcard/Android/data/$Package/files"
+    Invoke-Adb @('shell','mkdir','-p',$remoteDir)
     Invoke-Adb @('push',$rawTar,$RemoteArchive)
 
     $existingData = Invoke-AdbText @('shell','run-as',$Package,'sh','-c',"if [ -d '$DbRelative' ] && find '$DbRelative' -type f | grep -q .; then echo NONEMPTY; fi")
