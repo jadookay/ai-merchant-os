@@ -5,7 +5,8 @@ param(
 
     [string]$BackupFile = (Join-Path (Get-Location) 'AIBOSX-V14-IndexedDB-Backup.aibosx'),
     [string]$DebugApk,
-    [string]$ReleaseApk
+    [string]$ReleaseApk,
+    [switch]$CryptoSelfTest
 )
 
 $ErrorActionPreference = 'Stop'
@@ -156,6 +157,33 @@ function Assert-RunAs {
     if ($identity -notmatch 'uid=') {
         throw 'The installed V14/V15 debug migration package does not allow run-as. Stop here; do not uninstall the app.'
     }
+}
+
+if ($CryptoSelfTest) {
+    $plainPath = [IO.Path]::GetTempFileName()
+    $encryptedPath = [IO.Path]::GetTempFileName()
+    $restoredPath = [IO.Path]::GetTempFileName()
+    try {
+        [IO.File]::WriteAllText($plainPath,'AIBOSX migration encryption self-test')
+        Protect-BackupFile -InputPath $plainPath -OutputPath $encryptedPath -Passphrase 'AIBOSX-Test-Passphrase-2026'
+        Unprotect-BackupFile -InputPath $encryptedPath -OutputPath $restoredPath -Passphrase 'AIBOSX-Test-Passphrase-2026'
+        $expected = (Get-FileHash -Algorithm SHA256 -Path $plainPath).Hash
+        $actual = (Get-FileHash -Algorithm SHA256 -Path $restoredPath).Hash
+        if ($expected -ne $actual) { throw 'Migration backup encryption round-trip failed.' }
+        $wrongPasswordRejected = $false
+        try {
+            Unprotect-BackupFile -InputPath $encryptedPath -OutputPath $restoredPath -Passphrase 'incorrect-test-passphrase'
+        } catch {
+            $wrongPasswordRejected = $true
+        }
+        if (-not $wrongPasswordRejected) { throw 'Migration backup accepted an incorrect passphrase.' }
+        Write-Host 'MIGRATION_BACKUP_CRYPTO_SELF_TEST=PASS'
+    } finally {
+        foreach ($path in @($plainPath,$encryptedPath,$restoredPath)) {
+            if (Test-Path $path) { Remove-Item $path -Force }
+        }
+    }
+    exit 0
 }
 
 Assert-Device
