@@ -176,6 +176,41 @@ function Assert-RunAs {
     }
 }
 
+function Get-AndroidMigrationTools {
+    $sdk = $env:ANDROID_HOME
+    if ([string]::IsNullOrWhiteSpace($sdk)) { $sdk = $env:ANDROID_SDK_ROOT }
+    if ([string]::IsNullOrWhiteSpace($sdk)) { $sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
+    $buildToolsRoot = Join-Path $sdk 'build-tools'
+    if (!(Test-Path $buildToolsRoot)) { throw 'Android SDK build-tools were not found. Install Android SDK build-tools before migration; V14 has not been uninstalled.' }
+    $buildTools = @(Get-ChildItem $buildToolsRoot -Directory | Sort-Object Name -Descending)
+    foreach ($directory in $buildTools) {
+        $signer = Join-Path $directory.FullName 'apksigner.bat'
+        if (!(Test-Path $signer)) { $signer = Join-Path $directory.FullName 'apksigner' }
+        $aapt = Join-Path $directory.FullName 'aapt.exe'
+        if ((Test-Path $signer) -and (Test-Path $aapt)) { return @{ Signer=$signer; Aapt=$aapt } }
+    }
+    throw 'Android apksigner/aapt tools were not found. Install Android SDK build-tools; V14 has not been uninstalled.'
+}
+
+function Assert-MigrationApk {
+    param([string]$Path,[string]$Signer,[string]$Aapt)
+    if (!(Test-Path $Path)) { throw "Migration APK not found: $Path" }
+    $badging = & $Aapt dump badging $Path
+    if ($LASTEXITCODE -ne 0) { throw "Could not inspect APK manifest: $Path" }
+    $packageLine = $badging | Where-Object { $_ -match "^package:" } | Select-Object -First 1
+    if ($packageLine -notmatch "name='([^']+)' versionCode='([^']+)'") { throw "Could not read package identity from APK: $Path" }
+    if ($Matches[1] -ne $Package -or $Matches[2] -ne '15') { throw "APK must use package $Package and versionCode 15: $Path" }
+    $signature = & $Signer verify --verbose --print-certs $Path 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "APK signature verification failed: $Path" }
+    $signatureText = $signature -join "`n"
+    if ($signatureText -notmatch 'Signer #1 certificate SHA-256 digest: ([0-9a-fA-F]+)') { throw "Could not read APK signing certificate: $Path" }
+    $fingerprint = $Matches[1].ToLowerInvariant()
+    if ($fingerprint -ne '1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b') {
+        throw "APK signing certificate does not match the persistent V15 migration key: $Path"
+    }
+    Write-Host "Verified V15 package, version and signing certificate: $Path"
+}
+
 if ($CryptoSelfTest) {
     $plainPath = [IO.Path]::GetTempFileName()
     $encryptedPath = [IO.Path]::GetTempFileName()
@@ -264,6 +299,12 @@ try {
     if ($LASTEXITCODE -ne 0 -or -not ($tarEntries -match 'app_webview/Default/IndexedDB')) {
         throw 'The decrypted backup does not contain the expected IndexedDB archive. V14 has not been uninstalled.'
     }
+
+    # Verify both APKs before the destructive uninstall. A wrong package, version or
+    # signing key must never be discovered only after the working V14 app is removed.
+    $androidTools = Get-AndroidMigrationTools
+    Assert-MigrationApk -Path $DebugApk -Signer $androidTools.Signer -Aapt $androidTools.Aapt
+    Assert-MigrationApk -Path $ReleaseApk -Signer $androidTools.Signer -Aapt $androidTools.Aapt
 
     $installed = Invoke-AdbText @('shell','pm','path',$Package)
     if ($installed -match 'package:') {
