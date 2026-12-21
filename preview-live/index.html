@@ -1188,6 +1188,7 @@ async function sheriDeleteSecureDraft(kind,recordId){
 
 async function sheriClearMerchantLocalData(merchantId){
   sheriClearOfflineAuthorization(merchantId);
+  if(state.merchant?.id===merchantId){try{sheriNativeOfflineVault()?.clearOfflineVaultGrant?.()}catch(_){}}
   if(!merchantId)return;
   const privateRows=(await sheriGetAll('meta')).filter(x=>x.kind==='secure_offline_draft'&&x.merchant_id===merchantId);
   for(const row of privateRows)await sheriDelete('meta',row.key);
