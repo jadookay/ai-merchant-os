@@ -79,7 +79,7 @@ test('V14-to-V15 migration uses a checksum-verified IndexedDB-only backup and sa
   assert.match(migration,/run-as/);
   assert.match(migration,/Get-FileHash/);
   assert.match(migration,/Invoke-Adb @\('uninstall',\$Package\)/);
-  assert.match(migration,/adb install -r/);
+  assert.match(migration,/Invoke-Adb @\('install','-r',\$ReleaseApk\)/);
   assert.match(migration,/AIBOSX-V14-IndexedDB-Backup/);
   assert.match(migration,/SharedPreferences and Android Keystore material are intentionally excluded/);
   assert.match(migration,/Rfc2898DeriveBytes/);
