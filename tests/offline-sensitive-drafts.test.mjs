@@ -89,6 +89,9 @@ test('V14-to-V15 migration uses a checksum-verified IndexedDB-only backup and sa
   assert.match(migration,/Backup passphrase is incorrect or the file has been changed/);
   assert.match(migration,/MIGRATION_BACKUP_CRYPTO_SELF_TEST=PASS/);
   assert.match(migration,/CryptoSelfTest/);
+  assert.match(migration,/Assert-MigrationApk/);
+  assert.match(migration,/1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b/);
+  assert.ok(migration.indexOf('Assert-MigrationApk -Path $ReleaseApk')<migration.indexOf("Invoke-Adb @('uninstall',$Package)"),'Both migration APKs must pass package/version/signature checks before V14 is uninstalled.');
   assert.match(migration,/tar -tf \$rawTar/);
   assert.match(migration,/cat '\$RemoteArchive' \| run-as \$Package sh -c 'cat > \$InternalArchive'/);
   assert.match(migration,/tar','-xf',\$InternalArchive/);
