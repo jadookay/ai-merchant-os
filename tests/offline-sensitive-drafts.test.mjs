@@ -35,7 +35,7 @@ test('payroll employee cache and offline employee drafts use the encrypted vault
   assert.match(payroll,/sheriStoreSecureDraft\('payroll_employee_draft',row\.id,row\)/);
   assert.match(payroll,/sheriLoadSecureDrafts\('payroll_employee_draft'\)/);
   assert.match(payroll,/async function syncPendingPayrollDrafts\(/);
-  assert.match(payroll,/employee number already exists/i);
+  assert.match(payroll,/matching payroll record already exists/i);
   assert.match(payroll,/payrollIsOffline\(\)\)throw new Error\(t\('offlineOnlineOnly'\)\)/);
 });
 
