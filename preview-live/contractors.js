@@ -93,7 +93,7 @@
  async function syncOfflineContractorDrafts(){
   if(contractorsOffline())throw new Error(t('offlineOnlineOnly'));
   guard();
-  let synced=0,total=0;
+  let synced=0,total=0,conflicts=0;
   const contractorDrafts=await sheriLoadSecureDrafts('contractor_draft');total+=contractorDrafts.length;
   for(const item of contractorDrafts){
    const args=item.record.args,row=item.record.row;
@@ -112,7 +112,6 @@
   }
   const maps=await sheriLoadSecureDrafts('contractor_id_map'),invoiceDrafts=await sheriLoadSecureDrafts('contractor_invoice_draft'),remainingContractors=await sheriLoadSecureDrafts('contractor_draft');total+=invoiceDrafts.length;
   const unresolvedLocalIds=new Set(remainingContractors.map(x=>x.record_id));
-  let conflicts=0;
   for(const item of invoiceDrafts){
    const args={...item.record.args},localContractorId=args.p_contractor_id;
    const mapped=maps.find(x=>x.record_id===localContractorId);
@@ -122,7 +121,7 @@
    if(lookupError)throw lookupError;
    if(existing){
     const same=existing.contractor_id===args.p_contractor_id&&String(existing.invoice_date)===String(args.p_invoice_date)&&String(existing.due_date)===String(args.p_due_date)&&existing.service_description===args.p_service_description&&Number(existing.gross_amount)===Number(args.p_gross_amount)&&Number(existing.withholding_rate)===Number(args.p_withholding_rate);
-    if(!same)continue;
+    if(!same){conflicts++;continue}
    }else{
     const {error}=await sb.rpc('shericeri_record_contractor_invoice',args);if(error)throw error;
    }
