@@ -201,8 +201,11 @@ if ($Mode -eq 'Backup') {
         throw 'The V14 IndexedDB directory was not found. No app data was changed.'
     }
 
-    $remoteCommand = "mkdir -p files /sdcard/Android/data/$Package/files && tar -cf 'files/$ArchiveName' -C /data/user/0/$Package '$DbRelative' && cp 'files/$ArchiveName' '$RemoteArchive'"
-    Invoke-Adb @('shell','run-as',$Package,'sh','-c',$remoteCommand)
+    $remoteDir = "/sdcard/Android/data/$Package/files"
+    Invoke-Adb @('shell','run-as',$Package,'mkdir','-p','files')
+    Invoke-Adb @('shell','run-as',$Package,'tar','-cf',"files/$ArchiveName",'-C',"/data/user/0/$Package",$DbRelative)
+    Invoke-Adb @('shell','mkdir','-p',$remoteDir)
+    Invoke-Adb @('shell','run-as',$Package,'cp',"files/$ArchiveName",$RemoteArchive)
     $parent = Split-Path -Parent $BackupFile
     if ($parent -and !(Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
     $rawTar = [IO.Path]::GetTempFileName()
@@ -213,7 +216,7 @@ if ($Mode -eq 'Backup') {
         Protect-BackupFile -InputPath $rawTar -OutputPath $BackupFile -Passphrase $passphrase
     } finally {
         if (Test-Path $rawTar) { Remove-Item $rawTar -Force }
-        try { Invoke-Adb @('shell','run-as',$Package,'sh','-c',"rm -f 'files/$ArchiveName'") } catch {}
+        try { Invoke-Adb @('shell','run-as',$Package,'rm','-f',"files/$ArchiveName") } catch {}
         try { Invoke-Adb @('shell','rm','-f',$RemoteArchive) } catch {}
     }
 
@@ -265,13 +268,19 @@ try {
     Invoke-Adb @('shell','mkdir','-p',$remoteDir)
     Invoke-Adb @('push',$rawTar,$RemoteArchive)
 
-    $existingData = Invoke-AdbText @('shell','run-as',$Package,'sh','-c',"if [ -d '$DbRelative' ] && find '$DbRelative' -type f | grep -q .; then echo NONEMPTY; fi")
-if ($existingData -match 'NONEMPTY') {
-    throw 'The new V15 app already has IndexedDB files. Restore was stopped to avoid overwriting them; the backup remains on this computer.'
-}
+    $existingDbCheck = & adb shell run-as $Package test -d $DbRelative
+    if ($LASTEXITCODE -eq 0) {
+        $existingData = Invoke-AdbText @('shell','run-as',$Package,'find',$DbRelative,'-type','f')
+        if (-not [string]::IsNullOrWhiteSpace($existingData)) {
+            throw 'The new V15 app already has IndexedDB files. Restore was stopped to avoid overwriting them; the backup remains on this computer.'
+        }
+    }
 
-$restoreCommand = "tar -xf '$RemoteArchive' -C /data/user/0/$Package && test -d '$DbRelative' && find '$DbRelative' -type f | grep -q ."
-Invoke-Adb @('shell','run-as',$Package,'sh','-c',$restoreCommand)
+    Invoke-Adb @('shell','run-as',$Package,'tar','-xf',$RemoteArchive,'-C',"/data/user/0/$Package")
+    $restoredFiles = Invoke-AdbText @('shell','run-as',$Package,'find',$DbRelative,'-type','f')
+    if ([string]::IsNullOrWhiteSpace($restoredFiles)) {
+        throw 'IndexedDB restore produced no files. The encrypted backup remains on this computer.'
+    }
     Invoke-Adb @('shell','rm','-f',$RemoteArchive)
 
     # The debug migration APK and release APK must use the same persistent
