@@ -53,10 +53,10 @@ The original V14 app does not contain the new in-app migration exporter. The Pow
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\migrate-v14-v15.ps1 -Mode Backup -BackupFile "$HOME\Desktop\AIBOSX-V14-IndexedDB-Backup.tar"
+.\scripts\migrate-v14-v15.ps1 -Mode Backup -BackupFile "$HOME\Desktop\AIBOSX-V14-IndexedDB-Backup.aibosx"
 ```
 
-4. Confirm that both the `.tar` backup and `.tar.sha256` file exist. Keep them on the PC and preferably copy them to a second safe location.
+4. Confirm that both the `.tar` backup and `.tar.sha256` file exist. Keep them on the PC and preferably copy them to a second safe location. The archive is encrypted with a passphrase you choose when the script runs.
 5. Download and extract both V15 workflow artifacts. The APK files must be from the same workflow run and both must have the new persistent certificate.
 6. Run the restore step, supplying the actual extracted APK paths:
 
