@@ -15,7 +15,8 @@ $Package = 'rw.jadookay.aibos.preview.offlinerestore.testv14'
 $Activity = "$Package/rw.jadookay.aibos.MainActivity"
 $DbRelative = 'app_webview/Default/IndexedDB'
 $ArchiveName = 'aibosx-v14-indexeddb.tar'
-$RemoteArchive = "files/$ArchiveName"
+$InternalArchive = "files/$ArchiveName"
+$RemoteArchive = "/sdcard/Android/data/$Package/files/$ArchiveName"
 
 
 $BackupMagic = 'AIBOSX-V14-INDEXEDDB-BACKUP-V1'
@@ -160,27 +161,6 @@ function Receive-AdbBinary {
     if ($process.ExitCode -ne 0) { throw "ADB binary export failed: $stderr" }
 }
 
-function Send-AdbBinary {
-    param([string]$RemoteCommand,[string]$InputPath)
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = 'adb'
-    $psi.Arguments = $RemoteCommand
-    $psi.UseShellExecute = $false
-    $psi.RedirectStandardInput = $true
-    $psi.RedirectStandardError = $true
-    $process = [System.Diagnostics.Process]::Start($psi)
-    $stream = [IO.File]::OpenRead($InputPath)
-    try {
-        $stream.CopyTo($process.StandardInput.BaseStream)
-    } finally {
-        $stream.Dispose()
-        $process.StandardInput.Close()
-    }
-    $stderr = $process.StandardError.ReadToEnd()
-    $process.WaitForExit()
-    if ($process.ExitCode -ne 0) { throw "ADB binary import failed: $stderr" }
-}
-
 function Assert-Device {
     $devices = Invoke-AdbText @('devices')
     $connected = @($devices -split "`r?`n" | Where-Object { $_ -match "^[^\s]+\s+device$" })
@@ -239,18 +219,18 @@ if ($Mode -eq 'Backup') {
     }
 
     Invoke-Adb @('shell','run-as',$Package,'mkdir','-p','files')
-    Invoke-Adb @('shell','run-as',$Package,'tar','-cf',$RemoteArchive,'-C',"/data/user/0/$Package",$DbRelative)
+    Invoke-Adb @('shell','run-as',$Package,'tar','-cf',$InternalArchive,'-C',"/data/user/0/$Package",$DbRelative)
     $parent = Split-Path -Parent $BackupFile
     if ($parent -and !(Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
     $rawTar = [IO.Path]::GetTempFileName()
     Remove-Item $rawTar -Force
     try {
-        Receive-AdbBinary -RemoteCommand "exec-out run-as $Package cat $RemoteArchive" -OutputPath $rawTar
+        Receive-AdbBinary -RemoteCommand "exec-out run-as $Package cat $InternalArchive" -OutputPath $rawTar
         $passphrase = Get-BackupPassphrase
         Protect-BackupFile -InputPath $rawTar -OutputPath $BackupFile -Passphrase $passphrase
     } finally {
         if (Test-Path $rawTar) { Remove-Item $rawTar -Force }
-        try { Invoke-Adb @('shell','run-as',$Package,'rm','-f',$RemoteArchive) } catch {}
+        try { Invoke-Adb @('shell','run-as',$Package,'rm','-f',$InternalArchive) } catch {}
     }
 
     if (!(Test-Path $BackupFile) -or (Get-Item $BackupFile).Length -lt 256) {
@@ -297,8 +277,9 @@ try {
     Invoke-Adb @('install',$DebugApk)
     Assert-RunAs
 
-    Invoke-Adb @('shell','run-as',$Package,'mkdir','-p','files')
-    Send-AdbBinary -RemoteCommand "exec-in run-as $Package sh -c `"cat > $RemoteArchive`"" -InputPath $rawTar
+    $remoteDir = "/sdcard/Android/data/$Package/files"
+    Invoke-Adb @('shell','mkdir','-p',$remoteDir)
+    Invoke-Adb @('push',$rawTar,$RemoteArchive)
 
     $existingDbCheck = & adb shell run-as $Package test -d $DbRelative
     if ($LASTEXITCODE -eq 0) {
@@ -325,7 +306,8 @@ try {
     Invoke-Adb @('shell','am','start','-n',$Activity)
 } finally {
     if (Test-Path $rawTar) { Remove-Item $rawTar -Force }
-    try { Invoke-Adb @('shell','run-as',$Package,'rm','-f',$RemoteArchive) } catch {}
+    try { Invoke-Adb @('shell','rm','-f',$RemoteArchive) } catch {}
+    try { Invoke-Adb @('shell','run-as',$Package,'rm','-f',$InternalArchive) } catch {}
 }
 
 Write-Host ''
