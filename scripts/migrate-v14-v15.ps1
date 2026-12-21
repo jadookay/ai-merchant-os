@@ -240,6 +240,7 @@ if ($existingData -match 'NONEMPTY') {
 
 $restoreCommand = "tar -xf '$RemoteArchive' -C /data/user/0/$Package && test -d '$DbRelative' && find '$DbRelative' -type f | grep -q ."
 Invoke-Adb @('shell','run-as',$Package,'sh','-c',$restoreCommand)
+    Invoke-Adb @('shell','rm','-f',$RemoteArchive)
 
     # The debug migration APK and release APK must use the same persistent
     # certificate. Android will reject the update if their signatures differ.
@@ -251,6 +252,7 @@ Invoke-Adb @('shell','run-as',$Package,'sh','-c',$restoreCommand)
     Invoke-Adb @('shell','am','start','-n',$Activity)
 } finally {
     if (Test-Path $rawTar) { Remove-Item $rawTar -Force }
+    try { & adb shell rm -f $RemoteArchive | Out-Null } catch {}
 }
 
 Write-Host ''
