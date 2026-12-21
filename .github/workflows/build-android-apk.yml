@@ -49,6 +49,9 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Validate encrypted V14 migration backup helper
+        shell: pwsh
+        run: ./scripts/migrate-v14-v15.ps1 -Mode Backup -CryptoSelfTest
       - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
