@@ -1153,13 +1153,13 @@ async function sheriAuthorizeOfflineVault(){
   try{return bridge.authorizeOfflineVault(session.user.id,state.merchant.id)===true}catch(_){return false}
 }
 async function sheriStoreSecureDraft(kind,recordId,record){
-  if(!state.merchant?.id||!session?.user?.id)throw new Error('Sign in or unlock this business before saving a private offline draft.');
+  if(!state.merchant?.id||!session?.user?.id)throw new Error(sheriMigrationText('Sign in or unlock this business before saving a private offline draft.','Connectez-vous ou déverrouillez cette entreprise avant d’enregistrer un brouillon privé hors ligne.','Injira cyangwa ufungure ubu bucuruzi mbere yo kubika inyandiko y’ibanga ya offline.','Ingia au fungua biashara hii kabla ya kuhifadhi rasimu ya faragha ya nje ya mtandao.'));
   const bridge=sheriNativeOfflineVault();
-  if(!bridge||typeof bridge.encryptOfflineDraft!=='function')throw new Error('Secure offline storage is unavailable on this device. No private draft was saved.');
+  if(!bridge||typeof bridge.encryptOfflineDraft!=='function')throw new Error(sheriMigrationText('Secure offline storage is unavailable on this device. No private draft was saved.','Le stockage hors ligne sécurisé est indisponible sur cet appareil. Aucun brouillon privé n’a été enregistré.','Ububiko bwizewe bwa offline ntibuboneka kuri iki gikoresho. Nta nyandiko y’ibanga yabitswe.','Hifadhi salama ya nje ya mtandao haipatikani kwenye kifaa hiki. Hakuna rasimu ya faragha iliyohifadhiwa.'));
   if(navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
   const id=String(kind)+':'+String(recordId);
   const encrypted=bridge.encryptOfflineDraft(session.user.id,state.merchant.id,id,JSON.stringify(record));
-  if(!encrypted)throw new Error('Unlock the offline vault with your device PIN before saving private business information.');
+  if(!encrypted)throw new Error(sheriMigrationText('Unlock the offline vault with your device PIN before saving private business information.','Déverrouillez le coffre hors ligne avec le PIN de l’appareil avant d’enregistrer des informations professionnelles privées.','Fungura ububiko bwa offline ukoresheje PIN y’igikoresho mbere yo kubika amakuru y’ibanga y’ubucuruzi.','Fungua hifadhi ya nje ya mtandao kwa PIN ya kifaa kabla ya kuhifadhi taarifa za siri za biashara.'));
   const key='secure-offline-draft:'+state.merchant.id+':'+id;
   await sheriPut('meta',key,{kind:'secure_offline_draft',draft_kind:String(kind),record_id:String(recordId),merchant_id:state.merchant.id,user_id:session.user.id,ciphertext:encrypted,updated_at:sheriNow()});
   return key;
@@ -1269,7 +1269,7 @@ async function sheriImportMigrationBackup(input){
     const db=await sheriOpenLocalDb();if(!db)throw new Error(sheriMigrationText('Durable local storage is unavailable. Nothing was restored.','Le stockage local durable est indisponible. Rien n’a été restauré.','Ububiko burambye ntibuboneka. Nta makuru yagaruwe.','Hifadhi ya kudumu haipatikani. Hakuna kilichorejeshwa.'));
     let total=0;
     for(const store of SHERI_MIGRATION_STORES){
-      const rows=payload.stores[store];if(!Array.isArray(rows))throw new Error('Backup store is missing: '+store);
+      const rows=payload.stores[store];if(!Array.isArray(rows))throw new Error(sheriMigrationText('The backup is incomplete. Nothing was changed.','La sauvegarde est incomplète. Aucune donnée n’a été modifiée.','Kopi ntiyuzuye. Nta makuru yahinduwe.','Nakala rudufu haijakamilika. Hakuna kilichobadilishwa.'));
       total+=rows.length;if(total>100000)throw new Error(sheriMigrationText('The backup contains too many records. Nothing was changed.','La sauvegarde contient trop d’enregistrements. Aucune donnée modifiée.','Kopi irimo amakuru menshi cyane. Nta makuru yahinduwe.','Nakala rudufu ina rekodi nyingi mno. Hakuna kilichobadilishwa.'));
       for(const row of rows)if(!row||!row.key||!sheriMigrationBelongsToMerchant(store,row,state.merchant.id))throw new Error(sheriMigrationText('The backup contains an invalid or cross-business record. Nothing was changed.','La sauvegarde contient un enregistrement invalide ou lié à une autre entreprise.','Kopi irimo amakuru atari yo cyangwa ajyanye n’ubundi bucuruzi. Nta makuru yahinduwe.','Nakala ina rekodi batili au ya biashara nyingine. Hakuna kilichobadilishwa.'));
     }
@@ -1287,7 +1287,7 @@ async function sheriImportMigrationBackup(input){
     const currentPrivate=(await sheriGetAll('meta')).filter(row=>row.kind==='secure_offline_draft'&&row.merchant_id===state.merchant.id&&row.user_id===session.user.id);
     const privateByKey=new Map(currentPrivate.map(row=>[row.key,row]));
     for(const draft of payload.secureDrafts){
-      if(!draft||!draft.kind||!draft.recordId||!draft.record)throw new Error('A private draft in this backup is invalid.');
+      if(!draft||!draft.kind||!draft.recordId||!draft.record)throw new Error(sheriMigrationText('A private draft in this backup is invalid. Nothing was changed.','Un brouillon privé de cette sauvegarde est invalide. Aucune donnée n’a été modifiée.','Inyandiko y’ibanga iri muri kopi si yo. Nta makuru yahinduwe.','Rasimu ya faragha kwenye nakala hii si sahihi. Hakuna kilichobadilishwa.'));
       const key='secure-offline-draft:'+state.merchant.id+':'+draft.kind+':'+draft.recordId,existing=privateByKey.get(key);
       if(existing){const raw=sheriNativeOfflineVault()?.decryptOfflineDraft?.(session.user.id,state.merchant.id,String(draft.kind)+':'+String(draft.recordId),existing.ciphertext);if(!raw||raw!==JSON.stringify(draft.record))throw new Error(sheriMigrationText('A private draft conflicts with this backup. Nothing was restored.','Un brouillon privé est en conflit avec cette sauvegarde. Rien n’a été restauré.','Inyandiko y’ibanga itandukanye n’iri muri kopi. Nta makuru yagaruwe.','Rasimu ya faragha inakinzana na nakala hii. Hakuna kilichorejeshwa.'));}
     }
