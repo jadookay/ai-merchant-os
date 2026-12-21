@@ -96,7 +96,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
-      - name: Verify side-by-side package identity and APK signature
+      - name: Verify V14 package identity and V15 migration APK signature
         working-directory: android
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
@@ -173,6 +173,8 @@ jobs:
             android-offline-logcat.txt
             android-offline-activity-state.txt
             aibosx-android-offline-startup.png
+            android-release-upgrade-log.txt
+            android-release-upgrade-logcat.txt
           if-no-files-found: ignore
           retention-days: 14
       - name: Enforce release gates after preserving diagnostic APK
