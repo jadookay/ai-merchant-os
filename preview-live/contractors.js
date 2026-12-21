@@ -102,7 +102,7 @@
    let serverId=existing?.id||null;
    if(existing){
     const same=existing.legal_name===args.p_legal_name&&existing.contract_number===args.p_contract_number&&String(existing.contract_start||'')===String(args.p_contract_start||'')&&existing.service_description===args.p_service_description&&Number(existing.contract_value)===Number(args.p_contract_value);
-    if(!same)continue;
+    if(!same){conflicts++;continue}
    }else{
     const {data,error}=await sb.rpc('shericeri_register_contractor',args);if(error)throw error;serverId=data;
    }
@@ -110,10 +110,13 @@
    await sheriStoreSecureDraft('contractor_id_map',row.id,{serverId});
    await sheriDeleteSecureDraft('contractor_draft',item.record_id);synced++;
   }
-  const maps=await sheriLoadSecureDrafts('contractor_id_map'),invoiceDrafts=await sheriLoadSecureDrafts('contractor_invoice_draft');total+=invoiceDrafts.length;
+  const maps=await sheriLoadSecureDrafts('contractor_id_map'),invoiceDrafts=await sheriLoadSecureDrafts('contractor_invoice_draft'),remainingContractors=await sheriLoadSecureDrafts('contractor_draft');total+=invoiceDrafts.length;
+  const unresolvedLocalIds=new Set(remainingContractors.map(x=>x.record_id));
+  let conflicts=0;
   for(const item of invoiceDrafts){
    const args={...item.record.args},localContractorId=args.p_contractor_id;
    const mapped=maps.find(x=>x.record_id===localContractorId);
+   if(unresolvedLocalIds.has(localContractorId)){conflicts++;continue}
    if(mapped?.record?.serverId)args.p_contractor_id=mapped.record.serverId;
    const {data:existing,error:lookupError}=await sb.from('contractor_invoices').select('id,contractor_id,invoice_number,invoice_date,due_date,service_description,gross_amount,withholding_rate').eq('merchant_id',state.merchant.id).eq('invoice_number',args.p_invoice_number).maybeSingle();
    if(lookupError)throw lookupError;
@@ -127,7 +130,7 @@
   }
   // A remittance draft is only a preparation note. It is deliberately never
   // replayed as a payment; the user must re-enter and confirm the real payment online.
-  return {synced,total};
+  return {synced,total,conflicts};
  }
  function settle(id){if(contractorsOffline())return sheriToast(t('offlineOnlineOnly'),'error');const x=data.invoices.find(v=>v.id===id);if(!x)return;const bal=Number(x.gross_amount)-Number(x.gross_settled),raw=prompt('Gross invoice balance: '+fmt(bal)+'\nGross amount to settle:');if(raw===null)return;const amount=Number(raw);
  if(!Number.isFinite(amount)||amount<=0||amount>bal+0.005)return sheriToast('Enter a valid gross settlement amount.','error');
@@ -143,7 +146,7 @@
  $('ctDirectory').querySelectorAll('[data-rra-id]').forEach(btn=>btn.onclick=()=>window.aibosMarkContractorRraNotified(btn.dataset.rraId));
  if(pendingTotal){
   $('ctDirectory').insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:10px">'+pendingTotal+' '+t('offlinePending')+'</div>'+(contractorsOffline()?'':'<button class="btn secondary" data-ct-sync>'+t('offlineSync')+'</button>'));
-  $('ctDirectory').querySelector('[data-ct-sync]')?.addEventListener('click',async()=>{try{const r=await syncOfflineContractorDrafts();sheriToast(t('offlineSyncDone')+' '+r.synced+'/'+r.total);await load()}catch(e){sheriToast(t('failed')+(e.message||e),'error')}});
+  $('ctDirectory').querySelector('[data-ct-sync]')?.addEventListener('click',async()=>{try{const r=await syncOfflineContractorDrafts();sheriToast(t('offlineSyncDone')+' '+r.synced+'/'+r.total+(r.conflicts?' '+t('offlineSyncConflict'):''));await load()}catch(e){sheriToast(t('failed')+(e.message||e),'error')}});
  }
  $('ctInvoiceContractor').innerHTML=active.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.legal_name)+' · '+safe(x.contract_number)+'</option>').join('')||'<option value="">No active contractors</option>';
  $('ctInvoices').innerHTML=data.invoices.length?'<div style="overflow-x:auto"><table class="table"><tr><th>'+t('invoiceNo')+'</th><th>'+t('provider')+'</th><th>'+t('gross')+'</th><th>'+t('grossBalance')+'</th><th>'+t('withheld')+'</th><th>'+t('dueDate')+'</th><th>'+t('action')+'</th></tr>'+data.invoices.map(x=>{const b=Number(x.gross_amount)-Number(x.gross_settled);return '<tr><td>'+safe(x.invoice_number)+(x.status==='draft_local'?'<div class="sub">'+t('offlineDraft')+'</div>':'')+'</td><td>'+safe(x.contractors?.legal_name||'')+'</td><td>'+fmt(x.gross_amount)+'</td><td>'+fmt(b)+'</td><td>'+fmt(x.withholding_total)+'</td><td>'+safe(x.due_date)+'</td><td>'+(b>0.005&&x.status!=='void'&&x.status!=='draft_local'?'<button class="btn small" data-invoice-id="'+safe(x.id)+'">'+t('settle')+'</button>':'—')+'</td></tr>'}).join('')+'</table></div>':'<div class="empty">'+t('noInvoices')+'</div>';
