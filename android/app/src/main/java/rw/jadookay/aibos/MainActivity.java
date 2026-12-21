@@ -572,6 +572,14 @@ public class MainActivity extends Activity {
                         .remove("session_merchant_id")
                         .remove("session_expires_at")
                         .commit();
+                if (saved) {
+                    offlinePinUnlockedUserId = "";
+                    offlinePinUnlockedMerchantId = "";
+                    offlinePinUnlockUntil = 0L;
+                    offlineVaultUnlockedUserId = "";
+                    offlineVaultUnlockedMerchantId = "";
+                    offlineVaultUnlockUntil = 0L;
+                }
                 return saved;
             } catch (Exception ex) {
                 Log.w(TAG, "OFFLINE_PIN_SETUP_FAILED", ex);
