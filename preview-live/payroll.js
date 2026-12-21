@@ -220,8 +220,10 @@
       await sheriDeleteSecureDraft('payroll_employee_draft',item.record_id);
       synced++;
     }
+    const remainingEmployeeDrafts=await sheriLoadSecureDrafts('payroll_employee_draft');
     const runDrafts=await sheriLoadSecureDrafts('payroll_run_draft');
-    for(const item of runDrafts){
+    if(remainingEmployeeDrafts.length)conflicts+=runDrafts.length;
+    for(const item of (remainingEmployeeDrafts.length?[]:runDrafts)){
       const args=item.record;
       const {data:existing,error:lookupError}=await sb.from('payroll_pay_runs').select('id,period_start,period_end,pay_date').eq('merchant_id',state.merchant.id).eq('run_number',args.p_run_number).maybeSingle();
       if(lookupError)throw lookupError;
