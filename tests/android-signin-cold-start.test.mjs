@@ -7,12 +7,18 @@ const gradle = fs.readFileSync(new URL('../android/app/build.gradle', import.met
 const workflow = fs.readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
 const emulator = fs.readFileSync(new URL('../scripts/verify-android-emulator.sh', import.meta.url), 'utf8');
 
-test('Android startup timeout rechecks the real sign-in surface before showing recovery', () => {
+test('Android reveals the locally rendered sign-in shell immediately at first paint', () => {
+  assert.match(activity, /startupContentCommitted = true/);
+  assert.match(activity, /NATIVE_FIRST_PAINT_REVEALED=true/);
+  assert.match(activity, /if \(!startupVerified && !startupContentCommitted && webView != null\)/);
+  assert.match(activity, /if \(startupVerified \|\| startupContentCommitted \|\| webView == null\) return/);
+  assert.match(activity, /\(!startupVerified && !startupContentCommitted && !loadInProgress\) \|\| pageLoadFailed/);
   assert.match(activity, /STARTUP_TIMEOUT_RECHECK/);
   assert.match(activity, /verifyEntrySurface\(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true\)/);
   assert.match(activity, /private void verifyEntrySurface\(/);
   assert.match(activity, /visible\('authScreen'\)\|\|visible\('appRoot'\)\|\|visible\('onboardingScreen'\)/);
   assert.match(activity, /handler\.removeCallbacks\(startupRecoveryFallback\)/);
+  assert.match(activity, /hideRecovery\(\)/);
   assert.match(activity, /if \("true"\.equals\(value\)\)/);
 });
 
