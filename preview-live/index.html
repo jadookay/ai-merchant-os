@@ -1144,9 +1144,53 @@ async function sheriBulkPut(store,rows){
 async function sheriGet(store,key){const db=await sheriOpenLocalDb();if(!db)return sheriMemoryStore(store).get(key)||null;return new Promise((resolve,reject)=>{const req=sheriTx(store).get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});}
 async function sheriGetAll(store){const db=await sheriOpenLocalDb();if(!db)return [...sheriMemoryStore(store).values()];return new Promise((resolve,reject)=>{const req=sheriTx(store).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});}
 async function sheriDelete(store,key){const db=await sheriOpenLocalDb();if(!db){sheriMemoryStore(store).delete(key);return true;}return new Promise((resolve,reject)=>{const req=sheriTx(store,'readwrite').delete(key);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error)});}
+function sheriNativeOfflineVault(){return window.AIBOSX_NATIVE||null;}
+async function sheriAuthorizeOfflineVault(){
+  if(!state.merchant?.id||!session?.user?.id)return false;
+  const bridge=sheriNativeOfflineVault();
+  if(!bridge||typeof bridge.authorizeOfflineVault!=='function')return false;
+  try{return bridge.authorizeOfflineVault(session.user.id,state.merchant.id)===true}catch(_){return false}
+}
+async function sheriStoreSecureDraft(kind,recordId,record){
+  if(!state.merchant?.id||!session?.user?.id)throw new Error('Sign in or unlock this business before saving a private offline draft.');
+  const bridge=sheriNativeOfflineVault();
+  if(!bridge||typeof bridge.encryptOfflineDraft!=='function')throw new Error('Secure offline storage is unavailable on this device. No private draft was saved.');
+  if(navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
+  const id=String(kind)+':'+String(recordId);
+  const encrypted=bridge.encryptOfflineDraft(session.user.id,state.merchant.id,id,JSON.stringify(record));
+  if(!encrypted)throw new Error('Unlock the offline vault with your device PIN before saving private business information.');
+  const key='secure-offline-draft:'+state.merchant.id+':'+id;
+  await sheriPut('meta',key,{kind:'secure_offline_draft',draft_kind:String(kind),record_id:String(recordId),merchant_id:state.merchant.id,user_id:session.user.id,ciphertext:encrypted,updated_at:sheriNow()});
+  return key;
+}
+async function sheriLoadSecureDrafts(kind){
+  if(!state.merchant?.id||!session?.user?.id)return [];
+  const bridge=sheriNativeOfflineVault();
+  if(!bridge||typeof bridge.decryptOfflineDraft!=='function')return [];
+  const rows=(await sheriGetAll('meta')).filter(x=>x.kind==='secure_offline_draft'&&x.draft_kind===String(kind)&&x.merchant_id===state.merchant.id&&x.user_id===session.user.id);
+  const out=[];
+  for(const row of rows){
+    try{
+      const id=String(kind)+':'+String(row.record_id);
+      const raw=bridge.decryptOfflineDraft(session.user.id,state.merchant.id,id,row.ciphertext);
+      if(!raw)continue;
+      const record=JSON.parse(raw);
+      if(record&&typeof record==='object')out.push({record_id:row.record_id,record,updated_at:row.updated_at});
+    }catch(_){}
+  }
+  return out;
+}
+async function sheriDeleteSecureDraft(kind,recordId){
+  if(!state.merchant?.id)return false;
+  const key='secure-offline-draft:'+state.merchant.id+':'+String(kind)+':'+String(recordId);
+  return sheriDelete('meta',key);
+}
+
 async function sheriClearMerchantLocalData(merchantId){
   sheriClearOfflineAuthorization(merchantId);
   if(!merchantId)return;
+  const privateRows=(await sheriGetAll('meta')).filter(x=>x.kind==='secure_offline_draft'&&x.merchant_id===merchantId);
+  for(const row of privateRows)await sheriDelete('meta',row.key);
   const stores=['merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'];
   for(const store of stores){
     const rows=await sheriGetAll(store);
@@ -2836,6 +2880,7 @@ function sheriAuthDiagnostic(label,details={}){
 function showSignIn(){sheriAuthDiagnostic('showSignIn-called',{stack:(new Error()).stack?.split('\\n').slice(1,5).join(' | ')||'unavailable'});sheriAuthBootstrapDoneUserId=null;const a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(o)o.style.display='none';if(p)p.style.display='none';if(a)a.style.display='flex';if(typeof switchAuthMode==='function')switchAuthMode('signin');const e=document.getElementById('authEmail');if(e)e.focus()}
 async function signOut(){
   sheriPerfMark('signout-start');
+  try{sheriNativeOfflineVault()?.clearOfflineVaultGrant?.()}catch(_){}
   sheriClearOfflineAuthorization();
   sheriStopMerchantRealtime();
   session=null;
