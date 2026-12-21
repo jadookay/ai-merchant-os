@@ -62,7 +62,7 @@ test('device migration backups are passphrase-encrypted, merchant-bound and conf
   assert.match(html,/payload\.userId!==session\.user\.id\|\|payload\.merchantId!==state\.merchant\.id/);
   assert.match(html,/sheriMigrationBelongsToMerchant/);
   assert.match(html,/A local record conflicts with this backup/);
-  assert.match(html,/sheriStoreSecureDraft\(draft\.kind,draft\.recordId,draft\.record\)/);
+  assert.match(html,/bridge\.encryptOfflineDraft\(session\.user\.id,state\.merchant\.id,draftKey,JSON\.stringify\(draft\.record\)\)/);
   assert.match(html,/Sign-in and offline PIN were not transferred/);
   assert.match(html,/SHERI_MIGRATION_STORES=\['merchants','products','sales','expenses','outbox','conflicts'/);
   const start=html.indexOf('const SHERI_MIGRATION_STORES');
