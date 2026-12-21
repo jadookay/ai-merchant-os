@@ -208,10 +208,10 @@
     let synced=0,conflicts=0;
     for(const item of drafts){
       const row={...item.record};delete row._offlineDraft;
-      const {data:existing,error:lookupError}=await sb.from('payroll_employees').select('id,employee_number,legal_name,hire_date,base_salary,transport_allowance').eq('merchant_id',state.merchant.id).eq('employee_number',row.employee_number).maybeSingle();
+      const {data:existing,error:lookupError}=await sb.from('payroll_employees').select('*').eq('merchant_id',state.merchant.id).eq('employee_number',row.employee_number).maybeSingle();
       if(lookupError)throw lookupError;
       if(existing){
-        const same=existing.legal_name===row.legal_name&&String(existing.hire_date||'')===String(row.hire_date||'')&&Number(existing.base_salary)===Number(row.base_salary)&&Number(existing.transport_allowance||0)===Number(row.transport_allowance||0);
+        const same=existing.legal_name===row.legal_name&&existing.employment_type===row.employment_type&&String(existing.job_title||'')===String(row.job_title||'')&&String(existing.department||'')===String(row.department||'')&&String(existing.hire_date||'')===String(row.hire_date||'')&&Number(existing.base_salary)===Number(row.base_salary)&&Number(existing.transport_allowance||0)===Number(row.transport_allowance||0)&&Number(existing.taxable_benefits_in_kind||0)===Number(row.taxable_benefits_in_kind||0)&&JSON.stringify(existing.other_recurring_earnings||[])===JSON.stringify(row.other_recurring_earnings||[])&&String(existing.tax_identifier||'')===String(row.tax_identifier||'')&&String(existing.rssb_member_number||'')===String(row.rssb_member_number||'')&&String(existing.compensation_effective_from||'')===String(row.compensation_effective_from||'')&&String(existing.compensation_change_reason||'')===String(row.compensation_change_reason||'')&&Number(existing.casual_days_in_tax_year||0)===Number(row.casual_days_in_tax_year||0)&&!!existing.casual_criteria_confirmed===!!row.casual_criteria_confirmed&&!!existing.secondary_employer_confirmed===!!row.secondary_employer_confirmed&&String(existing.status||'')===String(row.status||'');
         if(!same){conflicts++;console.warn('[AIBOSX payroll] employee draft conflict',row.employee_number);continue;}
       }else{
         const {error}=await sb.from('payroll_employees').insert(row);
