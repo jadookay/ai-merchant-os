@@ -185,6 +185,8 @@ if ($Mode -eq 'Backup') {
         Protect-BackupFile -InputPath $rawTar -OutputPath $BackupFile -Passphrase $passphrase
     } finally {
         if (Test-Path $rawTar) { Remove-Item $rawTar -Force }
+        try { Invoke-Adb @('shell','run-as',$Package,'sh','-c',"rm -f 'files/$ArchiveName'") } catch {}
+        try { Invoke-Adb @('shell','rm','-f',$RemoteArchive) } catch {}
     }
 
     if (!(Test-Path $BackupFile) -or (Get-Item $BackupFile).Length -lt 256) {
@@ -192,9 +194,6 @@ if ($Mode -eq 'Backup') {
     }
     $hash = (Get-FileHash -Algorithm SHA256 -Path $BackupFile).Hash.ToLowerInvariant()
     Set-Content -Path ($BackupFile + '.sha256') -Value $hash -NoNewline
-    Invoke-Adb @('shell','run-as',$Package,'sh','-c',"rm -f 'files/$ArchiveName'")
-    Invoke-Adb @('shell','rm','-f',$RemoteArchive)
-
     Write-Host ''
     Write-Host 'V14 IndexedDB backup completed.' -ForegroundColor Green
     Write-Host "Backup: $BackupFile"
