@@ -97,11 +97,11 @@
   const contractorDrafts=await sheriLoadSecureDrafts('contractor_draft');total+=contractorDrafts.length;
   for(const item of contractorDrafts){
    const args=item.record.args,row=item.record.row;
-   const {data:existing,error:lookupError}=await sb.from('contractors').select('id,contractor_code,legal_name,contract_number,contract_start,service_description,contract_value').eq('merchant_id',state.merchant.id).eq('contractor_code',args.p_contractor_code).maybeSingle();
+   const {data:existing,error:lookupError}=await sb.from('contractors').select('*').eq('merchant_id',state.merchant.id).eq('contractor_code',args.p_contractor_code).maybeSingle();
    if(lookupError)throw lookupError;
    let serverId=existing?.id||null;
    if(existing){
-    const same=existing.legal_name===args.p_legal_name&&existing.contract_number===args.p_contract_number&&String(existing.contract_start||'')===String(args.p_contract_start||'')&&existing.service_description===args.p_service_description&&Number(existing.contract_value)===Number(args.p_contract_value);
+    const same=existing.contractor_kind===args.p_contractor_kind&&existing.legal_name===args.p_legal_name&&String(existing.trading_name||'')===String(args.p_trading_name||'')&&String(existing.tin||'')===String(args.p_tin||'')&&String(existing.email||'')===String(args.p_email||'')&&String(existing.phone||'')===String(args.p_phone||'')&&!!existing.rssb_self_managed===!!args.p_rssb_self_managed&&String(existing.rssb_member_number||'')===String(args.p_rssb_member_number||'')&&existing.engagement_type===args.p_engagement_type&&existing.contract_number===args.p_contract_number&&String(existing.contract_start||'')===String(args.p_contract_start||'')&&String(existing.contract_end||'')===String(args.p_contract_end||'')&&existing.service_description===args.p_service_description&&Number(existing.contract_value)===Number(args.p_contract_value)&&String(existing.rra_notified_on||'')===String(args.p_rra_notified_on||'')&&String(existing.notes||'')===String(args.p_notes||'');
     if(!same){conflicts++;continue}
    }else{
     const {data,error}=await sb.rpc('shericeri_register_contractor',args);if(error)throw error;serverId=data;
