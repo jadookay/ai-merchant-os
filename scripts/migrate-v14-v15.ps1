@@ -233,8 +233,8 @@ if ($Mode -eq 'Backup') {
 
     Invoke-Adb @('shell','am','force-stop',$Package)
     Assert-RunAs
-    $dbCheck = Invoke-AdbText @('shell','run-as',$Package,'sh','-c',"test -d '$DbRelative' && echo AIBOSX_INDEXEDDB_FOUND")
-    if ($dbCheck -notmatch 'AIBOSX_INDEXEDDB_FOUND') {
+    $dbCheck = & adb shell run-as $Package test -d $DbRelative
+    if ($LASTEXITCODE -ne 0) {
         throw 'The V14 IndexedDB directory was not found. No app data was changed.'
     }
 
