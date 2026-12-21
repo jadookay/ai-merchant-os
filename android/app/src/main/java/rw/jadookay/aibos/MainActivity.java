@@ -20,6 +20,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final int FILE_PICKER = 4102;
@@ -28,6 +30,8 @@ public class MainActivity extends Activity {
     // Isolated preview only. Never point this test wrapper at the production host.
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
     private WebView webView;
+    // Keep receipt WebViews alive while Android's print service consumes their adapters.
+    private final List<WebView> activePrintViews = new ArrayList<>();
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
     private boolean pageLoadStarted = false;
@@ -191,13 +195,14 @@ public class MainActivity extends Activity {
 
     private final class AIBOSXNativePrintBridge {
         @JavascriptInterface
-        public void printReceipt(String mode, String paperWidth) {
+        public void printReceipt(String receiptHtml, String paperWidth) {
+            if (receiptHtml == null || receiptHtml.trim().isEmpty()) return;
             runOnUiThread(() -> {
-                if (webView == null) return;
                 PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                 if (manager == null) return;
+
                 boolean wide = "80mm".equalsIgnoreCase(paperWidth);
-                String jobName = "pdf".equalsIgnoreCase(mode) ? "AIBOSX Receipt PDF" : "AIBOSX Receipt";
+                String jobName = "AIBOSX Receipt";
                 PrintAttributes.MediaSize media = wide
                         ? new PrintAttributes.MediaSize("AIBOSX_80MM", "80 mm receipt", 3150, 12000)
                         : new PrintAttributes.MediaSize("AIBOSX_58MM", "58 mm receipt", 2283, 12000);
@@ -206,8 +211,19 @@ public class MainActivity extends Activity {
                         .setResolution(new PrintAttributes.Resolution("AIBOSX_203DPI", "203 dpi", 203, 203))
                         .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                         .build();
-                PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(jobName);
-                manager.print(jobName, adapter, attributes);
+
+                // Print the receipt document itself, not the surrounding POS dashboard.
+                WebView receiptView = new WebView(MainActivity.this);
+                receiptView.getSettings().setJavaScriptEnabled(false);
+                receiptView.getSettings().setDomStorageEnabled(false);
+                activePrintViews.add(receiptView);
+                receiptView.setWebViewClient(new WebViewClient() {
+                    @Override public void onPageFinished(WebView view, String url) {
+                        PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(jobName);
+                        manager.print(jobName, adapter, attributes);
+                    }
+                });
+                receiptView.loadDataWithBaseURL("https://aibosx.local/", receiptHtml, "text/html", "UTF-8", null);
             });
         }
     }
@@ -239,6 +255,10 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (fileCallback != null) fileCallback.onReceiveValue(null);
+        for (WebView printView : activePrintViews) {
+            try { printView.stopLoading(); printView.destroy(); } catch (Exception ignored) { }
+        }
+        activePrintViews.clear();
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();
