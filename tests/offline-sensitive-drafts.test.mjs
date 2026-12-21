@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const java=readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java',import.meta.url),'utf8');
+const html=readFileSync(new URL('../preview-live/index.html',import.meta.url),'utf8');
+const payroll=readFileSync(new URL('../preview-live/payroll.js',import.meta.url),'utf8');
+const contractors=readFileSync(new URL('../preview-live/contractors.js',import.meta.url),'utf8');
+
+test('private offline drafts are encrypted by a separate Android Keystore AES-GCM key',()=>{
+  assert.match(java,/aibosx_offline_vault_aes_v1/);
+  assert.match(java,/KeyStore\.getInstance\("AndroidKeyStore"\)/);
+  assert.match(java,/Cipher\.getInstance\("AES\/GCM\/NoPadding"\)/);
+  assert.match(java,/OFFLINE_VAULT_GRANT_MS/);
+  assert.match(java,/public boolean authorizeOfflineVault\(/);
+  assert.match(java,/public String encryptOfflineDraft\(/);
+  assert.match(java,/public String decryptOfflineDraft\(/);
+  assert.match(java,/AIBOSX-OFFLINE-DRAFT-v1\|/);
+  assert.match(java,/cipher\.updateAAD\(aad\.getBytes/);
+  assert.match(java,/offlineVaultGrantValid\(userId, merchantId\)/);
+  assert.match(java,/plainText\.length\(\) > 262144/);
+});
+
+test('IndexedDB stores encrypted envelopes only and binds drafts to the signed-in merchant and user',()=>{
+  assert.match(html,/bridge\.encryptOfflineDraft\(session\.user\.id,state\.merchant\.id,id,JSON\.stringify\(record\)\)/);
+  assert.match(html,/ciphertext:encrypted/);
+  assert.match(html,/bridge\.decryptOfflineDraft\(session\.user\.id,state\.merchant\.id,id,row\.ciphertext\)/);
+  assert.match(html,/row\.merchant_id===state\.merchant\.id&&row\.user_id===session\.user\.id/);
+  assert.match(html,/clearOfflineVaultGrant/);
+});
+
+test('payroll employee cache and offline employee drafts use the encrypted vault',()=>{
+  assert.match(payroll,/sheriStoreSecureDraft\('payroll_employee_cache','directory',records\)/);
+  assert.match(payroll,/sheriStoreSecureDraft\('payroll_employee_draft',row\.id,row\)/);
+  assert.match(payroll,/sheriLoadSecureDrafts\('payroll_employee_draft'\)/);
+  assert.match(payroll,/async function syncPendingPayrollDrafts\(/);
+  assert.match(payroll,/employee number already exists/i);
+  assert.match(payroll,/payrollIsOffline\(\)\)throw new Error\(t\('offlineOnlineOnly'\)\)/);
+});
+
+test('contractor and invoice drafts are encrypted and synced through authorized RPCs only',()=>{
+  assert.match(contractors,/sheriStoreSecureDraft\('contractor_draft'/);
+  assert.match(contractors,/sheriStoreSecureDraft\('contractor_invoice_draft'/);
+  assert.match(contractors,/async function syncOfflineContractorDrafts\(/);
+  assert.match(contractors,/shericeri_register_contractor/);
+  assert.match(contractors,/shericeri_record_contractor_invoice/);
+  assert.match(contractors,/if\(contractorsOffline\(\)\)return sheriToast\(t\('offlineOnlineOnly'\),'error'\)/);
+  assert.match(contractors,/data\.remittances\.filter\(x=>x\.status!=='draft_local'\)/);
+  assert.match(contractors,/A remittance draft is only a preparation note/);
+});
+
+test('all newly introduced offline payroll and contractor messages include Kiswahili',()=>{
+  for(const source of [payroll,contractors]){
+    assert.match(source,/sw:\{/);
+    for(const key of ['offlineNoCache','offlineSaved','offlineDraft','offlinePending','offlineSync','offlineOnlineOnly'])assert.ok(source.includes(key),key);
+  }
+  assert.match(contractors,/draftNotPaid:/);
+});
+
+test('offline payroll and contractor modules remain valid JavaScript',()=>{
+  assert.doesNotThrow(()=>new vm.Script(payroll,{filename:'payroll.js'}));
+  assert.doesNotThrow(()=>new vm.Script(contractors,{filename:'contractors.js'}));
+});
