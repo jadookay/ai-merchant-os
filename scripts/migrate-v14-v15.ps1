@@ -294,7 +294,7 @@ try {
     if ([string]::IsNullOrWhiteSpace($restoredFiles)) {
         throw 'IndexedDB restore produced no files. The encrypted backup remains on this computer.'
     }
-    Invoke-Adb @('shell','run-as',$Package,'rm','-f',$RemoteArchive)
+    Invoke-Adb @('shell','rm','-f',$RemoteArchive)
 
     # The debug migration APK and release APK must use the same persistent
     # certificate. Android will reject the update if their signatures differ.
