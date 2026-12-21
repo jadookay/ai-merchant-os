@@ -50,6 +50,23 @@ test('contractor and invoice drafts are encrypted and synced through authorized 
   assert.match(contractors,/A remittance draft is only a preparation note/);
 });
 
+test('device migration backups are passphrase-encrypted, merchant-bound and conflict-safe',()=>{
+  assert.match(html,/AIBOSX-DEVICE-BACKUP/);
+  assert.match(html,/iterations:310000/);
+  assert.match(html,/name:'PBKDF2'/);
+  assert.match(html,/name:'AES-GCM'/);
+  assert.match(html,/payload\.userId!==session\.user\.id\|\|payload\.merchantId!==state\.merchant\.id/);
+  assert.match(html,/sheriMigrationBelongsToMerchant/);
+  assert.match(html,/A local record conflicts with this backup/);
+  assert.match(html,/sheriStoreSecureDraft\(draft\.kind,draft\.recordId,draft\.record\)/);
+  assert.match(html,/Sign-in and offline PIN were not transferred/);
+  assert.match(html,/SHERI_MIGRATION_STORES=\['merchants','products','sales','expenses','outbox','conflicts'/);
+  const start=html.indexOf('const SHERI_MIGRATION_STORES');
+  const end=html.indexOf('async function sheriClearMerchantLocalData',start);
+  assert.ok(start>=0&&end>start);
+  assert.doesNotThrow(()=>new vm.Script(html.slice(start,end),{filename:'offline-migration-backup.js'}));
+});
+
 test('all newly introduced offline payroll and contractor messages include Kiswahili',()=>{
   for(const source of [payroll,contractors]){
     assert.match(source,/sw:\{/);
