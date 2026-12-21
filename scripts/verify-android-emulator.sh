@@ -40,7 +40,7 @@ grep -q 'NATIVE_OFFLINE_PIN_BRIDGE_READY=true' android-startup-log.txt
 adb shell svc wifi disable || true
 adb shell cmd connectivity airplane-mode enable
 sleep 3
-AIRPLANE=$(adb shell settings get global airplane_mode_on | tr -d '\\r')
+AIRPLANE=$(adb shell settings get global airplane_mode_on | tr -d '\r')
 test "$AIRPLANE" = "1"
 adb logcat -c
 adb shell am force-stop "$PACKAGE"
@@ -55,7 +55,7 @@ grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' a
 grep -q 'NATIVE_VALIDATED_NETWORK=false' android-offline-startup-log.txt
 ! grep -q 'NATIVE_VALIDATED_NETWORK=true' android-offline-startup-log.txt
 # Confirm Android's airplane-mode setting remains enabled during the cold launch.
-test "$(adb shell settings get global airplane_mode_on | tr -d '\\r')" = "1"
+test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = "1"
 ! grep -q 'STARTUP_TIMEOUT' android-offline-startup-log.txt
 ! grep -q 'MAIN_FRAME_ERROR' android-offline-startup-log.txt
 echo "AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true"
@@ -98,4 +98,5 @@ if [[ -s "$RELEASE_APK" ]]; then
 fi
 
 # Restore the emulator network state for subsequent jobs and diagnostics.
-adb shell cmd connectivity airplane-mode disable\nadb shell svc wifi enable || true
+adb shell cmd connectivity airplane-mode disable
+adb shell svc wifi enable || true
