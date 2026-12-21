@@ -76,6 +76,7 @@ adb shell mkdir -p "/sdcard/Android/data/$PACKAGE/files"
 adb push "$MIGRATION_ARCHIVE" "/sdcard/Android/data/$PACKAGE/files/$MIGRATION_ARCHIVE"
 adb shell run-as "$PACKAGE" sh -c "tar -xzf '/sdcard/Android/data/$PACKAGE/files/$MIGRATION_ARCHIVE' -C /data/user/0/$PACKAGE"
 adb shell run-as "$PACKAGE" sh -c "grep -q 'AIBOSX-MIGRATION-OK' '$MIGRATION_REL/marker.txt'"
+adb shell rm -f "/sdcard/Android/data/$PACKAGE/files/$MIGRATION_ARCHIVE"
 echo "ANDROID_INDEXEDDB_MIGRATION_BACKUP_RESTORE=true"
 rm -f "$MIGRATION_ARCHIVE"
 
