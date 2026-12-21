@@ -26,7 +26,7 @@ test('IndexedDB stores encrypted envelopes only and binds drafts to the signed-i
   assert.match(html,/bridge\.encryptOfflineDraft\(session\.user\.id,state\.merchant\.id,id,JSON\.stringify\(record\)\)/);
   assert.match(html,/ciphertext:encrypted/);
   assert.match(html,/bridge\.decryptOfflineDraft\(session\.user\.id,state\.merchant\.id,id,row\.ciphertext\)/);
-  assert.match(html,/row\.merchant_id===state\.merchant\.id&&row\.user_id===session\.user\.id/);
+  assert.match(html,/x\.merchant_id===state\.merchant\.id&&x\.user_id===session\.user\.id/);
   assert.match(html,/clearOfflineVaultGrant/);
 });
 
