@@ -105,6 +105,15 @@ test('V14-to-V15 migration uses a checksum-verified IndexedDB-only backup and sa
   assert.match(workflow,/1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b/);
 });
 
+test('multi-device payroll and contractor duplicate checks compare every user-entered field',()=>{
+  const payrollSync=payroll.slice(payroll.indexOf('async function syncPendingPayrollDrafts('),payroll.indexOf('window.aibosPayrollEditEmployee='));
+  assert.match(payrollSync,/\.select\('\*'\)/);
+  for(const field of ['employment_type','job_title','department','taxable_benefits_in_kind','other_recurring_earnings','tax_identifier','rssb_member_number','compensation_effective_from','compensation_change_reason','casual_days_in_tax_year','casual_criteria_confirmed','secondary_employer_confirmed','status'])assert.ok(payrollSync.includes('existing.'+field),field);
+  const contractorSync=contractors.slice(contractors.indexOf('async function syncOfflineContractorDrafts('),contractors.indexOf('function settle('));
+  assert.match(contractorSync,/\.select\('\*'\)/);
+  for(const field of ['contractor_kind','trading_name','tin','email','phone','rssb_self_managed','rssb_member_number','engagement_type','contract_end','rra_notified_on','notes'])assert.ok(contractorSync.includes('existing.'+field),field);
+});
+
 test('V15 migration restore commits business records and re-encrypted private drafts atomically',()=>{
   const helperStart=html.indexOf('async function sheriMigrationCommitRestoreAtomically(');
   const helperEnd=html.indexOf('function sheriRenderMigrationBackupPanel()',helperStart);
