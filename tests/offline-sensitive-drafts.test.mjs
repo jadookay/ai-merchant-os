@@ -87,6 +87,8 @@ test('V14-to-V15 migration uses a checksum-verified IndexedDB-only backup and sa
   assert.match(migration,/AES\]::Create/);
   assert.match(migration,/HMACSHA256/);
   assert.match(migration,/Backup passphrase is incorrect or the file has been changed/);
+  assert.match(migration,/tar -tf \$rawTar/);
+  assert.ok(migration.indexOf('Unprotect-BackupFile -InputPath')<migration.indexOf("Invoke-Adb @('uninstall',$Package)"),'V14 must not be uninstalled before the encrypted backup is decrypted');
   assert.match(gradle,/if \(System\.getenv\('AIBOS_UPLOAD_STORE_FILE'\)\)/);
   assert.match(gradle,/signingConfig signingConfigs\.release/);
   assert.match(workflow,/AIBOS_UPLOAD_KEYSTORE_BASE64/);
