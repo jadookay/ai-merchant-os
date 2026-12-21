@@ -59,5 +59,42 @@ test "$(adb shell settings get global airplane_mode_on | tr -d '\\r')" = "1"
 ! grep -q 'STARTUP_TIMEOUT' android-offline-startup-log.txt
 ! grep -q 'MAIN_FRAME_ERROR' android-offline-startup-log.txt
 echo "AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true"
+
+# Exercise the same-package local IndexedDB migration path used when the V14
+# runner signing key is unavailable. Only IndexedDB is copied; auth tokens,
+# SharedPreferences and Android Keystore material are intentionally excluded.
+MIGRATION_REL="app_webview/Default/IndexedDB/aibosx_migration_test"
+MIGRATION_ARCHIVE="aibosx-v15-migration-test.tar.gz"
+adb shell am force-stop "$PACKAGE"
+adb shell run-as "$PACKAGE" sh -c "mkdir -p '$MIGRATION_REL' files && printf 'AIBOSX-MIGRATION-OK' > '$MIGRATION_REL/marker.txt' && tar -czf 'files/$MIGRATION_ARCHIVE' -C /data/user/0/$PACKAGE '$MIGRATION_REL' && mkdir -p /sdcard/Android/data/$PACKAGE/files && cp 'files/$MIGRATION_ARCHIVE' '/sdcard/Android/data/$PACKAGE/files/$MIGRATION_ARCHIVE'"
+adb pull "/sdcard/Android/data/$PACKAGE/files/$MIGRATION_ARCHIVE" "$MIGRATION_ARCHIVE"
+test -s "$MIGRATION_ARCHIVE"
+adb uninstall "$PACKAGE"
+adb install "$APK"
+adb shell pm path "$PACKAGE" | grep -q 'base.apk'
+adb shell mkdir -p "/sdcard/Android/data/$PACKAGE/files"
+adb push "$MIGRATION_ARCHIVE" "/sdcard/Android/data/$PACKAGE/files/$MIGRATION_ARCHIVE"
+adb shell run-as "$PACKAGE" sh -c "tar -xzf '/sdcard/Android/data/$PACKAGE/files/$MIGRATION_ARCHIVE' -C /data/user/0/$PACKAGE"
+adb shell run-as "$PACKAGE" sh -c "grep -q 'AIBOSX-MIGRATION-OK' '$MIGRATION_REL/marker.txt'"
+echo "ANDROID_INDEXEDDB_MIGRATION_BACKUP_RESTORE=true"
+rm -f "$MIGRATION_ARCHIVE"
+
+# If a persistent-signed release APK is available, verify it upgrades the
+# persistent-signed debug migration APK without replacing the package data.
+RELEASE_APK=android/app/build/outputs/apk/release/app-release.apk
+if [[ -s "$RELEASE_APK" ]]; then
+  adb install -r "$RELEASE_APK"
+  adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=15'
+  adb logcat -c
+  adb shell am force-stop "$PACKAGE"
+  adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
+  sleep 18
+  adb logcat -d -v threadtime > android-release-upgrade-logcat.txt
+  grep 'AIBOSX_STARTUP' android-release-upgrade-logcat.txt > android-release-upgrade-log.txt || true
+  grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-release-upgrade-log.txt
+  grep -q 'NATIVE_OFFLINE_PIN_BRIDGE_READY=true' android-release-upgrade-log.txt
+  echo "PERSISTENT_SIGNED_RELEASE_UPGRADED_DEBUG_MIGRATION_BUILD=true"
+fi
+
 # Restore the emulator network state for subsequent jobs and diagnostics.
 adb shell cmd connectivity airplane-mode disable\nadb shell svc wifi enable || true
