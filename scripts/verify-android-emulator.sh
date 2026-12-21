@@ -28,6 +28,7 @@ adb shell pidof "$PACKAGE" > android-app-pid.txt || true
 adb exec-out screencap -p > aibosx-android-startup.png
 cat android-startup-log.txt
 test -s android-startup-log.txt || { grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true; exit 1; }
+grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-startup-log.txt
 grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
 grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
 grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
@@ -92,7 +93,8 @@ if [[ -s "$RELEASE_APK" ]]; then
   sleep 18
   adb logcat -d -v threadtime > android-release-upgrade-logcat.txt
   grep 'AIBOSX_STARTUP' android-release-upgrade-logcat.txt > android-release-upgrade-log.txt || true
-  grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-release-upgrade-log.txt
+  grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-release-upgrade-log.txt
+grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-release-upgrade-log.txt
   grep -q 'NATIVE_OFFLINE_PIN_BRIDGE_READY=true' android-release-upgrade-log.txt
   echo "PERSISTENT_SIGNED_RELEASE_UPGRADED_DEBUG_MIGRATION_BUILD=true"
 fi
