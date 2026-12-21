@@ -178,6 +178,7 @@ if ($Mode -eq 'Backup') {
     $parent = Split-Path -Parent $BackupFile
     if ($parent -and !(Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
     $rawTar = [IO.Path]::GetTempFileName()
+    Remove-Item $rawTar -Force
     try {
         Invoke-Adb @('pull',$RemoteArchive,$rawTar)
         $passphrase = Get-BackupPassphrase
