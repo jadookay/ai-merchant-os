@@ -29,6 +29,7 @@ adb exec-out screencap -p > aibosx-android-startup.png
 cat android-startup-log.txt
 test -s android-startup-log.txt || { grep -Ei 'FATAL EXCEPTION|AndroidRuntime|chromium|WebView|denied|crash|exception|AIBOSX' android-full-logcat.txt | tail -n 160 || true; exit 1; }
 grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-startup-log.txt
+grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-startup-log.txt
 grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-startup-log.txt
 grep -Eq 'WEBVIEW_FIRST_PAINT_MS=[0-9]+' android-startup-log.txt
 grep -q 'NATIVE_DOCUMENT_BRIDGE_READY=true' android-startup-log.txt
@@ -47,11 +48,32 @@ adb logcat -c
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 12
-adb logcat -d -v threadtime > android-offline-logcat.txt
-grep 'AIBOSX_STARTUP' android-offline-logcat.txt > android-offline-startup-log.txt || true
-adb shell dumpsys activity activities > android-offline-activity-state.txt
+OFFLINE_LAUNCH_OK=0
+for attempt in 1 2 3; do
+  adb logcat -c
+  adb shell am force-stop "$PACKAGE"
+  adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
+  sleep 8
+  adb logcat -d -v threadtime > android-offline-logcat.txt
+  grep 'AIBOSX_STARTUP' android-offline-logcat.txt > android-offline-startup-log.txt || true
+  adb shell dumpsys activity activities > android-offline-activity-state.txt
+  adb shell pidof "$PACKAGE" > android-offline-app-pid.txt || true
+  if [[ -s android-offline-app-pid.txt ]] \
+      && grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-offline-startup-log.txt \
+      && grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-offline-startup-log.txt; then
+    OFFLINE_LAUNCH_OK=1
+    break
+  fi
+  if grep -q "Killing .*fonts.provider.FontsProvider" android-offline-logcat.txt; then
+    echo "Hosted emulator terminated the app with its Google Play fonts provider; retrying offline launch ($attempt/3)."
+    sleep 3
+    continue
+  fi
+  echo "Offline app launch did not reach the visible sign-in surface; not retrying an application-side failure."
+  break
+done
+test "$OFFLINE_LAUNCH_OK" = "1"
 adb exec-out screencap -p > aibosx-android-offline-startup.png
-grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-offline-startup-log.txt
 # Confirm the fresh app process explicitly reads airplane mode as offline.
 grep -q 'NATIVE_VALIDATED_NETWORK=false' android-offline-startup-log.txt
 ! grep -q 'NATIVE_VALIDATED_NETWORK=true' android-offline-startup-log.txt
@@ -94,6 +116,7 @@ if [[ -s "$RELEASE_APK" ]]; then
   adb logcat -d -v threadtime > android-release-upgrade-logcat.txt
   grep 'AIBOSX_STARTUP' android-release-upgrade-logcat.txt > android-release-upgrade-log.txt || true
   grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-release-upgrade-log.txt
+grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-release-upgrade-log.txt
 grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-release-upgrade-log.txt
   grep -q 'NATIVE_OFFLINE_PIN_BRIDGE_READY=true' android-release-upgrade-log.txt
   echo "PERSISTENT_SIGNED_RELEASE_UPGRADED_DEBUG_MIGRATION_BUILD=true"
