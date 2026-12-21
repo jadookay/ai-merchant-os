@@ -20,6 +20,9 @@ test('Android reveals the locally rendered sign-in shell immediately at first pa
   assert.match(activity, /handler\.removeCallbacks\(startupRecoveryFallback\)/);
   assert.match(activity, /hideRecovery\(\)/);
   assert.match(activity, /if \("true"\.equals\(value\)\)/);
+  assert.match(emulator,/NATIVE_FIRST_PAINT_REVEALED=true/);
+  assert.match(emulator,/OFFLINE_LAUNCH_OK=1/);
+  assert.match(emulator,/Killing .*fonts\.provider\.FontsProvider/);
 });
 
 test('slow first paint receives repeated DOM checks rather than an immediate false recovery screen', () => {
