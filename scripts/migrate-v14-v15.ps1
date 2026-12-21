@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $Package = 'rw.jadookay.aibos.preview.offlinerestore.testv14'
 $Activity = "$Package/rw.jadookay.aibos.MainActivity"
 $DbRelative = 'app_webview/Default/IndexedDB'
-$ArchiveName = 'aibosx-v14-indexeddb.tar.gz'
+$ArchiveName = 'aibosx-v14-indexeddb.tar'
 $RemoteArchive = "/sdcard/Android/data/$Package/files/$ArchiveName"
 
 function Invoke-Adb {
@@ -62,7 +62,7 @@ if ($Mode -eq 'Backup') {
         throw 'The V14 IndexedDB directory was not found. No app data was changed.'
     }
 
-    $remoteCommand = "mkdir -p files /sdcard/Android/data/$Package/files && tar -czf 'files/$ArchiveName' -C /data/user/0/$Package '$DbRelative' && cp 'files/$ArchiveName' '$RemoteArchive'"
+    $remoteCommand = "mkdir -p files /sdcard/Android/data/$Package/files && tar -cf 'files/$ArchiveName' -C /data/user/0/$Package '$DbRelative' && cp 'files/$ArchiveName' '$RemoteArchive'"
     Invoke-Adb @('shell','run-as',$Package,'sh','-c',$remoteCommand)
     $parent = Split-Path -Parent $BackupFile
     if ($parent -and !(Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
@@ -115,7 +115,7 @@ if ($existingData -match 'NONEMPTY') {
     throw 'The new V15 app already has IndexedDB files. Restore was stopped to avoid overwriting them; the backup remains on this computer.'
 }
 
-$restoreCommand = "tar -xzf '$RemoteArchive' -C /data/user/0/$Package && test -d '$DbRelative' && find '$DbRelative' -type f | grep -q ."
+$restoreCommand = "tar -xf '$RemoteArchive' -C /data/user/0/$Package && test -d '$DbRelative' && find '$DbRelative' -type f | grep -q ."
 Invoke-Adb @('shell','run-as',$Package,'sh','-c',$restoreCommand)
 
 # The debug migration APK and release APK must use the same persistent
