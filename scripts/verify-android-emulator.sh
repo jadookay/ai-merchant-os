@@ -104,6 +104,8 @@ adb shell pm path "$PACKAGE" | grep -q 'base.apk'
 echo "MIGRATION_STAGE_RESTORE"
 timeout 45 adb shell mkdir -p "/sdcard/Android/data/$PACKAGE/files"
 timeout 45 adb push "$MIGRATION_ARCHIVE" "$MIGRATION_REMOTE"
+# Ensure the destination exists inside the app-private sandbox after reinstall.
+timeout 45 adb shell run-as "$PACKAGE" mkdir -p files
 timeout 45 adb shell "cat '$MIGRATION_REMOTE' | run-as $PACKAGE sh -c 'cat > files/$MIGRATION_ARCHIVE'"
 timeout 45 adb shell run-as "$PACKAGE" tar -xf "files/$MIGRATION_ARCHIVE" -C "/data/user/0/$PACKAGE"
 timeout 45 adb shell run-as "$PACKAGE" test -f "$MIGRATION_REL/marker.txt"
