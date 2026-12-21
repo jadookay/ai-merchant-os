@@ -84,7 +84,7 @@ test('V14-to-V15 migration uses a checksum-verified IndexedDB-only backup and sa
   assert.match(migration,/SharedPreferences and Android Keystore material are intentionally excluded/);
   assert.match(migration,/Rfc2898DeriveBytes/);
   assert.match(migration,/310000/);
-  assert.match(migration,/AES\]::Create/);
+  assert.match(migration,/Aes\]::Create/);
   assert.match(migration,/HMACSHA256/);
   assert.match(migration,/Backup passphrase is incorrect or the file has been changed/);
   assert.match(migration,/MIGRATION_BACKUP_CRYPTO_SELF_TEST=PASS/);
