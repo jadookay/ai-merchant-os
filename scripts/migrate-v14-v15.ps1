@@ -298,7 +298,7 @@ try {
     Assert-RunAs
 
     Invoke-Adb @('shell','run-as',$Package,'mkdir','-p','files')
-    Send-AdbBinary -RemoteCommand "shell run-as $Package sh -c `"cat > $RemoteArchive`"" -InputPath $rawTar
+    Send-AdbBinary -RemoteCommand "exec-in run-as $Package sh -c `"cat > $RemoteArchive`"" -InputPath $rawTar
 
     $existingDbCheck = & adb shell run-as $Package test -d $DbRelative
     if ($LASTEXITCODE -eq 0) {
