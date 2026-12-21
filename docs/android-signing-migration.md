@@ -56,7 +56,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\migrate-v14-v15.ps1 -Mode Backup -BackupFile "$HOME\Desktop\AIBOSX-V14-IndexedDB-Backup.aibosx"
 ```
 
-4. Confirm that both the `.tar` backup and `.tar.sha256` file exist. Keep them on the PC and preferably copy them to a second safe location. The archive is encrypted with a passphrase you choose when the script runs.
+4. Confirm that both the `.tar` backup and `.tar.sha256` file exist. Keep them on the PC and preferably copy them to a second safe location. The archive is encrypted with a passphrase you choose when the script runs; enter the same passphrase during restore. The restore script decrypts and validates the archive before it asks to uninstall V14.
 5. Download and extract both V15 workflow artifacts. The APK files must be from the same workflow run and both must have the new persistent certificate.
 6. Run the restore step, supplying the actual extracted APK paths:
 
