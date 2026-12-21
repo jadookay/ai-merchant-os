@@ -26,8 +26,8 @@ test('slow first paint receives repeated DOM checks rather than an immediate fal
 
 test('V14 is isolated from V13 and keeps the offline PIN native bridge in the APK', () => {
   assert.match(gradle, /applicationId 'rw\.jadookay\.aibos\.preview\.offlinerestore\.testv14'/);
-  assert.match(gradle, /versionCode 14/);
-  assert.match(workflow, /AIBOSX-APK8-Signin-Cold-Start-v14/);
+  assert.match(gradle, /versionCode 15/);
+  assert.match(workflow, /AIBOSX-V15-Migration-Debug/);
   assert.match(workflow, /testv14/);
   assert.match(emulator, /testv14/);
   for (const method of ['setOfflinePin', 'getOfflinePinProfile', 'verifyOfflinePin', 'storeOfflineSession', 'getOfflineSession']) {
