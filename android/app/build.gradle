@@ -31,7 +31,15 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-        debug { minifyEnabled false }
+        debug {
+            minifyEnabled false
+            // When the persistent migration key is configured, sign both debug
+            // and release variants with it so the debug bridge can restore the
+            // V14 IndexedDB backup before upgrading in place to the release APK.
+            if (System.getenv('AIBOS_UPLOAD_STORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
     }
 
     compileOptions {
