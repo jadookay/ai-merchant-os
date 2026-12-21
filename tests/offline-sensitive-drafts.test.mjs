@@ -67,6 +67,24 @@ test('device migration backups are passphrase-encrypted, merchant-bound and conf
   assert.doesNotThrow(()=>new vm.Script(html.slice(start,end),{filename:'offline-migration-backup.js'}));
 });
 
+test('V14-to-V15 migration uses a checksum-verified IndexedDB-only backup and same-key release upgrade',()=>{
+  const migration=readFileSync(new URL('../scripts/migrate-v14-v15.ps1',import.meta.url),'utf8');
+  const gradle=readFileSync(new URL('../android/app/build.gradle',import.meta.url),'utf8');
+  const workflow=readFileSync(new URL('../.github/workflows/build-android-apk.yml',import.meta.url),'utf8');
+  assert.match(migration,/app_webview\/Default\/IndexedDB/);
+  assert.match(migration,/run-as/);
+  assert.match(migration,/Get-FileHash/);
+  assert.match(migration,/adb uninstall/);
+  assert.match(migration,/adb install -r/);
+  assert.match(migration,/AIBOSX-V14-IndexedDB-Backup/);
+  assert.match(migration,/SharedPreferences and Android Keystore material are intentionally excluded/);
+  assert.match(gradle,/if \(System\.getenv\('AIBOS_UPLOAD_STORE_FILE'\)\)/);
+  assert.match(gradle,/signingConfig signingConfigs\.release/);
+  assert.match(workflow,/AIBOS_UPLOAD_KEYSTORE_BASE64/);
+  assert.match(workflow,/AIBOSX-V15-Migration-Release/);
+  assert.match(workflow,/1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b/);
+});
+
 test('all newly introduced offline payroll and contractor messages include Kiswahili',()=>{
   for(const source of [payroll,contractors]){
     assert.match(source,/sw:\{/);
