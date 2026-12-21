@@ -289,7 +289,11 @@ try {
         }
     }
 
-    Invoke-Adb @('shell','run-as',$Package,'tar','-xf',$RemoteArchive,'-C',"/data/user/0/$Package")
+    # Android scoped storage does not grant the app UID direct read access to its external files directory.
+    # Let the adb shell user read the pushed archive, then stream it into the app-private files directory.
+    $copyCommand = "cat '$RemoteArchive' | run-as $Package sh -c 'cat > $InternalArchive'"
+    Invoke-Adb @('shell','sh','-c',$copyCommand)
+    Invoke-Adb @('shell','run-as',$Package,'tar','-xf',$InternalArchive,'-C',"/data/user/0/$Package")
     $restoredFiles = Invoke-AdbText @('shell','run-as',$Package,'find',$DbRelative,'-type','f')
     if ([string]::IsNullOrWhiteSpace($restoredFiles)) {
         throw 'IndexedDB restore produced no files. The encrypted backup remains on this computer.'
