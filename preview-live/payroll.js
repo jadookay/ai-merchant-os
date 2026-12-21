@@ -179,21 +179,21 @@
       el.innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>'+t('name')+'</th><th>'+t('class')+'</th><th>'+t('salary')+'</th><th>'+t('status')+'</th><th>'+t('actions')+'</th></tr></thead><tbody>'+rows.map(e=>'<tr><td><strong>'+esc(e.legal_name)+'</strong><div class="sub">'+esc(e.employee_number)+' · '+esc(e.job_title||'')+'</div></td><td>'+esc(e.employment_type==='permanent'?t('permanent'):e.employment_type==='casual'?t('casual'):t('secondary'))+'</td><td>'+money(e.base_salary)+'</td><td>'+esc(statusLabel(e))+'</td><td>'+(e._offlineDraft?'—':'<button class="btn secondary" data-payroll-edit="'+e.id+'">'+t('editEmployee')+'</button> <button class="btn secondary" data-payroll-history="'+e.id+'">'+t('history')+'</button>')+'</td></tr>').join('')+'</tbody></table></div>'+(draftRecords.length?'<div class="sub" style="margin-top:8px">'+draftRecords.length+' '+t('offlinePending')+'</div>'+(payrollIsOffline()?'':'<button class="btn secondary" data-payroll-sync-drafts>'+t('offlineSync')+'</button>'):'');
       el.querySelectorAll('[data-payroll-edit]').forEach(b=>b.addEventListener('click',()=>window.aibosPayrollEditEmployee(b.dataset.payrollEdit)));
       el.querySelectorAll('[data-payroll-history]').forEach(b=>b.addEventListener('click',()=>window.aibosPayrollCompensationHistory(b.dataset.payrollHistory)));
-      el.querySelector('[data-payroll-sync-drafts]')?.addEventListener('click',async()=>{const status=document.getElementById('payrollSaveStatus');try{const result=await syncPendingPayrollDrafts();if(status)status.textContent=t('offlineSyncDone')+' '+result.synced+'/'+result.total;await loadEmployees()}catch(e){if(status)status.textContent=t('runFailed')+(e.message||String(e))}});
+      el.querySelector('[data-payroll-sync-drafts]')?.addEventListener('click',async()=>{const status=document.getElementById('payrollSaveStatus');try{const result=await syncPendingPayrollDrafts();if(status)status.textContent=t('offlineSyncDone')+' '+result.synced+'/'+result.total+(result.conflicts?' '+t('offlineSyncConflict'):'');await loadEmployees()}catch(e){if(status)status.textContent=t('runFailed')+(e.message||String(e))}});
     }catch(e){el.textContent='Payroll records unavailable: '+(e.message||String(e))}
   }
   async function syncPendingPayrollDrafts(){
     if(payrollIsOffline())throw new Error(t('offlineOnlineOnly'));
     if(!(await sheriVerifyActiveStaffMembership(state.merchant.id)))throw new Error(t('offlineOnlineOnly'));
     const drafts=await sheriLoadSecureDrafts('payroll_employee_draft');
-    let synced=0;
+    let synced=0,conflicts=0;
     for(const item of drafts){
       const row={...item.record};delete row._offlineDraft;
       const {data:existing,error:lookupError}=await sb.from('payroll_employees').select('id,employee_number,legal_name,hire_date,base_salary,transport_allowance').eq('merchant_id',state.merchant.id).eq('employee_number',row.employee_number).maybeSingle();
       if(lookupError)throw lookupError;
       if(existing){
         const same=existing.legal_name===row.legal_name&&String(existing.hire_date||'')===String(row.hire_date||'')&&Number(existing.base_salary)===Number(row.base_salary)&&Number(existing.transport_allowance||0)===Number(row.transport_allowance||0);
-        if(!same){console.warn('[AIBOSX payroll] employee draft conflict',row.employee_number);continue;}
+        if(!same){conflicts++;console.warn('[AIBOSX payroll] employee draft conflict',row.employee_number);continue;}
       }else{
         const {error}=await sb.from('payroll_employees').insert(row);
         if(error)throw error;
@@ -201,7 +201,7 @@
       await sheriDeleteSecureDraft('payroll_employee_draft',item.record_id);
       synced++;
     }
-    return {synced,total:drafts.length};
+    return {synced,total:drafts.length,conflicts};
   }
   window.aibosPayrollEditEmployee=async function(id){
     try{if(payrollIsOffline())throw new Error(t('offlineOnlineOnly'));
