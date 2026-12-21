@@ -79,6 +79,13 @@ jobs:
       - name: Run Android lint
         working-directory: android
         run: gradle --no-daemon :app:lintDebug
+      - name: Prepare persistent V15 upload key
+        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
+        run: |
+          printf '%s' "$AIBOS_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/aibosx-upload.jks"
+          chmod 600 "$RUNNER_TEMP/aibosx-upload.jks"
+          test -s "$RUNNER_TEMP/aibosx-upload.jks"
+          echo "AIBOS_UPLOAD_STORE_FILE=$RUNNER_TEMP/aibosx-upload.jks" >> "$GITHUB_ENV"
       - name: Build debug APK for device testing
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
@@ -105,13 +112,6 @@ jobs:
           echo "Verified package: $PACKAGE"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           sha256sum "$APK"
-      - name: Prepare persistent V15 upload key
-        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
-        run: |
-          printf '%s' "$AIBOS_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/aibosx-upload.jks"
-          chmod 600 "$RUNNER_TEMP/aibosx-upload.jks"
-          test -s "$RUNNER_TEMP/aibosx-upload.jks"
-          echo "AIBOS_UPLOAD_STORE_FILE=$RUNNER_TEMP/aibosx-upload.jks" >> "$GITHUB_ENV"
       - name: Build persistent signed V15 migration release
         if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
         working-directory: android
@@ -133,6 +133,13 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Verify persistent V15 debug migration signing certificate
+        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
+        working-directory: android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee debug-signature.txt
+          grep -qi '1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b' debug-signature.txt
       - name: Enable KVM acceleration for Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
