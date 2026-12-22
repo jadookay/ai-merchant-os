@@ -53,7 +53,7 @@ test('browser vault encrypts offline session tokens and restores them only after
     await vault.setOfflinePin(PASSPHRASE,USER,MERCHANT,DEVICE);
     const stored=await vault.storeOfflineSession('access-token-secret','refresh-token-secret',USER,MERCHANT,DEVICE);
     const raw=localStorage.getItem('aibosx_browser_offline_session_v1');
-    const before=vault.getOfflineSession();
+    const before=await vault.getOfflineSession();
     vault.clearOfflineVaultGrant();
     const locked=await vault.getOfflineSession();
     const unlocked=await vault.verifyOfflinePin(PASSPHRASE,USER,MERCHANT,DEVICE);
