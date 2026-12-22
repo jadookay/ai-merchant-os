@@ -3517,7 +3517,7 @@ async function recordSale(){
     const qty=checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0);
     return {product_id:p.id,expected_server_stock:Number(p.stock||0)+qty,local_stock:Number(p.stock||0),qty};
   });
-  try{await sheriSaveSnapshot();await sheriQueue({type:'sale_cart_upsert',records:rows,stockChecks});sheriToast(sheriLocalized('Sale saved. Syncing to your account…','Vente enregistrée. Synchronisation avec votre compte…','Igurisha ribitswe. Turimo kurihuza na konti yawe…'));if(navigator.onLine)Promise.resolve().then(()=>sheriSyncOutbox()).catch(e=>console.warn('[AIBOS] background sync',e));}
+  try{await sheriSaveSnapshot();if(creditLedger){const localEntry=state.journalEntries.find(e=>e.source_type==='sale_credit_local'&&e.source_id===transactionId);if(localEntry){await sheriPut('journalEntries',localEntry.id,{merchant_id:state.merchant.id,record:{...localEntry}});for(const line of state.journalLines.filter(l=>l.journal_entry_id===localEntry.id))await sheriPut('journalLines',line.id,{merchant_id:state.merchant.id,record:{...line}});}}await sheriQueue({type:'sale_cart_upsert',records:rows,stockChecks});sheriToast(sheriLocalized('Sale saved. Syncing to your account…','Vente enregistrée. Synchronisation avec votre compte…','Igurisha ribitswe. Turimo kurihuza na konti yawe…'));if(navigator.onLine)Promise.resolve().then(()=>sheriSyncOutbox()).catch(e=>console.warn('[AIBOS] background sync',e));}
   catch(err){console.error('[AIBOS] sale persistence failed',err);sheriToast(sheriLocalized('Sale is visible on this device, but saving or sync needs attention. Check Pending Sync.','La vente est visible sur cet appareil, mais son enregistrement ou sa synchronisation nécessite une vérification.','Igurisha riragaragara kuri iki gikoresho, ariko kubika cyangwa kohereza amakuru biracyasaba kugenzurwa.'),'error');}
 }
 async function voidSale(id){
@@ -12583,6 +12583,13 @@ recordSale=async function(){
  if(method==='momo'&&!['mtn_momo','airtel_money'].includes(provider))return sheriToast('Choose MTN MoMo or Airtel Money as the payment provider.','error');
  if(paymentReference&&paymentReference.length>160)return sheriToast('The Mobile Money reference cannot exceed 160 characters.','error');
  const total=checked.reduce((n,x)=>n+x.qty*x.price,0),customer=(state.customers||[]).find(x=>x.id===custId)||null;
+ let creditLedger=null;
+ if(method==='credit'){
+  try{await accEnsureBase();}catch(e){return sheriToast(sheriSafeErrorMessage(e,'The accounting chart is not ready for safe offline credit sales. Reconnect and refresh accounting first.','Le plan comptable n’est pas prêt pour les ventes à crédit hors ligne. Reconnectez-vous et actualisez d’abord la comptabilité.','Konti z’ibaruramari ntiziteguye kugurisha ku nguzanyo udafite internet. Ongera uhuze na internet ubanze uvugurure ibaruramari.','Chati ya hesabu haiko tayari kwa mauzo ya mkopo nje ya mtandao. Unganisha mtandao na uonyeshe upya hesabu kwanza.'),'error');}
+  const receivable=accAccountCode('1100'),revenue=accAccountCode('4000');
+  if(!receivable?.id||!revenue?.id)return sheriToast(sheriDocumentText('Accounts Receivable or Sales account is missing. Refresh accounting before recording credit.','Le compte Clients ou Ventes est introuvable. Actualisez la comptabilité avant d’enregistrer un crédit.','Konti y’imyenda y’abakiriya cyangwa iy’igurisha ntiboneka. Vugurura ibaruramari mbere yo kwandika umwenda.','Akaunti ya wadaiwa au mauzo haipo. Onyesha upya hesabu kabla ya kurekodi mkopo.'),'error');
+  creditLedger={receivable,revenue};
+ }
  const customerName=method==='credit'?String($('saleCreditName')?.value||customer?.name||'').trim():(customer?.name||''),customerPhone=method==='credit'?String($('saleCreditPhone')?.value||customer?.phone||'').trim():(customer?.phone||''),dueDate=method==='credit'?String($('saleCreditDue')?.value||''):null;
  if(method==='credit'&&(!customerName||!customerPhone||!dueDate))return sheriToast('Credit sales require customer name, phone number and due date.','error');
  if(method==='credit'&&dueDate<sheriLocalDateKey(new Date()))return sheriToast('Choose a due date that is today or later.','error');
@@ -12594,6 +12601,14 @@ recordSale=async function(){
  if(!confirm(confirmLines.join('\n')))return;
  const rows=checked.map(x=>({id:sheriUuid(),merchant_id:state.merchant.id,transaction_id:transactionId,invoice_number:invoice,product_id:x.product.id,product_name_snapshot:x.product.name,customer_id:custId,qty:x.qty,price:x.price,cost:x.product.cost,created_at:createdAt,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),payment_method:method,payment_provider:provider,payment_reference:paymentReference||null,credit_due_date:dueDate,customer_name_snapshot:customerName||null,customer_phone_snapshot:customerPhone||null,receipt_note:$('saleReceiptNote')?.value.trim()||null}));
  checked.forEach(x=>{x.product.stock-=x.qty;});state.sales.push(...rows);
+ if(creditLedger){
+  const entry={id:sheriUuid(),merchant_id:state.merchant.id,entry_date:createdAt.slice(0,10),description:'POS customer credit sale · '+invoice,source_type:'sale_credit_local',source_id:transactionId,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),created_at:createdAt};
+  const lines=[
+   {id:sheriUuid(),merchant_id:state.merchant.id,journal_entry_id:entry.id,account_id:creditLedger.receivable.id,debit:total,credit:0,memo:'Customer accounts receivable'},
+   {id:sheriUuid(),merchant_id:state.merchant.id,journal_entry_id:entry.id,account_id:creditLedger.revenue.id,debit:0,credit:total,memo:'POS credit sale revenue'}
+  ];
+  state.journalEntries.push(entry);state.journalLines.push(...lines);
+ }
  window.__lastReceipt={business:state.merchant.name,shopPhone:state.merchant.phone||'',paperWidth:state.merchant.receipt_paper_width||'58mm',cashier:sheriCurrentActor(),invoice,createdAt,total,method:label,paymentProvider:provider,paymentReference,customerName,customerPhone,dueDate,note:$('saleReceiptNote')?.value.trim()||'',items:checked.map(x=>({name:x.product.name,qty:x.qty,price:x.price}))};
  if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');if(confirm('Print this POS receipt now?'))printLastReceipt();
  const stockChecks=[...new Map(checked.map(x=>[x.product.id,x.product])).values()].map(p=>({product_id:p.id,expected_server_stock:Number(p.stock||0)+checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0),local_stock:Number(p.stock||0),qty:checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0)}));
