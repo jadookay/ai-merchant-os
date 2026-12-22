@@ -83,6 +83,32 @@ test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = "1"
 ! grep -q 'MAIN_FRAME_ERROR' android-offline-startup-log.txt
 echo "AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true"
 
+# Reboot the Android device while airplane mode is enabled. This verifies the
+# locally bundled app shell remains launchable after an OS restart. It is still
+# an unauthenticated shell check; the PIN-authenticated business-session test
+# requires a provisioned owner fixture and is tracked separately.
+adb reboot
+adb wait-for-device
+BOOT=0
+for attempt in $(seq 1 90); do
+  READY_BOOT=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)
+  if [[ "$READY_BOOT" == "1" ]]; then BOOT=1; break; fi
+  sleep 5
+done
+test "$BOOT" = "1"
+test "$(adb shell settings get global airplane_mode_on | tr -d '\\r')" = "1"
+adb logcat -c
+adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
+sleep 12
+adb logcat -d -v threadtime > android-offline-reboot-logcat.txt
+grep 'AIBOSX_STARTUP' android-offline-reboot-logcat.txt > android-offline-reboot-log.txt || true
+grep -q 'NATIVE_FIRST_PAINT_REVEALED=true' android-offline-reboot-log.txt
+grep -Eq 'DOM_ENTRY_SURFACE_VISIBLE_EARLY=true|DOM_ENTRY_SURFACE_VISIBLE=true' android-offline-reboot-log.txt
+grep -q 'NATIVE_VALIDATED_NETWORK=false' android-offline-reboot-log.txt
+! grep -q 'NATIVE_VALIDATED_NETWORK=true' android-offline-reboot-log.txt
+! grep -q 'MAIN_FRAME_ERROR' android-offline-reboot-log.txt
+echo "AIRPLANE_MODE_OS_REBOOT_ENTRY_SURFACE_VISIBLE=true"
+
 # Structural smoke test only: copy a harmless IndexedDB marker through the
 # same-package migration path. This does NOT validate semantic business-data
 # backup/restore, authentication, encrypted drafts, or real merchant records.
