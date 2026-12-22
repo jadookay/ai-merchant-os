@@ -1684,7 +1684,7 @@ async function sheriSyncOutbox(){
         else if(op.type==='product_delete'){const {error}=await sb.from('products').update({deleted:true}).eq('id',op.id);if(error)throw error}
         else if(op.type==='inventory_adjustment'){await sheriSyncInventoryAdjustmentOperation(op)}
         else if(op.type==='sale_cart_upsert'){await sheriSyncSaleCartOperation(op)}
-              else if(op.type==='customer_credit_receipt'){const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{p_payment_id:op.payment_id,p_merchant_id:op.merchant_id,p_transaction_id:op.transaction_id,p_amount:op.amount,p_method:op.method,p_payment_date:op.payment_date,p_reference:op.reference||null,p_notes:op.notes||'Customer credit repayment'});if(error)throw error;if(data?.ok!==true)throw new Error(data?.message||'Customer credit receipt was not confirmed.');}
+              
         else if(op.type==='customer_credit_receipt'){const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{p_payment_id:op.payment_id,p_merchant_id:op.merchant_id,p_transaction_id:op.transaction_id,p_amount:op.amount,p_method:op.method,p_payment_date:op.payment_date,p_reference:op.reference||null,p_notes:op.notes||'Customer credit repayment'});if(error)throw error;if(data?.ok!==true)throw new Error(data?.message||'Customer credit receipt was not confirmed.');}
         else if(op.type==='sale_upsert'){await sheriSyncSaleOperation(op)}
         else if(op.type==='sale_void'){await sheriSyncVoidSale(op)}
@@ -1730,6 +1730,7 @@ async function sheriSyncOutbox(){
               else if(op.type==='product_upsert'){await sheriSyncProductOperation(op)}
               else if(op.type==='inventory_adjustment'){await sheriSyncInventoryAdjustmentOperation(op)}
         else if(op.type==='sale_cart_upsert'){await sheriSyncSaleCartOperation(op)}
+              else if(op.type==='customer_credit_receipt'){const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{p_payment_id:op.payment_id,p_merchant_id:op.merchant_id,p_transaction_id:op.transaction_id,p_amount:op.amount,p_method:op.method,p_payment_date:op.payment_date,p_reference:op.reference||null,p_notes:op.notes||'Customer credit repayment'});if(error)throw error;if(data?.ok!==true)throw new Error(data?.message||'Customer credit receipt was not confirmed.');}
         else if(op.type==='sale_upsert'){await sheriSyncSaleOperation(op)}
               else if(op.type==='sale_void'){await sheriSyncVoidSale(op)}
               else if(op.type==='purchase_upsert'){await sheriSyncPurchaseOperation(op)}
