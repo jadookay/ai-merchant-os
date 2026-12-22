@@ -216,3 +216,33 @@ test('offline payroll and contractor modules remain valid JavaScript',()=>{
   assert.doesNotThrow(()=>new vm.Script(payroll,{filename:'payroll.js'}));
   assert.doesNotThrow(()=>new vm.Script(contractors,{filename:'contractors.js'}));
 });
+
+test('offline PIN remains a separate device-bound unlock after explicit sign-out',()=>{
+  const pinStart=html.indexOf('function ensureUnlockButton()');
+  const pinEnd=html.indexOf('function ensureSettingsPinButton()',pinStart);
+  assert.ok(pinStart>=0&&pinEnd>pinStart,'offline PIN sign-in flow must exist');
+  const pinFlow=html.slice(pinStart,pinEnd);
+  assert.match(pinFlow,/function ensureUnlockButton\(/);
+  assert.match(pinFlow,/button\.addEventListener\('click',unlockWithPin\)/);
+  assert.match(pinFlow,/async function unlockWithPin\(/);
+  assert.match(pinFlow,/sheriIsActuallyOffline\(\)/);
+  assert.match(pinFlow,/bridge\(\)\?\.verifyOfflinePin\?\.\(pin,profile\.userId,profile\.merchantId\)/);
+  assert.match(pinFlow,/snapshot\.device_id!==device\.id/);
+  assert.match(pinFlow,/snapshot\.user_id!==profile\.userId/);
+  assert.match(pinFlow,/cached\.user_id===profile\.userId/);
+  assert.match(pinFlow,/merchantProfileComplete\(state\.merchant\)/);
+  assert.match(pinFlow,/session=\{user:\{id:profile\.userId\},access_token:null,offlinePinUnlock:true\}/);
+  assert.match(pinFlow,/document\.getElementById\('appRoot'\)\.style\.display=''/);
+  const signOutStart=html.indexOf('async function signOut()');
+  const signOutEnd=html.indexOf('// ── Data loading',signOutStart);
+  const signOut=html.slice(signOutStart,signOutEnd);
+  assert.match(signOut,/sheriClearOfflineAuthorization\(\)/);
+  assert.match(signOut,/clearOfflineVaultGrant/);
+  assert.doesNotMatch(signOut,/clearOfflinePin|deleteOfflinePin|removeOfflinePin/);
+  const javaPin=java.slice(java.indexOf('public boolean setOfflinePin('),java.indexOf('public String getOfflinePinProfile('));
+  assert.match(javaPin,/\.putString\("user_id", userId\)/);
+  assert.match(javaPin,/\.putString\("merchant_id", merchantId\)/);
+  assert.match(java,/public boolean verifyOfflinePin\(/);
+  assert.match(java,/prefs\.getLong\("expires_at", 0L\) <= now/);
+  assert.match(java,/prefs\.getLong\("locked_until", 0L\) > now/);
+});
