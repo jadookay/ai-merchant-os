@@ -103,7 +103,7 @@ test('browser users get a WebCrypto-encrypted, device-bound offline vault',()=>{
 
 
 test('browser service worker precaches all first-party business modules for offline cold start',()=>{
-  assert.match(worker,/const CACHE_NAME='shericeri-preview-v14\.4-aibos-sync-v104'/);
+  assert.match(worker,/const CACHE_NAME='shericeri-preview-v14\.4-aibos-sync-v106'/);
   for(const asset of ['./browser-offline-vault.js','./payroll.js?v=1','./contractors.js?v=1','./pos-payment-summary.js?v=3'])assert.ok(worker.includes(asset),asset);
   assert.match(worker,/for\(const asset of CORE_ASSETS\)/);
   assert.match(worker,/cache\.put\(request,response\.clone\(\)\)/);
