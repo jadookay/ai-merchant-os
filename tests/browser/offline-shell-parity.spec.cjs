@@ -8,6 +8,7 @@ test('cached browser app shell and business modules reopen without internet',asy
   await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:15000});
+  await page.waitForFunction(async()=> (await caches.keys()).includes('shericeri-preview-v14.4-aibos-sync-v106'),{timeout:30000});
   await context.setOffline(true);
   const cached=await page.evaluate(async()=>{
     const paths=[
@@ -26,7 +27,7 @@ test('cached browser app shell and business modules reopen without internet',asy
     return results;
   });
   for(const [path,result] of Object.entries(cached)){
-    expect(result.ok,path+' should be available from the offline cache').toBe(true);
+    expect(result.ok,path+' should be available from the offline cache: '+JSON.stringify(result)).toBe(true);
     expect(result.contentType).toMatch(/javascript/i);
     expect(result.bytes).toBeGreaterThan(100);
   }
