@@ -79,3 +79,21 @@ test('offline PIN client script has valid JavaScript syntax', () => {
   assert.ok(match, 'offline PIN client script is present');
   assert.doesNotThrow(() => new vm.Script(match[1], { filename: 'aibosx-offline-pin-v1.js' }));
 });
+
+
+test('browser users get a WebCrypto-encrypted, device-bound offline vault',()=>{
+  const browserVault=readFileSync(new URL('../preview-live/browser-offline-vault.js',import.meta.url),'utf8');
+  assert.match(html,/<script src="\.\/browser-offline-vault\.js"><\/script>/);
+  assert.match(html,/function sheriNativeOfflineVault\(\)\{return window\.AIBOSX_NATIVE\|\|window\.AIBOSX_BROWSER_VAULT\|\|null;\}/);
+  assert.match(html,/verifyOfflinePin\?\.\(pin,profile\.userId,profile\.merchantId,sheriDeviceIdentity\(\)\.id\)/);
+  assert.match(browserVault,/PBKDF2/);
+  assert.match(browserVault,/iterations:ITERATIONS/);
+  assert.match(browserVault,/AES-GCM/);
+  assert.match(browserVault,/additionalData:aad\(/);
+  assert.match(browserVault,/passphrase\.length<12/);
+  assert.match(browserVault,/contextMatches\(userId,merchantId,deviceId\)/);
+  assert.match(browserVault,/storeOfflineSession/);
+  assert.match(browserVault,/getOfflineSession/);
+  assert.doesNotMatch(browserVault,/localStorage\.setItem\(SESSION_KEY,raw\)/);
+  assert.doesNotThrow(()=>new vm.Script(browserVault,{filename:'browser-offline-vault.js'}));
+});
