@@ -69,7 +69,9 @@
       return p?JSON.stringify({userId:p.userId,merchantId:p.merchantId,deviceId:p.deviceId,version:p.version,platform:'browser'}):null;
     },
     async setOfflinePin(passphrase,userId,merchantId,deviceId){
-      if(typeof passphrase!=='string'||passphrase.length<12)throw new Error('For browser security, use an offline passphrase of at least 12 characters. A four-digit PIN is not secure enough for browser storage.');
+      const classes=[/[a-z]/.test(passphrase||''),/[A-Z]/.test(passphrase||''),/[0-9]/.test(passphrase||''),/[^A-Za-z0-9]/.test(passphrase||'')].filter(Boolean).length;
+      const words=String(passphrase||'').trim().split(/\\s+/).filter(Boolean).length;
+      if(typeof passphrase!=='string'||passphrase.length<12||(classes<3&&words<4))throw new Error('Use a strong browser offline passphrase: at least 12 characters with 3 character types, or at least 4 words. A four-digit PIN is not secure enough for browser storage.');
       if(!cryptoReady())throw new Error('Secure browser storage requires HTTPS and WebCrypto. No private data was saved.');
       const uid=String(userId),mid=String(merchantId),did=String(deviceId);
       const existing=profile();
