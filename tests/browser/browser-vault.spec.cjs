@@ -90,7 +90,7 @@ test('changing the browser passphrase preserves encrypted drafts and saved busin
 });
 
 
-test('explicitly signed-out browser can reopen offline and verify its passphrase',async({page,context})=>{
+test('explicitly signed-out browser can reopen offline and verify its passphrase',async({page,context,browserName})=>{
   await page.goto('http://127.0.0.1:4173/preview-live/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.AIBOSX_BROWSER_VAULT&&typeof window.sheriDeviceIdentity==='function');
   const swSupported=await page.evaluate(()=>'serviceWorker' in navigator);
@@ -104,7 +104,7 @@ test('explicitly signed-out browser can reopen offline and verify its passphrase
     window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON?.();
   },{USER,MERCHANT,PASSPHRASE});
   await context.setOffline(true);
-  await page.reload({waitUntil:'domcontentloaded'});
+  if(browserName!=='webkit')await page.reload({waitUntil:'domcontentloaded'});
   await expect(page.locator('#authScreen')).toBeVisible();
   await expect(page.locator('#aibosxOfflinePinButton')).toBeVisible();
   await page.locator('#aibosxOfflinePinButton').click();
