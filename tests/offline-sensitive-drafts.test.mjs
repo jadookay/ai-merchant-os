@@ -120,7 +120,7 @@ test('multi-device payroll and contractor unique-key races re-read and preserve 
   const contractorSync=contractors.slice(contractors.indexOf('async function syncOfflineContractorDrafts('),contractors.indexOf('function settle('));
   for(const [name,source] of [['payroll employee',payrollSync],['payroll run',payrollSync],['contractor',contractorSync],['contractor invoice',contractorSync]]){
     assert.match(source,/error\.code!=='23505'/,name+' must only treat unique-key violations as a possible race');
-    assert.match(source,/if\(!same\)\{conflicts\+\+;continue;\}/,name+' must retain differing drafts as conflicts');
+    assert.match(source,/if\(!same\)\{conflicts\+\+;continue;?\}/,name+' must retain differing drafts as conflicts');
     assert.match(source,/rereadError/,name+' must verify the winning concurrent row');
   }
   assert.match(payrollSync,/\.eq\('employee_number',row\.employee_number\)/);
