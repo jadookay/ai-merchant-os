@@ -3684,7 +3684,7 @@ async function startBarcodeScan(){
   status.textContent='Requesting camera access…';
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera access is not supported in this browser. Enter the barcode manually.');
-    if('BarcodeDetector' in window){
+    if(typeof window.BarcodeDetector==='function'){
       barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
       video.srcObject=barcodeStream;await video.play();
       status.textContent='Point your camera at the barcode…';
