@@ -3659,43 +3659,65 @@ async function uploadProductImage(productId){
   return data?.publicUrl||null;
 }
 
-// ── Barcode scanning (native browser API — no external library) ───────────
+// ── Cross-browser barcode scanning (native API + ZXing fallback) ──────────
 let barcodeStream=null;
 let barcodeScanning=false;
+let barcodeReaderControls=null;
+const SHERI_ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+async function sheriLoadBarcodeDecoder(){
+  if(window.ZXing?.BrowserMultiFormatReader)return window.ZXing;
+  await new Promise((resolve,reject)=>{
+    const existing=document.querySelector('script[data-aibosx-zxing]');
+    if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}
+    const script=document.createElement('script');script.dataset.aibosxZxing='true';script.src=SHERI_ZXING_FALLBACK_URL;script.async=true;
+    script.onload=resolve;script.onerror=()=>reject(new Error('Barcode decoder could not be loaded. Reconnect once to cache the browser scanner, or enter the barcode manually.'));
+    document.head.appendChild(script);
+  });
+  if(!window.ZXing?.BrowserMultiFormatReader)throw new Error('The browser barcode decoder did not initialize.');
+  return window.ZXing;
+}
 async function startBarcodeScan(){
   const overlay=document.getElementById('barcodeScanOverlay');
   const status=document.getElementById('barcodeStatus');
   const video=document.getElementById('barcodeVideo');
-  if(!('BarcodeDetector' in window)){
-    alert('Live barcode scanning isn\'t supported in this browser. Try Chrome or Edge, or type the barcode number in manually.');
-    return;
-  }
   overlay.style.display='flex';
   status.textContent='Requesting camera access…';
   try{
-    barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    video.srcObject=barcodeStream;
-    await video.play();
-    status.textContent='Point your camera at the barcode…';
-    const detector=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
-    barcodeScanning=true;
-    while(barcodeScanning){
-      try{
-        const codes=await detector.detect(video);
-        if(codes.length){
-          const code=codes[0].rawValue;
-          status.textContent=`Captured: ${code}. Looking it up…`;
-          barcodeScanning=false;
-          stopCameraStream();
-          await handleBarcodeResult(code);
-          return;
-        }
-      }catch(detectErr){/* keep trying on transient per-frame errors */}
-      await new Promise(r=>setTimeout(r,300));
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera access is not supported in this browser. Enter the barcode manually.');
+    if('BarcodeDetector' in window){
+      barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      video.srcObject=barcodeStream;await video.play();
+      status.textContent='Point your camera at the barcode…';
+      const detector=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
+      barcodeScanning=true;
+      while(barcodeScanning){
+        try{
+          const codes=await detector.detect(video);
+          if(codes.length){
+            const code=codes[0].rawValue;status.textContent=`Captured: ${code}. Looking it up…`;
+            barcodeScanning=false;stopCameraStream();await handleBarcodeResult(code);return;
+          }
+        }catch(detectErr){/* ignore transient frame decode errors */}
+        await new Promise(r=>setTimeout(r,250));
+      }
+      return;
     }
+    status.textContent='Loading the compatible barcode scanner…';
+    const ZXing=await sheriLoadBarcodeDecoder();
+    const reader=new ZXing.BrowserMultiFormatReader();
+    barcodeScanning=true;status.textContent='Point your camera at the barcode…';
+    barcodeReaderControls=await reader.decodeFromVideoDevice(undefined,video,(result,error,controls)=>{
+      if(controls)barcodeReaderControls=controls;
+      if(result&&barcodeScanning){
+        const code=result.getText();barcodeScanning=false;
+        try{barcodeReaderControls?.stop()}catch(_){}barcodeReaderControls=null;
+        handleBarcodeResult(code);
+      }
+    });
   }catch(err){
-    status.textContent='Could not access the camera. Check camera permission for this site, or type the barcode in manually.';
+    status.textContent=(err?.message||'Could not access the camera.')+' Check camera permission, or type the barcode in manually.';
     stopCameraStream();
+    try{barcodeReaderControls?.stop()}catch(_){}barcodeReaderControls=null;
   }
 }
 function stopCameraStream(){
@@ -3703,6 +3725,7 @@ function stopCameraStream(){
 }
 function stopBarcodeScan(){
   barcodeScanning=false;
+  try{barcodeReaderControls?.stop()}catch(_){}barcodeReaderControls=null;
   stopCameraStream();
   document.getElementById('barcodeScanOverlay').style.display='none';
 }
