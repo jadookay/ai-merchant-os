@@ -1,7 +1,7 @@
 name: AIBOS cross-browser auth smoke tests
 on:
   pull_request:
-    branches: [main, roadmap/rwanda-competitive-build-2026-12-12]
+    branches: [main, roadmap/rwanda-competitive-build-2026-12-12, feature/android-signin-cold-start-2026-12-16]
   push:
     branches: [roadmap/rwanda-competitive-build-2026-12-12]
 permissions:
@@ -18,7 +18,7 @@ jobs:
         run: npm install --no-save @playwright/test@1.56.1
       - name: Install browser engines
         run: npx playwright install --with-deps chromium firefox webkit
-      - name: Run browser auth smoke tests
+      - name: Run browser auth and offline vault tests
         run: npx playwright test --config=playwright.config.cjs
   windows-chromium:
     runs-on: windows-latest
