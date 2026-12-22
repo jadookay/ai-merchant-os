@@ -42,12 +42,27 @@ test('customer receipts save locally and post balanced cash or MoMo against rece
 
 test('queued receipt replay is idempotent, provider-aware and waits for its offline sale to sync', () => {
   assert.match(html, /hasEarlier\('sale_cart_upsert',x=>\(x\.records\|\|\[\]\)\.some\(r=>r\.transaction_id===op\.transaction_id\)\)/);
-  const handlers = [...html.matchAll(/op\.type==='customer_credit_receipt'\)\{const \{data,error\}=await sb\.rpc\('shericeri_record_customer_receipt'/g)];
-  assert.equal(handlers.length, 2, 'main sync and 401 retry paths must both support receipts');
+  const handlers = [...html.matchAll(/op\.type==='customer_credit_receipt'\)\{await sheriSyncCustomerCreditReceipt\(op\)\}/g)];
+  assert.equal(handlers.length, 2, 'main sync and 401 retry paths must both use the same receipt verifier');
   assert.match(html, /p_payment_id:op\.payment_id/);
   assert.match(html, /p_provider:op\.p_provider\|\|null/);
-  assert.match(html, /if\(op\.pending_key\)await sheriDelete\('meta',op\.pending_key\)/);
+  assert.match(html, /await sheriDelete\('meta',op\.pending_key\)/);
+  assert.match(html, /journal\.source_type/);
+  assert.match(html, /source_type:'sale_receipt'/);
   assert.match(handlerText(), /shericeri_record_customer_receipt/);
+});
+
+test('ledger audit recognizes customer credit sale_receipt journals and validates receivables', () => {
+  assert.match(html, /const paymentJournals=entries\.filter\(e=>\['payment','sale_receipt'\]\.includes\(e\.source_type\)&&e\.source_id===payment\.id&&!e\.voided\)/);
+  assert.match(html, /\{accountId:payment\.account_id,debit:amount,credit:0\},\{code:'1100',debit:0,credit:amount\}/);
+  assert.match(html, /Payment has multiple active payment\/receipt journals/);
+});
+
+test('receipt sync acknowledgement requires matching payment and balanced cash-to-receivables journal', () => {
+  assert.match(html, /async function sheriSyncCustomerCreditReceipt\(op\)/);
+  assert.match(html, /Customer repayment server record did not match the queued transaction/);
+  assert.match(html, /Customer repayment journal is missing, duplicated or does not balance/);
+  assert.match(html, /if\(op\.pending_key\)await sheriDelete\('meta',op\.pending_key\)/);
 });
 
 function handlerText() {
