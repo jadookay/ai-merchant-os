@@ -1,4 +1,4 @@
-name: Build isolated AIBOSX Preview Android test APK
+name: Build AIBOSX V15 offline migration APK
 
 on:
   workflow_dispatch:
@@ -41,9 +41,17 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      AIBOS_UPLOAD_KEYSTORE_BASE64: ${{ secrets.AIBOS_UPLOAD_KEYSTORE_BASE64 }}
+      AIBOS_UPLOAD_STORE_PASSWORD: ${{ secrets.AIBOS_UPLOAD_STORE_PASSWORD }}
+      AIBOS_UPLOAD_KEY_ALIAS: ${{ secrets.AIBOS_UPLOAD_KEY_ALIAS }}
+      AIBOS_UPLOAD_KEY_PASSWORD: ${{ secrets.AIBOS_UPLOAD_KEY_PASSWORD }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Validate encrypted V14 migration backup helper
+        shell: pwsh
+        run: ./scripts/migrate-v14-v15.ps1 -Mode Backup -CryptoSelfTest
       - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
@@ -74,17 +82,24 @@ jobs:
       - name: Run Android lint
         working-directory: android
         run: gradle --no-daemon :app:lintDebug
+      - name: Prepare persistent V15 upload key
+        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
+        run: |
+          printf '%s' "$AIBOS_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/aibosx-upload.jks"
+          chmod 600 "$RUNNER_TEMP/aibosx-upload.jks"
+          test -s "$RUNNER_TEMP/aibosx-upload.jks"
+          echo "AIBOS_UPLOAD_STORE_FILE=$RUNNER_TEMP/aibosx-upload.jks" >> "$GITHUB_ENV"
       - name: Build debug APK for device testing
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-APK8-Signin-Cold-Start-v14
+          name: AIBOSX-V15-Migration-Debug
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
-      - name: Verify side-by-side package identity and APK signature
+      - name: Verify V14 package identity and V15 migration APK signature
         working-directory: android
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
@@ -92,7 +107,7 @@ jobs:
           PACKAGE=$(apkanalyzer manifest application-id "$APK")
           test "$PACKAGE" = "rw.jadookay.aibos.preview.offlinerestore.testv14"
           VERSION_CODE=$(apkanalyzer manifest version-code "$APK")
-          test "$VERSION_CODE" = "14"
+          test "$VERSION_CODE" = "15"
           MIN_SDK=$(apkanalyzer manifest min-sdk "$APK")
           TARGET_SDK=$(apkanalyzer manifest target-sdk "$APK")
           echo "Verified versionCode=$VERSION_CODE minSdk=$MIN_SDK targetSdk=$TARGET_SDK"
@@ -100,6 +115,34 @@ jobs:
           echo "Verified package: $PACKAGE"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           sha256sum "$APK"
+      - name: Build persistent signed V15 migration release
+        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
+        working-directory: android
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Verify persistent V15 migration signing certificate
+        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
+        working-directory: android
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee release-signature.txt
+          grep -qi '1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b' release-signature.txt
+          sha256sum "$APK"
+      - name: Upload persistent signed V15 migration release
+        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIBOSX-V15-Migration-Release
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Verify persistent V15 debug migration signing certificate
+        if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
+        working-directory: android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee debug-signature.txt
+          grep -qi '1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b' debug-signature.txt
       - name: Enable KVM acceleration for Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -131,8 +174,12 @@ jobs:
             aibosx-android-startup.png
             android-offline-startup-log.txt
             android-offline-logcat.txt
+            android-offline-reboot-log.txt
+            android-offline-reboot-logcat.txt
             android-offline-activity-state.txt
             aibosx-android-offline-startup.png
+            android-release-upgrade-log.txt
+            android-release-upgrade-logcat.txt
           if-no-files-found: ignore
           retention-days: 14
       - name: Enforce release gates after preserving diagnostic APK
@@ -146,6 +193,6 @@ jobs:
           test "$REGRESSION_OUTCOME" = "success"
           test "$LOCALIZATION_OUTCOME" = "success"
       - name: Mark artifact as preview-only
-        run: echo 'This APK is a side-by-side APK8 recovery test (V11) using the isolated preview backend. It leaves V9 installed and does not replace it. It does not replace APK8 and is not a production or Play Store release.'
+        run: echo 'The V15 APK keeps the V14 package identity and uses the V14 source baseline. The original V14 signing key was not recoverable; the signed release is a migration build that requires an encrypted device backup, uninstalling V14, installing V15, signing in again and restoring that backup. The debug APK is test-only and is not install-compatible with V14.'
 
-# APK8 recovery v14: cold-start sign-in verification; preserves the offline PIN and APK8 foundations.
+# V15 offline migration from V14 source: encrypted device backup/restore and offline payroll/contractor drafts.

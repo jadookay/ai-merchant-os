@@ -895,6 +895,7 @@ window.ensurePdfJs=async function(){
     </div>
     <div class="sub" style="margin-top:10px">Deleted products stay in your sales history but disappear from the inventory list and sale form.</div>
   </div>
+  <div id="sheriMigrationBackupHost" class="section"></div>
   <div class="card section" id="teamAccessCard" style="display:none"><h2>Team access & responsibilities</h2><p class="sub">Create individual logins and assign each employee only the responsibilities and access they need.</p><div class="formgrid"><div><label>Full legal name</label><input id="teamFullName" minlength="3" maxlength="120" required placeholder="As shown on the employee’s official ID"><div class="field-help">Enter the employee’s full legal name exactly as it appears on official identification. Use at least two name parts.</div></div><div><label>Username (optional)</label><input id="teamUsername" placeholder="Unique username"></div><div><label>Email (optional)</label><input id="teamEmail" type="email" placeholder="name@example.com"></div><div><label>Phone number (required)</label><input id="teamPhone" type="tel" required inputmode="tel" placeholder="+250..."></div><div><label>PIN (6–8 digits)</label><input id="teamPin" type="password" inputmode="numeric" maxlength="8"></div><div><label>Role</label><select id="teamRole"><option value="cashier">Cashier</option><option value="inventory">Inventory officer</option><option value="accountant">Accountant</option><option value="manager">Manager</option><option value="admin">Admin</option><option value="custom">Custom</option></select></div><div style="grid-column:1/-1"><label>Responsibilities</label><input id="teamResponsibility" placeholder="e.g. Morning shift, stock receiving, daily cash close"></div></div><div class="formgrid" style="margin-top:12px"><label><input type="checkbox" id="teamSales" checked style="width:auto"> View and record sales</label><label><input type="checkbox" id="teamSalesManage" style="width:auto"> Edit / void / delete sales</label><label><input type="checkbox" id="teamInventory" style="width:auto"> View and manage inventory</label><label><input type="checkbox" id="teamInventoryCosts" style="width:auto"> View inventory valuation and COGS</label><label><input type="checkbox" id="teamExpenses" style="width:auto"> View and manage expenses</label><label><input type="checkbox" id="teamReports" style="width:auto"> View financial reports</label><label><input type="checkbox" id="teamFinance" style="width:auto"> Manage accounting and finance</label><label><input type="checkbox" id="teamCustomers" style="width:auto"> Manage customers</label><label><input type="checkbox" id="teamSuppliers" style="width:auto"> Manage suppliers and purchases</label><label><input type="checkbox" id="teamAudit" style="width:auto"> View audit trail</label><label><input type="checkbox" id="teamManage" style="width:auto"> Manage team access</label></div><div class="actions" style="margin-top:12px"><button class="btn" onclick="createTeamMember()">＋ Add team member</button><button class="btn secondary" onclick="loadTeamMembers(true)">Refresh team</button></div><div id="teamStatus" class="sub" style="margin-top:8px"></div><div id="teamMembersTable" style="overflow-x:auto;margin-top:12px"></div><div style="margin-top:16px"><h3>Signed-in devices</h3><p class="sub">Revoke an individual staff session. Revoked devices are denied on their next server request.</p><div id="teamDevicesTable" style="overflow-x:auto"></div></div></div>
   <div class="footer">AIBOSX • Supabase + Groq backend • Not a financial or lending decision engine.</div>
 </section>
@@ -1144,9 +1145,196 @@ async function sheriBulkPut(store,rows){
 async function sheriGet(store,key){const db=await sheriOpenLocalDb();if(!db)return sheriMemoryStore(store).get(key)||null;return new Promise((resolve,reject)=>{const req=sheriTx(store).get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});}
 async function sheriGetAll(store){const db=await sheriOpenLocalDb();if(!db)return [...sheriMemoryStore(store).values()];return new Promise((resolve,reject)=>{const req=sheriTx(store).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});}
 async function sheriDelete(store,key){const db=await sheriOpenLocalDb();if(!db){sheriMemoryStore(store).delete(key);return true;}return new Promise((resolve,reject)=>{const req=sheriTx(store,'readwrite').delete(key);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error)});}
+function sheriNativeOfflineVault(){return window.AIBOSX_NATIVE||null;}
+async function sheriAuthorizeOfflineVault(){
+  if(!state.merchant?.id||!session?.user?.id)return false;
+  const bridge=sheriNativeOfflineVault();
+  if(!bridge||typeof bridge.authorizeOfflineVault!=='function')return false;
+  try{return bridge.authorizeOfflineVault(session.user.id,state.merchant.id)===true}catch(_){return false}
+}
+async function sheriStoreSecureDraft(kind,recordId,record){
+  if(!state.merchant?.id||!session?.user?.id)throw new Error(sheriMigrationText('Sign in or unlock this business before saving a private offline draft.','Connectez-vous ou déverrouillez cette entreprise avant d’enregistrer un brouillon privé hors ligne.','Injira cyangwa ufungure ubu bucuruzi mbere yo kubika inyandiko y’ibanga ya offline.','Ingia au fungua biashara hii kabla ya kuhifadhi rasimu ya faragha ya nje ya mtandao.'));
+  const bridge=sheriNativeOfflineVault();
+  if(!bridge||typeof bridge.encryptOfflineDraft!=='function')throw new Error(sheriMigrationText('Secure offline storage is unavailable on this device. No private draft was saved.','Le stockage hors ligne sécurisé est indisponible sur cet appareil. Aucun brouillon privé n’a été enregistré.','Ububiko bwizewe bwa offline ntibuboneka kuri iki gikoresho. Nta nyandiko y’ibanga yabitswe.','Hifadhi salama ya nje ya mtandao haipatikani kwenye kifaa hiki. Hakuna rasimu ya faragha iliyohifadhiwa.'));
+  if(navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
+  const id=String(kind)+':'+String(recordId);
+  const encrypted=bridge.encryptOfflineDraft(session.user.id,state.merchant.id,id,JSON.stringify(record));
+  if(!encrypted)throw new Error(sheriMigrationText('Unlock the offline vault with your device PIN before saving private business information.','Déverrouillez le coffre hors ligne avec le PIN de l’appareil avant d’enregistrer des informations professionnelles privées.','Fungura ububiko bwa offline ukoresheje PIN y’igikoresho mbere yo kubika amakuru y’ibanga y’ubucuruzi.','Fungua hifadhi ya nje ya mtandao kwa PIN ya kifaa kabla ya kuhifadhi taarifa za siri za biashara.'));
+  const key='secure-offline-draft:'+state.merchant.id+':'+id;
+  await sheriPut('meta',key,{kind:'secure_offline_draft',draft_kind:String(kind),record_id:String(recordId),merchant_id:state.merchant.id,user_id:session.user.id,ciphertext:encrypted,updated_at:sheriNow()});
+  return key;
+}
+async function sheriLoadSecureDrafts(kind){
+  if(!state.merchant?.id||!session?.user?.id)return [];
+  const bridge=sheriNativeOfflineVault();
+  if(!bridge||typeof bridge.decryptOfflineDraft!=='function')return [];
+  const rows=(await sheriGetAll('meta')).filter(x=>x.kind==='secure_offline_draft'&&x.draft_kind===String(kind)&&x.merchant_id===state.merchant.id&&x.user_id===session.user.id);
+  const out=[];
+  for(const row of rows){
+    try{
+      const id=String(kind)+':'+String(row.record_id);
+      const raw=bridge.decryptOfflineDraft(session.user.id,state.merchant.id,id,row.ciphertext);
+      if(!raw)continue;
+      const record=JSON.parse(raw);
+      if(record&&typeof record==='object')out.push({record_id:row.record_id,record,updated_at:row.updated_at});
+    }catch(_){}
+  }
+  return out;
+}
+async function sheriDeleteSecureDraft(kind,recordId){
+  if(!state.merchant?.id)return false;
+  const key='secure-offline-draft:'+state.merchant.id+':'+String(kind)+':'+String(recordId);
+  return sheriDelete('meta',key);
+}
+
+const SHERI_MIGRATION_STORES=['merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','productBatches','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'];
+function sheriMigrationText(en,fr,rw,sw){return sheriDocumentText(en,fr,rw,sw)}
+function sheriMigrationBytesToBase64(bytes){
+  let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(binary);
+}
+function sheriMigrationBase64ToBytes(value){return Uint8Array.from(atob(value),c=>c.charCodeAt(0))}
+async function sheriMigrationEncrypt(payload,passphrase){
+  if(!crypto?.subtle)throw new Error(sheriMigrationText('Secure backup encryption is unavailable in this browser.','Le chiffrement sécurisé des sauvegardes est indisponible dans ce navigateur.','Muri uru rubuga, gushishoza kopi y’amakuru mu buryo bwizewe ntibishoboka.','Usimbaji fiche salama wa nakala rudufu haupatikani kwenye kivinjari hiki.'));
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt']);
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(payload)));
+  return {format:'AIBOSX-DEVICE-BACKUP',version:1,iterations:310000,salt:sheriMigrationBytesToBase64(salt),iv:sheriMigrationBytesToBase64(iv),ciphertext:sheriMigrationBytesToBase64(new Uint8Array(cipher))};
+}
+async function sheriMigrationDecrypt(envelope,passphrase){
+  if(!envelope||envelope.format!=='AIBOSX-DEVICE-BACKUP'||envelope.version!==1||!Number.isInteger(envelope.iterations)||envelope.iterations<200000||envelope.iterations>600000)throw new Error(sheriMigrationText('This is not a supported AIBOSX migration backup.','Cette sauvegarde de migration AIBOSX n’est pas prise en charge.','Iyi kopi yo kwimura AIBOSX ntiyemewe.','Hii si nakala rudufu inayotumika ya uhamishaji wa AIBOSX.'));
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
+  const salt=sheriMigrationBase64ToBytes(envelope.salt),iv=sheriMigrationBase64ToBytes(envelope.iv);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:envelope.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,sheriMigrationBase64ToBytes(envelope.ciphertext));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function sheriMigrationBelongsToMerchant(store,row,merchantId){
+  const record=row?.record||row,op=row?.op||row?.info?.operation||{};
+  if(store==='merchants')return row?.key===merchantId||record?.id===merchantId;
+  return row?.merchant_id===merchantId||record?.merchant_id===merchantId||op?.merchant_id===merchantId||op?.record?.merchant_id===merchantId||(Array.isArray(op?.records)&&op.records.some(x=>x?.merchant_id===merchantId))||row?.info?.merchant_id===merchantId;
+}
+async function sheriMigrationCommitRestoreAtomically(db,additions,draftRows){
+  const stores=[...SHERI_MIGRATION_STORES,'meta'];
+  return new Promise((resolve,reject)=>{
+    let settled=false;
+    const finish=(fn,value)=>{if(settled)return;settled=true;fn(value)};
+    let tx;
+    try{
+      tx=db.transaction(stores,'readwrite');
+      for(const store of SHERI_MIGRATION_STORES)for(const row of (additions[store]||[]))tx.objectStore(store).put(row);
+      for(const row of draftRows)tx.objectStore('meta').put(row);
+    }catch(error){
+      try{tx?.abort()}catch(_){}
+      finish(reject,error);return;
+    }
+    tx.oncomplete=()=>finish(resolve,draftRows.length);
+    tx.onerror=()=>finish(reject,tx.error||new Error('Atomic migration restore failed'));
+    tx.onabort=()=>finish(reject,tx.error||new Error('Atomic migration restore was aborted'));
+  });
+}
+function sheriRenderMigrationBackupPanel(){
+  const host=document.getElementById('sheriMigrationBackupHost');if(!host)return;
+  const title=sheriMigrationText('Encrypted device migration backup','Sauvegarde chiffrée pour migration d’appareil','Kopi y’amakuru ibitswe mu buryo bwizewe yo kwimura igikoresho','Nakala rudufu fiche ya kuhamisha kifaa');
+  const help=sheriMigrationText('Use this before replacing the installed V14 app. It includes this device’s saved business records, pending outbox operations and encrypted private drafts. It does not replace your online Supabase backup or your account sign-in. Sign in to the same business and set a new offline PIN before restoring. Keep the passphrase safe.','Utilisez ceci avant de remplacer l’application V14 installée. La sauvegarde comprend les données métier locales, les opérations en attente et les brouillons privés chiffrés. Elle ne remplace pas la sauvegarde Supabase ni votre connexion. Connectez-vous à la même entreprise et définissez un nouveau PIN hors ligne avant la restauration. Conservez la phrase secrète.','Bikoreshe mbere yo gusimbuza porogaramu ya V14 iri kuri telefoni. Harimo amakuru y’ubucuruzi abitswe kuri iki gikoresho, ibikorwa bitegereje koherezwa n’inyandiko z’ibanga zishishoje. Ntibisimbura ububiko bwa Supabase cyangwa kwinjira muri konti. Injira mu bucuruzi bumwe wongere ushyireho PIN nshya ya offline mbere yo kugarura amakuru. Bika ijambo ry’ibanga neza.','Tumia kabla ya kubadilisha programu ya V14 iliyosakinishwa. Inajumuisha rekodi za biashara za kifaa hiki, shughuli zinazosubiri kusawazishwa na rasimu fiche za faragha. Haibadilishi nakala rudufu ya Supabase wala kuingia kwenye akaunti. Ingia kwenye biashara ileile na uweke PIN mpya ya nje ya mtandao kabla ya kurejesha. Hifadhi kauli-siri yako kwa usalama.');
+  const pass=sheriMigrationText('Backup passphrase (12+ characters)','Phrase secrète de sauvegarde (12 caractères ou plus)','Ijambo ry’ibanga rya kopi (inyuguti 12 cyangwa zirenga)','Kauli-siri ya nakala rudufu (herufi 12 au zaidi)');
+  const exportLabel=sheriMigrationText('Export encrypted device backup','Exporter la sauvegarde chiffrée','Kuramo kopi y’amakuru ishishoje','Hamisha nakala rudufu fiche');
+  const importLabel=sheriMigrationText('Restore encrypted device backup','Restaurer la sauvegarde chiffrée','Garura kopi y’amakuru ishishoje','Rejesha nakala rudufu fiche');
+  const note=sheriMigrationText('Restore only into the same signed-in user and merchant. Existing records with conflicting IDs are never overwritten.','Restaurez uniquement pour le même utilisateur et la même entreprise. Les enregistrements existants avec des identifiants conflictuels ne sont jamais écrasés.','Garura gusa amakuru y’umukoresha n’ubucuruzi bimwe. Amakuru asanzwe afite nimero zitandukanye ntasimbuzwa.','Rejesha kwa mtumiaji na biashara yuleyule pekee. Rekodi zilizopo zenye vitambulisho vinavyokinzana hazifutwi wala kubadilishwa.');
+  host.innerHTML='<div class="card"><h2>'+title+'</h2><p class="sub">'+help+'</p><div class="formgrid"><div><label>'+pass+'</label><input id="sheriMigrationBackupPassphrase" type="password" minlength="12" autocomplete="new-password"></div></div><div class="actions" style="margin-top:12px"><button class="btn" type="button" onclick="sheriExportMigrationBackup()">'+exportLabel+'</button><label class="btn secondary" style="cursor:pointer">'+importLabel+'<input type="file" accept="application/json,.json" style="display:none" onchange="sheriImportMigrationBackup(this)"></label></div><div id="sheriMigrationBackupStatus" class="sub" style="margin-top:10px">'+note+'</div></div>';
+}
+async function sheriExportMigrationBackup(){
+  const status=document.getElementById('sheriMigrationBackupStatus'),pass=document.getElementById('sheriMigrationBackupPassphrase')?.value||'';
+  const say=(en,fr,rw,sw)=>{if(status)status.textContent=sheriMigrationText(en,fr,rw,sw)};
+  try{
+    if(!state.merchant?.id||!session?.user?.id)throw new Error(sheriMigrationText('Sign in to the business before creating a device backup.','Connectez-vous à l’entreprise avant de créer une sauvegarde.','Injira mu bucuruzi mbere yo gukora kopi y’amakuru.','Ingia kwenye biashara kabla ya kutengeneza nakala rudufu.'));
+    if(pass.length<12)throw new Error(sheriMigrationText('Use a backup passphrase of at least 12 characters.','Utilisez une phrase secrète d’au moins 12 caractères.','Koresha ijambo ry’ibanga rifite nibura inyuguti 12.','Tumia kauli-siri yenye angalau herufi 12.'));
+    const db=await sheriOpenLocalDb();if(!db)throw new Error(sheriMigrationText('Durable local storage is unavailable. No backup was created.','Le stockage local durable est indisponible. Aucune sauvegarde n’a été créée.','Ububiko burambye bwo kuri iki gikoresho ntibuboneka. Nta kopi yakozwe.','Hifadhi ya kudumu haipatikani. Hakuna nakala rudufu iliyoundwa.'));
+    if(navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
+    const payload={app:'AIBOSX',schemaVersion:1,userId:session.user.id,merchantId:state.merchant.id,exportedAt:sheriNow(),stores:{},secureDrafts:[]};
+    for(const store of SHERI_MIGRATION_STORES){
+      const rows=await sheriGetAll(store);
+      payload.stores[store]=rows.filter(row=>sheriMigrationBelongsToMerchant(store,row,state.merchant.id));
+    }
+    const privateRows=(await sheriGetAll('meta')).filter(row=>row.kind==='secure_offline_draft'&&row.merchant_id===state.merchant.id&&row.user_id===session.user.id);
+    const bridge=sheriNativeOfflineVault();
+    for(const row of privateRows){
+      if(!bridge||typeof bridge.decryptOfflineDraft!=='function')throw new Error(sheriMigrationText('Private offline drafts could not be decrypted. Unlock the offline vault and try again.','Les brouillons privés ne peuvent pas être déchiffrés. Déverrouillez le coffre hors ligne et réessayez.','Inyandiko z’ibanga ntizashoboye gufungurwa. Fungura ububiko bwa offline wongere ugerageze.','Rasimu za faragha hazikuweza kufunguliwa. Fungua hifadhi ya nje ya mtandao kisha ujaribu tena.'));
+      const recordId=String(row.draft_kind)+':'+String(row.record_id),raw=bridge.decryptOfflineDraft(session.user.id,state.merchant.id,recordId,row.ciphertext);
+      if(!raw)throw new Error(sheriMigrationText('A private draft could not be unlocked. No backup was created.','Un brouillon privé n’a pas pu être déverrouillé. Aucune sauvegarde créée.','Inyandiko y’ibanga ntiyafungutse. Nta kopi yakozwe.','Rasimu ya faragha haikuweza kufunguliwa. Hakuna nakala rudufu iliyoundwa.'));
+      payload.secureDrafts.push({kind:row.draft_kind,recordId:row.record_id,record:JSON.parse(raw)});
+    }
+    const envelope=await sheriMigrationEncrypt(payload,pass),json=JSON.stringify(envelope);
+    if(json.length>24_000_000)throw new Error(sheriMigrationText('The backup is too large for this app to export safely.','La sauvegarde est trop volumineuse pour être exportée en toute sécurité.','Kopi y’amakuru irenze ingano ishobora gukururwa neza muri porogaramu.','Nakala rudufu ni kubwa mno kuhamishwa kwa usalama na programu hii.'));
+    const filename='AIBOSX-device-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    if(window.AIBOSX_NATIVE?.saveFile){const bytes=new TextEncoder().encode(json);window.AIBOSX_NATIVE.saveFile(filename,'application/json',sheriMigrationBytesToBase64(bytes))}
+    else downloadBlob(new Blob([json],{type:'application/json'}),filename);
+    say('Encrypted device backup prepared. Save it somewhere safe before uninstalling V14.','Sauvegarde chiffrée préparée. Enregistrez-la en lieu sûr avant de désinstaller V14.','Kopi y’amakuru ishishoje yateguwe. Yibike ahantu hatekanye mbere yo gukuraho V14.','Nakala rudufu fiche imetayarishwa. Ihifadhi mahali salama kabla ya kuondoa V14.');
+  }catch(error){say('Backup failed: '+(error?.message||String(error)),'Échec de la sauvegarde : '+(error?.message||String(error)),'Kopi ntiyakozwe: '+(error?.message||String(error)),'Nakala rudufu imeshindwa: '+(error?.message||String(error)))}
+  finally{const field=document.getElementById('sheriMigrationBackupPassphrase');if(field)field.value=''}
+}
+async function sheriImportMigrationBackup(input){
+  const status=document.getElementById('sheriMigrationBackupStatus'),pass=document.getElementById('sheriMigrationBackupPassphrase')?.value||'';
+  const say=(en,fr,rw,sw)=>{if(status)status.textContent=sheriMigrationText(en,fr,rw,sw)};
+  try{
+    const file=input?.files?.[0];if(!file)return;
+    if(!state.merchant?.id||!session?.user?.id)throw new Error(sheriMigrationText('Sign in to the same business before restoring.','Connectez-vous à la même entreprise avant la restauration.','Injira mu bucuruzi bumwe mbere yo kugarura amakuru.','Ingia kwenye biashara ileile kabla ya kurejesha.'));
+    if(pass.length<12)throw new Error(sheriMigrationText('Enter the backup passphrase (12+ characters).','Saisissez la phrase secrète (12 caractères ou plus).','Andika ijambo ry’ibanga (inyuguti 12 cyangwa zirenga).','Weka kauli-siri (herufi 12 au zaidi).'));
+    if(file.size>24*1024*1024)throw new Error(sheriMigrationText('The selected backup exceeds the safe import size.','La sauvegarde dépasse la taille d’importation autorisée.','Kopi wahisemo irenze ingano yemerewe.','Nakala rudufu iliyochaguliwa imezidi ukubwa salama wa kuingiza.'));
+    const envelope=JSON.parse(await file.text()),payload=await sheriMigrationDecrypt(envelope,pass);
+    if(payload.app!=='AIBOSX'||payload.schemaVersion!==1||payload.userId!==session.user.id||payload.merchantId!==state.merchant.id)throw new Error(sheriMigrationText('This backup belongs to a different user, business or app version. Nothing was changed.','Cette sauvegarde appartient à un autre utilisateur, une autre entreprise ou version. Aucune donnée modifiée.','Iyi kopi ni iy’undi mukoresha, ubucuruzi cyangwa verisiyo. Nta makuru yahinduwe.','Nakala hii ni ya mtumiaji, biashara au toleo tofauti. Hakuna kilichobadilishwa.'));
+    if(!payload.stores||typeof payload.stores!=='object'||!Array.isArray(payload.secureDrafts))throw new Error(sheriMigrationText('The backup contents are incomplete. Nothing was changed.','Le contenu de la sauvegarde est incomplet. Aucune donnée modifiée.','Ibirimo muri kopi ntibyujuje ibisabwa. Nta makuru yahinduwe.','Maudhui ya nakala rudufu hayajakamilika. Hakuna kilichobadilishwa.'));
+    const db=await sheriOpenLocalDb();if(!db)throw new Error(sheriMigrationText('Durable local storage is unavailable. Nothing was restored.','Le stockage local durable est indisponible. Rien n’a été restauré.','Ububiko burambye ntibuboneka. Nta makuru yagaruwe.','Hifadhi ya kudumu haipatikani. Hakuna kilichorejeshwa.'));
+    let total=0;
+    for(const store of SHERI_MIGRATION_STORES){
+      const rows=payload.stores[store];if(!Array.isArray(rows))throw new Error(sheriMigrationText('The backup is incomplete. Nothing was changed.','La sauvegarde est incomplète. Aucune donnée n’a été modifiée.','Kopi ntiyuzuye. Nta makuru yahinduwe.','Nakala rudufu haijakamilika. Hakuna kilichobadilishwa.'));
+      total+=rows.length;if(total>100000)throw new Error(sheriMigrationText('The backup contains too many records. Nothing was changed.','La sauvegarde contient trop d’enregistrements. Aucune donnée modifiée.','Kopi irimo amakuru menshi cyane. Nta makuru yahinduwe.','Nakala rudufu ina rekodi nyingi mno. Hakuna kilichobadilishwa.'));
+      for(const row of rows)if(!row||!row.key||!sheriMigrationBelongsToMerchant(store,row,state.merchant.id))throw new Error(sheriMigrationText('The backup contains an invalid or cross-business record. Nothing was changed.','La sauvegarde contient un enregistrement invalide ou lié à une autre entreprise.','Kopi irimo amakuru atari yo cyangwa ajyanye n’ubundi bucuruzi. Nta makuru yahinduwe.','Nakala ina rekodi batili au ya biashara nyingine. Hakuna kilichobadilishwa.'));
+    }
+    if(payload.secureDrafts.length&&!await sheriAuthorizeOfflineVault())throw new Error(sheriMigrationText('Set up the new device-bound offline PIN before restoring private drafts. No records were changed.','Configurez le nouveau PIN hors ligne lié à l’appareil avant de restaurer les brouillons privés. Aucune donnée modifiée.','Banza ushyireho PIN nshya ya offline kuri iki gikoresho mbere yo kugarura inyandiko z’ibanga. Nta makuru yahinduwe.','Weka PIN mpya ya kifaa ya nje ya mtandao kabla ya kurejesha rasimu za faragha. Hakuna rekodi zilizobadilishwa.'));
+    const additions={};
+    for(const store of SHERI_MIGRATION_STORES){
+      const existing=await sheriGetAll(store),byKey=new Map(existing.filter(row=>sheriMigrationBelongsToMerchant(store,row,state.merchant.id)).map(row=>[row.key,row]));
+      additions[store]=[];
+      for(const row of payload.stores[store]){
+        const current=byKey.get(row.key);
+        if(current&&JSON.stringify(current)!==JSON.stringify(row))throw new Error(sheriMigrationText('A local record conflicts with this backup. Nothing was restored; keep the backup file and resolve the conflict first.','Un enregistrement local est en conflit avec cette sauvegarde. Rien n’a été restauré ; conservez le fichier et résolvez le conflit.','Hari amakuru asanzwe atandukanye n’ari muri kopi. Nta makuru yagaruwe; bika dosiye ubanze ukemure itandukaniro.','Rekodi ya ndani inakinzana na nakala hii. Hakuna kilichorejeshwa; hifadhi faili na utatue mgongano kwanza.'));
+        if(!current)additions[store].push(row);
+      }
+    }
+    const currentPrivate=(await sheriGetAll('meta')).filter(row=>row.kind==='secure_offline_draft'&&row.merchant_id===state.merchant.id&&row.user_id===session.user.id);
+    const privateByKey=new Map(currentPrivate.map(row=>[row.key,row]));
+    for(const draft of payload.secureDrafts){
+      if(!draft||!draft.kind||!draft.recordId||!draft.record)throw new Error(sheriMigrationText('A private draft in this backup is invalid. Nothing was changed.','Un brouillon privé de cette sauvegarde est invalide. Aucune donnée n’a été modifiée.','Inyandiko y’ibanga iri muri kopi si yo. Nta makuru yahinduwe.','Rasimu ya faragha kwenye nakala hii si sahihi. Hakuna kilichobadilishwa.'));
+      const key='secure-offline-draft:'+state.merchant.id+':'+draft.kind+':'+draft.recordId,existing=privateByKey.get(key);
+      if(existing){const raw=sheriNativeOfflineVault()?.decryptOfflineDraft?.(session.user.id,state.merchant.id,String(draft.kind)+':'+String(draft.recordId),existing.ciphertext);if(!raw||raw!==JSON.stringify(draft.record))throw new Error(sheriMigrationText('A private draft conflicts with this backup. Nothing was restored.','Un brouillon privé est en conflit avec cette sauvegarde. Rien n’a été restauré.','Inyandiko y’ibanga itandukanye n’iri muri kopi. Nta makuru yagaruwe.','Rasimu ya faragha inakinzana na nakala hii. Hakuna kilichorejeshwa.'));}
+    }
+    const bridge=sheriNativeOfflineVault(),draftRows=[];
+    for(const draft of payload.secureDrafts){
+      const key='secure-offline-draft:'+state.merchant.id+':'+draft.kind+':'+draft.recordId;
+      if(privateByKey.has(key))continue;
+      if(!bridge||typeof bridge.encryptOfflineDraft!=='function')throw new Error(sheriMigrationText('Secure offline storage is unavailable. Nothing was restored.','Le stockage hors ligne sécurisé est indisponible. Rien n’a été restauré.','Ububiko bwizewe bwa offline ntibuboneka. Nta makuru yagaruwe.','Hifadhi salama ya nje ya mtandao haipatikani. Hakuna kilichorejeshwa.'));
+      const draftKey=String(draft.kind)+':'+String(draft.recordId);
+      const ciphertext=bridge.encryptOfflineDraft(session.user.id,state.merchant.id,draftKey,JSON.stringify(draft.record));
+      if(!ciphertext)throw new Error(sheriMigrationText('Unlock the new device offline vault before restoring private drafts. Nothing was restored.','Déverrouillez le coffre hors ligne du nouvel appareil avant de restaurer les brouillons privés. Rien n’a été restauré.','Fungura ububiko bwa offline kuri iki gikoresho mbere yo kugarura inyandiko z’ibanga. Nta makuru yagaruwe.','Fungua hifadhi ya nje ya mtandao kwenye kifaa kipya kabla ya kurejesha rasimu za faragha. Hakuna kilichorejeshwa.'));
+      draftRows.push({key,kind:'secure_offline_draft',draft_kind:String(draft.kind),record_id:String(draft.recordId),merchant_id:state.merchant.id,user_id:session.user.id,ciphertext,updated_at:sheriNow()});
+    }
+    const restoredDrafts=await sheriMigrationCommitRestoreAtomically(db,additions,draftRows);
+    await sheriLoadLocalSnapshot(state.merchant.id);
+    await sheriLoadAccountingSnapshot(state.merchant.id);
+    render();
+    say('Restore completed: '+total+' local records checked and '+restoredDrafts+' private drafts restored. Sign-in and offline PIN were not transferred.','Restauration terminée : '+total+' enregistrements locaux vérifiés et '+restoredDrafts+' brouillons privés restaurés. La connexion et le PIN hors ligne ne sont pas transférés.','Kugarura byarangiye: amakuru '+total+' yasuzumwe n’inyandiko z’ibanga '+restoredDrafts+' zagaruwe. Kwinjira na PIN ya offline ntibimuwe.','Urejeshaji umekamilika: rekodi '+total+' zimekaguliwa na rasimu '+restoredDrafts+' za faragha zimerejeshwa. Kuingia na PIN ya nje ya mtandao hazikuhamishwa.');
+  }catch(error){say('Restore failed: '+(error?.message||String(error)),'Échec de la restauration : '+(error?.message||String(error)),'Kugarura byanze: '+(error?.message||String(error)),'Urejeshaji umeshindwa: '+(error?.message||String(error)))}
+  finally{if(input)input.value='';const field=document.getElementById('sheriMigrationBackupPassphrase');if(field)field.value=''}
+}
+
 async function sheriClearMerchantLocalData(merchantId){
   sheriClearOfflineAuthorization(merchantId);
+  if(state.merchant?.id===merchantId){try{sheriNativeOfflineVault()?.clearOfflineVaultGrant?.()}catch(_){}}
   if(!merchantId)return;
+  const privateRows=(await sheriGetAll('meta')).filter(x=>x.kind==='secure_offline_draft'&&x.merchant_id===merchantId);
+  for(const row of privateRows)await sheriDelete('meta',row.key);
   const stores=['merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'];
   for(const store of stores){
     const rows=await sheriGetAll(store);
@@ -2837,6 +3025,7 @@ function showSignIn(){sheriAuthDiagnostic('showSignIn-called',{stack:(new Error(
 async function signOut(){
   sheriPerfMark('signout-start');
   sheriClearOfflineAuthorization();
+  try{sheriNativeOfflineVault()?.clearOfflineVaultGrant?.()}catch(_){}
   sheriStopMerchantRealtime();
   session=null;
   sheriAuthBootstrapDoneUserId=null;
@@ -3154,7 +3343,7 @@ function dailyProfitTrend(windowDays=7){
 let sheriViewHistory=[];let sheriCurrentView='dashboard';
 function sheriEnsureViewBack(v){if(v==='dashboard')return;const view=document.getElementById(v),top=view?.querySelector('.top');if(!top||top.querySelector('.view-back'))return;const back=document.createElement('button');back.type='button';back.className='btn small secondary view-back';back.textContent='← Back';back.setAttribute('aria-label','Go back to previous page');back.onclick=sheriGoBack;top.insertBefore(back,top.firstChild);}
 function sheriGoBack(){const previous=sheriViewHistory.pop()||'dashboard';show(previous,true);}
-function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(!sheriWorkspaceRendered){if(!sheriDeferBackgroundRender())render();}if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
+function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(v==='settings')sheriRenderMigrationBackupPanel();if(!sheriWorkspaceRendered){if(!sheriDeferBackgroundRender())render();}if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 
 function sheriRecentActivitiesHtml(){

@@ -7,12 +7,12 @@ android {
     compileSdk 36
 
     defaultConfig {
-        // V9 was signed with an ephemeral runner key; isolate this test build so V9 and its local data remain untouched.
+        // Keep the V14 package identity for a controlled migration. The original V14 runner key was not retained; a persistent upload key signs migration releases after encrypted device backup.
         applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv14'
         minSdk 23
         targetSdk 36
-        versionCode 14
-        versionName 'APK8-signin-cold-start-test.14'
+        versionCode 15
+        versionName 'AIBOSX-offline-completion-migration.15'
     }
 
     signingConfigs {
@@ -31,7 +31,15 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-        debug { minifyEnabled false }
+        debug {
+            minifyEnabled false
+            // When the persistent migration key is configured, sign both debug
+            // and release variants with it so the debug bridge can restore the
+            // V14 IndexedDB backup before upgrading in place to the release APK.
+            if (System.getenv('AIBOS_UPLOAD_STORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
     }
 
     compileOptions {
