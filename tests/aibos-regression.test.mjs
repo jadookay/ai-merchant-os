@@ -354,7 +354,7 @@ test("the production application shell uses V14.4.92", () => {
 
 test("the preview application shell is bumped to V14.4.100 without changing production", () => {
   assert.ok(previewServiceWorker.includes("shericeri-preview-v14.4-aibos-sync-v108"));
-  assert.ok(previewServiceWorker.includes("const RELEASE='V14.4.101'"));
+  assert.ok(previewServiceWorker.includes("const RELEASE='V14.4.108'"));
   assert.ok(previewHtml.includes("V14.4.100"));
 });
 
@@ -701,7 +701,7 @@ test("service worker pre-caches and serves the Supabase runtime needed for offli
   assert.ok(sw.includes("https://unpkg.com/@supabase/supabase-js@2"));
   assert.ok(sw.includes("mode:'no-cors'"));
   assert.ok(sw.includes("response.type==='opaque'"));
-  assert.ok(sw.includes("if(isSupabaseRuntime)"));
+  assert.ok(sw.includes("if(isSupabaseRuntime||isZxingRuntime||isExportRuntime)"));
   assert.ok(sw.includes("const cached=await cache.match(request)"));
 });
 
@@ -784,7 +784,7 @@ test("AIBOSX official logo and product name are applied to the preview app", () 
 
 test("AIBOSX logo is pre-cached by the service worker for offline branding", () => {
   assert.match(previewServiceWorker, /const BRAND_LOGO='\.\/assets\/aibosx-logo\.webp'/);
-  assert.match(previewServiceWorker, /cache\.put\(BRAND_LOGO,logo\.clone\(\)\)/);
+  assert.match(previewServiceWorker, /cache\.put\(BRAND_LOGO_URL,logo\.clone\(\)\)/);
 });
 
 test("installable preview manifest uses AIBOSX branding", () => {
@@ -810,7 +810,7 @@ test("customer receipt retries reuse a durable payment ID until the server confi
   assert.ok(previewHtml.includes("pending_customer_receipt:' + merchantId + ':' + id") || previewHtml.includes("pending_customer_receipt:'+merchantId+':'+id"));
   assert.match(previewHtml,/let pending=await sheriGet\('meta',pendingKey\)/);
   assert.match(previewHtml,/await sheriPut\('meta',pendingKey,pending\)/);
-  assert.match(previewHtml,/p_payment_id:pending\.payment_id/);
+  assert.match(previewHtml,/p_payment_id:op\.payment_id/);
   assert.match(previewHtml,/p_payment_date:pending\.payment_date/);
   assert.match(previewHtml,/await sheriDelete\('meta',pendingKey\)/);
   assert.match(previewHtml,/A previous receipt attempt for this invoice is still awaiting confirmation/);
