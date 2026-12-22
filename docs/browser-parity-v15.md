@@ -1,6 +1,6 @@
 # AIBOSX V15 browser parity requirements
 
-Status: implementation in progress; not yet certified. Browser-native offline vault and core module pre-cache are implemented; cross-browser acceptance remains pending.
+Status: implementation in progress; not yet certified. Browser-native offline vault, core module pre-cache, and ZXing camera-scanner fallback are implemented; cross-browser acceptance remains pending.
 
 ## Goal
 
@@ -22,7 +22,7 @@ The browser/PWA must expose the same business workflows and business data as the
 | Languages | English, French, Kinyarwanda and Kiswahili across all dynamic and static surfaces | Language packs bundled/cached for offline use |
 | Shericeri voice | Same commands and business-data authorization | getUserMedia/MediaRecorder with permission handling; bundled offline STT/TTS or honest feature-state fallback |
 | Printing | Same document content and formatting | Browser print dialog/PDF; iOS AirPrint; direct thermal printing only where browser/device APIs or a local print bridge support it |
-| Camera and barcode | Same product lookup and scan-to-sell workflow | BarcodeDetector where available; bundled JS/WASM decoder fallback; manual code entry always available |
+| Camera and barcode | Same product lookup and scan-to-sell workflow | BarcodeDetector where available; service-worker-cached ZXing decoder fallback in browsers without BarcodeDetector; manual code entry always available |
 | File import/export | Same business records and backup contents | Blob download and file input fallback; File System Access API is optional, not required |
 | Notifications and reminders | Same in-app alerts and reminders | In-app notifications everywhere; Web Push only where permission, secure context and browser support allow |
 
@@ -53,7 +53,7 @@ The browser/PWA must expose the same business workflows and business data as the
 
 - Browser offline unlock and private offline drafts now have a WebCrypto implementation in `preview-live/browser-offline-vault.js`. The browser requires a 12+ character passphrase instead of a four-digit PIN; this is browser-profile protection and is not hardware-backed or equivalent to Android Keystore. Cross-browser security and offline session acceptance tests are pending.
 - The existing IndexedDB/outbox and Service Worker are a useful base. The worker now pre-caches the browser vault and first-party payroll, contractor and POS summary modules. Background Sync is not available in every target browser and cannot be the only sync trigger.
-- BarcodeDetector and browser voice APIs vary by engine; the code must include bundled decoder/voice alternatives or an explicit supported fallback.
+- BarcodeDetector now has a service-worker-cached ZXing fallback. Browser speech APIs still vary by engine; cloud transcription is available when online, while offline voice transcription requires a supported native voice bridge or a typed-input fallback.
 - Android Keystore-backed vault guarantees cannot be represented as identical in a browser. The browser design needs its own security review and clear assurance boundary.
 
 ## Completion definition
