@@ -1,8 +1,9 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v102';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v103';
 const APP='./index.html';
 const BRAND_LOGO='./assets/aibosx-logo.webp';
-const RELEASE='V14.4.102';
+const RELEASE='V14.4.103';
+const ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const CORE_ASSETS=[
   './browser-offline-vault.js',
   './payroll.js?v=1',
@@ -70,7 +71,8 @@ self.addEventListener('install',event=>{
         // Opaque no-cors script responses are cacheable by the service worker.
         for(const url of [
           'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-          'https://unpkg.com/@supabase/supabase-js@2'
+          'https://unpkg.com/@supabase/supabase-js@2',
+          ZXING_FALLBACK_URL
         ]){
           try{
             const request=new Request(url,{mode:'no-cors',cache:'reload'});
@@ -117,7 +119,8 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   const isSupabaseRuntime=(url.hostname==='cdn.jsdelivr.net'&&url.pathname.startsWith('/npm/@supabase/supabase-js@2'))||
     (url.hostname==='unpkg.com'&&url.pathname.startsWith('/@supabase/supabase-js@2'));
-  if(isSupabaseRuntime){
+  const isZxingRuntime=url.hostname==='unpkg.com'&&url.pathname==='/@zxing/library@0.21.3/umd/index.min.js';
+  if(isSupabaseRuntime||isZxingRuntime){
     event.respondWith(caches.open(CACHE_NAME).then(async cache=>{
       const cached=await cache.match(request);
       if(cached)return cached;
