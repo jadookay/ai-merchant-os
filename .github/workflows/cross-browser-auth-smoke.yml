@@ -6,6 +6,9 @@ on:
     branches: [roadmap/rwanda-competitive-build-2026-12-12]
 permissions:
   contents: read
+concurrency:
+  group: aibosx-browser-parity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   browser-smoke:
     runs-on: ubuntu-24.04
