@@ -114,6 +114,25 @@ test('multi-device payroll and contractor duplicate checks compare every user-en
   for(const field of ['contractor_kind','trading_name','tin','email','phone','rssb_self_managed','rssb_member_number','engagement_type','contract_end','rra_notified_on','notes'])assert.ok(contractorSync.includes('existing.'+field),field);
 });
 
+
+test('multi-device payroll and contractor unique-key races re-read and preserve differing drafts',()=>{
+  const payrollSync=payroll.slice(payroll.indexOf('async function syncPendingPayrollDrafts('),payroll.indexOf('window.aibosPayrollEditEmployee='));
+  const contractorSync=contractors.slice(contractors.indexOf('async function syncOfflineContractorDrafts('),contractors.indexOf('function settle('));
+  for(const [name,source] of [['payroll employee',payrollSync],['payroll run',payrollSync],['contractor',contractorSync],['contractor invoice',contractorSync]]){
+    assert.match(source,/error\.code!=='23505'/,name+' must only treat unique-key violations as a possible race');
+    assert.match(source,/if\(!same\)\{conflicts\+\+;continue;\}/,name+' must retain differing drafts as conflicts');
+    assert.match(source,/rereadError/,name+' must verify the winning concurrent row');
+  }
+  assert.match(payrollSync,/\.eq\('employee_number',row\.employee_number\)/);
+  assert.match(payrollSync,/\.eq\('run_number',args\.p_run_number\)/);
+  assert.match(contractorSync,/\.eq\('contractor_code',args\.p_contractor_code\)/);
+  assert.match(contractorSync,/\.eq\('invoice_number',args\.p_invoice_number\)/);
+  for(const field of ['employment_type','job_title','department','taxable_benefits_in_kind','other_recurring_earnings','tax_identifier','rssb_member_number','compensation_effective_from','compensation_change_reason','casual_days_in_tax_year','casual_criteria_confirmed','secondary_employer_confirmed','status'])assert.ok(payrollSync.includes('raced.'+field),'concurrent payroll comparison: '+field);
+  for(const field of ['contractor_kind','trading_name','tin','email','phone','rssb_self_managed','rssb_member_number','engagement_type','contract_end','rra_notified_on','notes'])assert.ok(contractorSync.includes('raced.'+field),'concurrent contractor comparison: '+field);
+  assert.match(contractorSync,/raced\.contractor_id===args\.p_contractor_id/);
+  assert.match(contractorSync,/Number\(raced\.gross_amount\)===Number\(args\.p_gross_amount\)/);
+});
+
 test('V15 migration restore commits business records and re-encrypted private drafts atomically',()=>{
   const helperStart=html.indexOf('async function sheriMigrationCommitRestoreAtomically(');
   const helperEnd=html.indexOf('function sheriRenderMigrationBackupPanel()',helperStart);
