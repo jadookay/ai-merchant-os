@@ -1390,7 +1390,7 @@ function sheriClearOfflineAuthorization(merchantId=null){
   }catch(_){try{localStorage.removeItem(SHERI_OFFLINE_AUTH_KEY)}catch(__){}}
 }
 async function sheriRestoreOfflineWorkspace(){
-  if(navigator.onLine||!window.indexedDB||sheriMemoryOnly)return false;
+  if(!sheriIsActuallyOffline()||!window.indexedDB||sheriMemoryOnly)return false;
   let record;
   try{record=JSON.parse(localStorage.getItem(SHERI_OFFLINE_AUTH_KEY)||'null')}catch(_){return false}
   if(!record||record.version!==1||!record.user_id||!record.merchant_id||!record.device_id)return false;
@@ -7035,7 +7035,7 @@ async function shericeriRespond(transcript){
   // If the network is already unavailable, restore only a workspace that was
   // previously authorized online on this exact device. Do not attempt remote
   // token refresh or convert an offline cache into a new authorization.
-  if(!navigator.onLine){
+  if(sheriIsActuallyOffline()){
     try{
       await window.__SHERI_OFFLINE_READY;
       if(await sheriRestoreOfflineWorkspace()){
@@ -7062,7 +7062,7 @@ async function shericeriRespond(transcript){
   // device-bound offline PIN remains a separate, previously authorized path.
   // Do not wait for the Supabase CDN while offline: expose the PIN entry point
   // and keep the sign-in surface usable without any network dependency.
-  if(!navigator.onLine){
+  if(sheriIsActuallyOffline()){
     showSignIn();
     window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON?.();
     setAuthStatus(sheriDocumentText('Offline sign-in is ready. Unlock this previously authorized device with your four-digit offline PIN.','La connexion hors ligne est prête. Déverrouillez cet appareil déjà autorisé avec votre PIN à quatre chiffres.','Kwinjira udafite internet biriteguye. Fungura iki gikoresho cyemejwe ukoresheje PIN y’imibare ine.','Kuingia nje ya mtandao kumetayari. Fungua kifaa hiki kilichoidhinishwa kwa PIN yako ya tarakimu nne.'),false);
