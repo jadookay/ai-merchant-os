@@ -10,7 +10,14 @@ test('cached browser app shell and business modules reopen without internet',asy
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:15000});
   await context.setOffline(true);
   const cached=await page.evaluate(async()=>{
-    const paths=['./browser-offline-vault.js','./payroll.js?v=1','./contractors.js?v=1','./pos-payment-summary.js?v=3'];
+    const paths=[
+      './browser-offline-vault.js','./payroll.js?v=1','./contractors.js?v=1','./pos-payment-summary.js?v=3',
+      'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+      'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+      'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.mjs',
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs'
+    ];
     const results={};
     for(const path of paths){
       try{const response=await fetch(path,{cache:'no-store'});results[path]={ok:response.ok,status:response.status,contentType:response.headers.get('content-type')||'',bytes:(await response.text()).length};}
