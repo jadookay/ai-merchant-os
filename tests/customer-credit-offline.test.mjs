@@ -47,10 +47,18 @@ test('queued receipt replay is idempotent, provider-aware and waits for its offl
   assert.match(html, /p_payment_id:op\.payment_id/);
   assert.match(html, /p_provider:op\.p_provider\|\|null/);
   assert.match(html, /if\(op\.pending_key\)await sheriDelete\('meta',op\.pending_key\)/);
-  assert.match(handlerText(), /already_recorded/ === false ? /$^/ : /customer_credit_receipt/);
+  assert.match(handlerText(), /shericeri_record_customer_receipt/);
 });
 
 function handlerText() {
   const i = html.indexOf("else if(op.type==='customer_credit_receipt')");
   return html.slice(i, i + 900);
 }
+
+test('Android Call links launch the native dialler without requesting call permission', () => {
+  const java = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+  assert.match(java, /handleTelephoneLink/);
+  assert.match(java, /"tel"\.equalsIgnoreCase\(uri\.getScheme\(\)\)/);
+  assert.match(java, /new Intent\(Intent\.ACTION_DIAL, uri\)/);
+  assert.match(java, /CUSTOMER_CALL_DIALER_FAILED/);
+});
