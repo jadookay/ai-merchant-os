@@ -1005,11 +1005,11 @@ test("preview financial statement status stays stable between transaction events
   assert.ok(previewHtml.includes("A new transaction was detected. Updating statements"));
 });
 
-test("Android preview wrapper is isolated from production app identity and backend", () => {
+test("Android APK keeps the existing AIBOSX package identity while loading isolated preview assets", () => {
   const gradle = readFileSync(new URL("../android/app/build.gradle", import.meta.url), "utf8");
   const manifest = readFileSync(new URL("../android/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
   const activity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
-  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv14'"));
+  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos'"));
   assert.ok(gradle.includes("versionCode 15"));
   assert.ok(gradle.includes("versionName 'AIBOSX-offline-completion-migration.15'"));
   assert.ok(gradle.includes("copyPreviewLocaleAssets"));
