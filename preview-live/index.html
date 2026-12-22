@@ -7058,6 +7058,17 @@ async function shericeriRespond(transcript){
       }
     }catch(error){console.warn('[Shericeri boot] trusted offline restore unavailable',error)}
   }
+  // Explicit sign-out clears the trusted auto-restore marker, but the
+  // device-bound offline PIN remains a separate, previously authorized path.
+  // Do not wait for the Supabase CDN while offline: expose the PIN entry point
+  // and keep the sign-in surface usable without any network dependency.
+  if(!navigator.onLine){
+    showSignIn();
+    window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON?.();
+    setAuthStatus(sheriDocumentText('Offline sign-in is ready. Unlock this previously authorized device with your four-digit offline PIN.','La connexion hors ligne est prête. Déverrouillez cet appareil déjà autorisé avec votre PIN à quatre chiffres.','Kwinjira udafite internet biriteguye. Fungura iki gikoresho cyemejwe ukoresheje PIN y’imibare ine.','Kuingia nje ya mtandao kumetayari. Fungua kifaa hiki kilichoidhinishwa kwa PIN yako ya tarakimu nne.'),false);
+    sheriPerfMark('offline-pin-signin-ready');
+    return;
+  }
   try{await sheriInitSupabase();sheriPerfMark('supabase-ready')}
   catch(error){setAuthStatus(sheriDocumentText('Authentication service is still loading. Please check your connection and try again.','Le service d’authentification se charge encore. Vérifiez votre connexion puis réessayez.','Serivisi yo kwinjira iracyafunguka. Reba internet wongere ugerageze.','Huduma ya uthibitishaji bado inapakia. Angalia muunganisho kisha ujaribu tena.'),true);console.error('[Shericeri auth init]',error);return}
   probeAuthProviders().catch(()=>{});
@@ -12849,7 +12860,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const saved=bridge().setOfflinePin(pin,session.user.id,state.merchant.id)===true;
       if(!saved)throw new Error(tr('The offline PIN could not be saved securely on this phone.','Le PIN hors ligne n’a pas pu être enregistré de manière sécurisée sur ce téléphone.','PIN yo kuri offline ntiyabashije kubikwa mu buryo bwizewe kuri iyi telefoni.','PIN ya nje ya mtandao haikuweza kuhifadhiwa kwa usalama kwenye simu hii.'));
       window.__SHERI_OFFLINE_SESSION_BACKUP_READY=!!(session.access_token&&session.refresh_token&&bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id)===true);
-      ensureUnlockButton();ensureSettingsPinButton();
+      window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON=ensureUnlockButton;
+  ensureUnlockButton();ensureSettingsPinButton();
       if(typeof sheriToast==='function')sheriToast(tr('Four-digit offline PIN enabled for this phone.','PIN hors ligne à quatre chiffres activé pour ce téléphone.','PIN y’imibare ine yo kuri offline yashyizweho kuri iyi telefoni.','PIN ya tarakimu nne ya nje ya mtandao imewezeshwa kwa simu hii.'));
     }catch(error){
       console.warn('[AIBOSX offline PIN setup]',error);
