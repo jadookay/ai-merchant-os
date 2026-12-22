@@ -226,7 +226,7 @@ test('offline PIN remains a separate device-bound unlock after explicit sign-out
   assert.match(pinFlow,/button\.addEventListener\('click',unlockWithPin\)/);
   assert.match(pinFlow,/async function unlockWithPin\(/);
   assert.match(pinFlow,/sheriIsActuallyOffline\(\)/);
-  assert.match(pinFlow,/bridge\(\)\?\.verifyOfflinePin\?\.\(pin,profile\.userId,profile\.merchantId\)/);
+  assert.match(pinFlow,/bridge\(\)\?\.verifyOfflinePin\?\.\(pin,profile\.userId,profile\.merchantId,sheriDeviceIdentity\(\)\.id\)/);
   assert.match(pinFlow,/snapshot\.device_id!==device\.id/);
   assert.match(pinFlow,/snapshot\.user_id!==profile\.userId/);
   assert.match(pinFlow,/cached\.user_id===profile\.userId/);
