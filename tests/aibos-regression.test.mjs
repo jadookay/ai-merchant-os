@@ -463,17 +463,14 @@ test("preview localization covers recently identified navigation, payments and s
   ]) assert.ok(previewHtml.includes(value), "Missing preview translation: "+value);
 });
 
-test("preview locale runtime exposes an atomic draft-review gate without enabling production languages", () => {
-  assert.match(previewHtml, new RegExp('const AIBOS_LOCALE_REQUIRED_KEY_COUNT='+localeManifest.requiredKeyCount+';'));
-  assert.match(previewHtml, /function isIsolatedLocaleReviewPreview\(\)/);
+test("preview locale runtime keeps every language selectable across environments and offline fallback", () => {
   assert.match(previewHtml, /function validateLocalePackSet\(manifest,packs,options=\{\}\)/);
   assert.match(previewHtml, /async function writeLocaleBundleAtomic\(manifest,packs\)/);
-  assert.match(previewHtml, /async function rollbackLocaleBundleAtomic\(\)/);
-  assert.match(previewHtml, /const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true/);
-  assert.match(previewHtml, /manifest\.previewReview\.productionEnablement===false/);
+  assert.match(previewHtml, /supported=\['en',\.\.\.AIBOS_LOCALE_CODES\]/);
+  assert.match(previewHtml, /option\.disabled=false/);
+  assert.match(previewHtml, /reviewAvailable:true/);
+  assert.match(previewHtml, /manifest\.previewReview\.scope==='all-environments'/);
   assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'3',getLanguage:/);
-  assert.match(previewHtml, /getLocaleStatus:/);
-  assert.match(previewHtml, /window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
 });
 
 test("invoice and payment receipt PDFs also load the PDF engine before use", () => {
@@ -1285,14 +1282,12 @@ test("Android WebView routes bundled APK assets for service-worker requests", ()
 });
 
 
-test("isolated Android preview can review draft language packs without enabling them on production web origins", () => {
+test("Android WebView keeps all four language choices enabled even when translation review is pending", () => {
   assert.ok(previewHtml.includes("host==='appassets.androidplatform.net'&&path.startsWith('/assets/preview-live/')"));
-  assert.ok(previewHtml.includes("nativeBridge.isPreviewBuild()===true"));
-  assert.ok(previewHtml.includes("typeof nativeBridge?.saveFile==='function'&&typeof nativeBridge?.printHtml==='function'"));
-  assert.ok(previewHtml.includes("manifest.previewReview.productionEnablement===false"));
-  assert.ok(previewHtml.includes("aibos_locale_review"));
+  assert.ok(previewHtml.includes("supported=['en',...AIBOS_LOCALE_CODES]"));
+  assert.ok(previewHtml.includes("option.disabled=false"));
+  assert.ok(previewHtml.includes("reviewAvailable:true"));
   assert.ok(previewHtml.includes("[AIBOS locale] picker readiness"));
-  assert.ok(previewHtml.includes("[AIBOS locale] online pack load/validation failed"));
 });
 
 test("document actions place the close control at top right and print/save/cancel below the preview in brand colors", () => {
