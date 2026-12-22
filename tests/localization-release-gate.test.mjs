@@ -314,9 +314,12 @@ const existingCallsites = JSON.parse(readFileSync(new URL('../locales/existing-t
 const exceptionTrace = JSON.parse(readFileSync(new URL('../locales/exception-path-trace.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const reconciliation = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-reconciliation.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const documentImplementation = JSON.parse(readFileSync(new URL('../locales/document-output-implementation-audit.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
-const gitBlobSha = value => crypto.createHash('sha1')
-  .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
-  .digest('hex');
+const gitBlobSha = value => {
+  const normalized = String(value).replace(/\r\n/g, '\n');
+  return crypto.createHash('sha1')
+    .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(normalized) + '\0'), Buffer.from(normalized)]))
+    .digest('hex');
+};
 
 test('rc.6 locale packs have one identical 1375-key inventory and remain draft-only', () => {
   const keys = Object.keys(rc6Packs.rw.translations).sort();
