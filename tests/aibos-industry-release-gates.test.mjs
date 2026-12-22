@@ -52,7 +52,8 @@ test('translation lookup safely falls back when a selected locale pack is incomp
   assert.ok(end > start);
   const translator = app.slice(start, end);
   assert.match(translator, /localeBundleStatus/);
-  assert.match(translator, /return leading\+String\(original\)\.trim\(\)\+trailing/);
+  assert.match(translator, /return original;/);
+  assert.match(translator, /Required translation key is missing/);
 });
 
 test('roadmap continues to prohibit false claims of implemented or certified capabilities', () => {
