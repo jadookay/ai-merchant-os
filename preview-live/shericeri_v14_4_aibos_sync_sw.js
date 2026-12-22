@@ -1,10 +1,10 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v103';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v104';
 const APP='./index.html';
 const APP_URL=new URL(APP,self.registration.scope).href;
 const BRAND_LOGO='./assets/aibosx-logo.webp';
 const BRAND_LOGO_URL=new URL(BRAND_LOGO,self.registration.scope).href;
-const RELEASE='V14.4.103';
+const RELEASE='V14.4.104';
 const ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const CORE_ASSETS=[
   './browser-offline-vault.js',
@@ -136,6 +136,10 @@ self.addEventListener('fetch',event=>{
     event.respondWith(fetch(request,{cache:'no-store'}).then(response=>{
       if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy)).catch(()=>{});}
       return response;
-    }).catch(()=>caches.match(request).then(cached=>cached||caches.match(APP))));
+    }).catch(()=>caches.open(CACHE_NAME).then(async cache=>{
+      // Ignore query-string differences when recovering cached first-party assets offline.
+      const cached=await cache.match(request,{ignoreSearch:true});
+      return cached||cache.match(APP);
+    })));
   }
 });
