@@ -212,7 +212,7 @@ test('merchant-facing database errors use stable safe localized messages', () =>
   assert.ok(app.includes('const reason=item.last_error?sheriLocalized('));
   assert.ok(app.includes("console.warn('[Device session revocation]',e)"));
   assert.ok(app.includes("console.error('[Purchase void]',e)"));
-  assert.ok(app.includes("Payment recorded. Accounts Receivable reduced."));
+  assert.ok(app.includes("Payment saved; synchronization is pending."));
 });
 
 
