@@ -17,7 +17,7 @@ The browser/PWA must expose the same business workflows and business data as the
 | Payroll and contractors | Same employee, payroll, statutory, approval and draft workflows | Local encrypted drafts; reconnect sync only after authorization |
 | Offline operation | Cached app shell, local data, create/read/update workflows and queued sync | Service Worker + IndexedDB; no CDN dependency for offline-critical assets |
 | Offline sign-in after explicit sign-out | Previously authorized browser profile can unlock its cached workspace | Implemented with a 12+ character browser offline passphrase and WebCrypto; not hardware-backed like Android Keystore |
-| Encrypted sensitive drafts and backup/restore | Confidentiality, integrity, user/merchant/device binding and tested restore | Browser vault uses PBKDF2 + AES-256-GCM; separate portable encrypted backup passphrase |
+| Encrypted sensitive drafts and backup/restore | Confidentiality, integrity, user/merchant/device binding and tested restore | Browser vault wraps a random AES-256-GCM key with a PBKDF2-derived key, preserving encrypted drafts when the passphrase changes; separate portable encrypted backup passphrase |
 | Sync and conflict handling | Idempotent replay, visible pending state, duplicate prevention, conflict review | Foreground reconnect/online-event sync is mandatory; Background Sync is optional enhancement |
 | Languages | English, French, Kinyarwanda and Kiswahili across all dynamic and static surfaces | Language packs bundled/cached for offline use |
 | Shericeri voice | Same commands and business-data authorization | getUserMedia/MediaRecorder with permission handling; bundled offline STT/TTS or honest feature-state fallback |
