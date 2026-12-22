@@ -40,6 +40,19 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.ok(app.includes('sw:{complete:false'));
 });
 
+test('all four language choices remain enabled in every environment, including offline fallback', () => {
+  assert.match(app, /supported=\['en',\.\.\.AIBOS_LOCALE_CODES\]/);
+  assert.match(app, /option\.disabled=false/);
+  assert.match(app, /reviewAvailable:true/);
+  assert.match(app, /built-in translations and English fallbacks remain active/i);
+  assert.match(app, /manifest\.previewReview\.scope==='all-environments'/);
+  assert.doesNotMatch(app, /non-English languages remain disabled/);
+  const manifest = JSON.parse(readFileSync(new URL('../locales/manifest.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+  assert.equal(manifest.previewReview.scope, 'all-environments');
+  assert.equal(manifest.previewReview.allowDraftPacks, true);
+  assert.equal(manifest.previewReview.productionEnablement, true);
+});
+
 test('exact punctuation keys are not misclassified as locale extras by normalization', () => {
   const pack = { locale: 'rw', inventoryVersion: 'test-v1', translations: { 'loading…': 'Birimo gutegurwa…' } };
   const inventory = { releaseLine: 'test-v1', requiredNamespaces: ['core'], keys: [{ key: 'loading…', namespace: 'core' }] };
