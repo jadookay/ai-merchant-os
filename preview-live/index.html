@@ -12780,7 +12780,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       card.style.cssText='width:min(390px,100%);background:var(--card,#fff);color:var(--text,#111827);border:1px solid var(--border,#d1d5db);border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.32)';
       const title=document.createElement('h2');
       title.style.cssText='margin:0 0 8px;font-size:21px';
-      title.textContent=setup?tr('Create your offline PIN','Créer votre code PIN hors ligne','Shyiraho PIN yo gukoresha udafite internet','Weka PIN yako ya nje ya mtandao'):tr('Unlock your saved workspace','Déverrouiller votre espace enregistré','Fungura ububiko bwawe bwabitswe','Fungua eneo lako la kazi lililohifadhiwa');
+      title.textContent=browserMode?(setup?tr('Create browser offline passphrase','Créer la phrase secrète hors ligne du navigateur','Shyiraho ijambo ry’ibanga rya browser','Unda kauli ya siri ya kivinjari'):tr('Unlock browser workspace','Déverrouiller l’espace du navigateur','Fungura ububiko bwa browser','Fungua eneo la kazi la kivinjari')):(setup?tr('Create your offline PIN','Créer votre code PIN hors ligne','Shyiraho PIN yo gukoresha udafite internet','Weka PIN yako ya nje ya mtandao'):tr('Unlock your saved workspace','Déverrouiller votre espace enregistré','Fungura ububiko bwawe bwabitswe','Fungua eneo lako la kazi lililohifadhiwa'));
       const desc=document.createElement('p');
       desc.style.cssText='margin:0 0 16px;color:var(--muted,#64748b);font-size:13px;line-height:1.5';
       desc.textContent=browserMode
@@ -12903,7 +12903,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(await bridge()?.setOfflinePin?.(pin,session.user.id,state.merchant.id,sheriDeviceIdentity().id)!==true)throw new Error(tr('The offline PIN could not be updated securely.','Le PIN hors ligne n’a pas pu être mis à jour de manière sécurisée.','PIN yo kuri offline ntiyabashije kuvugururwa mu mutekano.','PIN ya nje ya mtandao haikuweza kusasishwa kwa usalama.'));
       await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
       ensureUnlockButton();
-      if(typeof sheriToast==='function')sheriToast(tr('Your four-digit offline PIN has been updated.','Votre PIN hors ligne à quatre chiffres a été mis à jour.','PIN yawe y’imibare ine yo kuri offline yavuguruwe.','PIN yako ya tarakimu nne ya nje ya mtandao imesasishwa.'));
+      if(typeof sheriToast==='function')sheriToast(bridge()?.isBrowserVault?tr('Browser offline passphrase updated.','Phrase secrète hors ligne du navigateur mise à jour.','Ijambo ry’ibanga rya browser rivuguruwe.','Kauli ya siri ya kivinjari imesasishwa.'):tr('Your four-digit offline PIN has been updated.','Votre PIN hors ligne à quatre chiffres a été mis à jour.','PIN yawe y’imibare ine yo kuri offline yavuguruwe.','PIN yako ya tarakimu nne ya nje ya mtandao imesasishwa.'));
     }catch(error){if(typeof sheriToast==='function')sheriToast(error.message||'Offline PIN update failed.','error')}
   }
   function ensureSettingsPinButton(){
