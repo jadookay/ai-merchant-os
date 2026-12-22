@@ -1145,12 +1145,18 @@ async function sheriBulkPut(store,rows){
 async function sheriGet(store,key){const db=await sheriOpenLocalDb();if(!db)return sheriMemoryStore(store).get(key)||null;return new Promise((resolve,reject)=>{const req=sheriTx(store).get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});}
 async function sheriGetAll(store){const db=await sheriOpenLocalDb();if(!db)return [...sheriMemoryStore(store).values()];return new Promise((resolve,reject)=>{const req=sheriTx(store).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});}
 async function sheriDelete(store,key){const db=await sheriOpenLocalDb();if(!db){sheriMemoryStore(store).delete(key);return true;}return new Promise((resolve,reject)=>{const req=sheriTx(store,'readwrite').delete(key);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error)});}
-function sheriNativeOfflineVault(){return window.AIBOSX_NATIVE||null;}
+function sheriNativeOfflineVault(){return window.AIBOSX_NATIVE||window.AIBOSX_BROWSER_VAULT||null;}
 async function sheriAuthorizeOfflineVault(){
   if(!state.merchant?.id||!session?.user?.id)return false;
   const bridge=sheriNativeOfflineVault();
   if(!bridge||typeof bridge.authorizeOfflineVault!=='function')return false;
-  try{return bridge.authorizeOfflineVault(session.user.id,state.merchant.id)===true}catch(_){return false}
+  try{
+    if(bridge.isBrowserVault&&!(await bridge.authorizeOfflineVault(session.user.id,state.merchant.id,sheriDeviceIdentity().id))){
+      const unlocked=await window.__AIBOSX_BROWSER_UNLOCK_VAULT?.();
+      if(!unlocked)return false;
+    }
+    return await bridge.authorizeOfflineVault(session.user.id,state.merchant.id,sheriDeviceIdentity().id)===true;
+  }catch(_){return false}
 }
 async function sheriStoreSecureDraft(kind,recordId,record){
   if(!state.merchant?.id||!session?.user?.id)throw new Error(sheriMigrationText('Sign in or unlock this business before saving a private offline draft.','Connectez-vous ou déverrouillez cette entreprise avant d’enregistrer un brouillon privé hors ligne.','Injira cyangwa ufungure ubu bucuruzi mbere yo kubika inyandiko y’ibanga ya offline.','Ingia au fungua biashara hii kabla ya kuhifadhi rasimu ya faragha ya nje ya mtandao.'));
@@ -1158,7 +1164,7 @@ async function sheriStoreSecureDraft(kind,recordId,record){
   if(!bridge||typeof bridge.encryptOfflineDraft!=='function')throw new Error(sheriMigrationText('Secure offline storage is unavailable on this device. No private draft was saved.','Le stockage hors ligne sécurisé est indisponible sur cet appareil. Aucun brouillon privé n’a été enregistré.','Ububiko bwizewe bwa offline ntibuboneka kuri iki gikoresho. Nta nyandiko y’ibanga yabitswe.','Hifadhi salama ya nje ya mtandao haipatikani kwenye kifaa hiki. Hakuna rasimu ya faragha iliyohifadhiwa.'));
   if(navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
   const id=String(kind)+':'+String(recordId);
-  const encrypted=bridge.encryptOfflineDraft(session.user.id,state.merchant.id,id,JSON.stringify(record));
+  const encrypted=await bridge.encryptOfflineDraft(session.user.id,state.merchant.id,id,JSON.stringify(record));
   if(!encrypted)throw new Error(sheriMigrationText('Unlock the offline vault with your device PIN before saving private business information.','Déverrouillez le coffre hors ligne avec le PIN de l’appareil avant d’enregistrer des informations professionnelles privées.','Fungura ububiko bwa offline ukoresheje PIN y’igikoresho mbere yo kubika amakuru y’ibanga y’ubucuruzi.','Fungua hifadhi ya nje ya mtandao kwa PIN ya kifaa kabla ya kuhifadhi taarifa za siri za biashara.'));
   const key='secure-offline-draft:'+state.merchant.id+':'+id;
   await sheriPut('meta',key,{kind:'secure_offline_draft',draft_kind:String(kind),record_id:String(recordId),merchant_id:state.merchant.id,user_id:session.user.id,ciphertext:encrypted,updated_at:sheriNow()});
@@ -1173,7 +1179,7 @@ async function sheriLoadSecureDrafts(kind){
   for(const row of rows){
     try{
       const id=String(kind)+':'+String(row.record_id);
-      const raw=bridge.decryptOfflineDraft(session.user.id,state.merchant.id,id,row.ciphertext);
+      const raw=await bridge.decryptOfflineDraft(session.user.id,state.merchant.id,id,row.ciphertext);
       if(!raw)continue;
       const record=JSON.parse(raw);
       if(record&&typeof record==='object')out.push({record_id:row.record_id,record,updated_at:row.updated_at});
@@ -12697,7 +12703,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="aibosx-offline-pin-v1">
 (function(){
   'use strict';
-  const bridge=()=>window.AIBOSX_NATIVE;
+  const bridge=()=>window.AIBOSX_NATIVE||window.AIBOSX_BROWSER_VAULT;
   const tr=(en,fr,rw,sw)=>typeof sheriLocalized==='function'?sheriLocalized(en,fr,rw,sw):en;
   const readProfile=()=>{
     try{
@@ -12711,6 +12717,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     pinDialogOpen=true;
     return new Promise(resolve=>{
       const setup=mode==='setup';
+      const browserMode=!!bridge()?.isBrowserVault;
       const overlay=document.createElement('div');
       overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:20px';
       const card=document.createElement('div');
@@ -12723,10 +12730,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       desc.textContent=setup?tr('Choose a four-digit PIN for this phone. It works only for a business account already verified on this device.','Choisissez un code PIN à quatre chiffres pour ce téléphone. Il fonctionne uniquement pour un compte professionnel déjà vérifié sur cet appareil.','Hitamo PIN y’imibare ine kuri iyi telefoni. Ikora gusa kuri konti y’ubucuruzi yigeze kwemezwa kuri iki gikoresho.','Chagua PIN ya tarakimu nne kwa simu hii. Itafanya kazi tu kwa akaunti ya biashara iliyothibitishwa awali kwenye kifaa hiki.'):tr('Enter your four-digit PIN. This unlocks only the business workspace previously authorized on this phone.','Saisissez votre code PIN à quatre chiffres. Il déverrouille uniquement l’espace professionnel déjà autorisé sur ce téléphone.','Andika PIN y’imibare ine. Ifungura gusa ububiko bw’ubucuruzi bwemejwe mbere kuri iyi telefoni.','Weka PIN yako ya tarakimu nne. Hii hufungua tu eneo la biashara lililoidhinishwa awali kwenye simu hii.');
       const makeInput=(placeholder)=>{
         const input=document.createElement('input');
-        input.type='password';input.inputMode='numeric';input.autocomplete='one-time-code';
-        input.maxLength=4;input.pattern='[0-9]{4}';input.placeholder=placeholder;
+        input.type='password';input.inputMode=browserMode?'text':'numeric';input.autocomplete=setup?(browserMode?'new-password':'one-time-code'):(browserMode?'current-password':'one-time-code');
+        input.maxLength=browserMode?128:4;if(!browserMode)input.pattern='[0-9]{4}';input.placeholder=placeholder;
         input.style.cssText='width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid var(--border,#cbd5e1);border-radius:11px;font-size:22px;letter-spacing:.45em;text-align:center;margin:7px 0;background:var(--input-bg,#fff);color:inherit';
-        input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,4)});
+        if(!browserMode)input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,4)});
         return input;
       };
       const pin=makeInput(tr('4-digit PIN','Code PIN à 4 chiffres','PIN y’imibare 4','PIN ya tarakimu 4'));
@@ -12748,7 +12755,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const finish=value=>{pinDialogOpen=false;overlay.remove();resolve(value)};
       cancel.addEventListener('click',()=>finish(null));
       submit.addEventListener('click',()=>{
-        if(!/^[0-9]{4}$/.test(pin.value)){status.textContent=tr('Enter exactly four digits.','Saisissez exactement quatre chiffres.','Andika imibare ine neza.','Weka tarakimu nne kamili.');pin.focus();return}
+        if(browserMode?pin.value.length<12:! /^[0-9]{4}$/.test(pin.value)){status.textContent=browserMode?tr('Use at least 12 characters for your browser offline passphrase.','Utilisez au moins 12 caractères pour votre phrase secrète hors ligne.','Koresha nibura inyuguti 12 mu ijambo ry’ibanga rya browser.','Tumia angalau herufi 12 kwa kauli ya siri ya kivinjari.'):tr('Enter exactly four digits.','Saisissez exactement quatre chiffres.','Andika imibare ine neza.','Weka tarakimu nne kamili.');pin.focus();return}
         if(setup&&confirmPin.value!==pin.value){status.textContent=tr('The PINs do not match.','Les codes PIN ne correspondent pas.','PIN ntizihuye.','PIN hazilingani.');confirmPin.focus();return}
         finish(pin.value);
       });
@@ -12779,13 +12786,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!profile||!profile.userId||!profile.merchantId)return;
     const pin=await showPinDialog('unlock');if(!pin)return;
     let valid=false;
-    try{valid=bridge()?.verifyOfflinePin?.(pin,profile.userId,profile.merchantId)===true}catch(_){}
+    try{valid=await bridge()?.verifyOfflinePin?.(pin,profile.userId,profile.merchantId,sheriDeviceIdentity().id)===true}catch(_){}
     if(!valid){
       if(typeof setAuthStatus==='function')setAuthStatus(tr('The PIN is incorrect, locked, or expired. Try again later or reconnect to sign in.','Le PIN est incorrect, verrouillé ou expiré. Réessayez plus tard ou reconnectez-vous.','PIN si yo, ifunze cyangwa yarangiye. Ongera ugerageze nyuma cyangwa uhuze na internet.','PIN si sahihi, imefungwa au muda wake umeisha. Jaribu tena baadaye au unganisha intaneti.'),true);
       return;
     }
     let savedSession=null;
-    try{const raw=bridge()?.getOfflineSession?.();savedSession=raw?JSON.parse(raw):null}catch(_){}
+    try{const raw=await bridge()?.getOfflineSession?.();savedSession=raw?JSON.parse(raw):null}catch(_){}
     window.__SHERI_OFFLINE_SESSION_TOKENS=savedSession?.accessToken&&savedSession?.refreshToken?savedSession:null;
     window.__SHERI_OFFLINE_PIN_PROFILE=profile;
     try{
@@ -12825,8 +12832,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       await sheriSaveSnapshot();await sheriSaveAccountingSnapshot();
       const device=sheriDeviceIdentity();
       await sheriPut('meta','offline_snapshot:'+state.merchant.id,{version:1,merchant_id:state.merchant.id,user_id:session.user.id,device_id:device.id,saved_at:new Date().toISOString()});
-      if(bridge()?.setOfflinePin?.(pin,session.user.id,state.merchant.id)!==true)throw new Error(tr('The offline PIN could not be updated securely.','Le PIN hors ligne n’a pas pu être mis à jour de manière sécurisée.','PIN yo kuri offline ntiyabashije kuvugururwa mu mutekano.','PIN ya nje ya mtandao haikuweza kusasishwa kwa usalama.'));
-      bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
+      if(await bridge()?.setOfflinePin?.(pin,session.user.id,state.merchant.id,sheriDeviceIdentity().id)!==true)throw new Error(tr('The offline PIN could not be updated securely.','Le PIN hors ligne n’a pas pu être mis à jour de manière sécurisée.','PIN yo kuri offline ntiyabashije kuvugururwa mu mutekano.','PIN ya nje ya mtandao haikuweza kusasishwa kwa usalama.'));
+      await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
       ensureUnlockButton();
       if(typeof sheriToast==='function')sheriToast(tr('Your four-digit offline PIN has been updated.','Votre PIN hors ligne à quatre chiffres a été mis à jour.','PIN yawe y’imibare ine yo kuri offline yavuguruwe.','PIN yako ya tarakimu nne ya nje ya mtandao imesasishwa.'));
     }catch(error){if(typeof sheriToast==='function')sheriToast(error.message||'Offline PIN update failed.','error')}
@@ -12857,9 +12864,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       await sheriSaveAccountingSnapshot();
       const device=sheriDeviceIdentity();
       await sheriPut('meta','offline_snapshot:'+state.merchant.id,{version:1,merchant_id:state.merchant.id,user_id:session.user.id,device_id:device.id,saved_at:new Date().toISOString()});
-      const saved=bridge().setOfflinePin(pin,session.user.id,state.merchant.id)===true;
+      const saved=await bridge().setOfflinePin(pin,session.user.id,state.merchant.id,sheriDeviceIdentity().id)===true;
       if(!saved)throw new Error(tr('The offline PIN could not be saved securely on this phone.','Le PIN hors ligne n’a pas pu être enregistré de manière sécurisée sur ce téléphone.','PIN yo kuri offline ntiyabashije kubikwa mu buryo bwizewe kuri iyi telefoni.','PIN ya nje ya mtandao haikuweza kuhifadhiwa kwa usalama kwenye simu hii.'));
-      window.__SHERI_OFFLINE_SESSION_BACKUP_READY=!!(session.access_token&&session.refresh_token&&bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id)===true);
+      window.__SHERI_OFFLINE_SESSION_BACKUP_READY=!!(session.access_token&&session.refresh_token&&await bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id)===true);
       window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON=ensureUnlockButton;
   ensureUnlockButton();ensureSettingsPinButton();
       if(typeof sheriToast==='function')sheriToast(tr('Four-digit offline PIN enabled for this phone.','PIN hors ligne à quatre chiffres activé pour ce téléphone.','PIN y’imibare ine yo kuri offline yashyizweho kuri iyi telefoni.','PIN ya tarakimu nne ya nje ya mtandao imewezeshwa kwa simu hii.'));
@@ -12885,7 +12892,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       window.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS=true;
       try{
         if(!window.__SHERI_OFFLINE_PIN_SESSION&&session?.access_token&&session?.refresh_token&&session?.user?.id&&state.merchant?.id){
-          bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
+          await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
         }
       }catch(error){console.warn('[AIBOSX offline session] secure token backup failed',error)}
       try{return await originalSignOut.apply(this,arguments)}
@@ -12923,7 +12930,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       ensureSettingsPinButton();
       try{
         if(sess?.user&&navigator.onLine&&session?.access_token&&session?.refresh_token&&state.merchant?.id){
-          bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
+          await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
         }
       }catch(error){console.warn('[AIBOSX offline session] secure token refresh backup failed',error)}
       return result;
@@ -12972,7 +12979,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           if(authSession){
             session=authSession;
             if(event==='TOKEN_REFRESHED'&&state.merchant?.id&&authSession.refresh_token){
-              bridge()?.storeOfflineSession?.(authSession.access_token,authSession.refresh_token,authSession.user.id,state.merchant.id);
+              await bridge()?.storeOfflineSession?.(authSession.access_token,authSession.refresh_token,authSession.user.id,state.merchant.id,sheriDeviceIdentity().id);
             }
           }
           if(event==='SIGNED_IN'&&authSession)onAuthed(authSession);
