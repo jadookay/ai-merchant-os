@@ -105,7 +105,7 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           PACKAGE=$(apkanalyzer manifest application-id "$APK")
-          test "$PACKAGE" = "rw.jadookay.aibos.preview.offlinerestore.testv14"
+          test "$PACKAGE" = "rw.jadookay.aibos"
           VERSION_CODE=$(apkanalyzer manifest version-code "$APK")
           test "$VERSION_CODE" = "15"
           MIN_SDK=$(apkanalyzer manifest min-sdk "$APK")
