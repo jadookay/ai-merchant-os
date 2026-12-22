@@ -43,11 +43,6 @@ async function receiptHtml(paperWidth) {
     'sheriDocumentAutoText','esc','setTimeout',
     'let printLastReceipt; let openedBlob=null; const sheriOpenDocumentViewer=(blob)=>{openedBlob=blob;return true};\n'+receiptSource+'\nreturn ()=>{printLastReceipt();return openedBlob};'
   );
-  render(
-    window,()=>{},()=>'en-US',(en)=>en,value=>String(value),
-    value=>'RWF '+Number(value).toFixed(2),()=>'14 Dec 2026, 10:30',
-    value=>value,esc,()=>0
-  );
   const receiptBlob=render(
     window,()=>{},()=>'en-US',(en)=>en,value=>String(value),
     value=>'RWF '+Number(value).toFixed(2),()=>'14 Dec 2026, 10:30',
