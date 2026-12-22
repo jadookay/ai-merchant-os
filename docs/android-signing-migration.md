@@ -2,7 +2,7 @@
 
 ## Why this migration is required
 
-The installed V14 APK was signed with a GitHub-runner-generated Android Debug key. Its private key was not retained in the original build artifact, repository, or available Library files. The V14 public certificate is:
+The installed V14 APK uses application ID `rw.jadookay.aibos` and was signed with a GitHub-runner-generated Android Debug key. Its private key was not retained in the original build artifact, repository, or available Library files. The recovered `aibosx-upload.jks` is a different key; its certificate fingerprint does not match V14, and its password has not been recovered. The V14 public certificate is:
 
 `8C:DD:83:F8:23:6B:BA:2A:FF:67:64:33:E0:1D:C3:58:4A:D9:5A:FE:CD:13:02:B6:86:DC:63:7E:6B:DD:79:58`
 
