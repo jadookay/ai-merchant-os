@@ -55,7 +55,7 @@ test('PIN setup saves the local business snapshots before enabling unlock', () =
 });
 
 test('explicit sign-out still exposes offline PIN unlock without loading Supabase', () => {
-  const offlineGate = html.indexOf("if(!navigator.onLine){", html.indexOf("(async function boot()"));
+  const offlineGate = html.indexOf("if(sheriIsActuallyOffline()){", html.indexOf("(async function boot()"));
   const supabaseInit = html.indexOf("try{await sheriInitSupabase();sheriPerfMark('supabase-ready')", offlineGate);
   const helperExport = html.indexOf("window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON=ensureUnlockButton");
   assert.ok(offlineGate >= 0, 'offline boot branch exists');
