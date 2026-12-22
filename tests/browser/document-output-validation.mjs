@@ -141,6 +141,7 @@ test('invoice, payment receipt and supplier bill PDF generators produce real fil
       window.accSupplier=()=>({name:'Demo Supplier'});
       window.accBillPaid=()=>150;
       window.accBillStatus=()=> 'Partially paid';
+      ${downloadSource}
       ${invoicePdfSource}
       ${receiptPdfSource}
       ${billPdfSource}
