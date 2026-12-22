@@ -1,8 +1,14 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v101';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v102';
 const APP='./index.html';
 const BRAND_LOGO='./assets/aibosx-logo.webp';
-const RELEASE='V14.4.101';
+const RELEASE='V14.4.102';
+const CORE_ASSETS=[
+  './browser-offline-vault.js',
+  './payroll.js?v=1',
+  './contractors.js?v=1',
+  './pos-payment-summary.js?v=3'
+];
 
 async function patchAppResponse(response){
   if(!response||!response.ok)return response;
@@ -49,6 +55,16 @@ self.addEventListener('install',event=>{
         }catch(_){}
         // Pre-cache the official AIBOSX logo so the app remains branded offline.
         try{const logo=await fetch(BRAND_LOGO,{cache:'reload'});if(logo&&logo.ok)await cache.put(BRAND_LOGO,logo.clone());}catch(_){}
+        // Cache every first-party script needed by the full business workspace.
+        // These modules may be opened lazily, so relying only on runtime caching
+        // would leave a fresh offline browser without payroll/contractor/POS UI.
+        for(const asset of CORE_ASSETS){
+          try{
+            const request=new Request(asset,{cache:'reload'});
+            const response=await fetch(request);
+            if(response&&response.ok)await cache.put(request,response.clone());
+          }catch(error){console.warn('[AIBOSX SW] core asset precache failed',asset,error)}
+        }
         // The application boot requires supabase-js even when the merchant is
         // working offline. Pre-cache the exact CDN entry points used by index.html.
         // Opaque no-cors script responses are cacheable by the service worker.
