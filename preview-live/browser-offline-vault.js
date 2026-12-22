@@ -14,6 +14,7 @@
   let unlockedUserId=null;
   let unlockedMerchantId=null;
   let unlockedDeviceId=null;
+  let unlockedRawKey=null;
 
   const bytesToB64=bytes=>{
     let binary='';
@@ -26,7 +27,7 @@
     try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch(_){return null}
   };
   const aad=(userId,merchantId,deviceId,purpose)=>new TextEncoder().encode(['AIBOSX-BROWSER-VAULT-v1',userId,merchantId,deviceId,purpose].join('|'));
-  async function derive(passphrase,salt){
+  async function deriveWrappingKey(passphrase,salt){
     if(!cryptoReady())throw new Error('Secure browser storage requires HTTPS and WebCrypto. No private data was saved.');
     const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
     return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITERATIONS,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -59,7 +60,7 @@
   }
   function clearFailures(){localStorage.removeItem(LOCK_KEY)}
   function clearGrant(){
-    unlockedKey=null;unlockedUserId=null;unlockedMerchantId=null;unlockedDeviceId=null;
+    unlockedKey=null;unlockedRawKey=null;unlockedUserId=null;unlockedMerchantId=null;unlockedDeviceId=null;
   }
 
   const api={
@@ -70,13 +71,24 @@
     async setOfflinePin(passphrase,userId,merchantId,deviceId){
       if(typeof passphrase!=='string'||passphrase.length<12)throw new Error('For browser security, use an offline passphrase of at least 12 characters. A four-digit PIN is not secure enough for browser storage.');
       if(!cryptoReady())throw new Error('Secure browser storage requires HTTPS and WebCrypto. No private data was saved.');
+      const uid=String(userId),mid=String(merchantId),did=String(deviceId);
+      const existing=profile();
+      let rawKey;
+      if(existing&&existing.userId===uid&&existing.merchantId===mid&&existing.deviceId===did){
+        if(!contextMatches(uid,mid,did)||!unlockedRawKey)throw new Error('Unlock the current browser vault before changing its passphrase so saved drafts remain accessible.');
+        rawKey=new Uint8Array(unlockedRawKey);
+      }else{
+        rawKey=crypto.getRandomValues(new Uint8Array(32));
+      }
       const salt=crypto.getRandomValues(new Uint8Array(16));
-      const key=await derive(passphrase,salt);
-      const verifier=await encrypt(key,String(userId),String(merchantId),String(deviceId),'verifier',SENTINEL);
-      const next={version:1,userId:String(userId),merchantId:String(merchantId),deviceId:String(deviceId),salt:bytesToB64(salt),verifier,iterations:ITERATIONS,createdAt:new Date().toISOString()};
+      const wrappingKey=await deriveWrappingKey(passphrase,salt);
+      const key=await crypto.subtle.importKey('raw',rawKey,{name:'AES-GCM'},false,['encrypt','decrypt']);
+      const wrappedKey=await encrypt(wrappingKey,uid,mid,did,'wrapped-key',bytesToB64(rawKey));
+      const verifier=await encrypt(key,uid,mid,did,'verifier',SENTINEL);
+      const next={version:1,userId:uid,merchantId:mid,deviceId:did,salt:bytesToB64(salt),wrappedKey,verifier,iterations:ITERATIONS,createdAt:new Date().toISOString()};
       localStorage.setItem(PROFILE_KEY,JSON.stringify(next));
       clearFailures();
-      unlockedKey=key;unlockedUserId=String(userId);unlockedMerchantId=String(merchantId);unlockedDeviceId=String(deviceId);
+      unlockedKey=key;unlockedRawKey=rawKey;unlockedUserId=uid;unlockedMerchantId=mid;unlockedDeviceId=did;
       return true;
     },
     async verifyOfflinePin(passphrase,userId,merchantId,deviceId){
@@ -84,10 +96,12 @@
       const p=profile();
       if(!p||p.version!==1||p.userId!==String(userId)||p.merchantId!==String(merchantId)||p.deviceId!==String(deviceId))return false;
       try{
-        const key=await derive(passphrase,b64ToBytes(p.salt));
+        const wrappingKey=await deriveWrappingKey(passphrase,b64ToBytes(p.salt));
+        const rawKey=b64ToBytes(await decrypt(wrappingKey,p.userId,p.merchantId,p.deviceId,'wrapped-key',p.wrappedKey));
+        const key=await crypto.subtle.importKey('raw',rawKey,{name:'AES-GCM'},false,['encrypt','decrypt']);
         const check=await decrypt(key,p.userId,p.merchantId,p.deviceId,'verifier',p.verifier);
         if(check!==SENTINEL)throw new Error('Invalid vault verifier');
-        unlockedKey=key;unlockedUserId=p.userId;unlockedMerchantId=p.merchantId;unlockedDeviceId=p.deviceId;
+        unlockedKey=key;unlockedRawKey=rawKey;unlockedUserId=p.userId;unlockedMerchantId=p.merchantId;unlockedDeviceId=p.deviceId;
         clearFailures();
         return true;
       }catch(_){recordFailure();return false}
