@@ -111,3 +111,16 @@ test('browser service worker precaches all first-party business modules for offl
   assert.match(html,/decodeFromVideoDevice/);
   assert.doesNotThrow(()=>new vm.Script(worker,{filename:'aibosx-service-worker.js'}));
 });
+
+
+test('cross-browser barcode scanner fallback is syntactically valid and feature-detected',()=>{
+  const start=html.indexOf('// ── Cross-browser barcode scanning');
+  const end=html.indexOf('async function handleBarcodeResult',start);
+  assert.ok(start>=0&&end>start);
+  const scanner=html.slice(start,end);
+  assert.match(scanner,/typeof window\.BarcodeDetector==='function'/);
+  assert.match(scanner,/SHERI_ZXING_FALLBACK_URL/);
+  assert.match(scanner,/BrowserMultiFormatReader/);
+  assert.match(scanner,/decodeFromVideoDevice/);
+  assert.doesNotThrow(()=>new vm.Script(scanner,{filename:'aibosx-browser-barcode.js'}));
+});
