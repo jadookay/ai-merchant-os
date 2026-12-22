@@ -66,6 +66,14 @@ test('explicit sign-out still exposes offline PIN unlock without loading Supabas
   assert.ok(helperExport > 0, 'PIN script exports its button initializer for early boot');
 });
 
+test('Android native validated network state controls offline restore and PIN cold boot', () => {
+  assert.match(html, /function sheriRestoreOfflineWorkspace\(\)\{[\s\S]*?if\(!sheriIsActuallyOffline\(\)\|\|!window\.indexedDB\|\|sheriMemoryOnly\)return false/);
+  const boot = html.slice(html.indexOf('(async function boot()'));
+  assert.match(boot, /if\(sheriIsActuallyOffline\(\)\)\{/);
+  assert.match(boot, /Offline sign-in is ready/);
+  assert.match(boot, /offline-pin-signin-ready/);
+});
+
 test('offline PIN client script has valid JavaScript syntax', () => {
   const match = html.match(/<script id="aibosx-offline-pin-v1">([\s\S]*?)<\/script>/);
   assert.ok(match, 'offline PIN client script is present');
