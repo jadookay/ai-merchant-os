@@ -23,6 +23,12 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit chrome
       - name: Run browser auth and offline vault tests
         run: npx playwright test --config=playwright.config.cjs --project=chromium-desktop --project=chrome-desktop --project=webkit-desktop-safari-engine --project=ios-webkit-iphone --project=firefox-desktop --project=android-chromium-pixel
+      - name: Verify offline outbox restart and idempotent reconnect
+        run: node tests/browser/offline-outbox-restart-recovery.mjs
+      - name: Verify browser document and thermal receipt output
+        run: node --test tests/browser/document-output-validation.mjs
+      - name: Verify offline localization failure and recovery
+        run: node tests/browser/localization-offline-failure-injection.mjs
   windows-chromium:
     runs-on: windows-latest
     steps:
