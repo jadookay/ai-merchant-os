@@ -193,8 +193,24 @@ public class MainActivity extends Activity {
                 return local != null ? local : super.shouldInterceptRequest(view, request);
             }
 
+            private boolean handleTelephoneLink(String url) {
+                Uri uri = Uri.parse(url);
+                if (!"tel".equalsIgnoreCase(uri.getScheme())) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_DIAL, uri));
+                } catch (Exception ex) {
+                    Log.e(TAG, "CUSTOMER_CALL_DIALER_FAILED", ex);
+                    Toast.makeText(MainActivity.this, "No phone dialler is available on this device.", Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
+
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return false;
+                return handleTelephoneLink(request.getUrl().toString());
+            }
+
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleTelephoneLink(url);
             }
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
