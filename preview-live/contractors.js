@@ -104,7 +104,16 @@
     const same=existing.contractor_kind===args.p_contractor_kind&&existing.legal_name===args.p_legal_name&&String(existing.trading_name||'')===String(args.p_trading_name||'')&&String(existing.tin||'')===String(args.p_tin||'')&&String(existing.email||'')===String(args.p_email||'')&&String(existing.phone||'')===String(args.p_phone||'')&&!!existing.rssb_self_managed===!!args.p_rssb_self_managed&&String(existing.rssb_member_number||'')===String(args.p_rssb_member_number||'')&&existing.engagement_type===args.p_engagement_type&&existing.contract_number===args.p_contract_number&&String(existing.contract_start||'')===String(args.p_contract_start||'')&&String(existing.contract_end||'')===String(args.p_contract_end||'')&&existing.service_description===args.p_service_description&&Number(existing.contract_value)===Number(args.p_contract_value)&&String(existing.rra_notified_on||'')===String(args.p_rra_notified_on||'')&&String(existing.notes||'')===String(args.p_notes||'');
     if(!same){conflicts++;continue}
    }else{
-    const {data,error}=await sb.rpc('shericeri_register_contractor',args);if(error)throw error;serverId=data;
+    const {data,error}=await sb.rpc('shericeri_register_contractor',args);
+    if(error){
+     if(error.code!=='23505')throw error;
+     // Another device may have registered this contractor after our first lookup.
+     const {data:raced,error:rereadError}=await sb.from('contractors').select('*').eq('merchant_id',state.merchant.id).eq('contractor_code',args.p_contractor_code).maybeSingle();
+     if(rereadError)throw rereadError;
+     const same=!!raced&&raced.contractor_kind===args.p_contractor_kind&&raced.legal_name===args.p_legal_name&&String(raced.trading_name||'')===String(args.p_trading_name||'')&&String(raced.tin||'')===String(args.p_tin||'')&&String(raced.email||'')===String(args.p_email||'')&&String(raced.phone||'')===String(args.p_phone||'')&&!!raced.rssb_self_managed===!!args.p_rssb_self_managed&&String(raced.rssb_member_number||'')===String(args.p_rssb_member_number||'')&&raced.engagement_type===args.p_engagement_type&&raced.contract_number===args.p_contract_number&&String(raced.contract_start||'')===String(args.p_contract_start||'')&&String(raced.contract_end||'')===String(args.p_contract_end||'')&&raced.service_description===args.p_service_description&&Number(raced.contract_value)===Number(args.p_contract_value)&&String(raced.rra_notified_on||'')===String(args.p_rra_notified_on||'')&&String(raced.notes||'')===String(args.p_notes||'');
+     if(!same){conflicts++;continue}
+     serverId=raced.id;
+    }else serverId=data;
    }
    if(!serverId)continue;
    await sheriStoreSecureDraft('contractor_id_map',row.id,{serverId});
@@ -123,7 +132,15 @@
     const same=existing.contractor_id===args.p_contractor_id&&String(existing.invoice_date)===String(args.p_invoice_date)&&String(existing.due_date)===String(args.p_due_date)&&existing.service_description===args.p_service_description&&Number(existing.gross_amount)===Number(args.p_gross_amount)&&Number(existing.withholding_rate)===Number(args.p_withholding_rate);
     if(!same){conflicts++;continue}
    }else{
-    const {error}=await sb.rpc('shericeri_record_contractor_invoice',args);if(error)throw error;
+    const {error}=await sb.rpc('shericeri_record_contractor_invoice',args);
+    if(error){
+     if(error.code!=='23505')throw error;
+     // Resolve a concurrent insert only when the persisted invoice is identical.
+     const {data:raced,error:rereadError}=await sb.from('contractor_invoices').select('id,contractor_id,invoice_number,invoice_date,due_date,service_description,gross_amount,withholding_rate').eq('merchant_id',state.merchant.id).eq('invoice_number',args.p_invoice_number).maybeSingle();
+     if(rereadError)throw rereadError;
+     const same=!!raced&&raced.contractor_id===args.p_contractor_id&&String(raced.invoice_date)===String(args.p_invoice_date)&&String(raced.due_date)===String(args.p_due_date)&&raced.service_description===args.p_service_description&&Number(raced.gross_amount)===Number(args.p_gross_amount)&&Number(raced.withholding_rate)===Number(args.p_withholding_rate);
+     if(!same){conflicts++;continue}
+    }
    }
    await sheriDeleteSecureDraft('contractor_invoice_draft',item.record_id);synced++;
   }
