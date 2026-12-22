@@ -88,3 +88,30 @@ test('changing the browser passphrase preserves encrypted drafts and saved busin
   expect(result.newAccepted).toBe(true);
   expect(result.restored).toEqual({amount:98000,reference:'INV-9'});
 });
+
+
+test('explicitly signed-out browser can reopen offline and verify its passphrase',async({page,context})=>{
+  await page.goto('http://127.0.0.1:4173/preview-live/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.AIBOSX_BROWSER_VAULT&&typeof window.sheriDeviceIdentity==='function');
+  const swSupported=await page.evaluate(()=>'serviceWorker' in navigator);
+  if(!swSupported)test.skip(true,'Service Workers are not supported in this browser profile');
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:15000});
+  await page.evaluate(async({USER,MERCHANT,PASSPHRASE})=>{
+    const device=sheriDeviceIdentity();
+    await window.AIBOSX_BROWSER_VAULT.setOfflinePin(PASSPHRASE,USER,MERCHANT,device.id);
+    window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON?.();
+  },{USER,MERCHANT,PASSPHRASE});
+  await context.setOffline(true);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(page.locator('#authScreen')).toBeVisible();
+  await expect(page.locator('#aibosxOfflinePinButton')).toBeVisible();
+  await page.locator('#aibosxOfflinePinButton').click();
+  const password=page.locator('input[type="password"]').last();
+  await expect(password).toBeVisible();
+  await password.fill(PASSPHRASE);
+  await page.getByRole('button',{name:'Unlock'}).click();
+  await page.waitForFunction(()=>window.__SHERI_OFFLINE_PIN_PROFILE?.userId==='browser-test-user-001');
+  await context.setOffline(false);
+});
