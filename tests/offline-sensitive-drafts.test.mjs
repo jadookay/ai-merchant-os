@@ -13,6 +13,10 @@ test('private offline drafts are encrypted by a separate Android Keystore AES-GC
   assert.match(java,/KeyStore\.getInstance\("AndroidKeyStore"\)/);
   assert.match(java,/Cipher\.getInstance\("AES\/GCM\/NoPadding"\)/);
   assert.match(java,/OFFLINE_VAULT_GRANT_MS/);
+  const pinSetup=java.slice(java.indexOf('public boolean setOfflinePin('),java.indexOf('public String getOfflinePinProfile('));
+  assert.match(pinSetup,/offlineVaultUnlockedUserId = userId/);
+  assert.match(pinSetup,/offlineVaultUnlockedMerchantId = merchantId/);
+  assert.match(pinSetup,/offlineVaultUnlockUntil = System\.currentTimeMillis\(\) \+ OFFLINE_VAULT_GRANT_MS/);
   assert.match(java,/public boolean authorizeOfflineVault\(/);
   assert.match(java,/public String encryptOfflineDraft\(/);
   assert.match(java,/public String decryptOfflineDraft\(/);
