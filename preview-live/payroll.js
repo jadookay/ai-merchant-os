@@ -215,7 +215,14 @@
         if(!same){conflicts++;console.warn('[AIBOSX payroll] employee draft conflict',row.employee_number);continue;}
       }else{
         const {error}=await sb.from('payroll_employees').insert(row);
-        if(error)throw error;
+        if(error){
+          if(error.code!=='23505')throw error;
+          // A second device may have created this employee after the initial lookup.
+          const {data:raced,error:rereadError}=await sb.from('payroll_employees').select('*').eq('merchant_id',state.merchant.id).eq('employee_number',row.employee_number).maybeSingle();
+          if(rereadError)throw rereadError;
+          const same=!!raced&&raced.legal_name===row.legal_name&&raced.employment_type===row.employment_type&&String(raced.job_title||'')===String(row.job_title||'')&&String(raced.department||'')===String(row.department||'')&&String(raced.hire_date||'')===String(row.hire_date||'')&&Number(raced.base_salary)===Number(row.base_salary)&&Number(raced.transport_allowance||0)===Number(row.transport_allowance||0)&&Number(raced.taxable_benefits_in_kind||0)===Number(row.taxable_benefits_in_kind||0)&&JSON.stringify(raced.other_recurring_earnings||[])===JSON.stringify(row.other_recurring_earnings||[])&&String(raced.tax_identifier||'')===String(row.tax_identifier||'')&&String(raced.rssb_member_number||'')===String(row.rssb_member_number||'')&&String(raced.compensation_effective_from||'')===String(row.compensation_effective_from||'')&&String(raced.compensation_change_reason||'')===String(row.compensation_change_reason||'')&&Number(raced.casual_days_in_tax_year||0)===Number(row.casual_days_in_tax_year||0)&&!!raced.casual_criteria_confirmed===!!row.casual_criteria_confirmed&&!!raced.secondary_employer_confirmed===!!row.secondary_employer_confirmed&&String(raced.status||'')===String(row.status||'');
+          if(!same){conflicts++;console.warn('[AIBOSX payroll] concurrent employee draft conflict',row.employee_number);continue;}
+        }
       }
       await sheriDeleteSecureDraft('payroll_employee_draft',item.record_id);
       synced++;
@@ -231,7 +238,15 @@
         const same=String(existing.period_start)===String(args.p_period_start)&&String(existing.period_end)===String(args.p_period_end)&&String(existing.pay_date)===String(args.p_pay_date);
         if(!same){conflicts++;continue;}
       }else{
-        const {error}=await sb.rpc('shericeri_create_payroll_run',args);if(error)throw error;
+        const {error}=await sb.rpc('shericeri_create_payroll_run',args);
+        if(error){
+          if(error.code!=='23505')throw error;
+          // Re-read after a unique-key race; only identical period/date data is safe to acknowledge.
+          const {data:raced,error:rereadError}=await sb.from('payroll_pay_runs').select('id,period_start,period_end,pay_date').eq('merchant_id',state.merchant.id).eq('run_number',args.p_run_number).maybeSingle();
+          if(rereadError)throw rereadError;
+          const same=!!raced&&String(raced.period_start)===String(args.p_period_start)&&String(raced.period_end)===String(args.p_period_end)&&String(raced.pay_date)===String(args.p_pay_date);
+          if(!same){conflicts++;continue;}
+        }
       }
       await sheriDeleteSecureDraft('payroll_run_draft',item.record_id);synced++;
     }
