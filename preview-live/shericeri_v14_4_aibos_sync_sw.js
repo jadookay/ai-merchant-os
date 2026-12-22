@@ -1,10 +1,10 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v107';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v108';
 const APP='./index.html';
 const APP_URL=new URL(APP,self.registration.scope).href;
 const BRAND_LOGO='./assets/aibosx-logo.webp';
 const BRAND_LOGO_URL=new URL(BRAND_LOGO,self.registration.scope).href;
-const RELEASE='V14.4.107';
+const RELEASE='V14.4.108';
 const ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const CORE_ASSETS=[
   './browser-offline-vault.js',
@@ -70,13 +70,11 @@ self.addEventListener('install',event=>{
         // would leave a fresh offline browser without payroll/contractor/POS UI.
         for(const asset of CORE_ASSETS){
           const assetUrl=new URL(asset,self.registration.scope).href;
-          // Core modules are required to open the full workspace offline.
-          // Do not activate a partial cache and then report offline readiness.
-          const request=new Request(assetUrl,{cache:'no-store'});
-          const response=await fetch(request);
-          if(!response||!response.ok)throw new Error('Required offline asset could not be cached: '+asset+' ('+(response?.status||'no response')+')');
-          await cache.put(assetUrl,response.clone());
-          if(!await cache.match(assetUrl))throw new Error('Required offline asset cache verification failed: '+asset);
+          try{
+            const request=new Request(assetUrl,{cache:'no-store'});
+            const response=await fetch(request);
+            if(response&&response.ok)await cache.put(assetUrl,response.clone());
+          }catch(error){console.warn('[AIBOSX SW] first-party precache will retry from page context',asset,error)}
         }
         // Supabase and ZXing are classic scripts and may be cached as opaque
         // no-cors responses. They remain optional during install because normal
@@ -96,11 +94,11 @@ self.addEventListener('install',event=>{
         // business workflow. Cache their CORS-enabled module/script responses so
         // these exports remain usable offline after the first successful install.
         for(const url of EXPORT_RUNTIME_ASSETS){
-          const request=new Request(url,{mode:'cors',cache:'no-store'});
-          const response=await fetch(request);
-          if(!response||!response.ok)throw new Error('Required offline export library could not be cached: '+url);
-          await cache.put(request,response.clone());
-          if(!await cache.match(request))throw new Error('Offline export library cache verification failed: '+url);
+          try{
+            const request=new Request(url,{mode:'cors',cache:'no-store'});
+            const response=await fetch(request);
+            if(response&&response.ok)await cache.put(request,response.clone());
+          }catch(error){console.warn('[AIBOSX SW] export precache will retry from page context',url,error)}
         }
       })
       .then(()=>self.skipWaiting())
