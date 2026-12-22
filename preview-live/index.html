@@ -2130,6 +2130,56 @@ async function sheriSyncAccountingSettingsOperation(op){
   await applyNewerSettings(current);
 }
 
+async function sheriSyncCustomerCreditReceipt(op){
+  const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{
+    p_payment_id:op.payment_id,p_merchant_id:op.merchant_id,p_transaction_id:op.transaction_id,
+    p_amount:op.amount,p_method:op.method,p_payment_date:op.payment_date,
+    p_reference:op.reference||null,p_notes:op.notes||'Customer credit repayment',p_provider:op.p_provider||null
+  });
+  if(error)throw error;
+  if(data?.ok!==true)throw new Error(data?.message||'Customer credit receipt was not confirmed.');
+
+  // A successful RPC response is not sufficient by itself: the server must
+  // expose the matching payment and its balanced cash/MoMo-to-receivables journal.
+  // This also protects retries where the first request committed but its response
+  // was lost, and prevents an existing payment row without a journal being acked.
+  const {data:payment,error:paymentError}=await sb.from('payments')
+    .select('id,merchant_id,direction,source_type,source_id,account_id,amount,payment_date,reference,payment_provider')
+    .eq('id',op.payment_id).eq('merchant_id',op.merchant_id).maybeSingle();
+  if(paymentError)throw paymentError;
+  const close=(a,b)=>Math.abs(Number(a||0)-Number(b||0))<=0.005;
+  if(!payment||payment.direction!=='receipt'||payment.source_type!=='sale_invoice'||
+     payment.source_id!==op.transaction_id||!close(payment.amount,op.amount)||
+     String(payment.payment_date||'').slice(0,10)!==String(op.payment_date||'').slice(0,10)||
+     (payment.reference||'')!==(op.reference||'')||(payment.payment_provider||null)!==(op.p_provider||null)){
+    throw new Error('Customer repayment server record did not match the queued transaction.');
+  }
+  const {data:cashAccount,error:cashError}=await sb.from('chart_of_accounts')
+    .select('id,code').eq('merchant_id',op.merchant_id).eq('id',payment.account_id).eq('active',true).maybeSingle();
+  if(cashError)throw cashError;
+  const expectedCashCode=op.method==='momo'?'1020':'1000';
+  if(!cashAccount||cashAccount.code!==expectedCashCode)throw new Error('Customer repayment cash/MoMo account could not be verified.');
+  const {data:receivable,error:receivableError}=await sb.from('chart_of_accounts')
+    .select('id').eq('merchant_id',op.merchant_id).eq('code','1100').eq('active',true).maybeSingle();
+  if(receivableError)throw receivableError;
+  if(!receivable)throw new Error('Accounts Receivable account could not be verified.');
+  const {data:journal,error:journalError}=await sb.from('journal_entries')
+    .select('id,merchant_id,source_type,source_id,voided')
+    .eq('merchant_id',op.merchant_id).eq('source_type','sale_receipt')
+    .eq('source_id',op.payment_id).eq('voided',false).maybeSingle();
+  if(journalError)throw journalError;
+  if(!journal)throw new Error('Customer repayment journal was not confirmed by the server.');
+  const {data:lines,error:linesError}=await sb.from('journal_lines')
+    .select('account_id,debit,credit').eq('merchant_id',op.merchant_id).eq('journal_entry_id',journal.id);
+  if(linesError)throw linesError;
+  const valid=Array.isArray(lines)&&lines.length===2&&
+    lines.some(x=>x.account_id===cashAccount.id&&close(x.debit,op.amount)&&close(x.credit,0))&&
+    lines.some(x=>x.account_id===receivable.id&&close(x.debit,0)&&close(x.credit,op.amount));
+  if(!valid)throw new Error('Customer repayment journal is missing, duplicated or does not balance against the correct accounts.');
+  if(op.pending_key)await sheriDelete('meta',op.pending_key);
+  return data;
+}
+
 async function sheriSyncOutboxUnlocked(){
   const authorizationAlreadyVerified=arguments[0]===true;
   if(!session?.access_token||!state.merchant||!navigator.onLine||sheriSyncBusy||sheriSyncBatchDepth>0)return;
@@ -2203,7 +2253,7 @@ async function sheriSyncOutboxUnlocked(){
         else if(op.type==='product_delete'){const {error}=await sb.from('products').update({deleted:true}).eq('id',op.id);if(error)throw error}
         else if(op.type==='inventory_adjustment'){await sheriSyncInventoryAdjustmentOperation(op)}
         else if(op.type==='sale_cart_upsert'){await sheriSyncSaleCartOperation(op)}
-        else if(op.type==='customer_credit_receipt'){const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{p_payment_id:op.payment_id,p_merchant_id:op.merchant_id,p_transaction_id:op.transaction_id,p_amount:op.amount,p_method:op.method,p_payment_date:op.payment_date,p_reference:op.reference||null,p_notes:op.notes||'Customer credit repayment',p_provider:op.p_provider||null});if(error)throw error;if(data?.ok!==true)throw new Error(data?.message||'Customer credit receipt was not confirmed.');if(op.pending_key)await sheriDelete('meta',op.pending_key);}
+        else if(op.type==='customer_credit_receipt'){await sheriSyncCustomerCreditReceipt(op)}
         else if(op.type==='sale_upsert'){await sheriSyncSaleOperation(op)}
         else if(op.type==='sale_void'){await sheriSyncVoidSale(op)}
         else if(op.type==='expense_upsert'){const {error}=await sb.from('expenses').upsert(sheriServerRecord(op.record),{onConflict:'id'});if(error)throw error}
@@ -2248,7 +2298,7 @@ async function sheriSyncOutboxUnlocked(){
               else if(op.type==='product_upsert'){await sheriSyncProductOperation(op)}
               else if(op.type==='inventory_adjustment'){await sheriSyncInventoryAdjustmentOperation(op)}
         else if(op.type==='sale_cart_upsert'){await sheriSyncSaleCartOperation(op)}
-              else if(op.type==='customer_credit_receipt'){const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{p_payment_id:op.payment_id,p_merchant_id:op.merchant_id,p_transaction_id:op.transaction_id,p_amount:op.amount,p_method:op.method,p_payment_date:op.payment_date,p_reference:op.reference||null,p_notes:op.notes||'Customer credit repayment',p_provider:op.p_provider||null});if(error)throw error;if(data?.ok!==true)throw new Error(data?.message||'Customer credit receipt was not confirmed.');if(op.pending_key)await sheriDelete('meta',op.pending_key);}
+              else if(op.type==='customer_credit_receipt'){await sheriSyncCustomerCreditReceipt(op)}
         else if(op.type==='sale_upsert'){await sheriSyncSaleOperation(op)}
               else if(op.type==='sale_void'){await sheriSyncVoidSale(op)}
               else if(op.type==='purchase_upsert'){await sheriSyncPurchaseOperation(op)}
@@ -8320,9 +8370,16 @@ function accLedgerIntegrity(endDate=null){
   }
   for(const payment of state.payments||[]){
     const date=String(payment.payment_date||payment.created_at||'').slice(0,10);if((endDate&&date>endDate)||Number(payment.amount||0)<=0)continue;
-    const entry=entries.find(e=>e.source_type==='payment'&&e.source_id===payment.id&&!e.voided);
-    if(!activeSources.has('payment|'+payment.id)){addInvalid({id:'missing-payment-'+payment.id,description:'Payment '+(payment.reference||''),source_type:'payment',source_id:payment.id,entry_date:date},'Payment source has no active payment journal');continue;}
-    const amount=Number(payment.amount),expected=payment.source_type==='expense'&&payment.direction==='payment'
+    // Customer credit receipts are posted as sale_receipt journals keyed by payment.id.
+    // Treat that canonical source as the payment's journal; otherwise the audit
+    // creates a false missing-payment finding and can suggest a duplicate repair.
+    const paymentJournals=entries.filter(e=>['payment','sale_receipt'].includes(e.source_type)&&e.source_id===payment.id&&!e.voided);
+    const entry=paymentJournals[0]||null;
+    if(paymentJournals.length>1){const v=paymentJournals.reduce((sum,e)=>{const t=totals.get(e.id)||{count:0,debit:0,credit:0};sum.count+=t.count;sum.debit+=t.debit;sum.credit+=t.credit;return sum;},{count:0,debit:0,credit:0});addInvalid({id:'duplicate-payment-journals-'+payment.id,description:'Payment '+(payment.reference||''),source_type:'payment',source_id:payment.id,entry_date:date},'Payment has multiple active payment/receipt journals',v.count,v.debit,v.credit);continue;}
+    if(!entry){addInvalid({id:'missing-payment-'+payment.id,description:'Payment '+(payment.reference||''),source_type:'payment',source_id:payment.id,entry_date:date},'Payment source has no active payment journal');continue;}
+    const amount=Number(payment.amount),expected=entry.source_type==='sale_receipt'
+      ?[{accountId:payment.account_id,debit:amount,credit:0},{code:'1100',debit:0,credit:amount}]
+      :payment.source_type==='expense'&&payment.direction==='payment'
       ?[{code:'2050',debit:amount,credit:0},{accountId:payment.account_id,debit:0,credit:amount}]
       :payment.source_type==='invoice'
         ?[{accountId:payment.account_id,debit:amount,credit:0},{code:'1100',debit:0,credit:amount}]
