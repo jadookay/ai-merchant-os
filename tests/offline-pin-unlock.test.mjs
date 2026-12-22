@@ -53,6 +53,19 @@ test('PIN setup saves the local business snapshots before enabling unlock', () =
   assert.match(html, /aibosxChangeOfflinePin/);
 });
 
+test('explicit sign-out still exposes offline PIN unlock without loading Supabase', () => {
+  const offlineGate = html.indexOf("if(!navigator.onLine){", html.indexOf("(async function boot()"));
+  const supabaseInit = html.indexOf("try{await sheriInitSupabase();sheriPerfMark('supabase-ready')", offlineGate);
+  const helperExport = html.indexOf("window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON=ensureUnlockButton");
+  assert.ok(offlineGate >= 0, 'offline boot branch exists');
+  assert.ok(supabaseInit > offlineGate, 'offline branch runs before Supabase initialization');
+  const branch = html.slice(offlineGate, supabaseInit);
+  assert.match(branch, /showSignIn\(\)/);
+  assert.match(branch, /__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON\?\.\(\)/);
+  assert.match(branch, /offline-pin-signin-ready/);
+  assert.ok(helperExport > 0, 'PIN script exports its button initializer for early boot');
+});
+
 test('offline PIN client script has valid JavaScript syntax', () => {
   const match = html.match(/<script id="aibosx-offline-pin-v1">([\s\S]*?)<\/script>/);
   assert.ok(match, 'offline PIN client script is present');
