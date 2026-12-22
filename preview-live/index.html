@@ -1174,7 +1174,7 @@ async function sheriLoadSecureDrafts(kind){
   if(!state.merchant?.id||!session?.user?.id)return [];
   const bridge=sheriNativeOfflineVault();
   if(!bridge||typeof bridge.decryptOfflineDraft!=='function')return [];
-  if(navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
+  if(bridge.isBrowserVault&&navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
   const rows=(await sheriGetAll('meta')).filter(x=>x.kind==='secure_offline_draft'&&x.draft_kind===String(kind)&&x.merchant_id===state.merchant.id&&x.user_id===session.user.id);
   const out=[];
   for(const row of rows){
