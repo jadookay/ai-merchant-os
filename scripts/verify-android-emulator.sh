@@ -83,9 +83,10 @@ test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = "1"
 ! grep -q 'MAIN_FRAME_ERROR' android-offline-startup-log.txt
 echo "AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true"
 
-# Exercise the same-package local IndexedDB migration path used when the V14
-# runner signing key is unavailable. Only IndexedDB is copied; auth tokens,
-# SharedPreferences and Android Keystore material are intentionally excluded.
+# Structural smoke test only: copy a harmless IndexedDB marker through the
+# same-package migration path. This does NOT validate semantic business-data
+# backup/restore, authentication, encrypted drafts, or real merchant records.
+# Auth tokens, SharedPreferences and Android Keystore material are excluded.
 MIGRATION_REL="app_webview/Default/IndexedDB/aibosx_migration_test"
 MIGRATION_ARCHIVE="aibosx-v15-migration-test.tar"
 MIGRATION_REMOTE="/sdcard/Android/data/$PACKAGE/files/$MIGRATION_ARCHIVE"
@@ -111,7 +112,7 @@ timeout 45 adb shell run-as "$PACKAGE" tar -xf "files/$MIGRATION_ARCHIVE" -C "/d
 timeout 45 adb shell run-as "$PACKAGE" test -f "$MIGRATION_REL/marker.txt"
 timeout 45 adb shell run-as "$PACKAGE" rm -f "files/$MIGRATION_ARCHIVE"
 adb shell rm -f "$MIGRATION_REMOTE"
-echo "ANDROID_INDEXEDDB_MIGRATION_BACKUP_RESTORE=true"
+echo "ANDROID_INDEXEDDB_MARKER_ROUNDTRIP_ONLY=true"
 rm -f "$MIGRATION_ARCHIVE"
 
 # If a persistent-signed release APK is available, verify it upgrades the
