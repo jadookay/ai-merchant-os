@@ -90,5 +90,5 @@ test('migration restore test uses semantic business rows; marker-only ADB check 
   assert.match(migrationTests, /products:\[\{key:'product-1'/);
   assert.match(migrationTests, /ciphertext:'AES-GCM:test-ciphertext'/);
   assert.match(emulator, /MIGRATION_REL="app_webview\/Default\/IndexedDB\/aibosx_migration_test"/);
-  assert.match(emulator, /ANDROID_INDEXEDDB_MIGRATION_BACKUP_RESTORE=true/);
+  assert.match(emulator, /ANDROID_INDEXEDDB_MARKER_ROUNDTRIP_ONLY=true/);
 });
