@@ -22,7 +22,7 @@ const billPdfSource = section('async function accBillPdf(id){', 'function accUni
 const receiptSource = section('printLastReceipt=function(){', 'printSaleTransaction=function(');
 
 async function receiptHtml(paperWidth) {
-  let html = '';let openedBlob=null;
+  let html = '';
   const receiptWindow = { closed:false, document:{write(value){html=value;},close(){}}, focus(){}, print(){} };
   const window = {
     __lastReceipt:{
@@ -41,14 +41,19 @@ async function receiptHtml(paperWidth) {
     'window','sheriToast','sheriDocumentLocale','sheriDocumentText',
     'sheriDocumentPdfText','sheriDocumentMoney','sheriDocumentReceiptDateTime',
     'sheriDocumentAutoText','esc','setTimeout',
-    'let printLastReceipt; const sheriOpenDocumentViewer=(blob)=>{openedBlob=blob;return true};\n'+receiptSource+'\nreturn printLastReceipt;'
+    'let printLastReceipt; let openedBlob=null; const sheriOpenDocumentViewer=(blob)=>{openedBlob=blob;return true};\n'+receiptSource+'\nreturn ()=>{printLastReceipt();return openedBlob};'
   );
   render(
     window,()=>{},()=>'en-US',(en)=>en,value=>String(value),
     value=>'RWF '+Number(value).toFixed(2),()=>'14 Dec 2026, 10:30',
     value=>value,esc,()=>0
+  );
+  const receiptBlob=render(
+    window,()=>{},()=>'en-US',(en)=>en,value=>String(value),
+    value=>'RWF '+Number(value).toFixed(2),()=>'14 Dec 2026, 10:30',
+    value=>value,esc,()=>0
   )();
-  html=await openedBlob.text();
+  html=await receiptBlob.text();
   return html;
 }
 
