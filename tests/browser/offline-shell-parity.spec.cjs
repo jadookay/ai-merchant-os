@@ -13,13 +13,14 @@ test('cached browser app shell and business modules reopen without internet',asy
     const paths=['./browser-offline-vault.js','./payroll.js?v=1','./contractors.js?v=1','./pos-payment-summary.js?v=3'];
     const results={};
     for(const path of paths){
-      try{const response=await fetch(path,{cache:'no-store'});results[path]={ok:response.ok,status:response.status,bytes:(await response.text()).length};}
+      try{const response=await fetch(path,{cache:'no-store'});results[path]={ok:response.ok,status:response.status,contentType:response.headers.get('content-type')||'',bytes:(await response.text()).length};}
       catch(error){results[path]={ok:false,error:error.message};}
     }
     return results;
   });
   for(const [path,result] of Object.entries(cached)){
     expect(result.ok,path+' should be available from the offline cache').toBe(true);
+    expect(result.contentType).toMatch(/javascript/i);
     expect(result.bytes).toBeGreaterThan(100);
   }
   if(browserName!=='webkit'){
