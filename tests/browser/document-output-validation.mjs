@@ -10,7 +10,7 @@ function section(startMarker, endMarker) {
   assert.ok(start >= 0 && end > start, 'Missing active export source: ' + startMarker);
   return app.slice(start, end);
 }
-const downloadSource = section('function downloadBlob(blob,filename){', 'function sheriInventoryExportHeaders(){');
+const downloadSource = section('function downloadBlob(blob,filename,previewHtml){', 'function sheriInventoryExportHeaders(){');
 const inventoryHeadersSource = section('function sheriInventoryExportHeaders(){', 'function exportCSV(){');
 const csvSource = section('function exportCSV(){', 'async function exportExcel(){');
 const excelSource = section('async function exportExcel(){', 'function exportWord(){');
