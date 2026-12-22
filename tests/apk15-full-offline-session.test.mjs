@@ -77,7 +77,7 @@ test('6. Reconnection verifies saved credentials before synchronization; PIN-onl
   assert.match(html, /async function restoreVerifiedSessionOnReconnect\(\)/);
   assert.match(html, /client\.auth\.setSession\(\{access_token:tokens\.accessToken,refresh_token:tokens\.refreshToken\}\)/);
   assert.match(html, /if\(window\.__SHERI_OFFLINE_PIN_SESSION\)return false/);
-  assert.match(html, /if\(window\.__SHERI_OFFLINE_PIN_SESSION\)return originalHeartbeat/);
+  assert.match(html, /if\(window\.__SHERI_OFFLINE_PIN_SESSION\)return false;return originalHeartbeat/);
   assert.match(html, /window\.addEventListener\('online',[\s\S]*restoreVerifiedSessionOnReconnect/);
   assert.match(outboxTest, /Reload while offline/);
   assert.match(outboxTest, /lost response/);
