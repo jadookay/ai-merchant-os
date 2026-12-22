@@ -1,0 +1,28 @@
+const { test, expect } = require('@playwright/test');
+
+test('cached browser app shell and business modules reopen without internet',async({page,context})=>{
+  await page.goto('http://127.0.0.1:4173/preview-live/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.AIBOSX_BROWSER_VAULT);
+  if(!('serviceWorker' in navigator))test.skip(true,'Service Workers are not supported in this browser profile');
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:15000});
+  await context.setOffline(true);
+  const cached=await page.evaluate(async()=>{
+    const paths=['./browser-offline-vault.js','./payroll.js?v=1','./contractors.js?v=1','./pos-payment-summary.js?v=3'];
+    const results={};
+    for(const path of paths){
+      try{const response=await fetch(path,{cache:'no-store'});results[path]={ok:response.ok,status:response.status,bytes:(await response.text()).length};}
+      catch(error){results[path]={ok:false,error:error.message};}
+    }
+    return results;
+  });
+  for(const [path,result] of Object.entries(cached)){
+    expect(result.ok,path+' should be available from the offline cache').toBe(true);
+    expect(result.bytes).toBeGreaterThan(100);
+  }
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(page.locator('#authScreen')).toBeVisible();
+  expect(await page.evaluate(()=>!!window.AIBOSX_BROWSER_VAULT)).toBe(true);
+  await context.setOffline(false);
+});
