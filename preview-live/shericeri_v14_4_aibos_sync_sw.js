@@ -61,7 +61,7 @@ self.addEventListener('install',event=>{
         // would leave a fresh offline browser without payroll/contractor/POS UI.
         for(const asset of CORE_ASSETS){
           try{
-            const request=new Request(asset,{cache:'reload'});
+            const request=new Request(new URL(asset,self.registration.scope).href,{cache:'reload'});
             const response=await fetch(request);
             if(response&&response.ok)await cache.put(request,response.clone());
           }catch(error){console.warn('[AIBOSX SW] core asset precache failed',asset,error)}
