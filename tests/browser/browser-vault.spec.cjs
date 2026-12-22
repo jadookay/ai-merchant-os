@@ -68,3 +68,23 @@ test('browser vault encrypts offline session tokens and restores them only after
   expect(result.unlocked).toBe(true);
   expect(result.after).toMatchObject({accessToken:'access-token-secret',refreshToken:'refresh-token-secret',userId:USER,merchantId:MERCHANT});
 });
+
+
+test('changing the browser passphrase preserves encrypted drafts and saved business data',async({page})=>{
+  const result=await page.evaluate(async({USER,MERCHANT,DEVICE})=>{
+    const vault=window.AIBOSX_BROWSER_VAULT;
+    const oldPass='correct-horse-battery-staple-2026';
+    const newPass='another-secure-phrase-with-2026';
+    await vault.setOfflinePin(oldPass,USER,MERCHANT,DEVICE);
+    const draft=await vault.encryptOfflineDraft(USER,MERCHANT,'contractor:invoice-9',JSON.stringify({amount:98000,reference:'INV-9'}));
+    await vault.setOfflinePin(newPass,USER,MERCHANT,DEVICE);
+    vault.clearOfflineVaultGrant();
+    const oldAccepted=await vault.verifyOfflinePin(oldPass,USER,MERCHANT,DEVICE);
+    const newAccepted=await vault.verifyOfflinePin(newPass,USER,MERCHANT,DEVICE);
+    const restored=JSON.parse(await vault.decryptOfflineDraft(USER,MERCHANT,'contractor:invoice-9',draft));
+    return {oldAccepted,newAccepted,restored};
+  },{USER,MERCHANT,DEVICE});
+  expect(result.oldAccepted).toBe(false);
+  expect(result.newAccepted).toBe(true);
+  expect(result.restored).toEqual({amount:98000,reference:'INV-9'});
+});
