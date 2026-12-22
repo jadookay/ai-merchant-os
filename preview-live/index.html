@@ -12895,6 +12895,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(typeof sheriToast==='function')sheriToast(tr('Connect and sign in normally before changing your offline PIN.','Connectez-vous normalement avant de modifier votre PIN hors ligne.','Huza na internet winjire bisanzwe mbere yo guhindura PIN yo kuri offline.','Unganisha intaneti na uingie kawaida kabla ya kubadilisha PIN yako ya nje ya mtandao.'),'error');
       return;
     }
+    if(bridge()?.isBrowserVault&&readProfile()&&!(await sheriAuthorizeOfflineVault())){if(typeof sheriToast==='function')sheriToast(tr('Unlock your current browser vault before changing its passphrase.','Déverrouillez le coffre actuel du navigateur avant de modifier sa phrase secrète.','Fungura ububiko bwa browser mbere yo guhindura ijambo ry’ibanga.','Fungua hifadhi ya kivinjari kabla ya kubadilisha kauli ya siri.'),'error');return;}
     const pin=await showPinDialog('setup');if(!pin)return;
     try{
       await sheriSaveSnapshot();await sheriSaveAccountingSnapshot();
