@@ -120,7 +120,6 @@
   async function createPayrollRun(){
     const status=document.getElementById('payrollRunStatus');status.textContent='';
     try{
-      if(payrollIsOffline())throw new Error(t('offlineOnlineOnly'));
       if(!sb||!state.merchant)throw new Error('Open a merchant account first.');
       const args={p_merchant_id:state.merchant.id,p_run_number:document.getElementById('payrollRunNumber').value.trim(),p_period_start:document.getElementById('payrollRunStart').value,p_period_end:document.getElementById('payrollRunEnd').value,p_pay_date:document.getElementById('payrollRunPayDate').value};
       if(!args.p_run_number||!args.p_period_start||!args.p_period_end||!args.p_pay_date)throw new Error('Complete the payroll run number and dates.');
