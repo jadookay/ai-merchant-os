@@ -68,7 +68,11 @@ test('real statement PDF, Word and Excel exports produce readable files', async 
       window.sheriDocumentDate=value=>String(value||'—');
       window.esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       window.sheriEnsureXlsx=async()=>{};
+      window.sheriDocumentShell=html=>String(html);
+      window.sheriLocalizedErrorMessage=(error,fallback)=>fallback;
       window.sheriEnsurePdf=async()=>{};
+      window.sheriDocumentShell=html=>String(html);
+      window.sheriLocalizedErrorMessage=(error,fallback)=>fallback;
       window.__openedDocument=null;
       window.sheriOpenDocumentViewer=(blob,filename,previewHtml)=>{window.__openedDocument={blob,filename,previewHtml};return true;};
       ${downloadSource}
@@ -129,6 +133,8 @@ test('invoice, payment receipt and supplier bill PDF generators produce real fil
         bills:[{id:'bill-1',bill_number:'BILL-TEST-001',supplier_id:'supplier-1',bill_type:'inventory',issue_date:'2026-12-01',due_date:'2026-12-30',items:[{description:'Rice',qty:2,unit_cost:300,discount:0}],subtotal:600,tax_amount:0,total:600,notes:'Demo bill'}]
       };
       window.sheriEnsurePdf=async()=>{};
+      window.sheriDocumentShell=html=>String(html);
+      window.sheriLocalizedErrorMessage=(error,fallback)=>fallback;
       window.__openedDocument=null;
       window.sheriOpenDocumentViewer=(blob,filename,previewHtml)=>{window.__openedDocument={blob,filename,previewHtml};return true;};
       window.sheriDocumentLocale=()=> 'en';
@@ -185,6 +191,8 @@ test('inventory CSV and Word exports produce readable files', async () => {
       window.sheriDocumentAutoText=value=>String(value);
       window.sheriDocumentLocale=()=> 'en';
       window.sheriEnsureXlsx=async()=>{};
+      window.sheriDocumentShell=html=>String(html);
+      window.sheriLocalizedErrorMessage=(error,fallback)=>fallback;
       window.__openedDocument=null;
       window.sheriOpenDocumentViewer=(blob,filename,previewHtml)=>{window.__openedDocument={blob,filename,previewHtml};return true;};
       window.exportRows=()=>[['Rice','Food',500,650,10,2,'RICE-001','2027-01-01']];
