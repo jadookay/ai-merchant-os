@@ -15,7 +15,7 @@
     'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs'
   ];
   async function precacheBrowserAssets(){
-    if(!globalThis.isSecureContext||!navigator.serviceWorker||!navigator.onLine||!globalThis.caches||globalThis.AIBOSX_NATIVE)return false;
+    if(!navigator.serviceWorker||!globalThis.caches)return false;
     try{
       await navigator.serviceWorker.ready;
       const cache=await caches.open(CACHE_NAME);
