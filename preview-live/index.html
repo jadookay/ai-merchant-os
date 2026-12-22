@@ -12728,7 +12728,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       title.textContent=setup?tr('Create your offline PIN','Créer votre code PIN hors ligne','Shyiraho PIN yo gukoresha udafite internet','Weka PIN yako ya nje ya mtandao'):tr('Unlock your saved workspace','Déverrouiller votre espace enregistré','Fungura ububiko bwawe bwabitswe','Fungua eneo lako la kazi lililohifadhiwa');
       const desc=document.createElement('p');
       desc.style.cssText='margin:0 0 16px;color:var(--muted,#64748b);font-size:13px;line-height:1.5';
-      desc.textContent=browserMode?(setup?tr('Create a strong offline passphrase of at least 12 characters for this browser profile.','Créez une phrase secrète hors ligne d’au moins 12 caractères pour ce profil de navigateur.','Shyiraho ijambo ry’ibanga rya offline rifite nibura inyuguti 12 kuri iyi browser.','Unda kauli ya siri ya nje ya mtandao yenye angalau herufi 12 kwa kivinjari hiki.') :tr('Enter your browser offline passphrase.','Saisissez votre phrase secrète hors ligne.','Andika ijambo ry’ibanga rya offline.','Weka kauli yako ya siri ya nje ya mtandao.')):(setup?tr('Choose a four-digit PIN for this phone. It works only for a business account already verified on this device.','Choisissez un code PIN à quatre chiffres pour ce téléphone. Il fonctionne uniquement pour un compte professionnel déjà vérifié sur cet appareil.','Hitamo PIN y’imibare ine kuri iyi telefoni. Ikora gusa kuri konti y’ubucuruzi yigeze kwemezwa kuri iki gikoresho.','Chagua PIN ya tarakimu nne kwa simu hii. Itafanya kazi tu kwa akaunti ya biashara iliyothibitishwa awali kwenye kifaa hiki.'):tr('Enter your four-digit PIN. This unlocks only the business workspace previously authorized on this phone.','Saisissez votre code PIN à quatre chiffres. Il déverrouille uniquement l’espace professionnel déjà autorisé sur ce téléphone.','Andika PIN y’imibare ine. Ifungura gusa ububiko bw’ubucuruzi bwemejwe mbere kuri iyi telefoni.','Weka PIN yako ya tarakimu nne. Hii hufungua tu eneo la biashara lililoidhinishwa awali kwenye simu hii.');
+      desc.textContent=browserMode
+        ? (setup
+          ? tr('Create a strong offline passphrase of at least 12 characters for this browser profile.','Créez une phrase secrète hors ligne d’au moins 12 caractères pour ce profil de navigateur.','Shyiraho ijambo ry’ibanga rya offline rifite nibura inyuguti 12 kuri iyi browser.','Unda kauli ya siri ya nje ya mtandao yenye angalau herufi 12 kwa kivinjari hiki.')
+          : tr('Enter your browser offline passphrase.','Saisissez votre phrase secrète hors ligne.','Andika ijambo ry’ibanga rya offline.','Weka kauli yako ya siri ya nje ya mtandao.'))
+        : (setup
+          ? tr('Choose a four-digit PIN for this phone. It works only for a business account already verified on this device.','Choisissez un code PIN à quatre chiffres pour ce téléphone. Il fonctionne uniquement pour un compte professionnel déjà vérifié sur cet appareil.','Hitamo PIN y’imibare ine kuri iyi telefoni. Ikora gusa kuri konti y’ubucuruzi yigeze kwemezwa kuri iki gikoresho.','Chagua PIN ya tarakimu nne kwa simu hii. Itafanya kazi tu kwa akaunti ya biashara iliyothibitishwa awali kwenye kifaa hiki.')
+          : tr('Enter your four-digit PIN. This unlocks only the business workspace previously authorized on this phone.','Saisissez votre code PIN à quatre chiffres. Il déverrouille uniquement l’espace professionnel déjà autorisé sur cet appareil.','Andika PIN y’imibare ine. Ifungura gusa ububiko bw’ubucuruzi bwemejwe mbere kuri iyi telefoni.','Weka PIN yako ya tarakimu nne. Hii hufungua tu eneo la biashara lililoidhinishwa awali kwenye simu hii.'));
       const makeInput=(placeholder)=>{
         const input=document.createElement('input');
         input.type='password';input.inputMode=browserMode?'text':'numeric';input.autocomplete=setup?(browserMode?'new-password':'one-time-code'):(browserMode?'current-password':'one-time-code');
@@ -12737,10 +12743,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(!browserMode)input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,4)});
         return input;
       };
-      const pin=makeInput(tr('4-digit PIN','Code PIN à 4 chiffres','PIN y’imibare 4','PIN ya tarakimu 4'));
+      const pin=makeInput(browserMode?tr('Offline passphrase','Phrase secrète hors ligne','Ijambo ry’ibanga rya offline','Kauli ya siri ya nje ya mtandao'):tr('4-digit PIN','Code PIN à 4 chiffres','PIN y’imibare 4','PIN ya tarakimu 4'));
       card.append(title,desc,pin);
       let confirmPin=null;
-      if(setup){confirmPin=makeInput(tr('Confirm PIN','Confirmer le PIN','Emeza PIN','Thibitisha PIN'));card.appendChild(confirmPin)}
+      if(setup){confirmPin=makeInput(browserMode?tr('Confirm passphrase','Confirmer la phrase secrète','Emeza ijambo ry’ibanga','Thibitisha kauli ya siri'):tr('Confirm PIN','Confirmer le PIN','Emeza PIN','Thibitisha PIN'));card.appendChild(confirmPin)}
       const status=document.createElement('div');
       status.style.cssText='min-height:20px;margin:4px 0 12px;color:#b91c1c;font-size:12px';
       card.appendChild(status);
@@ -12751,13 +12757,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       cancel.textContent=tr('Cancel','Annuler','Hagarika','Ghairi');
       const submit=document.createElement('button');
       submit.type='button';submit.className='btn';
-      submit.textContent=setup?tr('Save PIN','Enregistrer le PIN','Bika PIN','Hifadhi PIN'):tr('Unlock','Déverrouiller','Fungura','Fungua');
+      submit.textContent=setup?(browserMode?tr('Save passphrase','Enregistrer la phrase secrète','Bika ijambo ry’ibanga','Hifadhi kauli ya siri'):tr('Save PIN','Enregistrer le PIN','Bika PIN','Hifadhi PIN')):tr('Unlock','Déverrouiller','Fungura','Fungua');
       actions.append(cancel,submit);card.appendChild(actions);overlay.appendChild(card);document.body.appendChild(overlay);
       const finish=value=>{pinDialogOpen=false;overlay.remove();resolve(value)};
       cancel.addEventListener('click',()=>finish(null));
       submit.addEventListener('click',()=>{
         if(browserMode?pin.value.length<12:! /^[0-9]{4}$/.test(pin.value)){status.textContent=browserMode?tr('Use at least 12 characters for your browser offline passphrase.','Utilisez au moins 12 caractères pour votre phrase secrète hors ligne.','Koresha nibura inyuguti 12 mu ijambo ry’ibanga rya browser.','Tumia angalau herufi 12 kwa kauli ya siri ya kivinjari.'):tr('Enter exactly four digits.','Saisissez exactement quatre chiffres.','Andika imibare ine neza.','Weka tarakimu nne kamili.');pin.focus();return}
-        if(setup&&confirmPin.value!==pin.value){status.textContent=tr('The PINs do not match.','Les codes PIN ne correspondent pas.','PIN ntizihuye.','PIN hazilingani.');confirmPin.focus();return}
+        if(setup&&confirmPin.value!==pin.value){status.textContent=browserMode?tr('The passphrases do not match.','Les phrases secrètes ne correspondent pas.','Amagambo y’ibanga ntahuye.','Kauli za siri hazilingani.'):tr('The PINs do not match.','Les codes PIN ne correspondent pas.','PIN ntizihuye.','PIN hazilingani.');confirmPin.focus();return}
         finish(pin.value);
       });
       overlay.addEventListener('keydown',event=>{if(event.key==='Enter')submit.click();if(event.key==='Escape')finish(null)});
@@ -12789,7 +12795,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     let valid=false;
     try{valid=await bridge()?.verifyOfflinePin?.(pin,profile.userId,profile.merchantId,sheriDeviceIdentity().id)===true}catch(_){}
     if(!valid){
-      if(typeof setAuthStatus==='function')setAuthStatus(tr('The PIN is incorrect, locked, or expired. Try again later or reconnect to sign in.','Le PIN est incorrect, verrouillé ou expiré. Réessayez plus tard ou reconnectez-vous.','PIN si yo, ifunze cyangwa yarangiye. Ongera ugerageze nyuma cyangwa uhuze na internet.','PIN si sahihi, imefungwa au muda wake umeisha. Jaribu tena baadaye au unganisha intaneti.'),true);
+      if(typeof setAuthStatus==='function')setAuthStatus((bridge()?.isBrowserVault?tr('The passphrase is incorrect or the browser vault is temporarily locked.','La phrase secrète est incorrecte ou le coffre du navigateur est temporairement verrouillé.','Ijambo ry’ibanga si ryo cyangwa ububiko bwa browser bwafunzwe by’agateganyo.','Kauli ya siri si sahihi au hifadhi ya kivinjari imefungwa kwa muda.'):tr('The PIN is incorrect, locked, or expired. Try again later or reconnect to sign in.','Le PIN est incorrect, verrouillé ou expiré. Réessayez plus tard ou reconnectez-vous.','PIN si yo, ifunze cyangwa yarangiye. Ongera ugerageze nyuma cyangwa uhuze na internet.','PIN si sahihi, imefungwa au muda wake umeisha. Jaribu tena baadaye au unganisha intaneti.')),true);
       return;
     }
     let savedSession=null;
@@ -12876,7 +12882,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       window.__SHERI_OFFLINE_SESSION_BACKUP_READY=!!(session.access_token&&session.refresh_token&&await bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id)===true);
       window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON=ensureUnlockButton;
   ensureUnlockButton();ensureSettingsPinButton();
-      if(typeof sheriToast==='function')sheriToast(tr('Four-digit offline PIN enabled for this phone.','PIN hors ligne à quatre chiffres activé pour ce téléphone.','PIN y’imibare ine yo kuri offline yashyizweho kuri iyi telefoni.','PIN ya tarakimu nne ya nje ya mtandao imewezeshwa kwa simu hii.'));
+      if(typeof sheriToast==='function')sheriToast(bridge()?.isBrowserVault?tr('Browser offline passphrase enabled.','Phrase secrète hors ligne du navigateur activée.','Ijambo ry’ibanga rya browser ryashyizweho.','Kauli ya siri ya kivinjari imewezeshwa.'):tr('Four-digit offline PIN enabled for this phone.','PIN hors ligne à quatre chiffres activé pour ce téléphone.','PIN y’imibare ine yo kuri offline yashyizweho kuri iyi telefoni.','PIN ya tarakimu nne ya nje ya mtandao imewezeshwa kwa simu hii.'));
     }catch(error){
       console.warn('[AIBOSX offline PIN setup]',error);
       if(typeof sheriToast==='function')sheriToast(error.message||'Offline PIN setup failed.','error');
