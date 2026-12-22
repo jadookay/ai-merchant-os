@@ -102,12 +102,12 @@ test('Android CI includes a real emulator launch and requires the login surface 
   assert.match(emulatorScript, /AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true/);
 });
 
-test('V15 migration APK retains the V14 package identity and increments version code', () => {
+test('V15 migration APK retains the original AIBOSX package identity and increments version code', () => {
   const gradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
   const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
   const emulatorScript = readFileSync(new URL('../scripts/verify-android-emulator.sh', import.meta.url), 'utf8');
-  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv14'"));
+  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos'"));
   assert.match(gradle, /versionCode 15/);
-  assert.ok(workflow.includes("rw.jadookay.aibos.preview.offlinerestore.testv14"));
-  assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos.preview.offlinerestore.testv14"));
+  assert.ok(workflow.includes('test "$PACKAGE" = "rw.jadookay.aibos"'));
+  assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos"));
 });
