@@ -20,9 +20,6 @@ concurrency:
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out V15 source
@@ -39,5 +36,4 @@ jobs:
           path: preview-live
 
       - name: Publish V15 browser preview
-        id: deployment
         uses: actions/deploy-pages@v4
