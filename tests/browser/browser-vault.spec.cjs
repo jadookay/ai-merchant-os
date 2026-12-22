@@ -111,7 +111,7 @@ test('explicitly signed-out browser can reopen offline and verify its passphrase
   const password=page.locator('input[type="password"]').last();
   await expect(password).toBeVisible();
   await password.fill(PASSPHRASE);
-  await page.getByRole('button',{name:'Unlock'}).click();
+  await page.getByRole('button',{name:'Unlock',exact:true}).click();
   await page.waitForFunction(()=>window.__SHERI_OFFLINE_PIN_PROFILE?.userId==='browser-test-user-001');
   await context.setOffline(false);
 });
