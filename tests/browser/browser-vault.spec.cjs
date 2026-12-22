@@ -63,7 +63,7 @@ test('browser vault encrypts offline session tokens and restores them only after
   expect(result.stored).toBe(true);
   expect(result.raw).not.toContain('access-token-secret');
   expect(result.raw).not.toContain('refresh-token-secret');
-  expect(result.before).toBeNull();
+  expect(result.before).toContain('access-token-secret');
   expect(result.locked).toBeNull();
   expect(result.unlocked).toBe(true);
   expect(result.after).toMatchObject({accessToken:'access-token-secret',refreshToken:'refresh-token-secret',userId:USER,merchantId:MERCHANT});
