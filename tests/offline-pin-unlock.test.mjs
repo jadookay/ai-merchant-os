@@ -92,6 +92,8 @@ test('browser users get a WebCrypto-encrypted, device-bound offline vault',()=>{
   assert.match(browserVault,/AES-GCM/);
   assert.match(browserVault,/additionalData:aad\(/);
   assert.match(browserVault,/passphrase\.length<12/);
+  assert.match(browserVault,/wrapped-key/);
+  assert.match(browserVault,/unlockedRawKey/);
   assert.match(browserVault,/contextMatches\(userId,merchantId,deviceId\)/);
   assert.match(browserVault,/storeOfflineSession/);
   assert.match(browserVault,/getOfflineSession/);
