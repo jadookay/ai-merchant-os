@@ -49,7 +49,7 @@ test('queued receipt replay is idempotent, provider-aware and waits for its offl
   assert.match(html, /await sheriDelete\('meta',op\.pending_key\)/);
   assert.match(html, /journal\.source_type/);
   assert.match(html, /source_type:'sale_receipt'/);
-  assert.match(handlerText(), /shericeri_record_customer_receipt/);
+  assert.match(html, /async function sheriSyncCustomerCreditReceipt\(op\)[\s\S]*?sb\.rpc\('shericeri_record_customer_receipt'/);
 });
 
 test('ledger audit recognizes customer credit sale_receipt journals and validates receivables', () => {
