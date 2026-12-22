@@ -42,7 +42,7 @@ test('customer receipts save locally and post balanced cash or MoMo against rece
 
 test('queued receipt replay is idempotent, provider-aware and waits for its offline sale to sync', () => {
   assert.match(html, /hasEarlier\('sale_cart_upsert',x=>\(x\.records\|\|\[\]\)\.some\(r=>r\.transaction_id===op\.transaction_id\)\)/);
-  const handlers = [...html.matchAll(/op\.type==='customer_credit_receipt'\{const \{data,error\}=await sb\.rpc\('shericeri_record_customer_receipt'/g)];
+  const handlers = [...html.matchAll(/op\.type==='customer_credit_receipt'\)\{const \{data,error\}=await sb\.rpc\('shericeri_record_customer_receipt'/g)];
   assert.equal(handlers.length, 2, 'main sync and 401 retry paths must both support receipts');
   assert.match(html, /p_payment_id:op\.payment_id/);
   assert.match(html, /p_provider:op\.p_provider\|\|null/);
