@@ -105,5 +105,9 @@ test('browser service worker precaches all first-party business modules for offl
   for(const asset of ['./browser-offline-vault.js','./payroll.js?v=1','./contractors.js?v=1','./pos-payment-summary.js?v=3'])assert.ok(worker.includes(asset),asset);
   assert.match(worker,/for\(const asset of CORE_ASSETS\)/);
   assert.match(worker,/cache\.put\(request,response\.clone\(\)\)/);
+  assert.ok(worker.includes('https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js'));
+  assert.match(worker,/isZxingRuntime/);
+  assert.match(html,/typeof window\\.BarcodeDetector==='function'/);
+  assert.match(html,/decodeFromVideoDevice/);
   assert.doesNotThrow(()=>new vm.Script(worker,{filename:'aibosx-service-worker.js'}));
 });
