@@ -10383,7 +10383,7 @@ addOSPurchase=async function(){
     });
   }
   function validateLocalePackSet(manifest,packs,options={}){
-    const draftReview=options.allowDraftReview===true&&manifest?.previewReview?.enabled===true&&manifest.previewReview.scope==='isolated-preview-only'&&manifest.previewReview.allowDraftPacks===true;
+    const draftReview=options.allowDraftReview===true&&manifest?.previewReview?.enabled===true&&manifest.previewReview.scope==='all-environments'&&manifest.previewReview.allowDraftPacks===true;
     const approvedRelease=manifest?.status==='approved'&&manifest?.complete===true;
     if(!manifest||manifest.version!==AIBOS_LOCALE_RELEASE_VERSION||manifest.inventoryVersion!=='V14.5.0-rc.6')throw new Error('Language-pack version does not match this application build.');
     if(!approvedRelease&&!draftReview)throw new Error('The complete language-pack release has not been approved.');
@@ -10467,7 +10467,7 @@ addOSPurchase=async function(){
       if(!response.ok)throw new Error('Language-pack manifest request failed: '+response.status);
       manifest=await response.json();
       if(manifest.version!==AIBOS_LOCALE_RELEASE_VERSION)throw new Error('Language-pack manifest version mismatch.');
-      const allowDraftReview=manifest.previewReview?.enabled===true&&manifest.previewReview.scope==='isolated-preview-only'&&manifest.previewReview.allowDraftPacks===true;
+      const allowDraftReview=manifest.previewReview?.enabled===true&&manifest.previewReview.scope==='all-environments'&&manifest.previewReview.allowDraftPacks===true;
       if((manifest.status!=='approved'||manifest.complete!==true)&&!allowDraftReview){
         for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest.version,reason:'Language-pack release gates are still pending.'};
         supported=['en'];return false;
@@ -10488,7 +10488,7 @@ addOSPurchase=async function(){
       try{
         const cached=await readCachedLocaleBundle();
         if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){
-          const allowDraftReview=cached.manifest.previewReview?.enabled===true&&cached.manifest.previewReview.scope==='isolated-preview-only'&&cached.manifest.previewReview.allowDraftPacks===true;
+          const allowDraftReview=cached.manifest.previewReview?.enabled===true&&cached.manifest.previewReview.scope==='all-environments'&&cached.manifest.previewReview.allowDraftPacks===true;
           validateLocalePackSet(cached.manifest,cached.packs,{allowDraftReview});
           const activated=activateLocaleBundle(cached.manifest,cached.packs);
           console.info('[AIBOS locale] activated cached language packs',JSON.stringify({supported,version:cached.manifest.version,reviewOnly:cached.manifest.status!=='approved'}));
