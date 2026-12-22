@@ -68,7 +68,7 @@ test('5. Session continuity has explicit PIN unlock after app restart; emulator 
   assert.match(java, /offlinePinUnlockUntil/);
   assert.match(html, /async function unlockWithPin\(\)/);
   assert.match(html, /aibosxOfflinePinButton/);
-  assert.match(emulator, /AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true/);
+  assert.match(emulator, /AIRPLANE_MODE_COLD_RESTART_ENTRY_SURFACE_VISIBLE=true/);\n  assert.match(emulator, /adb reboot/);\n  assert.match(emulator, /AIRPLANE_MODE_OS_REBOOT_ENTRY_SURFACE_VISIBLE=true/);
   assert.match(emulator, /does not claim an authenticated merchant workspace was/);
   assert.doesNotMatch(emulator, /AUTHENTICATED_OFFLINE_SESSION_VERIFIED=true/);
 });
