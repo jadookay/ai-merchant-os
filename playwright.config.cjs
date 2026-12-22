@@ -10,6 +10,7 @@ module.exports = defineConfig({
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'android-chromium-pixel', use: { ...devices['Pixel 7'] } },
+    { name: 'webkit-desktop-safari-engine', use: { browserName: 'webkit' } },
     { name: 'ios-webkit-iphone', use: { ...devices['iPhone 13'] } },
     { name: 'firefox-desktop', use: { browserName: 'firefox' } },
   ],
