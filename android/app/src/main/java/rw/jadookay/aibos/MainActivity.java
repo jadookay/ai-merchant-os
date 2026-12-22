@@ -589,9 +589,12 @@ public class MainActivity extends Activity {
                     offlinePinUnlockedUserId = "";
                     offlinePinUnlockedMerchantId = "";
                     offlinePinUnlockUntil = 0L;
-                    offlineVaultUnlockedUserId = "";
-                    offlineVaultUnlockedMerchantId = "";
-                    offlineVaultUnlockUntil = 0L;
+                    // The PIN is created only during a validated online session.
+                    // Authorize the encrypted local vault now so an immediate
+                    // network loss does not disable private offline drafts.
+                    offlineVaultUnlockedUserId = userId;
+                    offlineVaultUnlockedMerchantId = merchantId;
+                    offlineVaultUnlockUntil = System.currentTimeMillis() + OFFLINE_VAULT_GRANT_MS;
                 }
                 return saved;
             } catch (Exception ex) {
