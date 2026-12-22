@@ -1,16 +1,23 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v105';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v106';
 const APP='./index.html';
 const APP_URL=new URL(APP,self.registration.scope).href;
 const BRAND_LOGO='./assets/aibosx-logo.webp';
 const BRAND_LOGO_URL=new URL(BRAND_LOGO,self.registration.scope).href;
-const RELEASE='V14.4.105';
+const RELEASE='V14.4.106';
 const ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const CORE_ASSETS=[
   './browser-offline-vault.js',
   './payroll.js?v=1',
   './contractors.js?v=1',
   './pos-payment-summary.js?v=3'
+];
+const EXPORT_RUNTIME_ASSETS=[
+  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.mjs',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs'
 ];
 
 async function patchAppResponse(response){
@@ -71,9 +78,9 @@ self.addEventListener('install',event=>{
           await cache.put(assetUrl,response.clone());
           if(!await cache.match(assetUrl))throw new Error('Required offline asset cache verification failed: '+asset);
         }
-        // The application boot requires supabase-js even when the merchant is
-        // working offline. Pre-cache the exact CDN entry points used by index.html.
-        // Opaque no-cors script responses are cacheable by the service worker.
+        // Supabase and ZXing are classic scripts and may be cached as opaque
+        // no-cors responses. They remain optional during install because normal
+        // online authentication can recover from either CDN after connectivity.
         for(const url of [
           'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
           'https://unpkg.com/@supabase/supabase-js@2',
@@ -84,6 +91,16 @@ self.addEventListener('install',event=>{
             const response=await fetch(request);
             if(response&&(response.ok||response.type==='opaque'))await cache.put(request,response.clone());
           }catch(_){}
+        }
+        // Reports, spreadsheets and document previews are part of the browser
+        // business workflow. Cache their CORS-enabled module/script responses so
+        // these exports remain usable offline after the first successful install.
+        for(const url of EXPORT_RUNTIME_ASSETS){
+          const request=new Request(url,{mode:'cors',cache:'reload'});
+          const response=await fetch(request);
+          if(!response||!response.ok)throw new Error('Required offline export library could not be cached: '+url);
+          await cache.put(request,response.clone());
+          if(!await cache.match(request))throw new Error('Offline export library cache verification failed: '+url);
         }
       })
       .then(()=>self.skipWaiting())
@@ -125,7 +142,8 @@ self.addEventListener('fetch',event=>{
   const isSupabaseRuntime=(url.hostname==='cdn.jsdelivr.net'&&url.pathname.startsWith('/npm/@supabase/supabase-js@2'))||
     (url.hostname==='unpkg.com'&&url.pathname.startsWith('/@supabase/supabase-js@2'));
   const isZxingRuntime=url.hostname==='unpkg.com'&&url.pathname==='/@zxing/library@0.21.3/umd/index.min.js';
-  if(isSupabaseRuntime||isZxingRuntime){
+  const isExportRuntime=EXPORT_RUNTIME_ASSETS.includes(url.href);
+  if(isSupabaseRuntime||isZxingRuntime||isExportRuntime){
     event.respondWith(caches.open(CACHE_NAME).then(async cache=>{
       const cached=await cache.match(request);
       if(cached)return cached;
