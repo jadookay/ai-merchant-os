@@ -1,7 +1,9 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
 const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v103';
 const APP='./index.html';
+const APP_URL=new URL(APP,self.registration.scope).href;
 const BRAND_LOGO='./assets/aibosx-logo.webp';
+const BRAND_LOGO_URL=new URL(BRAND_LOGO,self.registration.scope).href;
 const RELEASE='V14.4.103';
 const ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const CORE_ASSETS=[
@@ -50,12 +52,12 @@ self.addEventListener('install',event=>{
     caches.open(CACHE_NAME)
       .then(async cache=>{
         try{
-          const response=await fetch(APP,{cache:'no-store'});
+          const response=await fetch(APP_URL,{cache:'no-store'});
           const patched=await patchAppResponse(response);
-          if(patched&&patched.ok)await cache.put(APP,patched);
+          if(patched&&patched.ok)await cache.put(APP_URL,patched);
         }catch(_){}
         // Pre-cache the official AIBOSX logo so the app remains branded offline.
-        try{const logo=await fetch(BRAND_LOGO,{cache:'reload'});if(logo&&logo.ok)await cache.put(BRAND_LOGO,logo.clone());}catch(_){}
+        try{const logo=await fetch(BRAND_LOGO_URL,{cache:'reload'});if(logo&&logo.ok)await cache.put(BRAND_LOGO_URL,logo.clone());}catch(_){}
         // Cache every first-party script needed by the full business workspace.
         // These modules may be opened lazily, so relying only on runtime caching
         // would leave a fresh offline browser without payroll/contractor/POS UI.
@@ -111,9 +113,9 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET')return;
   if(request.mode==='navigate'){
     event.respondWith(fetchAndPatch(request).then(response=>{
-      if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(APP,copy)).catch(()=>{});}
+      if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(APP_URL,copy)).catch(()=>{});}
       return response;
-    }).catch(()=>caches.match(APP)));
+    }).catch(()=>caches.match(APP_URL)));
     return;
   }
   const url=new URL(request.url);
