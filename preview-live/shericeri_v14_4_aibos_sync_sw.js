@@ -1,10 +1,10 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v106';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v107';
 const APP='./index.html';
 const APP_URL=new URL(APP,self.registration.scope).href;
 const BRAND_LOGO='./assets/aibosx-logo.webp';
 const BRAND_LOGO_URL=new URL(BRAND_LOGO,self.registration.scope).href;
-const RELEASE='V14.4.106';
+const RELEASE='V14.4.107';
 const ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const CORE_ASSETS=[
   './browser-offline-vault.js',
@@ -72,7 +72,7 @@ self.addEventListener('install',event=>{
           const assetUrl=new URL(asset,self.registration.scope).href;
           // Core modules are required to open the full workspace offline.
           // Do not activate a partial cache and then report offline readiness.
-          const request=new Request(assetUrl,{cache:'reload'});
+          const request=new Request(assetUrl,{cache:'no-store'});
           const response=await fetch(request);
           if(!response||!response.ok)throw new Error('Required offline asset could not be cached: '+asset+' ('+(response?.status||'no response')+')');
           await cache.put(assetUrl,response.clone());
@@ -87,7 +87,7 @@ self.addEventListener('install',event=>{
           ZXING_FALLBACK_URL
         ]){
           try{
-            const request=new Request(url,{mode:'no-cors',cache:'reload'});
+            const request=new Request(url,{mode:'no-cors',cache:'no-store'});
             const response=await fetch(request);
             if(response&&(response.ok||response.type==='opaque'))await cache.put(request,response.clone());
           }catch(_){}
@@ -96,7 +96,7 @@ self.addEventListener('install',event=>{
         // business workflow. Cache their CORS-enabled module/script responses so
         // these exports remain usable offline after the first successful install.
         for(const url of EXPORT_RUNTIME_ASSETS){
-          const request=new Request(url,{mode:'cors',cache:'reload'});
+          const request=new Request(url,{mode:'cors',cache:'no-store'});
           const response=await fetch(request);
           if(!response||!response.ok)throw new Error('Required offline export library could not be cached: '+url);
           await cache.put(request,response.clone());
