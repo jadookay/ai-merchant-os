@@ -1678,6 +1678,7 @@ async function sheriSyncOutbox(){
         if(hasEarlierProduct(productId)||hasEarlierCustomer(op.record?.customer_id)||hasEarlierStockChange(productId))continue;
       }
       if(op.type==='sale_cart_upsert'&&(op.records||[]).some(x=>hasEarlierProduct(x.product_id)||hasEarlierCustomer(x.customer_id)||hasEarlierStockChange(x.product_id)))continue;
+      if(op.type==='customer_credit_receipt'&&hasEarlier('sale_cart_upsert',x=>(x.records||[]).some(r=>r.transaction_id===op.transaction_id)))continue;
       try{
         if(op.type==='merchant_upsert'){const {error}=await sb.from('merchants').upsert(sheriServerRecord(op.record),{onConflict:'id'});if(error)throw error}
         else if(op.type==='product_upsert'){await sheriSyncProductOperation(op)}
@@ -2794,7 +2795,7 @@ function printLastReceipt(){
    await sheriPut('journalEntries',entry.id,{merchant_id:state.merchant.id,record:{...entry}});
    for(const line of lines)await sheriPut('journalLines',line.id,{merchant_id:state.merchant.id,record:{...line}});
    await sheriQueue({type:'customer_credit_receipt',payment_id:paymentId,merchant_id:state.merchant.id,transaction_id:id,amount,method,payment_date:date,reference,notes:'Customer credit repayment'});
-   await accAudit('create','payment',paymentId,{amount,method,source_type:'sale_invoice',source_id:id,reference,offline_capable:true});
+   try{await accAudit('create','payment',paymentId,{amount,method,source_type:'sale_invoice',source_id:id,reference,offline_capable:true});}catch(auditError){console.warn('[AIBOSX] credit receipt audit queue failed',auditError);}
    render();
    sheriToast(amount+0.005>=x.balance?'Customer account fully settled. Receipt saved; reminder cleared.':'Part-payment saved. Remaining balance stays on the reminder.','success');
   }catch(e){
