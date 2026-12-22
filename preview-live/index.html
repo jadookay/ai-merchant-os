@@ -2168,7 +2168,7 @@ async function sheriSyncCustomerCreditReceipt(op){
     .eq('merchant_id',op.merchant_id).eq('source_type','sale_receipt')
     .eq('source_id',op.payment_id).eq('voided',false).maybeSingle();
   if(journalError)throw journalError;
-  if(!journal)throw new Error('Customer repayment journal was not confirmed by the server.');
+  if(!journal||journal.source_type!=='sale_receipt'||journal.source_id!==op.payment_id||journal.merchant_id!==op.merchant_id)throw new Error('Customer repayment journal was not confirmed by the server.');
   const {data:lines,error:linesError}=await sb.from('journal_lines')
     .select('account_id,debit,credit').eq('merchant_id',op.merchant_id).eq('journal_entry_id',journal.id);
   if(linesError)throw linesError;
