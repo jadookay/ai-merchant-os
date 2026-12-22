@@ -21,7 +21,7 @@ test('cached browser app shell and business modules reopen without internet',asy
       'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.mjs',
       'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs'
     ];
-    const cache=await caches.open('shericeri-preview-v14.4-aibos-sync-v107');
+    const cache=await caches.open('shericeri-preview-v14.4-aibos-sync-v108');
     const results={};
     for(const path of paths){
       try{
