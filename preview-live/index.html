@@ -1044,7 +1044,7 @@ async function sheriTogglePendingSync(){
   try{
     const pending=(await sheriGetAll('outbox')).slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
     const blocked=pending.filter(x=>x.blocked).length;
-    const labels={inventory_adjustment:'Inventory adjustment',sale_cart_upsert:'Sale invoice recorded',sale_upsert:'Sale recorded',sale_delete:'Sale voided',sale_void:'Sale voided',product_upsert:'Product saved',product_delete:'Product deleted',expense_upsert:'Expense recorded',expense_delete:'Expense deleted',accounting_journal_batch:'Accounting entry',accounting_upsert:'Accounting record',memory_insert:'Shericeri memory',merchant_upsert:'Business profile',purchase_upsert:'Purchase recorded',cash_upsert:'Cash movement',budget_upsert:'Budget updated'};
+    const labels={inventory_adjustment:'Inventory adjustment',sale_cart_upsert:'Sale invoice recorded',sale_upsert:'Sale recorded',sale_delete:'Sale voided',sale_void:'Sale voided',product_upsert:'Product saved',product_delete:'Product deleted',expense_upsert:'Expense recorded',expense_delete:'Expense deleted',accounting_journal_batch:'Accounting entry',customer_credit_receipt:'Customer credit repayment',accounting_upsert:'Accounting record',memory_insert:'Shericeri memory',merchant_upsert:'Business profile',purchase_upsert:'Purchase recorded',cash_upsert:'Cash movement',budget_upsert:'Budget updated'};
     let out='<b>'+pending.length+' '+esc(sheriPendingText('pending activities on this device'))+'</b> · '+blocked+' '+esc(sheriPendingText('need attention'));if(!pending.length)out='<b>'+esc(sheriPendingText('Everything is synchronized.'))+'</b>';
     for(const item of pending){
       const op=item.op||{},status=item.blocked?'Needs attention':item.next_retry_at&&new Date(item.next_retry_at)>new Date()?'Waiting for retry':'Waiting to sync';
@@ -2195,6 +2195,7 @@ async function sheriSyncOutboxUnlocked(){
         if(hasEarlierProduct(productId)||hasEarlierCustomer(op.record?.customer_id)||hasEarlierStockChange(productId))continue;
       }
       if(op.type==='sale_cart_upsert'&&(op.records||[]).some(x=>hasEarlierProduct(x.product_id)||hasEarlierCustomer(x.customer_id)||hasEarlierStockChange(x.product_id)))continue;
+      if(op.type==='customer_credit_receipt'&&hasEarlier('sale_cart_upsert',x=>(x.records||[]).some(r=>r.transaction_id===op.transaction_id)))continue;
       try{
         if(op.type==='merchant_upsert'){const {error}=await sb.from('merchants').upsert(sheriServerRecord(op.record),{onConflict:'id'});if(error)throw error}
         else if(op.type==='product_upsert'){await sheriSyncProductOperation(op)}
@@ -2245,6 +2246,7 @@ async function sheriSyncOutboxUnlocked(){
               else if(op.type==='product_upsert'){await sheriSyncProductOperation(op)}
               else if(op.type==='inventory_adjustment'){await sheriSyncInventoryAdjustmentOperation(op)}
         else if(op.type==='sale_cart_upsert'){await sheriSyncSaleCartOperation(op)}
+              else if(op.type==='customer_credit_receipt'){const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{p_payment_id:op.payment_id,p_merchant_id:op.merchant_id,p_transaction_id:op.transaction_id,p_amount:op.amount,p_method:op.method,p_payment_date:op.payment_date,p_reference:op.reference||null,p_notes:op.notes||'Customer credit repayment',p_provider:op.p_provider||null});if(error)throw error;if(data?.ok!==true)throw new Error(data?.message||'Customer credit receipt was not confirmed.');if(op.pending_key)await sheriDelete('meta',op.pending_key);}
         else if(op.type==='sale_upsert'){await sheriSyncSaleOperation(op)}
               else if(op.type==='sale_void'){await sheriSyncVoidSale(op)}
               else if(op.type==='purchase_upsert'){await sheriSyncPurchaseOperation(op)}
@@ -12621,9 +12623,9 @@ function renderCreditReminders(){
 }
 window.aibosCollectCredit=async function(id){
  const x=creditRows().find(v=>v.id===id);if(!x)return sheriToast('This balance is already settled.','warning');
- const raw=prompt('Outstanding: '+money(x.balance)+'\nAmount received:');if(raw===null)return;const amount=Number(raw);
- if(!Number.isFinite(amount)||amount<=0||amount>x.balance+0.005)return sheriToast('Enter a valid amount not greater than the outstanding balance.','error');
- const method=String(prompt(sheriDocumentText('Payment method: cash or momo','Mode de paiement : espèces ou MoMo','Uburyo bwo kwishyura: amafaranga cyangwa MoMo','Njia ya malipo: pesa taslimu au MoMo'),'cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast('Payment method must be cash or momo.','error');
+ const raw=prompt(sheriDocumentText('Outstanding:','Solde restant :','Umwenda usigaye:','Salio linalobaki:')+' '+money(x.balance)+'\\n'+sheriDocumentText('Amount received:','Montant reçu :','Amafaranga yakiriwe:','Kiasi kilichopokelewa:'));if(raw===null)return;const amount=Number(raw);
+ if(!Number.isFinite(amount)||amount<=0||amount>x.balance+0.005)return sheriToast(sheriDocumentText('Enter a valid amount not greater than the outstanding balance.','Saisissez un montant valide ne dépassant pas le solde restant.','Andika amafaranga atarenze umwenda usigaye.','Weka kiasi halali kisichozidi salio linalobaki.'),'error');
+ const method=String(prompt(sheriDocumentText('Payment method: cash or momo','Mode de paiement : espèces ou MoMo','Uburyo bwo kwishyura: amafaranga cyangwa MoMo','Njia ya malipo: pesa taslimu au MoMo'),'cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast(sheriDocumentText('Payment method must be cash or momo.','Le mode de paiement doit être espèces ou MoMo.','Uburyo bwo kwishyura bugomba kuba amafaranga cyangwa MoMo.','Njia ya malipo lazima iwe pesa taslimu au MoMo.'),'error');
  let provider=null,reference=null;
  if(method==='momo'){
   const choice=prompt(sheriDocumentText('Mobile Money provider: MTN or Airtel','Fournisseur Mobile Money : MTN ou Airtel','Umuyoboro wa Mobile Money: MTN cyangwa Airtel','Mtoa huduma wa Mobile Money: MTN au Airtel'),'MTN');
@@ -12634,40 +12636,55 @@ window.aibosCollectCredit=async function(id){
   const enteredReference=prompt(sheriDocumentText('Provider transaction reference (optional)','Référence de transaction (facultatif)','Nomero y’ikorwa (si ngombwa)','Rejea ya muamala (si lazima)'),'');
   if(enteredReference===null)return;
   reference=String(enteredReference).trim()||null;
-  if(reference&&reference.length>160)return sheriToast('The Mobile Money reference cannot exceed 160 characters.','error');
+  if(reference&&reference.length>160)return sheriToast(sheriDocumentText('The Mobile Money reference cannot exceed 160 characters.','La référence Mobile Money ne peut pas dépasser 160 caractères.','Nomero ya Mobile Money ntishobora kurenga inyuguti 160.','Rejea ya Mobile Money haiwezi kuzidi herufi 160.'),'error');
  }
- if(!navigator.onLine)return sheriToast('Customer repayments require an online connection.','error');
  try{
-  const merchantId=state.merchant.id;
-  const pendingKey='pending_customer_receipt:'+merchantId+':'+id;
+  const merchantId=state.merchant.id,pendingKey='pending_customer_receipt:'+merchantId+':'+id;
   let pending=await sheriGet('meta',pendingKey);
-  if(pending&&(Number(pending.amount)!==amount||pending.method!==method)){
-    throw new Error('A previous receipt attempt for this invoice is still awaiting confirmation. Retry it using the same amount and method before recording another receipt.');
-  }
-  if(pending&&pending.payment_provider===undefined){
-    pending.payment_provider=provider;
-    pending.reference=null;
-    reference=null;
-    await sheriPut('meta',pendingKey,pending);
-  }
-  if(pending&&((pending.payment_provider??null)!==provider||(pending.reference??null)!==reference)){
-    throw new Error('A previous receipt attempt is still awaiting confirmation. Retry it using the same provider and reference before recording another receipt.');
-  }
+  if(pending&&(Number(pending.amount)!==amount||pending.method!==method))throw new Error(sheriDocumentText('A previous receipt attempt is still awaiting sync. Retry it with the same amount and method first.','Un reçu précédent attend encore sa synchronisation. Réessayez d’abord avec le même montant et le même mode.','Inyemezabwishyu ibanza iracyategereje koherezwa. Banza wongere ugerageze ukoresheje amafaranga n’uburyo bimwe.','Risiti ya awali bado inasubiri kusawazishwa. Ijaribu tena kwa kiasi na njia ile ile kwanza.'));
+  if(pending&&pending.payment_provider===undefined){pending.payment_provider=provider;pending.reference=null;reference=null;await sheriPut('meta',pendingKey,pending);}
+  if(pending&&((pending.payment_provider??null)!==provider||(pending.reference??null)!==reference))throw new Error(sheriDocumentText('A previous receipt attempt is still awaiting sync. Retry it with the same provider and reference.','Un reçu précédent attend encore sa synchronisation. Réessayez avec le même fournisseur et la même référence.','Inyemezabwishyu ibanza iracyategereje koherezwa. Ongera ugerageze ukoresheje umuyoboro na nomero bimwe.','Risiti ya awali bado inasubiri kusawazishwa. Ijaribu tena kwa mtoa huduma na rejea ile ile.'));
   if(!pending){
-    pending={key:pendingKey,merchant_id:merchantId,transaction_id:id,amount,method,payment_provider:provider,reference,payment_id:sheriUuid(),payment_date:sheriLocalDateKey(new Date()),created_at:sheriNow()};
-    await sheriPut('meta',pendingKey,pending);
+   pending={key:pendingKey,merchant_id:merchantId,transaction_id:id,amount,method,payment_provider:provider,reference,payment_id:sheriUuid(),payment_date:sheriLocalDateKey(new Date()),created_at:sheriNow()};
+   await sheriPut('meta',pendingKey,pending);
   }
-  const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{
-    p_payment_id:pending.payment_id,p_merchant_id:merchantId,p_transaction_id:id,
-    p_amount:pending.amount,p_method:pending.method,p_payment_date:pending.payment_date,
-    p_reference:pending.reference,p_notes:'Customer credit repayment',p_provider:pending.payment_provider
-  });
-  if(error)throw error;
-  if(data?.ok!==true)throw Object.assign(new Error('Payment was not confirmed.'),{error_code:data?.error_code||data?.code});
-  await sheriDelete('meta',pendingKey);
-  await sheriLoadAccountingSnapshot(merchantId);render();
-  sheriToast(sheriLocalized('Payment recorded. Accounts Receivable reduced.','Paiement enregistré. Les créances clients ont été réduites.','Ubwishyu bwanditswe. Umwenda w’abakiriya wagabanutse.'));
-}catch(e){console.warn('[Customer receipt]',e);sheriToast(sheriSafeErrorMessage(e,'The payment could not be confirmed. Retry using the same pending payment details.','Le paiement n’a pas pu être confirmé. Réessayez avec les mêmes détails de paiement en attente.','Ubwishyu ntibwemejwe. Ongera ugerageze ukoresheje amakuru amwe y’ubwishyu butegereje.','Malipo hayakuweza kuthibitishwa. Jaribu tena kwa kutumia maelezo yale yale ya malipo yanayosubiri.'),'error');}
+  // Persist the receipt and its balanced local journal before queuing server replay.
+  await accEnsureBase();
+  const cash=accAccountCode(method==='momo'?'1020':'1000'),ar=accAccountCode('1100');
+  if(!cash?.id||!ar?.id)throw new Error(sheriDocumentText('Cash, MoMo or Accounts Receivable account is missing.','Le compte espèces, MoMo ou créances clients est introuvable.','Konti y’amafaranga, MoMo cyangwa imyenda y’abakiriya ntiboneka.','Akaunti ya pesa taslimu, MoMo au inayopaswa kupokea haipo.'));
+  pending.journal_entry_id=pending.journal_entry_id||sheriUuid();
+  pending.debit_line_id=pending.debit_line_id||sheriUuid();
+  pending.credit_line_id=pending.credit_line_id||sheriUuid();
+  pending.local_saved=true;
+  await sheriPut('meta',pendingKey,pending);
+  let payment=(state.payments||[]).find(p=>p.id===pending.payment_id);
+  if(!payment){
+   payment={id:pending.payment_id,merchant_id:merchantId,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),direction:'receipt',source_type:'sale_invoice',source_id:id,account_id:cash.id,amount:pending.amount,payment_date:pending.payment_date,reference:pending.reference,notes:'Customer credit repayment',payment_provider:pending.payment_provider,created_at:pending.created_at};
+   state.payments.push(payment);
+  }
+  await sheriPut('payments',payment.id,{merchant_id:merchantId,record:{...payment}});
+  let entry=(state.journalEntries||[]).find(e=>e.id===pending.journal_entry_id);
+  if(!entry){
+   entry={id:pending.journal_entry_id,merchant_id:merchantId,entry_date:pending.payment_date,description:'Customer credit repayment · '+x.invoice,source_type:'sale_receipt',source_id:pending.payment_id,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),created_at:pending.created_at};
+   state.journalEntries.push(entry);
+  }
+  await sheriPut('journalEntries',entry.id,{merchant_id:merchantId,record:{...entry}});
+  const journalLines=[
+   {id:pending.debit_line_id,merchant_id:merchantId,journal_entry_id:entry.id,account_id:cash.id,debit:pending.amount,credit:0,memo:method==='momo'?'Customer repayment received by MoMo':'Customer repayment received in cash',created_by_name:sheriCurrentActor()},
+   {id:pending.credit_line_id,merchant_id:merchantId,journal_entry_id:entry.id,account_id:ar.id,debit:0,credit:pending.amount,memo:'Reduce customer accounts receivable',created_by_name:sheriCurrentActor()}
+  ];
+  for(const line of journalLines){
+   const ix=(state.journalLines||[]).findIndex(v=>v.id===line.id);
+   if(ix>=0)state.journalLines[ix]=line;else state.journalLines.push(line);
+   await sheriPut('journalLines',line.id,{merchant_id:merchantId,record:{...line}});
+  }
+  const queued=(await sheriGetAll('outbox')).some(v=>v.op?.type==='customer_credit_receipt'&&v.op.payment_id===pending.payment_id);
+  if(!queued)await sheriQueue({type:'customer_credit_receipt',payment_id:pending.payment_id,merchant_id:merchantId,transaction_id:id,amount:pending.amount,method:pending.method,payment_date:pending.payment_date,reference:pending.reference,p_provider:pending.payment_provider,pending_key:pendingKey,notes:'Customer credit repayment'});
+  try{await accAudit('create','payment',pending.payment_id,{amount:pending.amount,method,provider,source_type:'sale_invoice',source_id:id,reference,offline_capable:true});}catch(auditError){console.warn('[Customer receipt] audit queue failed',auditError);}
+  render();
+  const status=navigator.onLine?sheriDocumentText('Payment saved; synchronization is pending.','Paiement enregistré ; synchronisation en attente.','Ubwishyu bwabitswe; koherezwa birategerejwe.','Malipo yamehifadhiwa; usawazishaji unasubiri.'):sheriDocumentText('Payment saved on this device. It will sync when internet returns.','Paiement enregistré sur cet appareil. Il sera synchronisé au retour d’Internet.','Ubwishyu bwabitswe kuri iki gikoresho. Buzoherezwa internet igarutse.','Malipo yamehifadhiwa kwenye kifaa hiki. Yatasawazishwa mtandao utakaporudi.');
+  sheriToast(status,'success');
+ }catch(e){console.warn('[Customer receipt]',e);sheriToast(sheriSafeErrorMessage(e,'The payment could not be saved safely. No reminder was cleared.','Le paiement n’a pas pu être enregistré en toute sécurité. Aucun rappel n’a été supprimé.','Ubwishyu ntibwabitswe neza. Nta kwibutsa kwakuweho.','Malipo hayakuweza kuhifadhiwa kwa usalama. Hakuna kikumbusho kilichoondolewa.'),'error');}
 };
 document.addEventListener('input',e=>{if(['saleQty','salePrice'].includes(e.target?.id))updateAmount();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addControls);else addControls();
