@@ -10288,8 +10288,8 @@ addOSPurchase=async function(){
   const AIBOS_LOCALE_CACHE_DB='aibos_locale_cache_v1';
   function isIsolatedLocaleReviewPreview(){
     const host=String(location.hostname||'').toLowerCase(),path=String(location.pathname||'');
-    const previewHost=/^deploy-preview-\\d+--/.test(host)||
-      (host==='jadookay.github.io'&&path.includes('/preview-live/'))||
+    const previewHost=/^deploy-preview-\d+--/.test(host)||
+      (host==='jadookay.github.io'&&(path==='/ai-merchant-os/'||path.startsWith('/ai-merchant-os/preview-live/')))||
       ((host==='localhost'||host==='127.0.0.1')&&path.includes('/preview-live/'));
     // Android APKs are isolated preview builds. Only the trusted local APK
     // origin may review draft language packs; ordinary production web origins
