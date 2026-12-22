@@ -812,7 +812,7 @@ test("customer receipt retries reuse a durable payment ID until the server confi
   assert.match(previewHtml,/await sheriPut\('meta',pendingKey,pending\)/);
   assert.match(previewHtml,/p_payment_id:op\.payment_id/);
   assert.match(previewHtml,/p_payment_date:op\.payment_date/);
-  assert.match(previewHtml,/await sheriDelete\('meta',pendingKey\)/);
+  assert.match(previewHtml,/if\(op\.pending_key\)await sheriDelete\('meta',op\.pending_key\)/);
   assert.match(previewHtml,/A previous receipt attempt for this invoice is still awaiting confirmation/);
 });
 
