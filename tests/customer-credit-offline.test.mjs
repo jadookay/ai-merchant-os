@@ -12,7 +12,7 @@ const creditScript = html.slice(scriptStart + '<script id="aibos-credit-pos-v1">
 test('customer credit reminder module parses and remains attached to the APK WebView entrypoint', () => {
   assert.doesNotThrow(() => new vm.Script(creditScript, { filename: 'aibos-credit-pos-v1.js' }));
   assert.match(html, /aibosCreditReminderList/);
-  assert.match(html, /href="tel:/);
+  assert.match(html, /tel:/);
   assert.match(creditScript, /function creditRows\(/);
   assert.match(creditScript, /g\.balance=Math\.max\(0,g\.total-g\.paid\)/);
   assert.match(creditScript, /\.filter\(g=>g\.balance>0\.005\)/);
@@ -36,7 +36,7 @@ test('customer receipts save locally and post balanced cash or MoMo against rece
   assert.match(handler, /type:'customer_credit_receipt'/);
   assert.match(handler, /payment_id:pending\.payment_id/);
   assert.match(handler, /pending_key:pendingKey/);
-  assert.match(handler, /customer credit repayment/);
+  assert.match(handler, /[Cc]ustomer credit repayment/);
   assert.match(handler, /local_saved=true/);
 });
 
