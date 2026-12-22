@@ -2391,7 +2391,7 @@ async function sheriServerHeartbeat(){
     return false;
   }
 }
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+if('serviceWorker' in navigator && window.isSecureContext){
   (async()=>{
     try{
       const expected='./shericeri_v14_4_aibos_sync_sw.js';
