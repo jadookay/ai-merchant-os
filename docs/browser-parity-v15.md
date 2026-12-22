@@ -1,6 +1,6 @@
 # AIBOSX V15 browser parity requirements
 
-Status: required V15 workstream; not yet certified.
+Status: implementation in progress; not yet certified. Browser-native offline vault and core module pre-cache are implemented; cross-browser acceptance remains pending.
 
 ## Goal
 
@@ -16,8 +16,8 @@ The browser/PWA must expose the same business workflows and business data as the
 | Accounting, invoices, bills, payments, journals, budgets, reports | Same records, calculations, exports and audit history | Browser print/PDF and downloadable CSV/XLSX/PDF where supported |
 | Payroll and contractors | Same employee, payroll, statutory, approval and draft workflows | Local encrypted drafts; reconnect sync only after authorization |
 | Offline operation | Cached app shell, local data, create/read/update workflows and queued sync | Service Worker + IndexedDB; no CDN dependency for offline-critical assets |
-| Offline sign-in after explicit sign-out | Previously authorized browser profile can unlock its cached workspace | Browser-native credential design required; must not pretend a JS-only 4-digit PIN has Android Keystore security |
-| Encrypted sensitive drafts and backup/restore | Confidentiality, integrity, user/merchant binding and tested restore | WebCrypto AES-GCM; key protection must be appropriate to the browser platform; portable encrypted backup passphrase |
+| Offline sign-in after explicit sign-out | Previously authorized browser profile can unlock its cached workspace | Implemented with a 12+ character browser offline passphrase and WebCrypto; not hardware-backed like Android Keystore |
+| Encrypted sensitive drafts and backup/restore | Confidentiality, integrity, user/merchant/device binding and tested restore | Browser vault uses PBKDF2 + AES-256-GCM; separate portable encrypted backup passphrase |
 | Sync and conflict handling | Idempotent replay, visible pending state, duplicate prevention, conflict review | Foreground reconnect/online-event sync is mandatory; Background Sync is optional enhancement |
 | Languages | English, French, Kinyarwanda and Kiswahili across all dynamic and static surfaces | Language packs bundled/cached for offline use |
 | Shericeri voice | Same commands and business-data authorization | getUserMedia/MediaRecorder with permission handling; bundled offline STT/TTS or honest feature-state fallback |
@@ -51,8 +51,8 @@ The browser/PWA must expose the same business workflows and business data as the
 
 ## Current known gaps from source audit
 
-- The offline PIN verifier and secure-draft encrypt/decrypt paths call `window.AIBOSX_NATIVE`; a normal browser has no Android native bridge. Browser offline unlock and private offline drafts are therefore not yet at feature parity.
-- The existing IndexedDB/outbox and Service Worker are a useful base, but Background Sync is not available in every target browser and cannot be the only sync trigger.
+- Browser offline unlock and private offline drafts now have a WebCrypto implementation in `preview-live/browser-offline-vault.js`. The browser requires a 12+ character passphrase instead of a four-digit PIN; this is browser-profile protection and is not hardware-backed or equivalent to Android Keystore. Cross-browser security and offline session acceptance tests are pending.
+- The existing IndexedDB/outbox and Service Worker are a useful base. The worker now pre-caches the browser vault and first-party payroll, contractor and POS summary modules. Background Sync is not available in every target browser and cannot be the only sync trigger.
 - BarcodeDetector and browser voice APIs vary by engine; the code must include bundled decoder/voice alternatives or an explicit supported fallback.
 - Android Keystore-backed vault guarantees cannot be represented as identical in a browser. The browser design needs its own security review and clear assurance boundary.
 
