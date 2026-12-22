@@ -17,7 +17,7 @@ jobs:
       - name: Install pinned Playwright test runner
         run: npm install --no-save @playwright/test@1.56.1
       - name: Install browser engines
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: npx playwright install --with-deps chromium firefox webkit chrome
       - name: Run browser auth and offline vault tests
         run: npx playwright test --config=playwright.config.cjs
   windows-chromium:
@@ -30,6 +30,6 @@ jobs:
       - name: Install pinned Playwright test runner
         run: npm install --no-save @playwright/test@1.56.1
       - name: Install Chromium
-        run: npx playwright install chromium
+        run: npx playwright install msedge
       - name: Run Windows browser auth smoke tests
-        run: npx playwright test --config=playwright.config.cjs --project=chromium-desktop
+        run: npx playwright test --config=playwright.config.cjs --project=edge-desktop
