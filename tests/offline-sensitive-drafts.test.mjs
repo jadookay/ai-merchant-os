@@ -134,6 +134,53 @@ test('V15 migration restore commits business records and re-encrypted private dr
   assert.doesNotMatch(importer,/await sheriStoreSecureDraft\(/);
 });
 
+
+test('atomic migration restore writes real business rows and encrypted draft envelopes, and aborts partial writes',async()=>{
+  const helperStart=html.indexOf('const SHERI_MIGRATION_STORES=');
+  const helperEnd=html.indexOf('function sheriRenderMigrationBackupPanel()',helperStart);
+  assert.ok(helperStart>=0&&helperEnd>helperStart,'migration store and atomic helper source must exist');
+  const helperSource=html.slice(helperStart,helperEnd);
+  const context={};
+  vm.runInNewContext(helperSource,context,{filename:'migration-atomic-restore.js'});
+  class FakeIndexedDB {
+    constructor(failStore=null){this.data=new Map();this.failStore=failStore;}
+    transaction(names){
+      const staged=new Map(names.map(name=>[name,new Map()]));
+      let aborted=false;
+      const tx={
+        objectStore:name=>({put:row=>{
+          if(this.failStore===name)throw new Error('simulated DataCloneError');
+          staged.get(name).set(row.key,structuredClone(row));
+          return {};
+        }}),
+        abort:()=>{aborted=true;queueMicrotask(()=>tx.onabort?.())}
+      };
+      queueMicrotask(()=>{
+        if(aborted)return;
+        for(const [name,rows] of staged){
+          if(!this.data.has(name))this.data.set(name,new Map());
+          for(const [key,row] of rows)this.data.get(name).set(key,row);
+        }
+        tx.oncomplete?.();
+      });
+      return tx;
+    }
+  }
+  const draftEnvelope={key:'secure-offline-draft:merchant-1:payroll_employee:employee-1',kind:'secure_offline_draft',merchant_id:'merchant-1',user_id:'user-1',ciphertext:'AES-GCM:test-ciphertext'};
+  const additions={merchants:[{key:'merchant-1',id:'merchant-1',name:'Test shop'}],sales:[{key:'sale-1',merchant_id:'merchant-1',total:12500}],products:[{key:'product-1',merchant_id:'merchant-1',name:'Rice',quantity:8}]};
+  const db=new FakeIndexedDB();
+  const restored=await context.sheriMigrationCommitRestoreAtomically(db,additions,[draftEnvelope]);
+  assert.equal(restored,1);
+  assert.equal(db.data.get('merchants').get('merchant-1').name,'Test shop');
+  assert.equal(db.data.get('sales').get('sale-1').total,12500);
+  assert.equal(db.data.get('products').get('product-1').quantity,8);
+  assert.equal(db.data.get('meta').get(draftEnvelope.key).ciphertext,'AES-GCM:test-ciphertext');
+
+  const failingDb=new FakeIndexedDB('sales');
+  await assert.rejects(context.sheriMigrationCommitRestoreAtomically(failingDb,additions,[draftEnvelope]),/simulated DataCloneError/);
+  assert.equal(failingDb.data.size,0,'a failed write must roll back all earlier queued writes');
+});
+
 test('all newly introduced offline payroll and contractor messages include Kiswahili',()=>{
   for(const source of [payroll,contractors]){
     assert.match(source,/sw:\{/);
