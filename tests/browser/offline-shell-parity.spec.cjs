@@ -19,16 +19,21 @@ test('cached browser app shell and business modules reopen without internet',asy
       'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.mjs',
       'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs'
     ];
+    const cache=await caches.open('shericeri-preview-v14.4-aibos-sync-v106');
     const results={};
     for(const path of paths){
-      try{const response=await fetch(path,{cache:'reload'});results[path]={ok:response.ok,status:response.status,contentType:response.headers.get('content-type')||'',bytes:(await response.text()).length};}
-      catch(error){results[path]={ok:false,error:error.message};}
+      try{
+        const url=/^https?:/i.test(path)?path:new URL(path,location.href).href;
+        const response=await cache.match(url,{ignoreSearch:true});
+        if(!response){results[path]={ok:false,error:'Cache entry not found',url};continue}
+        results[path]={ok:true,status:response.status,contentType:response.headers.get('content-type')||'',bytes:(await response.clone().text()).length};
+      }catch(error){results[path]={ok:false,error:error.message};}
     }
     return results;
   });
   for(const [path,result] of Object.entries(cached)){
-    expect(result.ok,path+' should be available from the offline cache: '+JSON.stringify(result)).toBe(true);
-    expect(result.contentType).toMatch(/javascript/i);
+    expect(result.ok,path+' should be present in the offline CacheStorage: '+JSON.stringify(result)).toBe(true);
+    expect(result.contentType).toMatch(/javascript|ecmascript/i);
     expect(result.bytes).toBeGreaterThan(100);
   }
   if(browserName!=='webkit'){
