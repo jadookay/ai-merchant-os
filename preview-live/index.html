@@ -12982,7 +12982,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       window.__SHERI_SUPABASE_READY=Promise.resolve(true);
       const client=await sheriInitSupabase();
       if(!window.__SHERI_OFFLINE_PIN_AUTH_LISTENER_BOUND){
-        client.auth.onAuthStateChange((event,authSession)=>{
+        client.auth.onAuthStateChange(async (event,authSession)=>{
           if(authSession){
             session=authSession;
             if(event==='TOKEN_REFRESHED'&&state.merchant?.id&&authSession.refresh_token){
@@ -13025,6 +13025,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.addEventListener('offline',()=>{
     if(window.__SHERI_OFFLINE_PIN_SESSION)sheriSetConnectivity('offline',tr('Offline PIN access is active.','L’accès par PIN hors ligne est actif.','PIN yo kuri offline irakora.','Ufikiaji wa PIN ya nje ya mtandao unatumika.'));
   });
+  window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON=ensureUnlockButton;
   ensureUnlockButton();ensureSettingsPinButton();
   window.addEventListener('pageshow',()=>{ensureUnlockButton();ensureSettingsPinButton()});
 })();
