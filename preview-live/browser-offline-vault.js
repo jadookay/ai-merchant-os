@@ -5,6 +5,35 @@
  */
 (function(){
   'use strict';
+  const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v108';
+  const CORE_CACHE_ASSETS=['./browser-offline-vault.js','./payroll.js?v=1','./contractors.js?v=1','./pos-payment-summary.js?v=3'];
+  const EXPORT_CACHE_ASSETS=[
+    'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.mjs',
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs'
+  ];
+  async function precacheBrowserAssets(){
+    if(!globalThis.isSecureContext||!navigator.serviceWorker||!navigator.onLine||!globalThis.caches||globalThis.AIBOSX_NATIVE)return false;
+    try{
+      await navigator.serviceWorker.ready;
+      const cache=await caches.open(CACHE_NAME);
+      let complete=true;
+      for(const asset of CORE_CACHE_ASSETS){
+        const url=new URL(asset,document.baseURI).href;
+        try{const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);await cache.put(url,response.clone())}
+        catch(error){complete=false;console.warn('[AIBOSX browser cache] first-party asset unavailable',url,error)}
+      }
+      for(const url of EXPORT_CACHE_ASSETS){
+        try{const request=new Request(url,{mode:'cors',cache:'no-store'});const response=await fetch(request);if(!response.ok)throw new Error('HTTP '+response.status);await cache.put(request,response.clone())}
+        catch(error){complete=false;console.warn('[AIBOSX browser cache] export asset unavailable',url,error)}
+      }
+      return complete;
+    }catch(error){console.warn('[AIBOSX browser cache] pre-cache unavailable',error);return false}
+  }
+  globalThis.__AIBOSX_BROWSER_CACHE_READY=precacheBrowserAssets();
+  if(typeof window!=='undefined')window.addEventListener('online',()=>{globalThis.__AIBOSX_BROWSER_CACHE_READY=precacheBrowserAssets()});
   const PROFILE_KEY='aibosx_browser_offline_profile_v1';
   const SESSION_KEY='aibosx_browser_offline_session_v1';
   const LOCK_KEY='aibosx_browser_offline_lock_v1';
