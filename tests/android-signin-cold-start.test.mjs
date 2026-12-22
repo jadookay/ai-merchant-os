@@ -33,12 +33,12 @@ test('slow first paint receives repeated DOM checks rather than an immediate fal
   assert.match(activity, /postDelayed\(startupRecoveryFallback, 4000L\)/);
 });
 
-test('V14 is isolated from V13 and keeps the offline PIN native bridge in the APK', () => {
-  assert.match(gradle, /applicationId 'rw\.jadookay\.aibos\.preview\.offlinerestore\.testv14'/);
+test('V15 retains the original AIBOSX package identity and offline PIN native bridge', () => {
+  assert.match(gradle, /applicationId 'rw\.jadookay\.aibos'/);
   assert.match(gradle, /versionCode 15/);
   assert.match(workflow, /AIBOSX-V15-Migration-Debug/);
-  assert.match(workflow, /testv14/);
-  assert.match(emulator, /testv14/);
+  assert.match(workflow, /test \"\$PACKAGE\" = \"rw\.jadookay\.aibos\"/);
+  assert.match(emulator, /PACKAGE=rw\.jadookay\.aibos/);
   for (const method of ['setOfflinePin', 'getOfflinePinProfile', 'verifyOfflinePin', 'storeOfflineSession', 'getOfflineSession']) {
     assert.ok(activity.includes(method), `Missing native offline PIN method: ${method}`);
   }
