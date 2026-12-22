@@ -3,7 +3,8 @@ const { test, expect } = require('@playwright/test');
 test('cached browser app shell and business modules reopen without internet',async({page,context})=>{
   await page.goto('http://127.0.0.1:4173/preview-live/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.AIBOSX_BROWSER_VAULT);
-  if(!('serviceWorker' in navigator))test.skip(true,'Service Workers are not supported in this browser profile');
+  const swSupported=await page.evaluate(()=>'serviceWorker' in navigator);
+  if(!swSupported)test.skip(true,'Service Workers are not supported in this browser profile');
   await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:15000});
