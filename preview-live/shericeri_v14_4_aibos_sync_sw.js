@@ -1,10 +1,10 @@
 /* Shericeri V14.4 — inheritance-safe offline application shell + sync wake-up worker */
-const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v104';
+const CACHE_NAME='shericeri-preview-v14.4-aibos-sync-v105';
 const APP='./index.html';
 const APP_URL=new URL(APP,self.registration.scope).href;
 const BRAND_LOGO='./assets/aibosx-logo.webp';
 const BRAND_LOGO_URL=new URL(BRAND_LOGO,self.registration.scope).href;
-const RELEASE='V14.4.104';
+const RELEASE='V14.4.105';
 const ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const CORE_ASSETS=[
   './browser-offline-vault.js',
@@ -62,11 +62,14 @@ self.addEventListener('install',event=>{
         // These modules may be opened lazily, so relying only on runtime caching
         // would leave a fresh offline browser without payroll/contractor/POS UI.
         for(const asset of CORE_ASSETS){
-          try{
-            const request=new Request(new URL(asset,self.registration.scope).href,{cache:'reload'});
-            const response=await fetch(request);
-            if(response&&response.ok)await cache.put(request,response.clone());
-          }catch(error){console.warn('[AIBOSX SW] core asset precache failed',asset,error)}
+          const assetUrl=new URL(asset,self.registration.scope).href;
+          // Core modules are required to open the full workspace offline.
+          // Do not activate a partial cache and then report offline readiness.
+          const request=new Request(assetUrl,{cache:'reload'});
+          const response=await fetch(request);
+          if(!response||!response.ok)throw new Error('Required offline asset could not be cached: '+asset+' ('+(response?.status||'no response')+')');
+          await cache.put(assetUrl,response.clone());
+          if(!await cache.match(assetUrl))throw new Error('Required offline asset cache verification failed: '+asset);
         }
         // The application boot requires supabase-js even when the merchant is
         // working offline. Pre-cache the exact CDN entry points used by index.html.
@@ -133,13 +136,25 @@ self.addEventListener('fetch',event=>{
     return;
   }
   if(url.origin===location.origin){
-    event.respondWith(fetch(request,{cache:'no-store'}).then(response=>{
-      if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy)).catch(()=>{});}
-      return response;
-    }).catch(()=>caches.open(CACHE_NAME).then(async cache=>{
-      // Ignore query-string differences when recovering cached first-party assets offline.
-      const cached=await cache.match(request,{ignoreSearch:true});
-      return cached||cache.match(APP);
-    })));
+    event.respondWith(caches.open(CACHE_NAME).then(async cache=>{
+      const coreAsset=CORE_ASSETS.some(asset=>new URL(asset,self.registration.scope).pathname===url.pathname);
+      // Serve the offline-critical first-party modules from the verified release
+      // cache first. This is deterministic across Chromium, WebKit and Firefox.
+      if(coreAsset){
+        const cached=await cache.match(url.href,{ignoreSearch:true});
+        if(cached)return cached;
+      }
+      try{
+        const response=await fetch(request,{cache:'no-store'});
+        if(response&&response.ok)await cache.put(request,response.clone()).catch(()=>{});
+        return response;
+      }catch(error){
+        const cached=await cache.match(request,{ignoreSearch:true});
+        if(cached)return cached;
+        const app=await cache.match(APP_URL);
+        if(app)return app;
+        throw error;
+      }
+    }));
   }
 });
