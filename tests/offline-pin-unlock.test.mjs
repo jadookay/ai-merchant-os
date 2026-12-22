@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const html = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const java = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
+const worker = readFileSync(new URL('../preview-live/shericeri_v14_4_aibos_sync_sw.js', import.meta.url), 'utf8');
 
 test('offline PIN is a four-digit Android Keystore-backed verifier', () => {
   assert.match(java, /KeyStore\.getInstance\("AndroidKeyStore"\)/);
@@ -96,4 +97,13 @@ test('browser users get a WebCrypto-encrypted, device-bound offline vault',()=>{
   assert.match(browserVault,/getOfflineSession/);
   assert.doesNotMatch(browserVault,/localStorage\.setItem\(SESSION_KEY,raw\)/);
   assert.doesNotThrow(()=>new vm.Script(browserVault,{filename:'browser-offline-vault.js'}));
+});
+
+
+test('browser service worker precaches all first-party business modules for offline cold start',()=>{
+  assert.match(worker,/const CACHE_NAME='shericeri-preview-v14\.4-aibos-sync-v102'/);
+  for(const asset of ['./browser-offline-vault.js','./payroll.js?v=1','./contractors.js?v=1','./pos-payment-summary.js?v=3'])assert.ok(worker.includes(asset),asset);
+  assert.match(worker,/for\(const asset of CORE_ASSETS\)/);
+  assert.match(worker,/cache\.put\(request,response\.clone\(\)\)/);
+  assert.doesNotThrow(()=>new vm.Script(worker,{filename:'aibosx-service-worker.js'}));
 });
