@@ -107,7 +107,7 @@ test('browser service worker precaches all first-party business modules for offl
   assert.match(worker,/cache\.put\(request,response\.clone\(\)\)/);
   assert.ok(worker.includes('https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js'));
   assert.match(worker,/isZxingRuntime/);
-  assert.match(html,/typeof window\\.BarcodeDetector==='function'/);
+  assert.match(html,/typeof window\.BarcodeDetector==='function'/);
   assert.match(html,/decodeFromVideoDevice/);
   assert.doesNotThrow(()=>new vm.Script(worker,{filename:'aibosx-service-worker.js'}));
 });
