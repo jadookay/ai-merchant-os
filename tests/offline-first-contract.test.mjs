@@ -125,7 +125,7 @@ test('AI Advisor local agent is parsed and routed before any cloud request',()=>
   for(const source of [root,preview]){
     const agent=body(source,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
     assert.doesNotThrow(()=>new Function(agent),'Local AI Advisor agent must be valid JavaScript');
-    assert.doesNotMatch(agent,/\\bsb\\.(?:from|rpc|functions\\.invoke)\\s*\\(/);
+    assert.doesNotMatch(agent,/\bsb\.(?:from|rpc|functions\.invoke)\s*\(/);
     const ask=body(source,'async function askAI(webSearch){','function offlineAnswer(q){');
     assert.ok(ask.indexOf('await sheriAdvisorLocalAgent(typedQuestion)')<ask.indexOf("sb.functions.invoke('quick-service'"),'Local agent must run before cloud AI');
     assert.match(agent,/sheriAiAccessScope\(\)/);
@@ -149,6 +149,13 @@ test('AI Advisor covers core business domains from device-local state',()=>{
   const agent=body(preview,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
   for(const store of ['sales','products','customers','suppliers','purchases','expenses','payments','cashEntries','journalEntries','journalLines','accounts','auditLog','teamMembers'])assert.ok(agent.includes("records('"+store+"')")||agent.includes("has('"+store+"')")||agent.includes("unavailable('"+store+"')"),'Missing local tool data source '+store);
   assert.match(agent,/Business snapshot/);
-  assert.match(agent,/inventory\\.expiry/);
-  assert.match(agent,/accounting\\.trial_balance/);
+  assert.match(agent,/inventory\.expiry/);
+  assert.match(agent,/accounting\.trial_balance/);
+});
+
+test('AI Advisor combines sales, cost of goods and expenses for cross-domain questions',()=>{
+  const agent=body(preview,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
+  assert.match(agent,/if\(isSales&&isFinance\)/);
+  assert.match(agent,/grossProfit|gross=/);
+  assert.match(agent,/operational estimate; not a full ledger profit/);
 });
