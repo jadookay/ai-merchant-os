@@ -3949,8 +3949,8 @@ async function sheriAdvisorLocalAgent(question){
   try{pending=await sheriGetAll('outbox')}catch(_){}
   try{conflicts=await sheriGetAll('conflicts')}catch(_){}
   const pendingCount=Array.isArray(pending)?pending.length:null,conflictCount=Array.isArray(conflicts)?conflicts.length:null;
-  const footer='\n\n'+L.basis+'. '+L.pending+': '+(pendingCount===null?'unknown':pendingCount)+'.'+(conflictCount===null?'':' Conflicts requiring review: '+conflictCount)+ '\n'+L.coverage+': '+coverage.join(' · ');
-  const response=(body,meta={})=>({handled:true,answer:body+footer,...meta});
+  const footer='\n\n'+L.basis+' ('+todayKey+'). '+L.pending+': '+(pendingCount===null?'unknown':pendingCount)+'.'+(conflictCount===null?'':' Conflicts requiring review: '+conflictCount)+ '\n'+L.coverage+': '+coverage.join(' · ');
+  const response=(body,meta={})=>({handled:true,answer:body+footer+(meta.toolTrace?'\nTools used: '+meta.toolTrace.join(', '):''),...meta});
   const denied=(key)=>response(L.denied,{restricted:key});
   const missing=(key)=>response(L.limited+' '+(L[key]||key)+' — '+L.incomplete,{incomplete:key});
   const sales=records('sales').filter(x=>!x.voided),products=records('products').filter(x=>!x.deleted),expenses=records('expenses').filter(x=>!x.deleted);
