@@ -42,7 +42,7 @@ test('PDF and spreadsheet export library readiness is shared and retryable', () 
 test('financial report PDF and spreadsheet exports have offline fallbacks', () => {
   for (const source of [root, preview]) {
     const start=source.indexOf('async function exportStatement(id,title,kind){');
-    const end=source.indexOf('\\nfunction accCashFlowForPeriod(',start);
+    const end=source.indexOf('\nfunction accCashFlowForPeriod(',start);
     const body=source.slice(start,end);
     assert.ok(body.includes("return sheriPdfOfflineFallback("));
     assert.ok(body.includes("type:'text/csv;charset=utf-8'"));
