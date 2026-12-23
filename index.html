@@ -6815,11 +6815,11 @@ async function exportStatement(id,title,kind){
       await sheriEnsureXlsx();
       const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb,ws,title.slice(0,31));
-      XLSX.writeFile(wb,filename+'.xlsx');return;
+      const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),filename+'.xlsx',sheriDocumentShell(XLSX.utils.sheet_to_html(ws)));return;
     }
     if(kind==='doc'){
-      const html=`<html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body><h2>${esc(state.merchant?.name||'Business')} — ${esc(title)}</h2>${el.innerHTML}
-</body></html>`;
+      const html=`<html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body><h2>${esc(state.merchant?.name||'Business')} — ${esc(title)}</h2>${el.innerHTML}</body></html>`;
       downloadBlob(new Blob(['\\ufeff',html],{type:'application/msword'}),filename+'.doc');return;
     }
     if(kind==='pdf'){
@@ -6828,9 +6828,22 @@ async function exportStatement(id,title,kind){
       d.text(`${state.merchant?.name||'Business'} — ${title}`,14,15);
       const body=rows.slice(1);
       d.autoTable({startY:22,head:[['Item','Amount']],body:body.length?body:[['','No data']],styles:{fontSize:9}});
-      d.save(filename+'.pdf');return;
+      downloadBlob(d.output('blob'),filename+'.pdf');return;
     }
-  }catch(error){console.error('[AIBOS export] Statement export failed',error);alert(error?.message||'Could not export this statement. Please try again.');}
+  }catch(error){
+    console.warn('[AIBOS export] Statement export using local fallback',error);
+    if(kind==='pdf'){
+      const table='<table><thead><tr>'+rows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      return sheriPdfOfflineFallback(title,table,filename+'.pdf');
+    }
+    if(kind==='xlsx'){
+      const csv=rows.map(row=>row.map(value=>{const cell=String(value??'');return /[",\\n]/.test(cell)?'"'+cell.replace(/"/g,'""')+'"':cell}).join(',')).join('\\n');
+      const table='<table><tbody>'+rows.map(row=>'<tr>'+row.map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),filename+'.csv',sheriDocumentShell(table));
+      sheriToast('Spreadsheet library unavailable. A CSV copy was prepared offline.','warning');return;
+    }
+    alert(error?.message||'Could not export this statement. Please try again.');
+  }
 }
 function accCashFlowForPeriod(startDate,endDate){
   const cashIds=new Set((state.accounts||[]).filter(a=>['1000','1010','1020'].includes(String(a.code))||(state.bankAccounts||[]).some(b=>b.account_id===a.id)).map(a=>a.id));
