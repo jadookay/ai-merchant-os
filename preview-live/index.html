@@ -4327,6 +4327,13 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
 function downloadBlob(blob,filename,previewHtml){
   return sheriOpenDocumentViewer(blob,filename,previewHtml);
 }
+function sheriPdfOfflineFallback(title,body,filename){
+  const note=sheriDocumentText('PDF tools are not available offline. Choose Print, then select Save as PDF in the system print dialog.','Les outils PDF ne sont pas disponibles hors ligne. Choisissez Imprimer, puis Enregistrer au format PDF dans la boîte de dialogue.','Ibikoresho bya PDF ntibiboneka udafite internet. Hitamo Gucapa, hanyuma uhitemo Kubika nka PDF mu idirishya ryo gucapa.','Zana za PDF hazipatikani nje ya mtandao. Chagua Chapisha, kisha uchague Hifadhi kama PDF kwenye kidirisha cha uchapishaji.');
+  const html=sheriDocumentShell('<h2>'+esc(title)+'</h2>'+body+'<p class="sub" style="margin-top:24px">'+esc(note)+'</p>');
+  downloadBlob(new Blob([html],{type:'text/html'}),String(filename||'document').replace(/\\.pdf$/i,'.html'),html);
+  sheriToast(sheriDocumentText('Print-ready offline document opened. Use Print → Save as PDF.','Document prêt à imprimer ouvert hors ligne. Utilisez Imprimer → Enregistrer au format PDF.','Inyandiko yiteguye gucapwa yafunguwe udafite internet. Koresha Gucapa → Kubika nka PDF.','Hati tayari kuchapishwa imefunguliwa nje ya mtandao. Tumia Chapisha → Hifadhi kama PDF.'),'warning');
+  return true;
+}
 function sheriInventoryExportHeaders(){
   return [
     sheriDocumentAutoText('Name'),sheriDocumentAutoText('Category'),sheriDocumentAutoText('Cost'),
@@ -4365,7 +4372,12 @@ async function exportPDF(){
     doc.text(String(state.merchant.name)+' — '+title,14,15);
     doc.autoTable({startY:22,head:[sheriInventoryExportHeaders()],body:exportRows(),styles:{fontSize:8}});
     downloadBlob(doc.output('blob'),'inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
-  }catch(error){console.error('[AIBOS export] PDF failed',error);alert(sheriLocalizedErrorMessage(error,'PDF export failed. Please try again.','L’exportation PDF a échoué. Veuillez réessayer.','Kohereza muri PDF ntibyashobotse. Ongera ugerageze.','Uhamishaji wa PDF umeshindwa. Tafadhali jaribu tena.'))}
+  }catch(error){
+    console.warn('[AIBOS export] PDF library unavailable; opening offline print fallback',error);
+    const rows=[sheriInventoryExportHeaders(),...exportRows()];
+    const table='<table><thead><tr>'+rows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    return sheriPdfOfflineFallback(sheriDocumentAutoText('Inventory'),table,'inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
+  }
 }
 // ── Import ───────────────────────────────────────────────────────────────
 async function handleImportFile(input){
@@ -7968,7 +7980,12 @@ function accReceiptPdfClick(id){accReceiptPdf(id).catch(error=>{console.error('R
 async function accInvoicePdf(id){
   const i=(state.invoices||[]).find(x=>x.id===id);
   if(!i){alert(sheriDocumentText('This invoice could not be found. Refresh and try again.','Cette facture est introuvable. Actualisez et réessayez.','Iyi fagitire ntibonetse. Ongera uvugurure ugerageze nanone.','Ankara hii haikupatikana. Onyesha upya kisha ujaribu tena.'));return false;}
-  await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};
+  try{await sheriEnsurePdf()}catch(error){
+    const tr=(en,fr,rw,sw)=>sheriDocumentText(en,fr,rw,sw),rows=(i.items||[]).map(x=>'<tr><td>'+esc(x.description||'')+'</td><td>'+esc(x.qty)+'</td><td>'+esc(sheriDocumentMoney(x.unit_price))+'</td><td>'+esc(sheriDocumentMoney(Number(x.qty||0)*Number(x.unit_price||0)))+'</td></tr>').join('');
+    const body='<p>'+esc(tr('Invoice','Facture','Inyemezabuguzi','Ankara'))+': '+esc(i.invoice_number||'')+'</p><p>'+esc(tr('Customer','Client','Umukiriya','Mteja'))+': '+esc(accCustomer(i.customer_id)?.name||'—')+'</p><table><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Total</th></tr>'+rows+'</table><p>Subtotal: '+esc(sheriDocumentMoney(i.subtotal))+' · Tax: '+esc(sheriDocumentMoney(i.tax_amount))+' · Total: '+esc(sheriDocumentMoney(i.total))+'</p>';
+    return sheriPdfOfflineFallback(tr('Customer invoice','Facture client','Inyemezabuguzi y’umukiriya','Ankara ya mteja'),body,String(i.invoice_number||'invoice')+'.pdf');
+  }
+  const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriDocumentText('The PDF library did not initialize correctly.','La bibliothèque PDF ne s’est pas initialisée correctement.','Porogaramu ikora PDF ntiyatangije neza.','Maktaba ya PDF haikuanza ipasavyo.'));
   const locale=sheriDocumentLocale(),tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)),d=new jsPDF();
   if(typeof d.setLanguage==='function')d.setLanguage(locale);
@@ -7984,7 +8001,12 @@ async function accInvoicePdf(id){
 async function accReceiptPdf(id){
   const p=(state.payments||[]).find(x=>x.id===id);
   if(!p){alert(sheriDocumentText('This payment could not be found. Refresh and try again.','Ce paiement est introuvable. Actualisez et réessayez.','Ubu bwishyu ntibubonetse. Ongera uvugurure ugerageze nanone.','Malipo haya hayakupatikana. Onyesha upya kisha ujaribu tena.'));return false;}
-  await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};
+  try{await sheriEnsurePdf()}catch(error){
+    const tr=(en,fr,rw,sw)=>sheriDocumentText(en,fr,rw,sw);
+    const body='<p>'+esc(tr('Date','Date','Itariki','Tarehe'))+': '+esc(sheriDocumentDate(p.payment_date))+'</p><p>'+esc(tr('Amount','Montant','Amafaranga','Kiasi'))+': '+esc(sheriDocumentMoney(p.amount))+'</p><p>'+esc(tr('Type','Type','Ubwoko','Aina'))+': '+esc(sheriDocumentAutoText(p.direction))+'</p><p>'+esc(tr('Reference','Référence','Nomero iranga ubwishyu','Rejea'))+': '+esc(p.reference||'—')+'</p>';
+    return sheriPdfOfflineFallback(tr('Payment receipt','Reçu de paiement','Inyemezabwishyu','Risiti ya malipo'),body,'receipt-'+p.id+'.pdf');
+  }
+  const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriDocumentText('The PDF library did not initialize correctly.','La bibliothèque PDF ne s’est pas initialisée correctement.','Porogaramu ikora PDF ntiyatangije neza.','Maktaba ya PDF haikuanza ipasavyo.'));
   const tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)),d=new jsPDF(),locale=sheriDocumentLocale();
   if(typeof d.setLanguage==='function')d.setLanguage(locale);
@@ -8000,7 +8022,12 @@ async function accReceiptPdf(id){
 async function accBillPdf(id){
   const b=(state.bills||[]).find(x=>x.id===id);
   if(!b){alert(sheriLocalized('This bill could not be found. Refresh the bills list and try again.','Cette facture fournisseur est introuvable. Actualisez la liste et réessayez.','Iyi fagitire y’utanga ibicuruzwa ntibonetse. Ongera uvugurure urutonde ugerageze nanone.'));return false;}
-  await sheriEnsurePdf();
+  try{await sheriEnsurePdf()}catch(error){
+    const tr=(en,fr,rw,sw)=>sheriDocumentText(en,fr,rw,sw),items=Array.isArray(b.items)?b.items:[];
+    const rows=items.map(x=>'<tr><td>'+esc(x.description||'—')+'</td><td>'+esc(x.qty||0)+'</td><td>'+esc(sheriDocumentMoney(x.unit_cost))+'</td><td>'+esc(sheriDocumentMoney(Math.max(0,Number(x.qty||0)*Number(x.unit_cost||0)-Number(x.discount||0))))+'</td></tr>').join('');
+    const body='<p>Bill: '+esc(b.bill_number||'')+' · Supplier: '+esc(accSupplier(b.supplier_id)?.name||'—')+'</p><table><tr><th>Description</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr>'+rows+'</table><p>Subtotal: '+esc(sheriDocumentMoney(b.subtotal))+' · Tax: '+esc(sheriDocumentMoney(b.tax_amount))+' · Total: '+esc(sheriDocumentMoney(b.total))+'</p><p>Paid: '+esc(sheriDocumentMoney(accBillPaid(b)))+' · Outstanding: '+esc(sheriDocumentMoney(Math.max(0,Number(b.total||0)-Number(accBillPaid(b)||0))))+'</p>';
+    return sheriPdfOfflineFallback(tr('Supplier bill','Facture fournisseur','Inyemezabuguzi y’utanga ibicuruzwa','Bili ya msambazaji'),body,String(b.bill_number||'supplier-bill')+'.pdf');
+  }
   const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriLocalized('The PDF library did not initialize correctly. Please try again.','La bibliothèque PDF ne s’est pas initialisée correctement. Veuillez réessayer.','Porogaramu ikora PDF ntiyatangije neza. Ongera ugerageze.'));
   const d=new jsPDF({unit:'mm',format:'a4'}),tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw));
