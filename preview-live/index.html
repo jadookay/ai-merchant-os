@@ -4956,6 +4956,144 @@ async function checkAdvisor(){
     ?'Shericeri is connected and ready to talk.'
     :'Shericeri isn\'t reachable yet — same fix as the AI Advisor: deploy the "advisor" function and set GROQ_API_KEY.';
 }
+// ── Offline-first AI Advisor: permission-aware local business tools ────────
+function sheriAdvisorNormalizeQuestion(value){
+  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
+}
+async function sheriAdvisorLocalAgent(question){
+  const q=sheriAdvisorNormalizeQuestion(question),lang=sheriLanguageKey(),scope=sheriAiAccessScope();
+  const has=(key)=>Array.isArray(state[key]);
+  const records=(key)=>has(key)?state[key]:[];
+  const unavailable=(key)=>!has(key);
+  const labels={
+    en:{limited:'I cannot give a reliable answer because the required local business records are not available on this device.',denied:'Your current staff permissions do not allow me to view this information.',pending:'Pending synchronization',basis:'Device-local business records',coverage:'Data coverage',none:'No matching records were found in the available local records.',incomplete:'The local data is incomplete; this is not a confirmed zero.',sales:'Sales',stock:'Inventory',customers:'Customers',suppliers:'Suppliers',expenses:'Expenses',finance:'Accounting',cash:'Payments',audit:'Audit',team:'Team'},
+    fr:{limited:'Je ne peux pas répondre de manière fiable, car les données locales nécessaires ne sont pas disponibles sur cet appareil.',denied:'Vos autorisations actuelles ne permettent pas de consulter ces informations.',pending:'Synchronisation en attente',basis:'Données commerciales locales de cet appareil',coverage:'Couverture des données',none:'Aucun enregistrement correspondant dans les données locales disponibles.',incomplete:'Les données locales sont incomplètes ; cela ne signifie pas que le résultat est zéro.',sales:'Ventes',stock:'Stock',customers:'Clients',suppliers:'Fournisseurs',expenses:'Dépenses',finance:'Comptabilité',cash:'Paiements',audit:'Audit',team:'Équipe'},
+    rw:{limited:'Sinshobora gutanga igisubizo cyizewe kuko amakuru akenewe atabitswe kuri iki gikoresho.',denied:'Uburenganzira ufite ubu ntibukwemerera kureba aya makuru.',pending:'Amakuru ategereje koherezwa',basis:'Amakuru y’ubucuruzi abitswe kuri iki gikoresho',coverage:'Amakuru aboneka',none:'Nta makuru ahuye n’icyo kibazo abonetse mu makuru abitswe.',incomplete:'Amakuru abitswe ntiyuzuye; ibi ntibivuze ko igisubizo ari zeru.',sales:'Igurisha',stock:'Ububiko',customers:'Abakiriya',suppliers:'Abatanga ibicuruzwa',expenses:'Amafaranga yakoreshejwe',finance:'Ibaruramari',cash:'Ubwishyu',audit:'Igenzura',team:'Abakozi'},
+    sw:{limited:'Siwezi kutoa jibu la uhakika kwa sababu rekodi zinazohitajika hazipatikani kwenye kifaa hiki.',denied:'Ruhusa zako za sasa hazikuruhusu kuona taarifa hizi.',pending:'Inasubiri kusawazishwa',basis:'Rekodi za biashara zilizohifadhiwa kwenye kifaa hiki',coverage:'Upatikanaji wa data',none:'Hakuna rekodi zinazolingana zilizopatikana kwenye data ya ndani.',incomplete:'Data ya ndani haijakamilika; hii haimaanishi kuwa thamani ni sifuri.',sales:'Mauzo',stock:'Hisa',customers:'Wateja',suppliers:'Wasambazaji',expenses:'Matumizi',finance:'Uhasibu',cash:'Malipo',audit:'Ukaguzi',team:'Timu'}
+  };
+  const L=labels[lang]||labels.en,fmt=(n)=>money(Number(n||0)),num=(v)=>Number(v||0);
+  const moduleAccess={sales:scope.sales,stock:scope.inventory,customers:scope.customers,suppliers:scope.suppliers,expenses:scope.expenses,finance:scope.finance,cash:scope.finance,audit:scope.audit,team:scope.team};
+  const moduleStore={sales:'sales',stock:'products',customers:'customers',suppliers:'suppliers',expenses:'expenses',finance:'journalEntries',cash:'payments',audit:'auditLog',team:'teamMembers'};
+  const coverage=[];
+  for(const [key,store] of Object.entries(moduleStore)){
+    if(!moduleAccess[key])continue;
+    coverage.push((L[key]||key)+': '+(has(store)?records(store).length+' records':'not loaded'));
+  }
+  let pending=null,conflicts=null;
+  try{pending=await sheriGetAll('outbox')}catch(_){}
+  try{conflicts=await sheriGetAll('conflicts')}catch(_){}
+  const pendingCount=Array.isArray(pending)?pending.length:null,conflictCount=Array.isArray(conflicts)?conflicts.length:null;
+  const footer='\n\n'+L.basis+'. '+L.pending+': '+(pendingCount===null?'unknown':pendingCount)+'.'+(conflictCount===null?'':' Conflicts requiring review: '+conflictCount)+ '\n'+L.coverage+': '+coverage.join(' · ');
+  const response=(body,meta={})=>({handled:true,answer:body+footer,...meta});
+  const denied=(key)=>response(L.denied,{restricted:key});
+  const missing=(key)=>response(L.limited+' '+(L[key]||key)+' — '+L.incomplete,{incomplete:key});
+  const sales=records('sales').filter(x=>!x.voided),products=records('products').filter(x=>!x.deleted),expenses=records('expenses').filter(x=>!x.deleted);
+  const today=new Date(),todayKey=today.toISOString().slice(0,10),monthKey=todayKey.slice(0,7);
+  const period=(rows,dateField='created_at')=>{
+    if(/\b(today|aujourd hui|uyu munsi|leo)\b/.test(q))return rows.filter(x=>String(x[dateField]||'').slice(0,10)===todayKey);
+    if(/\b(this month|ce mois|uku kwezi|mwezi huu)\b/.test(q))return rows.filter(x=>String(x[dateField]||'').slice(0,7)===monthKey);
+    if(/\b(last 7 days|past week|7 derniers jours|iminsi 7|siku 7)\b/.test(q)){const cutoff=Date.now()-7*86400000;return rows.filter(x=>{const d=Date.parse(x[dateField]||'');return Number.isFinite(d)&&d>=cutoff})}
+    return rows;
+  };
+  const sum=(rows,fn)=>rows.reduce((n,x)=>n+num(fn(x)),0);
+  const isOverview=/(how am i doing|business health|business overview|overall business|assess my business|business performance|ubucuruzi bwanjye buhagaze|ubucuruzi bumeze bute|uko ubucuruzi buhagaze|etat de mon entreprise|sante de mon entreprise|comment va mon entreprise|hali ya biashara|biashara yangu inaendeleaje|tathmini biashara)/.test(q);
+  const isSales=/(sales|revenue|turnover|sold|sales today|igurisha|ibyagurishijwe|amafaranga yinjiye|nagurishije|vente|chiffre affaires|vendu|mauzo|nimeuza|mapato)/.test(q);
+  const isStock=/(stock|inventory|restock|reorder|expiry|expired|ububiko|ibicuruzwa|kongera.*bubiko|kurangiza igihe|produit|approvision|reappro|stock|kuisha|bidhaa|hisa|kuagiza)/.test(q);
+  const isCustomer=/(customer|client|credit|receivable|owe me|debt|umukiriya|abakiriya|amadeni|angurije|umwenda|dette|creance|clients|wateja|deni|wanadaiwa)/.test(q);
+  const isSupplier=/(supplier|vendor|purchase|payable|bill|fournisseur|achat|facture fournisseur|umutanga|abatanga|ibyo naguze|abacuruzi|wasambazaji|manunuzi|madeni ya wasambazaji)/.test(q);
+  const isExpense=/(expense|spending|costs|spent|expenses|amafaranga nakoresheje|ibyakozweho|yakoreshejwe|depense|depenses|depense|matumizi|nimetumia)/.test(q);
+  const isCash=/(cash|payment|mobile money|momo|bank|liquidity|cash flow|amafaranga mfite|ubwishyu|kwishyura|paiement|tresorerie|encaissement|malipo|fedha|mtandao wa simu)/.test(q);
+  const isFinance=/(profit|loss|margin|balance sheet|trial balance|ledger|accounting|financial|finance|inyungu|igihombo|ibaruramari|raporo y imari|comptabilite|benefice|perte|marge|bilan|rapport financier|faida|hasara|uhasibu|mizania)/.test(q);
+  const isAudit=/(audit|who changed|who recorded|history|igenzura|uwakoze|uwanditse|historique|qui a modifie|ukaguzi|nani alibadilisha)/.test(q);
+  const isTeam=/(staff|employee|team|payroll|salary|employee|abakozi|umushahara|equipe|salarie|employe|wafanyakazi|mshahara)/.test(q);
+  if(isOverview){
+    const parts=[];
+    if(scope.sales&&has('sales'))parts.push('Sales: '+fmt(sum(sales,x=>num(x.qty)*num(x.price)))+' from '+sales.length+' non-voided sale lines.');
+    else if(scope.sales)parts.push(L.sales+': '+L.incomplete);
+    if(scope.inventory&&has('products')){const low=products.filter(p=>num(p.stock)<=num(p.reorder));parts.push('Inventory: '+products.length+' active products; '+low.length+' at or below reorder level'+(low.length?': '+low.slice(0,5).map(p=>p.name+' ('+num(p.stock)+')').join(', '):'.'))}
+    if(scope.expenses&&has('expenses'))parts.push('Expenses: '+fmt(sum(expenses,x=>x.amount))+' across '+expenses.length+' records.');
+    if(scope.finance&&has('sales')&&has('expenses'))parts.push('Estimated operating profit: '+fmt(profit())+' (uses the app accounting snapshot when available; otherwise sales less recorded product cost and expenses).');
+    if(scope.customers&&has('customers'))parts.push('Customers: '+records('customers').filter(c=>!c.deleted).length+' active customer records.');
+    if(scope.suppliers&&has('suppliers'))parts.push('Suppliers: '+records('suppliers').filter(x=>!x.deleted).length+' supplier records.');
+    if(!parts.length)return response(L.limited,{incomplete:'business overview'});
+    return response('Business snapshot:\n• '+parts.join('\n• '),{toolTrace:['sales.summary','inventory.reorder','expenses.summary','finance.profit','customers.count','suppliers.count'].filter(x=>{const k=x.split('.')[0];return moduleAccess[k]})});
+  }
+  if(isSales){
+    if(!scope.sales)return denied('sales');
+    if(unavailable('sales'))return missing('sales');
+    const rows=period(sales),total=sum(rows,x=>num(x.qty)*num(x.price)),units=sum(rows,x=>x.qty),count=rows.length;
+    if(!count)return response(L.none);
+    const grouped={};for(const x of rows){const name=x.product_name_snapshot||products.find(p=>p.id===x.product_id)?.name||'Unlinked product';grouped[name]=(grouped[name]||0)+num(x.qty)*num(x.price)}
+    const top=Object.entries(grouped).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,v])=>n+': '+fmt(v)).join('; ');
+    return response('Sales recorded: '+fmt(total)+' across '+count+' sale lines ('+units+' units). Top products by recorded sales value: '+(top||'not available')+'. Period: '+(q.match(/today|aujourd hui|uyu munsi|leo/i)?'today':q.match(/this month|ce mois|uku kwezi|mwezi huu/i)?'this month':q.match(/last 7 days|past week|7 derniers jours|iminsi 7|siku 7/i)?'last 7 days':'all locally stored dates')+'. Voided sales excluded.',{toolTrace:['sales.aggregate','sales.top_products']});
+  }
+  if(isStock){
+    if(!scope.inventory)return denied('inventory');
+    if(unavailable('products'))return missing('stock');
+    const low=products.filter(p=>num(p.stock)<=num(p.reorder)).sort((a,b)=>num(a.stock)-num(b.stock));
+    const expiring=products.filter(p=>p.expiry_date).map(p=>({p,days:Math.ceil((Date.parse(p.expiry_date+'T00:00:00')-Date.parse(todayKey+'T00:00:00'))/86400000)})).filter(x=>x.days<=30).sort((a,b)=>a.days-b.days);
+    const list=low.slice(0,10).map(p=>p.name+': '+num(p.stock)+' in stock; reorder threshold '+num(p.reorder)+(scope.inventoryCosts&&p.cost!=null?'; unit cost '+fmt(p.cost):'')).join('\n• ');
+    const expiry=expiring.slice(0,10).map(x=>x.p.name+': '+(x.days<0?'expired '+Math.abs(x.days)+' days ago':x.days===0?'expires today':'expires in '+x.days+' days')).join('\n• ');
+    return response('Active products: '+products.length+'. At or below reorder level: '+low.length+'.'+(list?'\nRestock attention:\n• '+list:'')+(expiry?'\nExpiry attention:\n• '+expiry:'\nNo expiry dates within the next 30 days are recorded.'),{toolTrace:['inventory.products','inventory.reorder','inventory.expiry']});
+  }
+  if(isCustomer){
+    if(!scope.customers)return denied('customers');
+    if(unavailable('customers'))return missing('customers');
+    if(!has('sales'))return missing('sales');
+    const active=records('customers').filter(c=>!c.deleted),credit=sales.filter(s=>String(s.payment_method||'').toLowerCase()==='credit'),creditTotal=sum(credit,x=>num(x.qty)*num(x.price));
+    const linked=credit.filter(x=>x.customer_id),unlinked=credit.length-linked.length;
+    const names=active.map(c=>({name:c.name,rows:linked.filter(x=>x.customer_id===c.id)})).map(x=>({...x,total:sum(x.rows,r=>num(r.qty)*num(r.price))})).filter(x=>x.rows.length).sort((a,b)=>b.total-a.total);
+    return response('Active customer records: '+active.length+'. Recorded credit-sale value: '+fmt(creditTotal)+' across '+credit.length+' sale lines. Credit sales linked to customer records: '+linked.length+'; unassigned to a customer ID: '+unlinked+'.'+(names.length?'\nCustomer-linked credit sales (not confirmed outstanding balances):\n• '+names.slice(0,10).map(x=>x.name+': '+fmt(x.total)).join('\n• '):'')+'\nI cannot label these amounts as current outstanding debt without verified repayment allocation and customer-ledger reconciliation.',{toolTrace:['customers.records','sales.credit','payments.allocation']});
+  }
+  if(isSupplier){
+    if(!scope.suppliers)return denied('suppliers');
+    if(unavailable('suppliers'))return missing('suppliers');
+    const sups=records('suppliers').filter(x=>!x.deleted);
+    if(!has('purchases')&&!has('bills'))return missing('suppliers');
+    const purchases=records('purchases').filter(x=>!x.voided_at&&x.status!=='ordered'),bills=records('bills').filter(x=>!x.voided);
+    return response('Supplier records: '+sups.length+'. Received/recorded purchases: '+purchases.length+', recorded purchase value '+fmt(sum(purchases,x=>x.total??num(x.qty)*num(x.unit_cost)))+'. Supplier bills: '+bills.length+', recorded bill total '+fmt(sum(bills,x=>x.total??x.amount))+'. These are source totals, not a verified payable balance unless the accounting ledger is complete.',{toolTrace:['suppliers.records','purchases.aggregate','bills.aggregate']});
+  }
+  if(isExpense){
+    if(!scope.expenses)return denied('expenses');
+    if(unavailable('expenses'))return missing('expenses');
+    const rows=period(expenses),total=sum(rows,x=>x.amount);
+    const groups={};for(const x of rows){const k=x.category||x.description||'Unclassified';groups[k]=(groups[k]||0)+num(x.amount)}
+    return response('Recorded expenses: '+fmt(total)+' across '+rows.length+' records. By category/description: '+(Object.entries(groups).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+': '+fmt(v)).join('; ')||L.none)+'. Deleted expenses excluded.',{toolTrace:['expenses.aggregate','expenses.breakdown']});
+  }
+  if(isCash){
+    if(!scope.finance)return denied('cash');
+    if(!has('payments')&&!has('cashEntries'))return missing('cash');
+    const payments=records('payments'),receipts=payments.filter(x=>x.direction==='receipt'),outgoing=payments.filter(x=>x.direction!=='receipt');
+    const cash=records('cashEntries').filter(x=>!x.voided_at);
+    return response('Recorded payment entries: '+payments.length+'. Receipts: '+fmt(sum(receipts,x=>x.amount))+' ('+receipts.length+'); outgoing payments: '+fmt(sum(outgoing,x=>x.amount))+' ('+outgoing.length+'). Separate cash entries: '+cash.length+'. This is movement activity, not a live cash balance; bank/MoMo balances require reconciled account records.',{toolTrace:['payments.receipts','payments.outgoing','cash.entries']});
+  }
+  if(isFinance){
+    if(!scope.finance)return denied('finance');
+    if(!has('journalEntries')||!has('journalLines')||!has('accounts'))return missing('finance');
+    const activeJournals=records('journalEntries').filter(x=>!x.voided),lines=records('journalLines');
+    if(!activeJournals.length||!lines.length)return response(L.incomplete+' No complete posted journal activity is available for a reliable ledger-backed answer.',{incomplete:'ledger'});
+    const balances=typeof accReportTotals==='function'?accReportTotals(null,sheriLocalDateKey(new Date())):null;
+    if(!balances)return missing('finance');
+    const totalIncome=typeof accStatementTotal==='function'?accStatementTotal('income',balances,'credit'):null;
+    const cogsValue=typeof accStatementTotal==='function'?accStatementTotal('cogs',balances,'debit'):null;
+    const expenseValue=typeof accStatementTotal==='function'?accStatementTotal('expense',balances,'debit'):null;
+    return response('Ledger snapshot as of '+todayKey+': active journal entries '+activeJournals.length+', journal lines '+lines.length+'.'+(totalIncome===null?'':'\nIncome: '+fmt(totalIncome)+'.')+(cogsValue===null?'':'\nCost of sales: '+fmt(cogsValue)+'.')+(expenseValue===null?'':'\nOperating expenses: '+fmt(expenseValue)+'.')+'\nFigures are based on the locally cached accounting ledger; confirm the report date and completeness before making decisions.',{toolTrace:['accounting.trial_balance','accounting.income_statement']});
+  }
+  if(isAudit){
+    if(!scope.audit)return denied('audit');
+    if(unavailable('auditLog'))return missing('audit');
+    const rows=records('auditLog').slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')).slice(0,10);
+    return response('Available audit events: '+records('auditLog').length+'. Latest events:\n• '+rows.map(x=>(x.created_at||'date not recorded')+' — '+(x.action||'event')+' '+(x.entity_type||'record')+' by '+(x.actor_name||x.created_by_name||'actor not recorded')).join('\n• '),{toolTrace:['audit.latest_events']});
+  }
+  if(isTeam){
+    if(!scope.team)return denied('team');
+    if(unavailable('teamMembers'))return missing('team');
+    const rows=records('teamMembers').filter(x=>x.status==='active');
+    return response('Active team records: '+rows.length+'. Names/roles are shown only where present in the locally cached team directory: '+(rows.map(x=>(x.full_name||'Name not recorded')+' ('+(x.role||'role not recorded')+')').join('; ')||L.none),{toolTrace:['team.directory']});
+  }
+  return null;
+}
+
 async function askAI(webSearch){
   const typedQuestion=document.getElementById('question').value.trim();
   const img=webSearch?null:attachedImage;
@@ -4971,6 +5109,12 @@ async function askAI(webSearch){
   const thinkingId='think-'+Date.now();
   box.innerHTML+=`<div class="msg ai" id="${thinkingId}">${webSearch?'Searching the web…':'Thinking…'}</div>`;
   box.scrollTop=box.scrollHeight;
+  const localAgentResult=(!webSearch&&!img&&!doc&&typedQuestion)?await sheriAdvisorLocalAgent(typedQuestion):null;
+  if(localAgentResult?.handled){
+    document.getElementById(thinkingId).innerHTML=esc(localAgentResult.answer).replace(/\n/g,'<br>');
+    box.scrollTop=box.scrollHeight;
+    return;
+  }
   const wantsWebResearch=/\b(research|look up|look it up|search the web|search online|find online|find the latest|latest information|current information|current prices|recent news|news about|what is happening|what's happening|market research|do some research|can you research|price of|prices? of|how much is|how much are|cost of|costs? of|market price|retail price|supplier price|in kigali|in rwanda|igiciro|ibiciro|igura angahe|bigura angahe|angahe.*kigali|angahe.*rwanda|mu kigali|mu rwanda|shakisha|gushakisha|amakuru agezweho)\b/i.test(q||'');
   const effectiveWebSearch=shericeriSearchOn||wantsWebResearch;
   if(typeof sheriDiagSet==='function'){
