@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 const root=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const preview=readFileSync(new URL('../preview-live/index.html',import.meta.url),'utf8');
@@ -72,4 +73,32 @@ test('network-only integrations are isolated from local transaction storage',()=
     assert.match(queue,/await sheriPut\('outbox'/);
     assert.doesNotMatch(queue,/await sb\.(?:from|rpc)\(/);
   }
+});
+
+test('offline owner chart provisioning creates all standard accounts locally and queues them',async()=>{
+  const match=preview.match(/const ACC_DEFAULT_ACCOUNTS=(\\[[\\s\\S]*?\\]);/);
+  assert.ok(match,'Standard chart definition must be present');
+  const defaults=new Function('return '+match[1])();
+  const start=preview.indexOf('async function accEnsureBase(){');
+  const end=preview.indexOf('async function accEnsureOperationalLedger(',start);
+  const source=preview.slice(start,end);
+  let nextId=0;const state={merchant:{id:'merchant-offline'},accounts:[],accountingSettings:null},queued=[];
+  const run=new Function('navigator','state','session','ACC_DEFAULT_ACCOUNTS','sheriCan','sheriUuid','sheriNow','sheriCurrentActor','accUpsert','sheriSaveAccountingSnapshot',source+';return accEnsureBase();');
+  await run({onLine:false},state,{user:{id:'owner-offline'}},defaults,p=>p==='manage_finance',()=> 'local-account-'+(++nextId),()=>'2026-12-23T00:00:00.000Z',()=>'Owner',async(table,record)=>{assert.equal(table,'chart_of_accounts');state.accounts.push(record);queued.push(record)},async()=>{});
+  assert.equal(state.accounts.length,defaults.length);
+  assert.equal(queued.length,defaults.length);
+  assert.deepEqual(state.accounts.map(x=>x.code).sort(),defaults.map(x=>x[0]).sort());
+  assert.ok(state.accounts.every(x=>x.active===true&&x.merchant_id==='merchant-offline'));
+});
+
+test('offline staff cannot silently create a missing accounting chart',async()=>{
+  const match=preview.match(/const ACC_DEFAULT_ACCOUNTS=(\\[[\\s\\S]*?\\]);/);
+  const defaults=new Function('return '+match[1])();
+  const start=preview.indexOf('async function accEnsureBase(){');
+  const end=preview.indexOf('async function accEnsureOperationalLedger(',start);
+  const source=preview.slice(start,end);
+  const state={merchant:{id:'merchant-offline'},accounts:[],accountingSettings:null};
+  const run=new Function('navigator','state','session','ACC_DEFAULT_ACCOUNTS','sheriCan','sheriUuid','sheriNow','sheriCurrentActor','accUpsert','sheriSaveAccountingSnapshot',source+';return accEnsureBase();');
+  await assert.rejects(()=>run({onLine:false},state,{user:{id:'staff-offline'}},defaults,()=>false,()=>'id',()=>'now',()=>'Staff',async()=>{throw new Error('must not seed')},async()=>{}),/standard chart of accounts is not cached/);
+  assert.equal(state.accounts.length,0);
 });
