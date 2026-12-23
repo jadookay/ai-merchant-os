@@ -1944,6 +1944,8 @@ async function sheriSyncInventoryAdjustmentOperation(op){
   if(data?.stock_conflict){
     const p=product(op.product_id);if(p&&Number.isFinite(Number(data.server_stock))){p.stock=Number(data.server_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});render();}
     await sheriRecordConflict({type:'inventory_adjustment_conflict',product_id:op.product_id,expected_stock:op.expected_stock,server_stock:data.server_stock,operation:op});
+    const conflict=new Error('Inventory stock conflict — manual review is required. The adjustment remains preserved locally and was not marked synchronized.');
+    conflict.status=422;throw conflict;
   }else if(data?.ok===true){
     const p=product(op.product_id);if(p&&Number.isFinite(Number(data.stock))){p.stock=Number(data.stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}
   }else throw new Error('Inventory adjustment was not recorded.');
