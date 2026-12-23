@@ -30,8 +30,8 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   for (const locale of ['rw', 'fr', 'sw']) {
-    assert.equal(report.locales[locale].translatedKeys, 1375);
-    assert.equal(report.locales[locale].coveredKeys, 1375);
+    assert.equal(report.locales[locale].translatedKeys, 1376);
+    assert.equal(report.locales[locale].coveredKeys, 1376);
     assert.equal(report.locales[locale].extraCount, 0);
   }
   assert.equal(report.locales.sw.missingCount, 0);
@@ -334,9 +334,9 @@ const gitBlobSha = value => {
     .digest('hex');
 };
 
-test('rc.6 locale packs have one identical 1375-key inventory and remain draft-only', () => {
+test('rc.6 locale packs have one identical 1376-key inventory and remain draft-only', () => {
   const keys = Object.keys(rc6Packs.rw.translations).sort();
-  assert.equal(keys.length, 1375);
+  assert.equal(keys.length, 1376);
   for (const locale of ['rw','fr','sw']) {
     const pack = rc6Packs[locale];
     assert.equal(pack.locale, locale);
@@ -349,7 +349,7 @@ test('rc.6 locale packs have one identical 1375-key inventory and remain draft-o
   }
   assert.equal(rc6Manifest.status, 'draft');
   assert.equal(rc6Manifest.complete, false);
-  assert.equal(rc6Manifest.requiredKeyCount, 1375);
+  assert.equal(rc6Manifest.requiredKeyCount, 1376);
 });
 
 
