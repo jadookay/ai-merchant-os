@@ -4193,11 +4193,12 @@ const loadFirst=async(urls,ready)=>{
   task.catch(()=>{if(window.__AIBOSX_PDF_READY===task)window.__AIBOSX_PDF_READY=null});
   return task;
 }
-async function sheriRenderPdfPreviewHtml(blob){
+async function sheriRenderPdfPreviewHtml(blob,allPages=false){
   const pdfjs=await window.ensurePdfJs();
   const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
   const pages=[];
-  for(let number=1;number<=pdf.numPages;number++){
+  const pageLimit=allPages?pdf.numPages:Math.min(pdf.numPages,1);
+  for(let number=1;number<=pageLimit;number++){
     const page=await pdf.getPage(number),viewport=page.getViewport({scale:1.08});
     const canvas=document.createElement('canvas');
     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
@@ -4238,7 +4239,7 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
   const host=panel.querySelector('.sheri-doc-preview'),frame=document.createElement('iframe');
   frame.title='Document preview';frame.style.cssText='display:block;width:100%;height:100%;min-height:100%;border:0;background:#fff';
   frame.setAttribute('sandbox','allow-modals');
-  let documentHtml=null,previewReady=false,closed=false;
+  let documentHtml=null,pdfPrintHtml=null,previewReady=false,closed=false;
   const loadingHtml=sheriDocumentShell('<p>'+labels.preparing+'</p>');
   if(previewHtml!==undefined&&previewHtml!==null){
     const raw=String(previewHtml);
@@ -4301,6 +4302,13 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
     if(action==='print'){
       sheriPerfMark('document-print-start');
       if(window.AIBOSX_NATIVE?.printHtml){
+        if(type.includes('pdf')){
+          try{
+            if(!pdfPrintHtml)pdfPrintHtml=await sheriRenderPdfPreviewHtml(blob,true);
+            window.AIBOSX_NATIVE.printHtml(name,pdfPrintHtml);
+          }catch(error){sheriToast(error?.message||'Could not prepare the full PDF for printing.','error')}
+          return;
+        }
         if(!documentHtml){sheriToast(labels.preparing,'warning');return}
         try{window.AIBOSX_NATIVE.printHtml(name,documentHtml)}
         catch(error){sheriToast(error?.message||'Could not open the print dialog.','error')}
