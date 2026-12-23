@@ -173,6 +173,21 @@
     }catch(e){panel.textContent='Payslips unavailable: '+(e.message||String(e))}
   };
   const payrollIsOffline=()=>!navigator.onLine||!!window.__SHERI_OFFLINE_PIN_SESSION;
+  // Read-only, permission-gated bridge for the local AI Advisor. It reads only
+  // the encrypted payroll caches already hydrated by this module; it never calls Supabase.
+  window.aibosPayrollAdvisorSnapshot=async function(){
+    if(!state.merchant||!sheriCan('manage_payroll'))return {authorized:false};
+    const [employeeCache,runCache,employeeDrafts,runDrafts]=await Promise.all([
+      sheriLoadSecureDrafts('payroll_employee_cache'),sheriLoadSecureDrafts('payroll_runs_cache'),
+      sheriLoadSecureDrafts('payroll_employee_draft'),sheriLoadSecureDrafts('payroll_run_draft')
+    ]);
+    const employeeRecord=employeeCache.find(x=>x.record_id==='directory');
+    const runRecord=runCache.find(x=>x.record_id==='recent');
+    return {authorized:true,available:!!employeeRecord||!!runRecord,employees:Array.isArray(employeeRecord?.record)?employeeRecord.record:[],
+      runs:Array.isArray(runRecord?.record)?runRecord.record:[],
+      employeeDrafts:employeeDrafts.map(x=>x.record),runDrafts:runDrafts.map(x=>x.record),
+      employeeCacheAvailable:!!employeeRecord,runCacheAvailable:!!runRecord};
+  };
   async function loadEmployees(){
     const el=document.getElementById('payrollEmployees');if(!el)return;
     el.textContent=t('loading');
