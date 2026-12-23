@@ -1558,7 +1558,7 @@ async function sheriSyncPurchaseOperation(op){
     throw new Error('Purchase record exists but the server has not confirmed its stock receipt. The operation remains queued for review.');
   }
 }
-function sheriOutboxPriority(op){return ({merchant_upsert:0,product_upsert:1,supplier_upsert:1,customer_upsert:1,inventory_adjustment:2,purchase_upsert:3,sale_cart_upsert:4,sale_upsert:4})[op?.type]??5;}
+function sheriOutboxPriority(op){if(op?.type==='accounting_upsert'&&op.table==='chart_of_accounts')return 1;return ({merchant_upsert:0,product_upsert:1,supplier_upsert:1,customer_upsert:1,inventory_adjustment:2,purchase_upsert:3,sale_cart_upsert:4,sale_upsert:4})[op?.type]??5;}
 async function sheriUnblockSchemaRepairedOperations(){
   const queued=await sheriGetAll('outbox');
   const canManageInventory=sheriCan('manage_inventory');
@@ -6193,10 +6193,22 @@ async function accEnsureBase(){
     state.accounts=serverAccounts;
     await sheriSaveAccountingSnapshot();
   }else{
-    // Offline posting is allowed only against a complete, previously synced
-    // chart. Never manufacture local ledger-account IDs.
-    const missing=ACC_DEFAULT_ACCOUNTS.filter(([code])=>!state.accounts.some(a=>a.code===code&&a.active));
-    if(missing.length)throw new Error('The complete chart of accounts is not cached. Reconnect and refresh accounting before recording this transaction.');
+    // Offline-first provisioning: an owner may create the standard chart locally
+    // when a new business has never connected. Server sync resolves accounts by
+    // the stable merchant + account-code key and remaps locally generated IDs.
+    // Staff without finance-management permission must use the owner's cached chart.
+    const duplicates=ACC_DEFAULT_ACCOUNTS.filter(([code])=>state.accounts.filter(a=>String(a.code)===code).length>1);
+    if(duplicates.length)throw new Error('Duplicate local chart accounts need review: '+duplicates.map(x=>x[0]).join(', ')+'. No accounting entry was created.');
+    const missing=ACC_DEFAULT_ACCOUNTS.filter(([code])=>!state.accounts.some(a=>String(a.code)===code));
+    if(missing.length&&!sheriCan('manage_finance'))throw new Error('The standard chart of accounts is not cached. Ask the business owner to open accounting online once or restore the business backup.');
+    for(const [code,name,type,normal_balance] of missing){
+      const account={id:sheriUuid(),merchant_id:state.merchant.id,code,name,type,normal_balance,active:true,created_at:sheriNow(),created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};
+      await accUpsert('chart_of_accounts',account);
+    }
+    const inactive=ACC_DEFAULT_ACCOUNTS.filter(([code])=>state.accounts.some(a=>String(a.code)===code&&a.active===false));
+    if(inactive.length)throw new Error('Required accounting accounts are inactive and need owner review: '+inactive.map(x=>x[0]).join(', ')+'. No accounting entry was created.');
+    const stillMissing=ACC_DEFAULT_ACCOUNTS.filter(([code])=>!state.accounts.some(a=>String(a.code)===code&&a.active!==false));
+    if(stillMissing.length)throw new Error('The local chart of accounts could not be completed: '+stillMissing.map(x=>x[0]).join(', ')+'.');
   }
   if(sheriCan('manage_team')&&sheriCan('manage_finance')){
     const now=sheriNow();
