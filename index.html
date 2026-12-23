@@ -3281,7 +3281,11 @@ async function exportExcel(){
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,ws,'Inventory');
     XLSX.writeFile(wb,`inventory-${new Date().toISOString().slice(0,10)}.xlsx`);
-  }catch(error){console.error('[AIBOS export] Excel failed',error);alert(error?.message||'Excel export failed. Please try again.')}
+  }catch(error){
+    console.warn('[AIBOS export] Spreadsheet library unavailable; falling back to CSV',error);
+    exportCSV();
+    alert('Excel is unavailable offline. A CSV copy has been downloaded instead.');
+  }
 }
 function exportWord(){
   const rows=exportRows();
