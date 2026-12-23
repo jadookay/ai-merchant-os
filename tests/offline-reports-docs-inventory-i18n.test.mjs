@@ -57,6 +57,5 @@ test('inventory terminology is present in Kinyarwanda, French and Kiswahili pack
     }
     if (locale === 'fr') assert.doesNotMatch(pack.translations['batch / lot number'], /batch/i);
     if (locale === 'sw') assert.doesNotMatch(pack.translations['batch / lot number'], /lot/i);
-    }
   }
 });
