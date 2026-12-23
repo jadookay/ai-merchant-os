@@ -169,7 +169,7 @@ test('AI Advisor executes a local sales question and enforces the caller permiss
   const make=new Function('state','sheriAiAccessScope','sheriUiLangCode','sheriGetAll','money','profit',normalizer+agent+';return sheriAdvisorLocalAgent;');
   const state={sales:[{id:'s1',qty:2,price:150,created_at:'2026-12-23T08:00:00Z'}],products:[],expenses:[],customers:[],suppliers:[],purchases:[],payments:[],cashEntries:[],journalEntries:[],journalLines:[],accounts:[],auditLog:[],teamMembers:[]};
   const scope={sales:true,inventory:false,customers:false,suppliers:false,expenses:false,finance:false,audit:false,team:false,inventoryCosts:false};
-  const agentRun=make(state,()=>scope,()=>'en',async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0,normalizeQuestion);
+  const agentRun=make(state,()=>scope,()=>'en',async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0);
   const answer=await agentRun('How much did I sell?');
   assert.equal(answer.handled,true);
   assert.match(answer.answer,/RF 300\.00/);
@@ -239,7 +239,7 @@ test('Shericeri recognizes expanded everyday sales questions in all four languag
   const scope={sales:true,inventory:true,customers:true,suppliers:true,expenses:true,finance:true,audit:true,team:true,inventoryCosts:true,payroll:false,contractors:false};
   const cases=[['en','How much did I sell?'],['fr','Combien ai-je vendu ?'],['rw','Twacuruje angahe?'],['sw','Mauzo ya leo ni kiasi gani?']];
   for(const [lang,question] of cases){
-    const run=make(state,()=>scope,()=>lang,async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0);
+    const run=make(state,()=>scope,()=>lang,async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0,normalizeQuestion);
     const result=await run(question);
     assert.equal(result.handled,true,lang+' question should be handled');
     assert.match(result.answer,/RF 300\.00/,lang+' answer should use local sales data');
@@ -247,16 +247,21 @@ test('Shericeri recognizes expanded everyday sales questions in all four languag
 });
 
 test('Android startup forces the sign-in surface at first paint without waiting for remote services',()=>{
-  const boot=body(preview,'function sheriRevealSignInImmediately(){','(function sheriBootWarmup(){');
-  assert.match(boot,/auth\.style\.display='flex'/);
-  assert.match(boot,/app\.style\.display='none'/);
-  assert.match(boot,/window\.__AIBOSX_REVEAL_ENTRY=sheriRevealSignInImmediately/);
-  assert.match(boot,/sheriRevealSignInImmediately\(\);/);
-  assert.ok(native.includes('NATIVE_SIGNIN_SURFACE_FORCED='));
-  assert.ok(native.includes('startupTimeout, 8000'));
-  assert.ok(native.includes('150L'));
+  const authStart=preview.indexOf('<div id="authScreen"');
+  const appStart=preview.indexOf('<div class="app" id="appRoot"');
+  assert.ok(authStart>=0&&appStart>authStart,'Sign-in surface must precede the application workspace');
+  const authMarkup=preview.slice(authStart,appStart);
+  assert.match(authMarkup,/id="authScreen" class="auth-wrap"/);
+  assert.doesNotMatch(authMarkup,/id="authScreen"[^>]*style="[^"]*display:\s*none/);
+  assert.match(preview,/id="appRoot" style="display:none"/);
+  assert.match(native,/NATIVE_FIRST_PAINT_REVEALED=true/);
+  assert.match(native,/NATIVE_SIGNIN_SURFACE_FORCED=/);
+  assert.match(native,/window\\.__AIBOSX_REVEAL_ENTRY/);
+  assert.match(native,/a\\.style\\.display='flex'/);
+  assert.match(native,/p\\.style\\.display='none'/);
+  assert.match(native,/postDelayed\\(startupTimeout,\\s*8000L\\)/);
+  assert.match(native,/verifyEntrySurface\\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 8, true\\)/);
 });
-
 test('Shericeri records voice offline into durable local storage for later transcription',()=>{
   const voice=body(preview,'const SHERI_OFFLINE_VOICE_DB=','function startVoice(){');
   assert.match(voice,/aibosx_offline_voice_recordings_v1/);
