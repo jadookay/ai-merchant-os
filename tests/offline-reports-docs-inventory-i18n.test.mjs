@@ -31,6 +31,9 @@ test('PDF and spreadsheet export library readiness is shared and retryable', () 
     assert.ok(source.includes('window.__AIBOSX_XLSX_READY'));
     assert.ok(source.includes('if(window.__AIBOSX_PDF_READY)return window.__AIBOSX_PDF_READY'));
     assert.ok(source.includes('if(window.__AIBOSX_XLSX_READY)return window.__AIBOSX_XLSX_READY'));
+    assert.ok(source.includes("navigator.onLine===false"));
+    assert.ok(source.includes('4500'));
+    assert.ok(source.includes('Promise.any(urls.map(url=>sheriLoadExportScript(url,ready)))'));
     assert.ok(source.includes('function sheriPdfOfflineFallback('));
     if (source === preview) {
       assert.ok(source.includes('async function sheriRenderPdfPreviewHtml(blob,allPages=false)'));
