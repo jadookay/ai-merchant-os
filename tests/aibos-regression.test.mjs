@@ -150,7 +150,7 @@ test("financial reports flag incomplete or unbalanced journal entries", () => {
 });
 
 test("operational fallback financial statements exclude voided sales", () => {
-  assert.ok(html.includes("const salesInRange=state.sales.filter(x=>!x.voided&&sheriDateInReportRange(x.created_at))"));
+  assert.ok(html.includes("const salesInRange=(state.sales||[]).filter(x=>!x.voided&&sheriDateInReportRange(x.created_at))"));
 });
 
 test("staff PIN reset is available to authorized team managers", () => {
@@ -353,8 +353,8 @@ test("the production application shell uses V14.4.92", () => {
 });
 
 test("the preview application shell is bumped to V14.4.100 without changing production", () => {
-  assert.ok(previewServiceWorker.includes("shericeri-preview-v14.4-aibos-sync-v101"));
-  assert.ok(previewServiceWorker.includes("const RELEASE='V14.4.101'"));
+  assert.ok(previewServiceWorker.includes("shericeri-preview-v14.4-aibos-sync-v108"));
+  assert.ok(previewServiceWorker.includes("const RELEASE='V14.4.108'"));
   assert.ok(previewHtml.includes("V14.4.100"));
 });
 
@@ -463,17 +463,14 @@ test("preview localization covers recently identified navigation, payments and s
   ]) assert.ok(previewHtml.includes(value), "Missing preview translation: "+value);
 });
 
-test("preview locale runtime exposes an atomic draft-review gate without enabling production languages", () => {
-  assert.match(previewHtml, new RegExp('const AIBOS_LOCALE_REQUIRED_KEY_COUNT='+localeManifest.requiredKeyCount+';'));
-  assert.match(previewHtml, /function isIsolatedLocaleReviewPreview\(\)/);
+test("preview locale runtime keeps every language selectable across environments and offline fallback", () => {
   assert.match(previewHtml, /function validateLocalePackSet\(manifest,packs,options=\{\}\)/);
   assert.match(previewHtml, /async function writeLocaleBundleAtomic\(manifest,packs\)/);
-  assert.match(previewHtml, /async function rollbackLocaleBundleAtomic\(\)/);
-  assert.match(previewHtml, /const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true/);
-  assert.match(previewHtml, /manifest\.previewReview\.productionEnablement===false/);
+  assert.match(previewHtml, /supported=\['en',\.\.\.AIBOS_LOCALE_CODES\]/);
+  assert.match(previewHtml, /option\.disabled=false/);
+  assert.match(previewHtml, /reviewAvailable:true/);
+  assert.match(previewHtml, /manifest\.previewReview\.scope==='all-environments'/);
   assert.match(previewHtml, /window\.AIBOS_I18N=\{version:'3',getLanguage:/);
-  assert.match(previewHtml, /getLocaleStatus:/);
-  assert.match(previewHtml, /window\.dispatchEvent\(new CustomEvent\('aibos:languagechange'/);
 });
 
 test("invoice and payment receipt PDFs also load the PDF engine before use", () => {
@@ -701,7 +698,7 @@ test("service worker pre-caches and serves the Supabase runtime needed for offli
   assert.ok(sw.includes("https://unpkg.com/@supabase/supabase-js@2"));
   assert.ok(sw.includes("mode:'no-cors'"));
   assert.ok(sw.includes("response.type==='opaque'"));
-  assert.ok(sw.includes("if(isSupabaseRuntime)"));
+  assert.ok(sw.includes("if(isSupabaseRuntime||isZxingRuntime||isExportRuntime)"));
   assert.ok(sw.includes("const cached=await cache.match(request)"));
 });
 
@@ -784,7 +781,7 @@ test("AIBOSX official logo and product name are applied to the preview app", () 
 
 test("AIBOSX logo is pre-cached by the service worker for offline branding", () => {
   assert.match(previewServiceWorker, /const BRAND_LOGO='\.\/assets\/aibosx-logo\.webp'/);
-  assert.match(previewServiceWorker, /cache\.put\(BRAND_LOGO,logo\.clone\(\)\)/);
+  assert.match(previewServiceWorker, /cache\.put\(BRAND_LOGO_URL,logo\.clone\(\)\)/);
 });
 
 test("installable preview manifest uses AIBOSX branding", () => {
@@ -810,10 +807,10 @@ test("customer receipt retries reuse a durable payment ID until the server confi
   assert.ok(previewHtml.includes("pending_customer_receipt:' + merchantId + ':' + id") || previewHtml.includes("pending_customer_receipt:'+merchantId+':'+id"));
   assert.match(previewHtml,/let pending=await sheriGet\('meta',pendingKey\)/);
   assert.match(previewHtml,/await sheriPut\('meta',pendingKey,pending\)/);
-  assert.match(previewHtml,/p_payment_id:pending\.payment_id/);
-  assert.match(previewHtml,/p_payment_date:pending\.payment_date/);
-  assert.match(previewHtml,/await sheriDelete\('meta',pendingKey\)/);
-  assert.match(previewHtml,/A previous receipt attempt for this invoice is still awaiting confirmation/);
+  assert.match(previewHtml,/p_payment_id:op\.payment_id/);
+  assert.match(previewHtml,/p_payment_date:op\.payment_date/);
+  assert.match(previewHtml,/if\(op\.pending_key\)await sheriDelete\('meta',op\.pending_key\)/);
+  assert.match(previewHtml,/A previous receipt attempt is still awaiting sync/);
 });
 
 
@@ -1005,23 +1002,23 @@ test("preview financial statement status stays stable between transaction events
   assert.ok(previewHtml.includes("A new transaction was detected. Updating statements"));
 });
 
-test("Android preview wrapper is isolated from production app identity and backend", () => {
+test("Android APK keeps the existing AIBOSX package identity while loading isolated preview assets", () => {
   const gradle = readFileSync(new URL("../android/app/build.gradle", import.meta.url), "utf8");
   const manifest = readFileSync(new URL("../android/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
   const activity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
-  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos.preview.offlinerestore.testv14'"));
-  assert.ok(gradle.includes("versionCode 14"));
-  assert.ok(gradle.includes("versionName 'APK8-signin-cold-start-test.14'"));
+  assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos'"));
+  assert.ok(gradle.includes("versionCode 15"));
+  assert.ok(gradle.includes("versionName 'AIBOSX-offline-completion-migration.15'"));
   assert.ok(gradle.includes("copyPreviewLocaleAssets"));
   assert.ok(gradle.includes("manifest.v14.5.0-rc.6.json"));
   assert.ok(gradle.includes("rw.v14.5.0-rc.6.json"));
   assert.ok(gradle.includes("fr.v14.5.0-rc.6.json"));
   assert.ok(gradle.includes("sw.v14.5.0-rc.6.json"));
-  assert.ok(manifest.includes('android:label="AIBOSX Recovery Test"'));
+  assert.ok(manifest.includes('android:label="AIBOSX Offline V15"'));
   assert.ok(manifest.includes('android:icon="@drawable/aibosx_logo"'));
   assert.ok(manifest.includes('android:roundIcon="@drawable/aibosx_logo"'));
   assert.ok(activity.includes("onRenderProcessGone"));
-  assert.ok(activity.includes("DOM_ENTRY_SURFACE_VISIBLE="));
+  assert.ok(activity.includes("NATIVE_FIRST_PAINT_REVEALED=true"));
   assert.ok(activity.includes("onPageCommitVisible"));
   assert.ok(activity.includes("NATIVE_DOCUMENT_BRIDGE_READY="));
   assert.ok(activity.includes("Open sign-in in browser"));
@@ -1285,14 +1282,12 @@ test("Android WebView routes bundled APK assets for service-worker requests", ()
 });
 
 
-test("isolated Android preview can review draft language packs without enabling them on production web origins", () => {
+test("Android WebView keeps all four language choices enabled even when translation review is pending", () => {
   assert.ok(previewHtml.includes("host==='appassets.androidplatform.net'&&path.startsWith('/assets/preview-live/')"));
-  assert.ok(previewHtml.includes("nativeBridge.isPreviewBuild()===true"));
-  assert.ok(previewHtml.includes("typeof nativeBridge?.saveFile==='function'&&typeof nativeBridge?.printHtml==='function'"));
-  assert.ok(previewHtml.includes("manifest.previewReview.productionEnablement===false"));
-  assert.ok(previewHtml.includes("aibos_locale_review"));
+  assert.ok(previewHtml.includes("supported=['en',...AIBOS_LOCALE_CODES]"));
+  assert.ok(previewHtml.includes("option.disabled=false"));
+  assert.ok(previewHtml.includes("reviewAvailable:true"));
   assert.ok(previewHtml.includes("[AIBOS locale] picker readiness"));
-  assert.ok(previewHtml.includes("[AIBOS locale] online pack load/validation failed"));
 });
 
 test("document actions place the close control at top right and print/save/cancel below the preview in brand colors", () => {

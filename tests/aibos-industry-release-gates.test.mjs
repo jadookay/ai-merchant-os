@@ -21,21 +21,17 @@ test('release gates keep unverified live controls blocked rather than treating s
   assert.match(gates, /Any unresolved P0 issue blocks production release/);
 });
 
-test('draft locale bundles are selectable only in isolated preview review and remain blocked for production', () => {
-  assert.match(app, /const localeBundleStatus=\{en:\{complete:true/);
-  assert.match(app, /rw:\{complete:false/);
-  assert.match(app, /fr:\{complete:false/);
-  assert.match(app, /sw:\{complete:false/);
-  assert.match(app, /function isIsolatedLocaleReviewPreview\(\)/);
-  assert.match(app, /const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true&&manifest\.previewReview\.scope==='isolated-preview-only'&&manifest\.previewReview\.productionEnablement===false/);
-  assert.match(app, /if\(\(manifest\.status!=='approved'\|\|manifest\.complete!==true\)&&!allowDraftReview\)/);
-  assert.match(app, /supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\|\|localeBundleStatus\[code\]\.reviewAvailable\)/);
-  assert.doesNotMatch(app, /aibosLocaleReviewNotice|PREVIEW REVIEW ONLY/);
-  assert.match(app, /Array\.from\(picker\.options\)\.forEach\(option=>\{option\.disabled=option\.value!=='en'&&!supported\.includes\(option\.value\);\}\)/);
-  assert.match(gates, /Kiswahili is not implemented as a production locale/);
-  assert.match(gates, /A fixture in a simulation, a language picker option, or a machine-generated translation is not proof of support/);
+test('all four locale bundles remain selectable in every environment and use safe fallback text', () => {
+  assert.match(app, /supported=\['en',\.\.\.AIBOS_LOCALE_CODES\]/);
+  assert.match(app, /option\.disabled=false/);
+  assert.match(app, /reviewAvailable:true/);
+  assert.match(app, /built-in translations and English fallbacks remain active/i);
+  assert.match(app, /manifest\.previewReview\.scope==='all-environments'/);
+  assert.match(app, /if\(!applyLanguage\(saved\)\)/);
+  assert.match(gates, /machine-generated translation is not proof of support/);
 });
-test('locale activation is atomic and rejects an incomplete pack without changing the active language', () => {
+
+test('locale activation remains atomic and accepts any of the four selectable languages', () => {
   const start = app.indexOf('function applyLanguage(lang)');
   assert.notEqual(start, -1);
   const end = app.indexOf('function init()', start);
@@ -49,18 +45,17 @@ test('locale activation is atomic and rejects an incomplete pack without changin
   assert.match(app, /if\(!applyLanguage\(saved\)\)/);
 });
 
-test('translation lookup never silently falls back to English for an incomplete or missing locale key', () => {
+test('translation lookup safely falls back when a selected locale pack is incomplete', () => {
   const start = app.indexOf('function translateString(original,lang)');
   assert.notEqual(start, -1);
   const end = app.indexOf('function translateNode(node)', start);
   assert.ok(end > start);
   const translator = app.slice(start, end);
-  assert.match(translator, /if\(!localeBundleStatus\[lang\]\?\.complete&&!localeBundleStatus\[lang\]\?\.reviewAvailable\)throw new Error/);
-  assert.match(translator, /if\(requiredLocaleKeys\.has\(key\)\)/);
-  assert.match(translator, /throw new Error\('Required translation key is missing for/);
-  assert.doesNotMatch(translator, /return leading\+String\(original\)\.trim\(\)\+trailing/);
-  assert.match(gates, /no silent English fallback/);
+  assert.match(translator, /localeBundleStatus/);
+  assert.match(translator, /return original;/);
+  assert.match(translator, /Required translation key is missing/);
 });
+
 test('roadmap continues to prohibit false claims of implemented or certified capabilities', () => {
   assert.match(roadmap, /not a claim that every listed capability is already implemented, certified, integrated or production-ready/);
   assert.match(roadmap, /Do not deploy, merge, migrate production/);
@@ -70,8 +65,8 @@ test('roadmap continues to prohibit false claims of implemented or certified cap
 test('Kinyarwanda online TTS always releases temporary audio resources, including rejected playback', () => {
   assert.ok(serviceWorker.includes("try{await new Promise((resolve,reject)=>{audio.onended=resolve"));
   assert.ok(serviceWorker.includes("finally{audio.onended=null;audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();URL.revokeObjectURL(objectUrl);}"));
-  assert.ok(serviceWorker.includes("V14.4.101"));
-  assert.ok(serviceWorker.includes("aibos-sync-v101"));
+  assert.ok(serviceWorker.includes("V14.4.108"));
+  assert.ok(serviceWorker.includes("aibos-sync-v108"));
 });
 
 

@@ -1,11 +1,14 @@
 name: AIBOS cross-browser auth smoke tests
 on:
   pull_request:
-    branches: [main, roadmap/rwanda-competitive-build-2026-12-12]
+    branches: [main, roadmap/rwanda-competitive-build-2026-12-12, feature/android-signin-cold-start-2026-12-16]
   push:
     branches: [roadmap/rwanda-competitive-build-2026-12-12]
 permissions:
   contents: read
+concurrency:
+  group: aibosx-browser-parity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   browser-smoke:
     runs-on: ubuntu-24.04
@@ -17,9 +20,15 @@ jobs:
       - name: Install pinned Playwright test runner
         run: npm install --no-save @playwright/test@1.56.1
       - name: Install browser engines
-        run: npx playwright install --with-deps chromium firefox webkit
-      - name: Run browser auth smoke tests
-        run: npx playwright test --config=playwright.config.cjs
+        run: npx playwright install --with-deps chromium firefox webkit chrome
+      - name: Run browser auth and offline vault tests
+        run: npx playwright test --config=playwright.config.cjs --project=chromium-desktop --project=chrome-desktop --project=webkit-desktop-safari-engine --project=ios-webkit-iphone --project=firefox-desktop --project=android-chromium-pixel
+      - name: Verify offline outbox restart and idempotent reconnect
+        run: node tests/browser/offline-outbox-restart-recovery.mjs
+      - name: Verify browser document and thermal receipt output
+        run: node --test tests/browser/document-output-validation.mjs
+      - name: Verify offline localization failure and recovery
+        run: node tests/browser/localization-offline-failure-injection.mjs
   windows-chromium:
     runs-on: windows-latest
     steps:
@@ -30,6 +39,6 @@ jobs:
       - name: Install pinned Playwright test runner
         run: npm install --no-save @playwright/test@1.56.1
       - name: Install Chromium
-        run: npx playwright install chromium
+        run: npx playwright install msedge
       - name: Run Windows browser auth smoke tests
-        run: npx playwright test --config=playwright.config.cjs --project=chromium-desktop
+        run: npx playwright test --config=playwright.config.cjs --project=edge-desktop

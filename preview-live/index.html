@@ -560,7 +560,7 @@ window.ensurePdfJs=async function(){
 </section>
 
 <section id="inventory" class="view">
-  <div class="top"><div><h1>Inventory</h1><div class="sub">Track stock and see what needs attention.</div></div><div class="actions"><button class="btn" onclick="toggleAddProduct()">+ Add a new product</button><button class="btn secondary" onclick="show('suppliersPurchases')">Restock / Reorder</button></div></div>
+  <div class="top"><div><h1>Inventory</h1><div class="sub">Track stock and see what needs attention.</div></div><div class="actions"><button class="btn" onclick="toggleAddProduct()">+ Add a new product</button><button class="btn secondary" onclick="show('suppliersPurchases');requestAnimationFrame(()=>{const target=document.getElementById('recordPurchaseRestockCard');target?.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('osPurchaseProduct')?.focus({preventScroll:true});})">Restock / Reorder</button></div></div>
   <div id="addProduct" class="card" style="display:none">
     <div class="formgrid">
       <div><label>Product name</label><input id="pName"></div>
@@ -792,7 +792,7 @@ window.ensurePdfJs=async function(){
       <div><label>What is this bill for?</label><select id="accBillType" onchange="accBillTypeChanged()"><option value="inventory">Inventory / stock</option><option value="operating_expense">Operating expense</option><option value="service">Service / professional fees</option><option value="other_purchase">Other asset or purchase</option></select></div><div id="accBillPurchaseWrap" hidden><label>Match an existing received purchase (optional)</label><select id="accBillPurchase" onchange="accBillPurchaseChanged()"></select><div class="sub">Link the supplier bill to a purchase already recorded in stock. This prevents a second inventory and payable journal.</div></div><div id="accBillOtherAccountWrap" hidden><label>Debit account for this purchase</label><select id="accBillOtherAccount"></select></div><div><label>Product / description</label><input id="accBillDesc" placeholder="Stock, expense or service"></div><div id="accBillSupplierInfo" class="sub">Select a supplier to view saved contact details.</div><div><label>Quantity</label><input id="accBillQty" type="number" min="0.01" step="0.01" value="1"></div><div><label>Unit cost</label><input id="accBillCost" type="number" min="0" step="0.01"></div>
       <div><label>Tax rate</label><select id="accBillTax"></select></div><div><label>Discount</label><input id="accBillDiscount" type="number" min="0" step="0.01" value="0"></div><div><label>Notes</label><input id="accBillNotes" placeholder="Optional"></div>
     </div><div class="sub">For stock received into inventory, use Record Purchase / Restock. Do not record the same stock receipt in both places; that would duplicate inventory and supplier payable balances.</div><div class="actions" style="margin-top:12px"><button class="btn" type="button" onclick="accCreateBill().catch(error=>{console.error('Create bill failed:',error);alert(sheriLocalizedErrorMessage(error,'The bill could not be created. No further attempt was made. Review the bill details and try again.','La facture n’a pas pu être créée. Aucune autre tentative n’a été effectuée. Vérifiez les informations et réessayez.','Fagitire ntiyashoboye gukorwa. Nta yindi gerageza yakozwe. Ongera ugenzure amakuru ugerageze nanone.','Bili haikuweza kuundwa. Hakuna jaribio jingine lililofanywa. Kagua maelezo kisha ujaribu tena.'));})">Create bill</button></div><div id="accBillSearchHost"></div><div id="accBillTable" style="margin-top:12px"></div></div>
-<div class="card"><h2>Record Purchase / Restock</h2><div class="formgrid">
+<div class="card" id="recordPurchaseRestockCard"><h2>Record Purchase / Restock</h2><div class="formgrid">
       <div><label>Supplier</label><select id="osPurchaseSupplier" onchange="osPurchaseSupplierChanged()"></select><div id="osPurchaseSupplierInfo" class="sub"></div></div>
       <div><label>Product</label><select id="osPurchaseProduct"></select></div>
       <div><label>Quantity</label><input id="osPurchaseQty" type="number" min="1" value="1"></div>
@@ -895,6 +895,7 @@ window.ensurePdfJs=async function(){
     </div>
     <div class="sub" style="margin-top:10px">Deleted products stay in your sales history but disappear from the inventory list and sale form.</div>
   </div>
+  <div id="sheriMigrationBackupHost" class="section"></div>
   <div class="card section" id="teamAccessCard" style="display:none"><h2>Team access & responsibilities</h2><p class="sub">Create individual logins and assign each employee only the responsibilities and access they need.</p><div class="formgrid"><div><label>Full legal name</label><input id="teamFullName" minlength="3" maxlength="120" required placeholder="As shown on the employee’s official ID"><div class="field-help">Enter the employee’s full legal name exactly as it appears on official identification. Use at least two name parts.</div></div><div><label>Username (optional)</label><input id="teamUsername" placeholder="Unique username"></div><div><label>Email (optional)</label><input id="teamEmail" type="email" placeholder="name@example.com"></div><div><label>Phone number (required)</label><input id="teamPhone" type="tel" required inputmode="tel" placeholder="+250..."></div><div><label>PIN (6–8 digits)</label><input id="teamPin" type="password" inputmode="numeric" maxlength="8"></div><div><label>Role</label><select id="teamRole"><option value="cashier">Cashier</option><option value="inventory">Inventory officer</option><option value="accountant">Accountant</option><option value="manager">Manager</option><option value="admin">Admin</option><option value="custom">Custom</option></select></div><div style="grid-column:1/-1"><label>Responsibilities</label><input id="teamResponsibility" placeholder="e.g. Morning shift, stock receiving, daily cash close"></div></div><div class="formgrid" style="margin-top:12px"><label><input type="checkbox" id="teamSales" checked style="width:auto"> View and record sales</label><label><input type="checkbox" id="teamSalesManage" style="width:auto"> Edit / void / delete sales</label><label><input type="checkbox" id="teamInventory" style="width:auto"> View and manage inventory</label><label><input type="checkbox" id="teamInventoryCosts" style="width:auto"> View inventory valuation and COGS</label><label><input type="checkbox" id="teamExpenses" style="width:auto"> View and manage expenses</label><label><input type="checkbox" id="teamReports" style="width:auto"> View financial reports</label><label><input type="checkbox" id="teamFinance" style="width:auto"> Manage accounting and finance</label><label><input type="checkbox" id="teamCustomers" style="width:auto"> Manage customers</label><label><input type="checkbox" id="teamSuppliers" style="width:auto"> Manage suppliers and purchases</label><label><input type="checkbox" id="teamAudit" style="width:auto"> View audit trail</label><label><input type="checkbox" id="teamManage" style="width:auto"> Manage team access</label></div><div class="actions" style="margin-top:12px"><button class="btn" onclick="createTeamMember()">＋ Add team member</button><button class="btn secondary" onclick="loadTeamMembers(true)">Refresh team</button></div><div id="teamStatus" class="sub" style="margin-top:8px"></div><div id="teamMembersTable" style="overflow-x:auto;margin-top:12px"></div><div style="margin-top:16px"><h3>Signed-in devices</h3><p class="sub">Revoke an individual staff session. Revoked devices are denied on their next server request.</p><div id="teamDevicesTable" style="overflow-x:auto"></div></div></div>
   <div class="footer">AIBOSX • Supabase + Groq backend • Not a financial or lending decision engine.</div>
 </section>
@@ -1043,7 +1044,7 @@ async function sheriTogglePendingSync(){
   try{
     const pending=(await sheriGetAll('outbox')).slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
     const blocked=pending.filter(x=>x.blocked).length;
-    const labels={inventory_adjustment:'Inventory adjustment',sale_cart_upsert:'Sale invoice recorded',sale_upsert:'Sale recorded',sale_delete:'Sale voided',sale_void:'Sale voided',product_upsert:'Product saved',product_delete:'Product deleted',expense_upsert:'Expense recorded',expense_delete:'Expense deleted',accounting_journal_batch:'Accounting entry',accounting_upsert:'Accounting record',memory_insert:'Shericeri memory',merchant_upsert:'Business profile',purchase_upsert:'Purchase recorded',cash_upsert:'Cash movement',budget_upsert:'Budget updated'};
+    const labels={inventory_adjustment:'Inventory adjustment',sale_cart_upsert:'Sale invoice recorded',sale_upsert:'Sale recorded',sale_delete:'Sale voided',sale_void:'Sale voided',product_upsert:'Product saved',product_delete:'Product deleted',expense_upsert:'Expense recorded',expense_delete:'Expense deleted',accounting_journal_batch:'Accounting entry',customer_credit_receipt:'Customer credit repayment',accounting_upsert:'Accounting record',memory_insert:'Shericeri memory',merchant_upsert:'Business profile',purchase_upsert:'Purchase recorded',cash_upsert:'Cash movement',budget_upsert:'Budget updated'};
     let out='<b>'+pending.length+' '+esc(sheriPendingText('pending activities on this device'))+'</b> · '+blocked+' '+esc(sheriPendingText('need attention'));if(!pending.length)out='<b>'+esc(sheriPendingText('Everything is synchronized.'))+'</b>';
     for(const item of pending){
       const op=item.op||{},status=item.blocked?'Needs attention':item.next_retry_at&&new Date(item.next_retry_at)>new Date()?'Waiting for retry':'Waiting to sync';
@@ -1144,9 +1145,203 @@ async function sheriBulkPut(store,rows){
 async function sheriGet(store,key){const db=await sheriOpenLocalDb();if(!db)return sheriMemoryStore(store).get(key)||null;return new Promise((resolve,reject)=>{const req=sheriTx(store).get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});}
 async function sheriGetAll(store){const db=await sheriOpenLocalDb();if(!db)return [...sheriMemoryStore(store).values()];return new Promise((resolve,reject)=>{const req=sheriTx(store).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});}
 async function sheriDelete(store,key){const db=await sheriOpenLocalDb();if(!db){sheriMemoryStore(store).delete(key);return true;}return new Promise((resolve,reject)=>{const req=sheriTx(store,'readwrite').delete(key);req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error)});}
+function sheriNativeOfflineVault(){return window.AIBOSX_NATIVE||window.AIBOSX_BROWSER_VAULT||null;}
+async function sheriAuthorizeOfflineVault(){
+  if(!state.merchant?.id||!session?.user?.id)return false;
+  const bridge=sheriNativeOfflineVault();
+  if(!bridge||typeof bridge.authorizeOfflineVault!=='function')return false;
+  try{
+    if(bridge.isBrowserVault&&!(await bridge.authorizeOfflineVault(session.user.id,state.merchant.id,sheriDeviceIdentity().id))){
+      const unlocked=await window.__AIBOSX_BROWSER_UNLOCK_VAULT?.();
+      if(!unlocked)return false;
+    }
+    return await bridge.authorizeOfflineVault(session.user.id,state.merchant.id,sheriDeviceIdentity().id)===true;
+  }catch(_){return false}
+}
+async function sheriStoreSecureDraft(kind,recordId,record){
+  if(!state.merchant?.id||!session?.user?.id)throw new Error(sheriMigrationText('Sign in or unlock this business before saving a private offline draft.','Connectez-vous ou déverrouillez cette entreprise avant d’enregistrer un brouillon privé hors ligne.','Injira cyangwa ufungure ubu bucuruzi mbere yo kubika inyandiko y’ibanga ya offline.','Ingia au fungua biashara hii kabla ya kuhifadhi rasimu ya faragha ya nje ya mtandao.'));
+  const bridge=sheriNativeOfflineVault();
+  if(!bridge||typeof bridge.encryptOfflineDraft!=='function')throw new Error(sheriMigrationText('Secure offline storage is unavailable on this device. No private draft was saved.','Le stockage hors ligne sécurisé est indisponible sur cet appareil. Aucun brouillon privé n’a été enregistré.','Ububiko bwizewe bwa offline ntibuboneka kuri iki gikoresho. Nta nyandiko y’ibanga yabitswe.','Hifadhi salama ya nje ya mtandao haipatikani kwenye kifaa hiki. Hakuna rasimu ya faragha iliyohifadhiwa.'));
+  if(navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
+  const id=String(kind)+':'+String(recordId);
+  const encrypted=await bridge.encryptOfflineDraft(session.user.id,state.merchant.id,id,JSON.stringify(record));
+  if(!encrypted)throw new Error(sheriMigrationText('Unlock the offline vault with your device PIN before saving private business information.','Déverrouillez le coffre hors ligne avec le PIN de l’appareil avant d’enregistrer des informations professionnelles privées.','Fungura ububiko bwa offline ukoresheje PIN y’igikoresho mbere yo kubika amakuru y’ibanga y’ubucuruzi.','Fungua hifadhi ya nje ya mtandao kwa PIN ya kifaa kabla ya kuhifadhi taarifa za siri za biashara.'));
+  const key='secure-offline-draft:'+state.merchant.id+':'+id;
+  await sheriPut('meta',key,{kind:'secure_offline_draft',draft_kind:String(kind),record_id:String(recordId),merchant_id:state.merchant.id,user_id:session.user.id,ciphertext:encrypted,updated_at:sheriNow()});
+  return key;
+}
+async function sheriLoadSecureDrafts(kind){
+  if(!state.merchant?.id||!session?.user?.id)return [];
+  const bridge=sheriNativeOfflineVault();
+  if(!bridge||typeof bridge.decryptOfflineDraft!=='function')return [];
+  if(bridge.isBrowserVault&&navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
+  const rows=(await sheriGetAll('meta')).filter(x=>x.kind==='secure_offline_draft'&&x.draft_kind===String(kind)&&x.merchant_id===state.merchant.id&&x.user_id===session.user.id);
+  const out=[];
+  for(const row of rows){
+    try{
+      const id=String(kind)+':'+String(row.record_id);
+      const raw=await bridge.decryptOfflineDraft(session.user.id,state.merchant.id,id,row.ciphertext);
+      if(!raw)continue;
+      const record=JSON.parse(raw);
+      if(record&&typeof record==='object')out.push({record_id:row.record_id,record,updated_at:row.updated_at});
+    }catch(_){}
+  }
+  return out;
+}
+async function sheriDeleteSecureDraft(kind,recordId){
+  if(!state.merchant?.id)return false;
+  const key='secure-offline-draft:'+state.merchant.id+':'+String(kind)+':'+String(recordId);
+  return sheriDelete('meta',key);
+}
+
+const SHERI_MIGRATION_STORES=['merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','productBatches','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'];
+function sheriMigrationText(en,fr,rw,sw){return sheriDocumentText(en,fr,rw,sw)}
+function sheriMigrationBytesToBase64(bytes){
+  let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(binary);
+}
+function sheriMigrationBase64ToBytes(value){return Uint8Array.from(atob(value),c=>c.charCodeAt(0))}
+async function sheriMigrationEncrypt(payload,passphrase){
+  if(!crypto?.subtle)throw new Error(sheriMigrationText('Secure backup encryption is unavailable in this browser.','Le chiffrement sécurisé des sauvegardes est indisponible dans ce navigateur.','Muri uru rubuga, gushishoza kopi y’amakuru mu buryo bwizewe ntibishoboka.','Usimbaji fiche salama wa nakala rudufu haupatikani kwenye kivinjari hiki.'));
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt']);
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(payload)));
+  return {format:'AIBOSX-DEVICE-BACKUP',version:1,iterations:310000,salt:sheriMigrationBytesToBase64(salt),iv:sheriMigrationBytesToBase64(iv),ciphertext:sheriMigrationBytesToBase64(new Uint8Array(cipher))};
+}
+async function sheriMigrationDecrypt(envelope,passphrase){
+  if(!envelope||envelope.format!=='AIBOSX-DEVICE-BACKUP'||envelope.version!==1||!Number.isInteger(envelope.iterations)||envelope.iterations<200000||envelope.iterations>600000)throw new Error(sheriMigrationText('This is not a supported AIBOSX migration backup.','Cette sauvegarde de migration AIBOSX n’est pas prise en charge.','Iyi kopi yo kwimura AIBOSX ntiyemewe.','Hii si nakala rudufu inayotumika ya uhamishaji wa AIBOSX.'));
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
+  const salt=sheriMigrationBase64ToBytes(envelope.salt),iv=sheriMigrationBase64ToBytes(envelope.iv);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:envelope.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,sheriMigrationBase64ToBytes(envelope.ciphertext));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function sheriMigrationBelongsToMerchant(store,row,merchantId){
+  const record=row?.record||row,op=row?.op||row?.info?.operation||{};
+  if(store==='merchants')return row?.key===merchantId||record?.id===merchantId;
+  return row?.merchant_id===merchantId||record?.merchant_id===merchantId||op?.merchant_id===merchantId||op?.record?.merchant_id===merchantId||(Array.isArray(op?.records)&&op.records.some(x=>x?.merchant_id===merchantId))||row?.info?.merchant_id===merchantId;
+}
+async function sheriMigrationCommitRestoreAtomically(db,additions,draftRows){
+  const stores=[...SHERI_MIGRATION_STORES,'meta'];
+  return new Promise((resolve,reject)=>{
+    let settled=false;
+    const finish=(fn,value)=>{if(settled)return;settled=true;fn(value)};
+    let tx;
+    try{
+      tx=db.transaction(stores,'readwrite');
+      for(const store of SHERI_MIGRATION_STORES)for(const row of (additions[store]||[]))tx.objectStore(store).put(row);
+      for(const row of draftRows)tx.objectStore('meta').put(row);
+    }catch(error){
+      try{tx?.abort()}catch(_){}
+      finish(reject,error);return;
+    }
+    tx.oncomplete=()=>finish(resolve,draftRows.length);
+    tx.onerror=()=>finish(reject,tx.error||new Error('Atomic migration restore failed'));
+    tx.onabort=()=>finish(reject,tx.error||new Error('Atomic migration restore was aborted'));
+  });
+}
+function sheriRenderMigrationBackupPanel(){
+  const host=document.getElementById('sheriMigrationBackupHost');if(!host)return;
+  const title=sheriMigrationText('Encrypted device migration backup','Sauvegarde chiffrée pour migration d’appareil','Kopi y’amakuru ibitswe mu buryo bwizewe yo kwimura igikoresho','Nakala rudufu fiche ya kuhamisha kifaa');
+  const help=sheriMigrationText('Use this before replacing the installed V14 app. It includes this device’s saved business records, pending outbox operations and encrypted private drafts. It does not replace your online Supabase backup or your account sign-in. Sign in to the same business and set a new offline PIN before restoring. Keep the passphrase safe.','Utilisez ceci avant de remplacer l’application V14 installée. La sauvegarde comprend les données métier locales, les opérations en attente et les brouillons privés chiffrés. Elle ne remplace pas la sauvegarde Supabase ni votre connexion. Connectez-vous à la même entreprise et définissez un nouveau PIN hors ligne avant la restauration. Conservez la phrase secrète.','Bikoreshe mbere yo gusimbuza porogaramu ya V14 iri kuri telefoni. Harimo amakuru y’ubucuruzi abitswe kuri iki gikoresho, ibikorwa bitegereje koherezwa n’inyandiko z’ibanga zishishoje. Ntibisimbura ububiko bwa Supabase cyangwa kwinjira muri konti. Injira mu bucuruzi bumwe wongere ushyireho PIN nshya ya offline mbere yo kugarura amakuru. Bika ijambo ry’ibanga neza.','Tumia kabla ya kubadilisha programu ya V14 iliyosakinishwa. Inajumuisha rekodi za biashara za kifaa hiki, shughuli zinazosubiri kusawazishwa na rasimu fiche za faragha. Haibadilishi nakala rudufu ya Supabase wala kuingia kwenye akaunti. Ingia kwenye biashara ileile na uweke PIN mpya ya nje ya mtandao kabla ya kurejesha. Hifadhi kauli-siri yako kwa usalama.');
+  const pass=sheriMigrationText('Backup passphrase (12+ characters)','Phrase secrète de sauvegarde (12 caractères ou plus)','Ijambo ry’ibanga rya kopi (inyuguti 12 cyangwa zirenga)','Kauli-siri ya nakala rudufu (herufi 12 au zaidi)');
+  const exportLabel=sheriMigrationText('Export encrypted device backup','Exporter la sauvegarde chiffrée','Kuramo kopi y’amakuru ishishoje','Hamisha nakala rudufu fiche');
+  const importLabel=sheriMigrationText('Restore encrypted device backup','Restaurer la sauvegarde chiffrée','Garura kopi y’amakuru ishishoje','Rejesha nakala rudufu fiche');
+  const note=sheriMigrationText('Restore only into the same signed-in user and merchant. Existing records with conflicting IDs are never overwritten.','Restaurez uniquement pour le même utilisateur et la même entreprise. Les enregistrements existants avec des identifiants conflictuels ne sont jamais écrasés.','Garura gusa amakuru y’umukoresha n’ubucuruzi bimwe. Amakuru asanzwe afite nimero zitandukanye ntasimbuzwa.','Rejesha kwa mtumiaji na biashara yuleyule pekee. Rekodi zilizopo zenye vitambulisho vinavyokinzana hazifutwi wala kubadilishwa.');
+  host.innerHTML='<div class="card"><h2>'+title+'</h2><p class="sub">'+help+'</p><div class="formgrid"><div><label>'+pass+'</label><input id="sheriMigrationBackupPassphrase" type="password" minlength="12" autocomplete="new-password"></div></div><div class="actions" style="margin-top:12px"><button class="btn" type="button" onclick="sheriExportMigrationBackup()">'+exportLabel+'</button><label class="btn secondary" style="cursor:pointer">'+importLabel+'<input type="file" accept="application/json,.json" style="display:none" onchange="sheriImportMigrationBackup(this)"></label></div><div id="sheriMigrationBackupStatus" class="sub" style="margin-top:10px">'+note+'</div></div>';
+}
+async function sheriExportMigrationBackup(){
+  const status=document.getElementById('sheriMigrationBackupStatus'),pass=document.getElementById('sheriMigrationBackupPassphrase')?.value||'';
+  const say=(en,fr,rw,sw)=>{if(status)status.textContent=sheriMigrationText(en,fr,rw,sw)};
+  try{
+    if(!state.merchant?.id||!session?.user?.id)throw new Error(sheriMigrationText('Sign in to the business before creating a device backup.','Connectez-vous à l’entreprise avant de créer une sauvegarde.','Injira mu bucuruzi mbere yo gukora kopi y’amakuru.','Ingia kwenye biashara kabla ya kutengeneza nakala rudufu.'));
+    if(pass.length<12)throw new Error(sheriMigrationText('Use a backup passphrase of at least 12 characters.','Utilisez une phrase secrète d’au moins 12 caractères.','Koresha ijambo ry’ibanga rifite nibura inyuguti 12.','Tumia kauli-siri yenye angalau herufi 12.'));
+    const db=await sheriOpenLocalDb();if(!db)throw new Error(sheriMigrationText('Durable local storage is unavailable. No backup was created.','Le stockage local durable est indisponible. Aucune sauvegarde n’a été créée.','Ububiko burambye bwo kuri iki gikoresho ntibuboneka. Nta kopi yakozwe.','Hifadhi ya kudumu haipatikani. Hakuna nakala rudufu iliyoundwa.'));
+    if(navigator.onLine&&!window.__SHERI_OFFLINE_PIN_SESSION)await sheriAuthorizeOfflineVault();
+    const payload={app:'AIBOSX',schemaVersion:1,userId:session.user.id,merchantId:state.merchant.id,exportedAt:sheriNow(),stores:{},secureDrafts:[]};
+    for(const store of SHERI_MIGRATION_STORES){
+      const rows=await sheriGetAll(store);
+      payload.stores[store]=rows.filter(row=>sheriMigrationBelongsToMerchant(store,row,state.merchant.id));
+    }
+    const privateRows=(await sheriGetAll('meta')).filter(row=>row.kind==='secure_offline_draft'&&row.merchant_id===state.merchant.id&&row.user_id===session.user.id);
+    const bridge=sheriNativeOfflineVault();
+    for(const row of privateRows){
+      if(!bridge||typeof bridge.decryptOfflineDraft!=='function')throw new Error(sheriMigrationText('Private offline drafts could not be decrypted. Unlock the offline vault and try again.','Les brouillons privés ne peuvent pas être déchiffrés. Déverrouillez le coffre hors ligne et réessayez.','Inyandiko z’ibanga ntizashoboye gufungurwa. Fungura ububiko bwa offline wongere ugerageze.','Rasimu za faragha hazikuweza kufunguliwa. Fungua hifadhi ya nje ya mtandao kisha ujaribu tena.'));
+      const recordId=String(row.draft_kind)+':'+String(row.record_id),raw=bridge.decryptOfflineDraft(session.user.id,state.merchant.id,recordId,row.ciphertext);
+      if(!raw)throw new Error(sheriMigrationText('A private draft could not be unlocked. No backup was created.','Un brouillon privé n’a pas pu être déverrouillé. Aucune sauvegarde créée.','Inyandiko y’ibanga ntiyafungutse. Nta kopi yakozwe.','Rasimu ya faragha haikuweza kufunguliwa. Hakuna nakala rudufu iliyoundwa.'));
+      payload.secureDrafts.push({kind:row.draft_kind,recordId:row.record_id,record:JSON.parse(raw)});
+    }
+    const envelope=await sheriMigrationEncrypt(payload,pass),json=JSON.stringify(envelope);
+    if(json.length>24_000_000)throw new Error(sheriMigrationText('The backup is too large for this app to export safely.','La sauvegarde est trop volumineuse pour être exportée en toute sécurité.','Kopi y’amakuru irenze ingano ishobora gukururwa neza muri porogaramu.','Nakala rudufu ni kubwa mno kuhamishwa kwa usalama na programu hii.'));
+    const filename='AIBOSX-device-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    if(window.AIBOSX_NATIVE?.saveFile){const bytes=new TextEncoder().encode(json);window.AIBOSX_NATIVE.saveFile(filename,'application/json',sheriMigrationBytesToBase64(bytes))}
+    else downloadBlob(new Blob([json],{type:'application/json'}),filename);
+    say('Encrypted device backup prepared. Save it somewhere safe before uninstalling V14.','Sauvegarde chiffrée préparée. Enregistrez-la en lieu sûr avant de désinstaller V14.','Kopi y’amakuru ishishoje yateguwe. Yibike ahantu hatekanye mbere yo gukuraho V14.','Nakala rudufu fiche imetayarishwa. Ihifadhi mahali salama kabla ya kuondoa V14.');
+  }catch(error){say('Backup failed: '+(error?.message||String(error)),'Échec de la sauvegarde : '+(error?.message||String(error)),'Kopi ntiyakozwe: '+(error?.message||String(error)),'Nakala rudufu imeshindwa: '+(error?.message||String(error)))}
+  finally{const field=document.getElementById('sheriMigrationBackupPassphrase');if(field)field.value=''}
+}
+async function sheriImportMigrationBackup(input){
+  const status=document.getElementById('sheriMigrationBackupStatus'),pass=document.getElementById('sheriMigrationBackupPassphrase')?.value||'';
+  const say=(en,fr,rw,sw)=>{if(status)status.textContent=sheriMigrationText(en,fr,rw,sw)};
+  try{
+    const file=input?.files?.[0];if(!file)return;
+    if(!state.merchant?.id||!session?.user?.id)throw new Error(sheriMigrationText('Sign in to the same business before restoring.','Connectez-vous à la même entreprise avant la restauration.','Injira mu bucuruzi bumwe mbere yo kugarura amakuru.','Ingia kwenye biashara ileile kabla ya kurejesha.'));
+    if(pass.length<12)throw new Error(sheriMigrationText('Enter the backup passphrase (12+ characters).','Saisissez la phrase secrète (12 caractères ou plus).','Andika ijambo ry’ibanga (inyuguti 12 cyangwa zirenga).','Weka kauli-siri (herufi 12 au zaidi).'));
+    if(file.size>24*1024*1024)throw new Error(sheriMigrationText('The selected backup exceeds the safe import size.','La sauvegarde dépasse la taille d’importation autorisée.','Kopi wahisemo irenze ingano yemerewe.','Nakala rudufu iliyochaguliwa imezidi ukubwa salama wa kuingiza.'));
+    const envelope=JSON.parse(await file.text()),payload=await sheriMigrationDecrypt(envelope,pass);
+    if(payload.app!=='AIBOSX'||payload.schemaVersion!==1||payload.userId!==session.user.id||payload.merchantId!==state.merchant.id)throw new Error(sheriMigrationText('This backup belongs to a different user, business or app version. Nothing was changed.','Cette sauvegarde appartient à un autre utilisateur, une autre entreprise ou version. Aucune donnée modifiée.','Iyi kopi ni iy’undi mukoresha, ubucuruzi cyangwa verisiyo. Nta makuru yahinduwe.','Nakala hii ni ya mtumiaji, biashara au toleo tofauti. Hakuna kilichobadilishwa.'));
+    if(!payload.stores||typeof payload.stores!=='object'||!Array.isArray(payload.secureDrafts))throw new Error(sheriMigrationText('The backup contents are incomplete. Nothing was changed.','Le contenu de la sauvegarde est incomplet. Aucune donnée modifiée.','Ibirimo muri kopi ntibyujuje ibisabwa. Nta makuru yahinduwe.','Maudhui ya nakala rudufu hayajakamilika. Hakuna kilichobadilishwa.'));
+    const db=await sheriOpenLocalDb();if(!db)throw new Error(sheriMigrationText('Durable local storage is unavailable. Nothing was restored.','Le stockage local durable est indisponible. Rien n’a été restauré.','Ububiko burambye ntibuboneka. Nta makuru yagaruwe.','Hifadhi ya kudumu haipatikani. Hakuna kilichorejeshwa.'));
+    let total=0;
+    for(const store of SHERI_MIGRATION_STORES){
+      const rows=payload.stores[store];if(!Array.isArray(rows))throw new Error(sheriMigrationText('The backup is incomplete. Nothing was changed.','La sauvegarde est incomplète. Aucune donnée n’a été modifiée.','Kopi ntiyuzuye. Nta makuru yahinduwe.','Nakala rudufu haijakamilika. Hakuna kilichobadilishwa.'));
+      total+=rows.length;if(total>100000)throw new Error(sheriMigrationText('The backup contains too many records. Nothing was changed.','La sauvegarde contient trop d’enregistrements. Aucune donnée modifiée.','Kopi irimo amakuru menshi cyane. Nta makuru yahinduwe.','Nakala rudufu ina rekodi nyingi mno. Hakuna kilichobadilishwa.'));
+      for(const row of rows)if(!row||!row.key||!sheriMigrationBelongsToMerchant(store,row,state.merchant.id))throw new Error(sheriMigrationText('The backup contains an invalid or cross-business record. Nothing was changed.','La sauvegarde contient un enregistrement invalide ou lié à une autre entreprise.','Kopi irimo amakuru atari yo cyangwa ajyanye n’ubundi bucuruzi. Nta makuru yahinduwe.','Nakala ina rekodi batili au ya biashara nyingine. Hakuna kilichobadilishwa.'));
+    }
+    if(payload.secureDrafts.length&&!await sheriAuthorizeOfflineVault())throw new Error(sheriMigrationText('Set up the new device-bound offline PIN before restoring private drafts. No records were changed.','Configurez le nouveau PIN hors ligne lié à l’appareil avant de restaurer les brouillons privés. Aucune donnée modifiée.','Banza ushyireho PIN nshya ya offline kuri iki gikoresho mbere yo kugarura inyandiko z’ibanga. Nta makuru yahinduwe.','Weka PIN mpya ya kifaa ya nje ya mtandao kabla ya kurejesha rasimu za faragha. Hakuna rekodi zilizobadilishwa.'));
+    const additions={};
+    for(const store of SHERI_MIGRATION_STORES){
+      const existing=await sheriGetAll(store),byKey=new Map(existing.filter(row=>sheriMigrationBelongsToMerchant(store,row,state.merchant.id)).map(row=>[row.key,row]));
+      additions[store]=[];
+      for(const row of payload.stores[store]){
+        const current=byKey.get(row.key);
+        if(current&&JSON.stringify(current)!==JSON.stringify(row))throw new Error(sheriMigrationText('A local record conflicts with this backup. Nothing was restored; keep the backup file and resolve the conflict first.','Un enregistrement local est en conflit avec cette sauvegarde. Rien n’a été restauré ; conservez le fichier et résolvez le conflit.','Hari amakuru asanzwe atandukanye n’ari muri kopi. Nta makuru yagaruwe; bika dosiye ubanze ukemure itandukaniro.','Rekodi ya ndani inakinzana na nakala hii. Hakuna kilichorejeshwa; hifadhi faili na utatue mgongano kwanza.'));
+        if(!current)additions[store].push(row);
+      }
+    }
+    const currentPrivate=(await sheriGetAll('meta')).filter(row=>row.kind==='secure_offline_draft'&&row.merchant_id===state.merchant.id&&row.user_id===session.user.id);
+    const privateByKey=new Map(currentPrivate.map(row=>[row.key,row]));
+    for(const draft of payload.secureDrafts){
+      if(!draft||!draft.kind||!draft.recordId||!draft.record)throw new Error(sheriMigrationText('A private draft in this backup is invalid. Nothing was changed.','Un brouillon privé de cette sauvegarde est invalide. Aucune donnée n’a été modifiée.','Inyandiko y’ibanga iri muri kopi si yo. Nta makuru yahinduwe.','Rasimu ya faragha kwenye nakala hii si sahihi. Hakuna kilichobadilishwa.'));
+      const key='secure-offline-draft:'+state.merchant.id+':'+draft.kind+':'+draft.recordId,existing=privateByKey.get(key);
+      if(existing){const raw=sheriNativeOfflineVault()?.decryptOfflineDraft?.(session.user.id,state.merchant.id,String(draft.kind)+':'+String(draft.recordId),existing.ciphertext);if(!raw||raw!==JSON.stringify(draft.record))throw new Error(sheriMigrationText('A private draft conflicts with this backup. Nothing was restored.','Un brouillon privé est en conflit avec cette sauvegarde. Rien n’a été restauré.','Inyandiko y’ibanga itandukanye n’iri muri kopi. Nta makuru yagaruwe.','Rasimu ya faragha inakinzana na nakala hii. Hakuna kilichorejeshwa.'));}
+    }
+    const bridge=sheriNativeOfflineVault(),draftRows=[];
+    for(const draft of payload.secureDrafts){
+      const key='secure-offline-draft:'+state.merchant.id+':'+draft.kind+':'+draft.recordId;
+      if(privateByKey.has(key))continue;
+      if(!bridge||typeof bridge.encryptOfflineDraft!=='function')throw new Error(sheriMigrationText('Secure offline storage is unavailable. Nothing was restored.','Le stockage hors ligne sécurisé est indisponible. Rien n’a été restauré.','Ububiko bwizewe bwa offline ntibuboneka. Nta makuru yagaruwe.','Hifadhi salama ya nje ya mtandao haipatikani. Hakuna kilichorejeshwa.'));
+      const draftKey=String(draft.kind)+':'+String(draft.recordId);
+      const ciphertext=bridge.encryptOfflineDraft(session.user.id,state.merchant.id,draftKey,JSON.stringify(draft.record));
+      if(!ciphertext)throw new Error(sheriMigrationText('Unlock the new device offline vault before restoring private drafts. Nothing was restored.','Déverrouillez le coffre hors ligne du nouvel appareil avant de restaurer les brouillons privés. Rien n’a été restauré.','Fungura ububiko bwa offline kuri iki gikoresho mbere yo kugarura inyandiko z’ibanga. Nta makuru yagaruwe.','Fungua hifadhi ya nje ya mtandao kwenye kifaa kipya kabla ya kurejesha rasimu za faragha. Hakuna kilichorejeshwa.'));
+      draftRows.push({key,kind:'secure_offline_draft',draft_kind:String(draft.kind),record_id:String(draft.recordId),merchant_id:state.merchant.id,user_id:session.user.id,ciphertext,updated_at:sheriNow()});
+    }
+    const restoredDrafts=await sheriMigrationCommitRestoreAtomically(db,additions,draftRows);
+    await sheriLoadLocalSnapshot(state.merchant.id);
+    await sheriLoadAccountingSnapshot(state.merchant.id);
+    render();
+    say('Restore completed: '+total+' local records checked and '+restoredDrafts+' private drafts restored. Sign-in and offline PIN were not transferred.','Restauration terminée : '+total+' enregistrements locaux vérifiés et '+restoredDrafts+' brouillons privés restaurés. La connexion et le PIN hors ligne ne sont pas transférés.','Kugarura byarangiye: amakuru '+total+' yasuzumwe n’inyandiko z’ibanga '+restoredDrafts+' zagaruwe. Kwinjira na PIN ya offline ntibimuwe.','Urejeshaji umekamilika: rekodi '+total+' zimekaguliwa na rasimu '+restoredDrafts+' za faragha zimerejeshwa. Kuingia na PIN ya nje ya mtandao hazikuhamishwa.');
+  }catch(error){say('Restore failed: '+(error?.message||String(error)),'Échec de la restauration : '+(error?.message||String(error)),'Kugarura byanze: '+(error?.message||String(error)),'Urejeshaji umeshindwa: '+(error?.message||String(error)))}
+  finally{if(input)input.value='';const field=document.getElementById('sheriMigrationBackupPassphrase');if(field)field.value=''}
+}
+
 async function sheriClearMerchantLocalData(merchantId){
   sheriClearOfflineAuthorization(merchantId);
+  if(state.merchant?.id===merchantId){try{sheriNativeOfflineVault()?.clearOfflineVaultGrant?.()}catch(_){}}
   if(!merchantId)return;
+  const privateRows=(await sheriGetAll('meta')).filter(x=>x.kind==='secure_offline_draft'&&x.merchant_id===merchantId);
+  for(const row of privateRows)await sheriDelete('meta',row.key);
   const stores=['merchants','products','sales','expenses','outbox','conflicts','memory','customers','suppliers','purchases','cashEntries','budgets','accounts','journalEntries','journalLines','invoices','bills','payments','bankAccounts','taxRates','recurringTransactions','accountingSettings','auditLog','batches'];
   for(const store of stores){
     const rows=await sheriGetAll(store);
@@ -1202,7 +1397,7 @@ function sheriClearOfflineAuthorization(merchantId=null){
   }catch(_){try{localStorage.removeItem(SHERI_OFFLINE_AUTH_KEY)}catch(__){}}
 }
 async function sheriRestoreOfflineWorkspace(){
-  if(navigator.onLine||!window.indexedDB||sheriMemoryOnly)return false;
+  if(!sheriIsActuallyOffline()||!window.indexedDB||sheriMemoryOnly)return false;
   let record;
   try{record=JSON.parse(localStorage.getItem(SHERI_OFFLINE_AUTH_KEY)||'null')}catch(_){return false}
   if(!record||record.version!==1||!record.user_id||!record.merchant_id||!record.device_id)return false;
@@ -1698,10 +1893,12 @@ async function sheriSyncSaleOperation(op){
     p_expected_server_stock:op.expectedServerStock
   });
   if(error)throw error;
-  if(data?.stock_conflict)await sheriRecordConflict({
-    type:'stock_conflict',product_id:op.productId,local_stock:op.localStock,
-    server_stock:data.server_stock,sale_id:op.record.id,operation:op
-  });
+  if(data?.stock_conflict){
+    await sheriRecordConflict({type:'stock_conflict',product_id:op.productId,local_stock:op.localStock,server_stock:data.server_stock,sale_id:op.record.id,operation:op});
+    const conflict=new Error('Sale stock conflict — manual review is required. The sale remains preserved locally and was not marked synchronized.');
+    conflict.status=422;throw conflict;
+  }
+
 }
 async function sheriSyncSaleCartOperation(op){
   const {data,error}=await sb.rpc('shericeri_sync_sale_cart',{
@@ -1715,7 +1912,8 @@ async function sheriSyncSaleCartOperation(op){
       local_stock:conflict.local_stock,server_stock:conflict.server_stock,
       sale_ids:(op.records||[]).map(x=>x.id),operation:op
     });
-    return;
+    const conflict=new Error('Sale cart stock conflict — manual review is required. The complete cart remains preserved locally and was not marked synchronized.');
+    conflict.status=422;throw conflict;
   }
   if(data?.ok!==true)throw new Error('The complete sale cart was not synchronized.');
 }
@@ -1746,6 +1944,8 @@ async function sheriSyncInventoryAdjustmentOperation(op){
   if(data?.stock_conflict){
     const p=product(op.product_id);if(p&&Number.isFinite(Number(data.server_stock))){p.stock=Number(data.server_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});render();}
     await sheriRecordConflict({type:'inventory_adjustment_conflict',product_id:op.product_id,expected_stock:op.expected_stock,server_stock:data.server_stock,operation:op});
+    const conflict=new Error('Inventory stock conflict — manual review is required. The adjustment remains preserved locally and was not marked synchronized.');
+    conflict.status=422;throw conflict;
   }else if(data?.ok===true){
     const p=product(op.product_id);if(p&&Number.isFinite(Number(data.stock))){p.stock=Number(data.stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}
   }else throw new Error('Inventory adjustment was not recorded.');
@@ -1873,7 +2073,7 @@ async function sheriSyncPurchaseOperation(op){
     throw new Error('Purchase record exists but the server has not confirmed its stock receipt. The operation remains queued for review.');
   }
 }
-function sheriOutboxPriority(op){return ({merchant_upsert:0,product_upsert:1,supplier_upsert:1,customer_upsert:1,inventory_adjustment:2,purchase_upsert:3,sale_cart_upsert:4,sale_upsert:4})[op?.type]??5;}
+function sheriOutboxPriority(op){if(op?.type==='accounting_upsert'&&op.table==='chart_of_accounts')return 1;return ({merchant_upsert:0,product_upsert:1,supplier_upsert:1,customer_upsert:1,inventory_adjustment:2,purchase_upsert:3,sale_cart_upsert:4,sale_upsert:4})[op?.type]??5;}
 async function sheriUnblockSchemaRepairedOperations(){
   const queued=await sheriGetAll('outbox');
   const canManageInventory=sheriCan('manage_inventory');
@@ -1933,6 +2133,56 @@ async function sheriSyncAccountingSettingsOperation(op){
   if(retryReadError)throw retryReadError;
   if(!current)throw insertError;
   await applyNewerSettings(current);
+}
+
+async function sheriSyncCustomerCreditReceipt(op){
+  const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{
+    p_payment_id:op.payment_id,p_merchant_id:op.merchant_id,p_transaction_id:op.transaction_id,
+    p_amount:op.amount,p_method:op.method,p_payment_date:op.payment_date,
+    p_reference:op.reference||null,p_notes:op.notes||'Customer credit repayment',p_provider:op.p_provider||null
+  });
+  if(error)throw error;
+  if(data?.ok!==true)throw new Error(data?.message||'Customer credit receipt was not confirmed.');
+
+  // A successful RPC response is not sufficient by itself: the server must
+  // expose the matching payment and its balanced cash/MoMo-to-receivables journal.
+  // This also protects retries where the first request committed but its response
+  // was lost, and prevents an existing payment row without a journal being acked.
+  const {data:payment,error:paymentError}=await sb.from('payments')
+    .select('id,merchant_id,direction,source_type,source_id,account_id,amount,payment_date,reference,payment_provider')
+    .eq('id',op.payment_id).eq('merchant_id',op.merchant_id).maybeSingle();
+  if(paymentError)throw paymentError;
+  const close=(a,b)=>Math.abs(Number(a||0)-Number(b||0))<=0.005;
+  if(!payment||payment.direction!=='receipt'||payment.source_type!=='sale_invoice'||
+     payment.source_id!==op.transaction_id||!close(payment.amount,op.amount)||
+     String(payment.payment_date||'').slice(0,10)!==String(op.payment_date||'').slice(0,10)||
+     (payment.reference||'')!==(op.reference||'')||(payment.payment_provider||null)!==(op.p_provider||null)){
+    throw new Error('Customer repayment server record did not match the queued transaction.');
+  }
+  const {data:cashAccount,error:cashError}=await sb.from('chart_of_accounts')
+    .select('id,code').eq('merchant_id',op.merchant_id).eq('id',payment.account_id).eq('active',true).maybeSingle();
+  if(cashError)throw cashError;
+  const expectedCashCode=op.method==='momo'?'1020':'1000';
+  if(!cashAccount||cashAccount.code!==expectedCashCode)throw new Error('Customer repayment cash/MoMo account could not be verified.');
+  const {data:receivable,error:receivableError}=await sb.from('chart_of_accounts')
+    .select('id').eq('merchant_id',op.merchant_id).eq('code','1100').eq('active',true).maybeSingle();
+  if(receivableError)throw receivableError;
+  if(!receivable)throw new Error('Accounts Receivable account could not be verified.');
+  const {data:journal,error:journalError}=await sb.from('journal_entries')
+    .select('id,merchant_id,source_type,source_id,voided')
+    .eq('merchant_id',op.merchant_id).eq('source_type','sale_receipt')
+    .eq('source_id',op.payment_id).eq('voided',false).maybeSingle();
+  if(journalError)throw journalError;
+  if(!journal||journal.source_type!=='sale_receipt'||journal.source_id!==op.payment_id||journal.merchant_id!==op.merchant_id)throw new Error('Customer repayment journal was not confirmed by the server.');
+  const {data:lines,error:linesError}=await sb.from('journal_lines')
+    .select('account_id,debit,credit').eq('merchant_id',op.merchant_id).eq('journal_entry_id',journal.id);
+  if(linesError)throw linesError;
+  const valid=Array.isArray(lines)&&lines.length===2&&
+    lines.some(x=>x.account_id===cashAccount.id&&close(x.debit,op.amount)&&close(x.credit,0))&&
+    lines.some(x=>x.account_id===receivable.id&&close(x.debit,0)&&close(x.credit,op.amount));
+  if(!valid)throw new Error('Customer repayment journal is missing, duplicated or does not balance against the correct accounts.');
+  if(op.pending_key)await sheriDelete('meta',op.pending_key);
+  return data;
 }
 
 async function sheriSyncOutboxUnlocked(){
@@ -2001,12 +2251,14 @@ async function sheriSyncOutboxUnlocked(){
         if(hasEarlierProduct(productId)||hasEarlierCustomer(op.record?.customer_id)||hasEarlierStockChange(productId))continue;
       }
       if(op.type==='sale_cart_upsert'&&(op.records||[]).some(x=>hasEarlierProduct(x.product_id)||hasEarlierCustomer(x.customer_id)||hasEarlierStockChange(x.product_id)))continue;
+      if(op.type==='customer_credit_receipt'&&hasEarlier('sale_cart_upsert',x=>(x.records||[]).some(r=>r.transaction_id===op.transaction_id)))continue;
       try{
         if(op.type==='merchant_upsert'){const {error}=await sb.from('merchants').upsert(sheriServerRecord(op.record),{onConflict:'id'});if(error)throw error}
         else if(op.type==='product_upsert'){await sheriSyncProductOperation(op)}
         else if(op.type==='product_delete'){const {error}=await sb.from('products').update({deleted:true}).eq('id',op.id);if(error)throw error}
         else if(op.type==='inventory_adjustment'){await sheriSyncInventoryAdjustmentOperation(op)}
         else if(op.type==='sale_cart_upsert'){await sheriSyncSaleCartOperation(op)}
+        else if(op.type==='customer_credit_receipt'){await sheriSyncCustomerCreditReceipt(op)}
         else if(op.type==='sale_upsert'){await sheriSyncSaleOperation(op)}
         else if(op.type==='sale_void'){await sheriSyncVoidSale(op)}
         else if(op.type==='expense_upsert'){const {error}=await sb.from('expenses').upsert(sheriServerRecord(op.record),{onConflict:'id'});if(error)throw error}
@@ -2051,6 +2303,7 @@ async function sheriSyncOutboxUnlocked(){
               else if(op.type==='product_upsert'){await sheriSyncProductOperation(op)}
               else if(op.type==='inventory_adjustment'){await sheriSyncInventoryAdjustmentOperation(op)}
         else if(op.type==='sale_cart_upsert'){await sheriSyncSaleCartOperation(op)}
+              else if(op.type==='customer_credit_receipt'){await sheriSyncCustomerCreditReceipt(op)}
         else if(op.type==='sale_upsert'){await sheriSyncSaleOperation(op)}
               else if(op.type==='sale_void'){await sheriSyncVoidSale(op)}
               else if(op.type==='purchase_upsert'){await sheriSyncPurchaseOperation(op)}
@@ -2194,7 +2447,7 @@ async function sheriServerHeartbeat(){
     return false;
   }
 }
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+if('serviceWorker' in navigator && window.isSecureContext){
   (async()=>{
     try{
       const expected='./shericeri_v14_4_aibos_sync_sw.js';
@@ -2837,6 +3090,7 @@ function showSignIn(){sheriAuthDiagnostic('showSignIn-called',{stack:(new Error(
 async function signOut(){
   sheriPerfMark('signout-start');
   sheriClearOfflineAuthorization();
+  try{sheriNativeOfflineVault()?.clearOfflineVaultGrant?.()}catch(_){}
   sheriStopMerchantRealtime();
   session=null;
   sheriAuthBootstrapDoneUserId=null;
@@ -3154,7 +3408,7 @@ function dailyProfitTrend(windowDays=7){
 let sheriViewHistory=[];let sheriCurrentView='dashboard';
 function sheriEnsureViewBack(v){if(v==='dashboard')return;const view=document.getElementById(v),top=view?.querySelector('.top');if(!top||top.querySelector('.view-back'))return;const back=document.createElement('button');back.type='button';back.className='btn small secondary view-back';back.textContent='← Back';back.setAttribute('aria-label','Go back to previous page');back.onclick=sheriGoBack;top.insertBefore(back,top.firstChild);}
 function sheriGoBack(){const previous=sheriViewHistory.pop()||'dashboard';show(previous,true);}
-function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(!sheriWorkspaceRendered){if(!sheriDeferBackgroundRender())render();}if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
+function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(v==='settings')sheriRenderMigrationBackupPanel();if(!sheriWorkspaceRendered){if(!sheriDeferBackgroundRender())render();}if(v==='reports'){try{renderReports()}catch(error){console.error('[AIBOSX offline reports]',error);sheriToast('Reports could not be refreshed from this device.','error')}}if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 
 function sheriRecentActivitiesHtml(){
@@ -3320,7 +3574,7 @@ async function recordSale(){
     const qty=checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0);
     return {product_id:p.id,expected_server_stock:Number(p.stock||0)+qty,local_stock:Number(p.stock||0),qty};
   });
-  try{await sheriSaveSnapshot();await sheriQueue({type:'sale_cart_upsert',records:rows,stockChecks});sheriToast(sheriLocalized('Sale saved. Syncing to your account…','Vente enregistrée. Synchronisation avec votre compte…','Igurisha ribitswe. Turimo kurihuza na konti yawe…'));if(navigator.onLine)Promise.resolve().then(()=>sheriSyncOutbox()).catch(e=>console.warn('[AIBOS] background sync',e));}
+  try{await sheriSaveSnapshot();if(creditLedger){const localEntry=state.journalEntries.find(e=>e.source_type==='sale_credit_local'&&e.source_id===transactionId);if(localEntry){await sheriPut('journalEntries',localEntry.id,{merchant_id:state.merchant.id,record:{...localEntry}});for(const line of state.journalLines.filter(l=>l.journal_entry_id===localEntry.id))await sheriPut('journalLines',line.id,{merchant_id:state.merchant.id,record:{...line}});}}await sheriQueue({type:'sale_cart_upsert',records:rows,stockChecks});sheriToast(sheriLocalized('Sale saved. Syncing to your account…','Vente enregistrée. Synchronisation avec votre compte…','Igurisha ribitswe. Turimo kurihuza na konti yawe…'));if(navigator.onLine)Promise.resolve().then(()=>sheriSyncOutbox()).catch(e=>console.warn('[AIBOS] background sync',e));}
   catch(err){console.error('[AIBOS] sale persistence failed',err);sheriToast(sheriLocalized('Sale is visible on this device, but saving or sync needs attention. Check Pending Sync.','La vente est visible sur cet appareil, mais son enregistrement ou sa synchronisation nécessite une vérification.','Igurisha riragaragara kuri iki gikoresho, ariko kubika cyangwa kohereza amakuru biracyasaba kugenzurwa.'),'error');}
 }
 async function voidSale(id){
@@ -3462,43 +3716,65 @@ async function uploadProductImage(productId){
   return data?.publicUrl||null;
 }
 
-// ── Barcode scanning (native browser API — no external library) ───────────
+// ── Cross-browser barcode scanning (native API + ZXing fallback) ──────────
 let barcodeStream=null;
 let barcodeScanning=false;
+let barcodeReaderControls=null;
+const SHERI_ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+async function sheriLoadBarcodeDecoder(){
+  if(window.ZXing?.BrowserMultiFormatReader)return window.ZXing;
+  await new Promise((resolve,reject)=>{
+    const existing=document.querySelector('script[data-aibosx-zxing]');
+    if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}
+    const script=document.createElement('script');script.dataset.aibosxZxing='true';script.src=SHERI_ZXING_FALLBACK_URL;script.async=true;
+    script.onload=resolve;script.onerror=()=>reject(new Error('Barcode decoder could not be loaded. Reconnect once to cache the browser scanner, or enter the barcode manually.'));
+    document.head.appendChild(script);
+  });
+  if(!window.ZXing?.BrowserMultiFormatReader)throw new Error('The browser barcode decoder did not initialize.');
+  return window.ZXing;
+}
 async function startBarcodeScan(){
   const overlay=document.getElementById('barcodeScanOverlay');
   const status=document.getElementById('barcodeStatus');
   const video=document.getElementById('barcodeVideo');
-  if(!('BarcodeDetector' in window)){
-    alert('Live barcode scanning isn\'t supported in this browser. Try Chrome or Edge, or type the barcode number in manually.');
-    return;
-  }
   overlay.style.display='flex';
   status.textContent='Requesting camera access…';
   try{
-    barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    video.srcObject=barcodeStream;
-    await video.play();
-    status.textContent='Point your camera at the barcode…';
-    const detector=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
-    barcodeScanning=true;
-    while(barcodeScanning){
-      try{
-        const codes=await detector.detect(video);
-        if(codes.length){
-          const code=codes[0].rawValue;
-          status.textContent=`Captured: ${code}. Looking it up…`;
-          barcodeScanning=false;
-          stopCameraStream();
-          await handleBarcodeResult(code);
-          return;
-        }
-      }catch(detectErr){/* keep trying on transient per-frame errors */}
-      await new Promise(r=>setTimeout(r,300));
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera access is not supported in this browser. Enter the barcode manually.');
+    if(typeof window.BarcodeDetector==='function'){
+      barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      video.srcObject=barcodeStream;await video.play();
+      status.textContent='Point your camera at the barcode…';
+      const detector=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
+      barcodeScanning=true;
+      while(barcodeScanning){
+        try{
+          const codes=await detector.detect(video);
+          if(codes.length){
+            const code=codes[0].rawValue;status.textContent=`Captured: ${code}. Looking it up…`;
+            barcodeScanning=false;stopCameraStream();await handleBarcodeResult(code);return;
+          }
+        }catch(detectErr){/* ignore transient frame decode errors */}
+        await new Promise(r=>setTimeout(r,250));
+      }
+      return;
     }
+    status.textContent='Loading the compatible barcode scanner…';
+    const ZXing=await sheriLoadBarcodeDecoder();
+    const reader=new ZXing.BrowserMultiFormatReader();
+    barcodeScanning=true;status.textContent='Point your camera at the barcode…';
+    barcodeReaderControls=await reader.decodeFromVideoDevice(undefined,video,(result,error,controls)=>{
+      if(controls)barcodeReaderControls=controls;
+      if(result&&barcodeScanning){
+        const code=result.getText();barcodeScanning=false;
+        try{barcodeReaderControls?.stop()}catch(_){}barcodeReaderControls=null;
+        handleBarcodeResult(code);
+      }
+    });
   }catch(err){
-    status.textContent='Could not access the camera. Check camera permission for this site, or type the barcode in manually.';
+    status.textContent=(err?.message||'Could not access the camera.')+' Check camera permission, or type the barcode in manually.';
     stopCameraStream();
+    try{barcodeReaderControls?.stop()}catch(_){}barcodeReaderControls=null;
   }
 }
 function stopCameraStream(){
@@ -3506,6 +3782,7 @@ function stopCameraStream(){
 }
 function stopBarcodeScan(){
   barcodeScanning=false;
+  try{barcodeReaderControls?.stop()}catch(_){}barcodeReaderControls=null;
   stopCameraStream();
   document.getElementById('barcodeScanOverlay').style.display='none';
 }
@@ -3871,35 +4148,42 @@ function exportRows(){return activeProducts().map(p=>[p.name,p.cat,p.cost,p.sell
 const sheriExportScriptPromises=new Map();
 function sheriLoadExportScript(url,ready){
   if(ready())return Promise.resolve();
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.reject(new Error('Export library is not cached and network is unavailable.'));
   if(sheriExportScriptPromises.has(url))return sheriExportScriptPromises.get(url);
   const task=new Promise((resolve,reject)=>{
     const script=document.createElement('script');script.src=url;script.async=true;
-    script.onload=()=>ready()?resolve():reject(new Error('Export library loaded but its API is unavailable.'));
-    script.onerror=()=>reject(new Error('Could not load an export library. Check your connection and try again.'));
+    let settled=false;
+    const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=null;script.onerror=null;fn(value)};
+    const timer=setTimeout(()=>{script.remove();finish(reject,new Error('Timed out loading an export library.'))},4500);
+    script.onload=()=>ready()?finish(resolve):finish(reject,new Error('Export library loaded but its API is unavailable.'));
+    script.onerror=()=>finish(reject,new Error('Could not load an export library. Check your connection and try again.'));
     document.head.appendChild(script);
   });
   sheriExportScriptPromises.set(url,task);
   task.catch(()=>sheriExportScriptPromises.delete(url));
   return task;
 }
-async function sheriEnsureXlsx(){
-  await sheriLoadExportScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',()=>!!window.XLSX?.utils);
+function sheriEnsureXlsx(){
+  if(window.__AIBOSX_XLSX_READY)return window.__AIBOSX_XLSX_READY;
+  const task=sheriLoadExportScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',()=>!!window.XLSX?.utils);
+  window.__AIBOSX_XLSX_READY=task;task.catch(()=>{if(window.__AIBOSX_XLSX_READY===task)window.__AIBOSX_XLSX_READY=null});return task;
 }
 async function sheriEnsurePdf(){
-  const loadFirst=async(urls,ready)=>{
+  if(window.__AIBOSX_PDF_READY)return window.__AIBOSX_PDF_READY;
+  const task=(async()=>{
+const loadFirst=async(urls,ready)=>{
     if(ready())return;
-    let lastError=null;
-    for(const url of urls){try{await sheriLoadExportScript(url,ready);if(ready())return;}catch(error){lastError=error;}}
-    throw lastError||new Error('Could not load the PDF export library. Check your connection and try again.');
+    try{await Promise.any(urls.map(url=>sheriLoadExportScript(url,ready)))}catch(error){throw error||new Error('Could not load the PDF export library. Check your connection and try again.')}
+    if(!ready())throw new Error('The PDF export library did not initialize.');
   };
   await loadFirst([
-    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
     'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
     'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
   ],()=>!!window.jspdf?.jsPDF);
   await loadFirst([
-    'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',
     'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',
     'https://unpkg.com/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
   ],()=>typeof window.jspdf?.jsPDF?.API?.autoTable==='function');
   const api=window.jspdf?.jsPDF?.API;
@@ -3912,12 +4196,17 @@ async function sheriEnsurePdf(){
     api.__aibosxInAppSave=true;
     api.__aibosxOriginalSave=originalSave;
   }
+  })();
+  window.__AIBOSX_PDF_READY=task;
+  task.catch(()=>{if(window.__AIBOSX_PDF_READY===task)window.__AIBOSX_PDF_READY=null});
+  return task;
 }
-async function sheriRenderPdfPreviewHtml(blob){
+async function sheriRenderPdfPreviewHtml(blob,allPages=false){
   const pdfjs=await window.ensurePdfJs();
   const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
   const pages=[];
-  for(let number=1;number<=pdf.numPages;number++){
+  const pageLimit=allPages?pdf.numPages:Math.min(pdf.numPages,1);
+  for(let number=1;number<=pageLimit;number++){
     const page=await pdf.getPage(number),viewport=page.getViewport({scale:1.08});
     const canvas=document.createElement('canvas');
     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
@@ -3958,7 +4247,7 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
   const host=panel.querySelector('.sheri-doc-preview'),frame=document.createElement('iframe');
   frame.title='Document preview';frame.style.cssText='display:block;width:100%;height:100%;min-height:100%;border:0;background:#fff';
   frame.setAttribute('sandbox','allow-modals');
-  let documentHtml=null,previewReady=false,closed=false;
+  let documentHtml=null,pdfPrintHtml=null,previewReady=false,closed=false;
   const loadingHtml=sheriDocumentShell('<p>'+labels.preparing+'</p>');
   if(previewHtml!==undefined&&previewHtml!==null){
     const raw=String(previewHtml);
@@ -4021,6 +4310,13 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
     if(action==='print'){
       sheriPerfMark('document-print-start');
       if(window.AIBOSX_NATIVE?.printHtml){
+        if(type.includes('pdf')){
+          try{
+            if(!pdfPrintHtml)pdfPrintHtml=await sheriRenderPdfPreviewHtml(blob,true);
+            window.AIBOSX_NATIVE.printHtml(name,pdfPrintHtml);
+          }catch(error){sheriToast(error?.message||'Could not prepare the full PDF for printing.','error')}
+          return;
+        }
         if(!documentHtml){sheriToast(labels.preparing,'warning');return}
         try{window.AIBOSX_NATIVE.printHtml(name,documentHtml)}
         catch(error){sheriToast(error?.message||'Could not open the print dialog.','error')}
@@ -4038,6 +4334,13 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
 }
 function downloadBlob(blob,filename,previewHtml){
   return sheriOpenDocumentViewer(blob,filename,previewHtml);
+}
+function sheriPdfOfflineFallback(title,body,filename){
+  const note=sheriDocumentText('PDF tools are not available offline. Choose Print, then select Save as PDF in the system print dialog.','Les outils PDF ne sont pas disponibles hors ligne. Choisissez Imprimer, puis Enregistrer au format PDF dans la boîte de dialogue.','Ibikoresho bya PDF ntibiboneka udafite internet. Hitamo Gucapa, hanyuma uhitemo Kubika nka PDF mu idirishya ryo gucapa.','Zana za PDF hazipatikani nje ya mtandao. Chagua Chapisha, kisha uchague Hifadhi kama PDF kwenye kidirisha cha uchapishaji.');
+  const html=sheriDocumentShell('<h2>'+esc(title)+'</h2>'+body+'<p class="sub" style="margin-top:24px">'+esc(note)+'</p>');
+  downloadBlob(new Blob([html],{type:'text/html'}),String(filename||'document').replace(/\.pdf$/i,'.html'),html);
+  sheriToast(sheriDocumentText('Print-ready offline document opened. Use Print → Save as PDF.','Document prêt à imprimer ouvert hors ligne. Utilisez Imprimer → Enregistrer au format PDF.','Inyandiko yiteguye gucapwa yafunguwe udafite internet. Koresha Gucapa → Kubika nka PDF.','Hati tayari kuchapishwa imefunguliwa nje ya mtandao. Tumia Chapisha → Hifadhi kama PDF.'),'warning');
+  return true;
 }
 function sheriInventoryExportHeaders(){
   return [
@@ -4060,7 +4363,11 @@ async function exportExcel(){
     const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     const preview=sheriDocumentShell(XLSX.utils.sheet_to_html(ws));
     downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'inventory-'+new Date().toISOString().slice(0,10)+'.xlsx',preview);
-  }catch(error){console.error('[AIBOS export] Excel failed',error);alert(sheriLocalizedErrorMessage(error,'Excel export failed. Please try again.','L’exportation Excel a échoué. Veuillez réessayer.','Kohereza muri Excel ntibyashobotse. Ongera ugerageze.','Uhamishaji wa Excel umeshindwa. Tafadhali jaribu tena.'))}
+  }catch(error){
+    console.warn('[AIBOS export] Spreadsheet library unavailable; falling back to CSV',error);
+    exportCSV();
+    sheriToast(sheriDocumentText('Excel is unavailable offline; a CSV copy was prepared instead.','Excel est indisponible hors ligne ; une copie CSV a été préparée.','Excel ntiboneka udafite internet; hateguwe kopi ya CSV.','Excel haipatikani nje ya mtandao; nakala ya CSV imeandaliwa.'),'warning');
+  }
 }
 function exportWord(){
   const rows=exportRows(),headers=sheriInventoryExportHeaders(),locale=sheriDocumentLocale(),title=sheriDocumentAutoText('Inventory');
@@ -4077,7 +4384,12 @@ async function exportPDF(){
     doc.text(String(state.merchant.name)+' — '+title,14,15);
     doc.autoTable({startY:22,head:[sheriInventoryExportHeaders()],body:exportRows(),styles:{fontSize:8}});
     downloadBlob(doc.output('blob'),'inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
-  }catch(error){console.error('[AIBOS export] PDF failed',error);alert(sheriLocalizedErrorMessage(error,'PDF export failed. Please try again.','L’exportation PDF a échoué. Veuillez réessayer.','Kohereza muri PDF ntibyashobotse. Ongera ugerageze.','Uhamishaji wa PDF umeshindwa. Tafadhali jaribu tena.'))}
+  }catch(error){
+    console.warn('[AIBOS export] PDF library unavailable; opening offline print fallback',error);
+    const rows=[sheriInventoryExportHeaders(),...exportRows()];
+    const table='<table><thead><tr>'+rows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    return sheriPdfOfflineFallback(sheriDocumentAutoText('Inventory'),table,'inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
+  }
 }
 // ── Import ───────────────────────────────────────────────────────────────
 async function handleImportFile(input){
@@ -6846,7 +7158,7 @@ async function shericeriRespond(transcript){
   // If the network is already unavailable, restore only a workspace that was
   // previously authorized online on this exact device. Do not attempt remote
   // token refresh or convert an offline cache into a new authorization.
-  if(!navigator.onLine){
+  if(sheriIsActuallyOffline()){
     try{
       await window.__SHERI_OFFLINE_READY;
       if(await sheriRestoreOfflineWorkspace()){
@@ -6868,6 +7180,17 @@ async function shericeriRespond(transcript){
         return;
       }
     }catch(error){console.warn('[Shericeri boot] trusted offline restore unavailable',error)}
+  }
+  // Explicit sign-out clears the trusted auto-restore marker, but the
+  // device-bound offline PIN remains a separate, previously authorized path.
+  // Do not wait for the Supabase CDN while offline: expose the PIN entry point
+  // and keep the sign-in surface usable without any network dependency.
+  if(sheriIsActuallyOffline()){
+    showSignIn();
+    window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON?.();
+    setAuthStatus(sheriDocumentText('Offline sign-in is ready. Unlock this previously authorized device with your four-digit offline PIN.','La connexion hors ligne est prête. Déverrouillez cet appareil déjà autorisé avec votre PIN à quatre chiffres.','Kwinjira udafite internet biriteguye. Fungura iki gikoresho cyemejwe ukoresheje PIN y’imibare ine.','Kuingia nje ya mtandao kumetayari. Fungua kifaa hiki kilichoidhinishwa kwa PIN yako ya tarakimu nne.'),false);
+    sheriPerfMark('offline-pin-signin-ready');
+    return;
   }
   try{await sheriInitSupabase();sheriPerfMark('supabase-ready')}
   catch(error){setAuthStatus(sheriDocumentText('Authentication service is still loading. Please check your connection and try again.','Le service d’authentification se charge encore. Vérifiez votre connexion puis réessayez.','Serivisi yo kwinjira iracyafunguka. Reba internet wongere ugerageze.','Huduma ya uthibitishaji bado inapakia. Angalia muunganisho kisha ujaribu tena.'),true);console.error('[Shericeri auth init]',error);return}
@@ -7062,7 +7385,7 @@ function renderBusinessOS(){
 }
 function buildOSBusinessInsightContext(){
   const a=sheriAiAccessScope(),now=new Date(),d30=new Date(now.getTime()-30*86400000),d60=new Date(now.getTime()-60*86400000);
-  const sales=(state.sales||[]).filter(x=>!x.voided),expenses=(state.expenses||[]).filter(x=>!x.deleted),cash=(state.cashEntries||[]).filter(x=>!x.voided_at);
+  const sales=state.sales.filter(x=>!x.voided),expenses=state.expenses.filter(x=>!x.deleted),cash=(state.cashEntries||[]).filter(x=>!x.voided_at);
   const products=a.inventory?activeProducts():[],suppliers=a.suppliers?osActiveSuppliers():[],purchases=a.suppliers?(state.purchases||[]).filter(x=>x.status!=='ordered'):[];
   const trackedCustomers=a.customers?activeCustomers():[],recent=sales.filter(x=>new Date(x.created_at||0)>=d30),prior=sales.filter(x=>new Date(x.created_at||0)>=d60&&new Date(x.created_at||0)<d30);
   const byExpense={};expenses.forEach(x=>{const k=String(x.category||x.description||'Uncategorised');byExpense[k]=(byExpense[k]||0)+Number(x.amount||0)});
@@ -7242,6 +7565,22 @@ function accBalance(accountId){
   }
   return n;
 }
+function accBalanceAsOf(accountId,throughDate){
+  if(!accountId||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(throughDate||'')))throw new Error('A valid account and reconciliation date are required.');
+  const entries=new Map((state.journalEntries||[]).map(e=>[e.id,e]));
+  const dateOf=e=>String(e.entry_date||e.created_at||'').slice(0,10);
+  const reversals=new Set((state.journalEntries||[]).filter(e=>!e.voided&&dateOf(e)<=throughDate&&['sale_void','sale_cogs_void','accounting_correction','purchase_void','expense_delete','payment_void','cash_entry_delete'].includes(e.source_type)).map(e=>e.source_id));
+  let balance=0;
+  for(const line of state.journalLines||[]){
+    if(line.account_id!==accountId)continue;
+    const entry=entries.get(line.journal_entry_id);if(!entry||dateOf(entry)>throughDate)continue;
+    const reversed=reversals.has(entry.id)||(['sale','sale_cogs','purchase'].includes(entry.source_type)&&reversals.has(entry.source_id));
+    if(entry.voided&&!reversed)continue;
+    balance+=Number(line.debit||0)-Number(line.credit||0);
+  }
+  return balance;
+}
+
 function accNormalAmount(a){const b=accBalance(a.id),defaultSide=['liability','equity','income'].includes(a.type)?'credit':'debit',normalSide=String(a.normal_balance||defaultSide).toLowerCase();return normalSide==='credit'?-b:b}
 function accPeriodLocked(date){const lock=state.accountingSettings?.locked_through;return !!(lock&&date&&date<=lock)}
 async function accUpsert(table,record){
@@ -7269,10 +7608,22 @@ async function accEnsureBase(){
     state.accounts=serverAccounts;
     await sheriSaveAccountingSnapshot();
   }else{
-    // Offline posting is allowed only against a complete, previously synced
-    // chart. Never manufacture local ledger-account IDs.
-    const missing=ACC_DEFAULT_ACCOUNTS.filter(([code])=>!state.accounts.some(a=>a.code===code&&a.active));
-    if(missing.length)throw new Error('The complete chart of accounts is not cached. Reconnect and refresh accounting before recording this transaction.');
+    // Offline-first provisioning: an owner may create the standard chart locally
+    // when a new business has never connected. Server sync resolves accounts by
+    // the stable merchant + account-code key and remaps locally generated IDs.
+    // Staff without finance-management permission must use the owner's cached chart.
+    const duplicates=ACC_DEFAULT_ACCOUNTS.filter(([code])=>state.accounts.filter(a=>String(a.code)===code).length>1);
+    if(duplicates.length)throw new Error('Duplicate local chart accounts need review: '+duplicates.map(x=>x[0]).join(', ')+'. No accounting entry was created.');
+    const missing=ACC_DEFAULT_ACCOUNTS.filter(([code])=>!state.accounts.some(a=>String(a.code)===code));
+    if(missing.length&&!sheriCan('manage_finance'))throw new Error('The standard chart of accounts is not cached. Ask the business owner to open accounting online once or restore the business backup.');
+    for(const [code,name,type,normal_balance] of missing){
+      const account={id:sheriUuid(),merchant_id:state.merchant.id,code,name,type,normal_balance,active:true,created_at:sheriNow(),created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};
+      await accUpsert('chart_of_accounts',account);
+    }
+    const inactive=ACC_DEFAULT_ACCOUNTS.filter(([code])=>state.accounts.some(a=>String(a.code)===code&&a.active===false));
+    if(inactive.length)throw new Error('Required accounting accounts are inactive and need owner review: '+inactive.map(x=>x[0]).join(', ')+'. No accounting entry was created.');
+    const stillMissing=ACC_DEFAULT_ACCOUNTS.filter(([code])=>!state.accounts.some(a=>String(a.code)===code&&a.active!==false));
+    if(stillMissing.length)throw new Error('The local chart of accounts could not be completed: '+stillMissing.map(x=>x[0]).join(', ')+'.');
   }
   if(sheriCan('manage_team')&&sheriCan('manage_finance')){
     const now=sheriNow();
@@ -7520,7 +7871,7 @@ async function accCreateBill(){
     const gross=qty*cost,discount=Math.min(Math.max(0,Number(document.getElementById('accBillDiscount').value)||0),gross),subtotal=gross-discount,taxAmount=subtotal*(Number(tax.rate||0)/100),total=subtotal+taxAmount;
     if(!Number.isFinite(total)||total<=0)return alert('The bill total must be positive.');
     let linkedPurchase=null;
-    if(purchaseId){linkedPurchase=(state.purchases||[]).find(p=>p.id===purchaseId&&p.status==='received');if(!linkedPurchase||linkedPurchase.supplier_id!==supplierId)return alert('The selected purchase does not belong to this supplier or is not received.');if((state.bills||[]).some(b=>b.purchase_id===purchaseId))return alert('This purchase is already linked to another supplier bill.');if(Math.abs(Number(linkedPurchase.total||0)-total)>0.005)return alert('The bill total must match the recorded purchase total of '+money(linkedPurchase.total)+'. No bill was created.');}
+    if(purchaseId){linkedPurchase=(state.purchases||[]).find(p=>p.id===purchaseId&&p.status==='received');if(!linkedPurchase||linkedPurchase.status!=='received'||linkedPurchase.voided_at||linkedPurchase.supplier_id!==supplierId)return alert('The selected purchase does not belong to this supplier, is voided, or is not received.');if((state.bills||[]).some(b=>b.purchase_id===purchaseId))return alert('This purchase is already linked to another supplier bill.');const linkedQty=Number(linkedPurchase.qty||0),linkedCost=Number(linkedPurchase.unit_cost||0),linkedTotal=Number(linkedPurchase.total||linkedQty*linkedCost);if(discount>0.005||taxAmount>0.005||Math.abs(linkedQty-qty)>0.000001||Math.abs(linkedCost-cost)>0.000001||Math.abs(linkedTotal-total)>0.005)return alert('A linked bill must match the received purchase quantity, unit cost and total exactly. Tax or discount changes require a separate bill review.');}
     const id=sheriUuid(),now=sheriNow(),bill={id,merchant_id:state.merchant.id,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),bill_number:'BILL-'+new Date().getFullYear()+'-'+String((state.bills||[]).length+1).padStart(4,'0'),supplier_id:supplierId,issue_date:date,due_date:due,subtotal,tax_amount:taxAmount,total,status:'open',bill_type:billType,debit_account_id:debitAccount.id,purchase_id:purchaseId,notes:document.getElementById('accBillNotes').value.trim()||null,items:[{description:desc,qty,unit_cost:cost,tax_rate:Number(tax.rate||0),discount}],created_at:now};
     stage='adding bill to in-memory state';state.bills.push(bill);billAddedToState=true;
     stage='saving bill to local storage';await sheriPut('bills',id,{merchant_id:state.merchant.id,record:{...bill}});billSavedLocally=true;
@@ -7548,10 +7899,10 @@ async function accRecordExpensePayment(expense,amount,accountId,date,reference=n
   if(!payable||!cash||cash.type!=='asset')throw new Error('A valid accrued-expense payable and cash/bank account are required.');
   if(amount<=0||amount>accExpenseOutstanding(expense)+0.005)throw new Error('Expense payment exceeds its outstanding balance.');
   const row={id:sheriUuid(),merchant_id:state.merchant.id,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),direction:'payment',source_type:'expense',source_id:expense.id,account_id:accountId,amount,payment_date:date,reference:reference||null,created_at:sheriNow()};
+  await accPostEntry({date,description:'Expense payment — '+(expense.description||''),sourceType:'payment',sourceId:row.id,lines:[{accountId:payable.id,debit:amount},{accountId:accountId,credit:amount}]});
   state.payments.push(row);await sheriPut('payments',row.id,{merchant_id:state.merchant.id,record:{...row}});await sheriQueue({type:'accounting_upsert',table:'payments',record:row});
   const paidAfter=accExpensePaid(expense);expense.payment_status=paidAfter+0.005>=Number(expense.amount||0)?'paid':'partial';
   await sheriPut('expenses',expense.id,{merchant_id:state.merchant.id,record:{...expense}});await sheriQueue({type:'expense_upsert',record:expense});
-  await accPostEntry({date,description:'Expense payment — '+(expense.description||''),sourceType:'payment',sourceId:row.id,lines:[{accountId:payable.id,debit:amount},{accountId:accountId,credit:amount}]});
   return row;
 }
 async function accCreatePayment(){
@@ -7585,14 +7936,32 @@ async function accCreatePayment(){
   await accAudit('create','payment',row.id,{amount,type,source_type:sourceType,source_id:sourceId});document.getElementById('accPaymentAmount').value='';document.getElementById('accPaymentRef').value='';render();alert('Payment recorded.');
 }
 async function accCreateBankAccount(){await accEnsureBase();const name=document.getElementById('accBankName').value.trim(),type=document.getElementById('accBankType').value,opening=Number(document.getElementById('accBankOpening').value)||0;if(!name)return alert('Enter an account name.');const baseCode={cash:'1000',bank:'1010',mobile_money:'1020'}[type];let acct=accAccountCode(baseCode);if(acct&&state.bankAccounts.some(x=>x.account_id===acct.id)){let n=2;while(accAccountCode(baseCode+'-'+n))n++;acct={id:sheriUuid(),merchant_id:state.merchant.id,code:baseCode+'-'+n,name:name,type:'asset',normal_balance:'debit',balance_sheet_class:'current',active:true,created_at:sheriNow()};await accUpsert('chart_of_accounts',acct)}if(!acct)return alert('Could not create the ledger account for this cash/bank account.');const row={id:sheriUuid(),merchant_id:state.merchant.id,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),name,type,opening_balance:opening,account_id:acct.id,current_balance:opening,last_reconciled_at:null,reconciled_balance:null,reconciled_difference:null,created_at:sheriNow()};state.bankAccounts.push(row);await sheriPut('bankAccounts',row.id,{merchant_id:state.merchant.id,record:{...row}});await sheriQueue({type:'accounting_upsert',table:'bank_accounts',record:row});if(opening>0){const eq=accAccountCode('3000');await accPostEntry({date:accToday(),description:'Opening balance — '+name,sourceType:'bank_opening',sourceId:row.id,lines:[{accountId:acct.id,debit:opening},{accountId:eq.id,credit:opening}]})}document.getElementById('accBankName').value='';document.getElementById('accBankOpening').value='0';render();}
-async function accReconcileBank(id){const b=state.bankAccounts.find(x=>x.id===id);if(!b)return;const d=prompt('Reconciled through date (YYYY-MM-DD):',accToday());if(!d||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d))return alert('Use YYYY-MM-DD.');const statement=Number(prompt('Statement balance:',String(accNormalAmount(accAccount(b.account_id))||0)));if(!Number.isFinite(statement))return;const ledger=accNormalAmount(accAccount(b.account_id));b.last_reconciled_at=d;b.reconciled_balance=statement;b.reconciled_difference=statement-ledger;await accUpdate('bank_accounts',b);await accAudit('reconcile','bank_account',b.id,{statement,ledger,difference:b.reconciled_difference});render();}
+async function accReconcileBank(id){
+  const bank=state.bankAccounts.find(x=>x.id===id);if(!bank)return;
+  const date=prompt('Reconciled through date (YYYY-MM-DD):',accToday());
+  const parsedDate=date?new Date(date+'T00:00:00Z'):null;
+  if(!date||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||!parsedDate||Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date)return alert('Use a valid date in YYYY-MM-DD format.');
+  const account=accAccount(bank.account_id);if(!account||account.type!=='asset')return alert('This bank account is not linked to a valid asset ledger account.');
+  let ledger;try{const raw=accBalanceAsOf(account.id,date),normalSide=String(account.normal_balance||(['liability','equity','income'].includes(account.type)?'credit':'debit')).toLowerCase();ledger=normalSide==='credit'?-raw:raw;}catch(error){return alert(error.message||'Could not calculate the ledger balance for that date.');}
+  const entered=prompt('Statement closing balance as of '+date+':',String(ledger));
+  if(entered===null||String(entered).trim()==='')return;
+  const statement=Number(entered);if(!Number.isFinite(statement))return alert('Enter a valid numeric statement balance.');
+  const difference=statement-ledger;
+  bank.last_reconciled_at=date;bank.reconciled_balance=statement;bank.reconciled_ledger_balance=ledger;bank.reconciled_difference=difference;bank.reconciliation_status=Math.abs(difference)<=0.005?'reconciled':'difference';
+  await accUpdate('bank_accounts',bank);
+  await accAudit('reconcile','bank_account',bank.id,{statement,ledger,difference,through_date:date,status:bank.reconciliation_status});
+  render();
+  if(Math.abs(difference)>0.005)alert('Reconciliation saved with an outstanding difference of '+money(difference)+'. Review uncleared transactions; no ledger adjustment was posted.');
+  else sheriToast('Bank reconciliation matched the ledger balance as of '+date+'.','success');
+}
 async function accCreateTaxRate(){const name=document.getElementById('accTaxName').value.trim(),rate=Number(document.getElementById('accTaxRate').value),type=document.getElementById('accTaxType').value;if(!name||!Number.isFinite(rate)||rate<0)return alert('Enter a valid tax name and non-negative rate.');const duplicate=(state.taxRates||[]).find(x=>x.active&&x.type===type&&String(x.name||'').trim().toLowerCase()===name.toLowerCase()&&Math.abs(Number(x.rate||0)-rate)<0.000001);if(duplicate)return alert('An active tax rate with this name, rate and type already exists.');const row={id:sheriUuid(),merchant_id:state.merchant.id,name,rate,type,active:true,created_at:sheriNow(),created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};state.taxRates.push(row);await sheriPut('taxRates',row.id,{merchant_id:state.merchant.id,record:{...row}});await sheriQueue({type:'accounting_upsert',table:'tax_rates',record:row});document.getElementById('accTaxName').value='';document.getElementById('accTaxRate').value='';render();}
 async function accCreateRecurring(){const description=document.getElementById('accRecDesc').value.trim(),amount=Number(document.getElementById('accRecAmount').value),frequency=document.getElementById('accRecFreq').value,next_run=document.getElementById('accRecNext').value||accToday();if(!description||amount<=0)return alert('Enter recurring transaction details.');const row={id:sheriUuid(),merchant_id:state.merchant.id,description,amount,frequency,next_run,active:true,created_at:sheriNow(),created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};state.recurringTransactions.push(row);await sheriPut('recurringTransactions',row.id,{merchant_id:state.merchant.id,record:{...row}});await sheriQueue({type:'accounting_upsert',table:'recurring_transactions',record:row});render();}
 function accNextDate(date,freq){const d=new Date(date+'T12:00:00');if(freq==='daily')d.setDate(d.getDate()+1);else if(freq==='weekly')d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1);return sheriLocalDateKey(d)}
 async function accRunDueRecurring(){const expense=accAccountCode('6000'),cash=accAccountCode('1000');for(const r of state.recurringTransactions.filter(x=>x.active&&x.next_run<=accToday())){await accPostEntry({date:r.next_run,description:r.description,sourceType:'recurring',sourceId:r.id+'-'+r.next_run,lines:[{accountId:expense.id,debit:r.amount},{accountId:cash.id,credit:r.amount}]});r.next_run=accNextDate(r.next_run,r.frequency);await accUpdate('recurring_transactions',r)}render();}
 async function accPostOpeningBalance(){const accountId=document.getElementById('accOpeningAccount').value,amount=Number(document.getElementById('accOpeningAmount').value),side=document.getElementById('accOpeningSide').value,date=document.getElementById('accOpeningDate').value||accToday();if(!accountId||amount<=0)return alert('Enter an opening balance.');const equity=accAccountCode('3000');await accPostEntry({date,description:'Opening balance',sourceType:'opening_balance',sourceId:sheriUuid(),lines:[{accountId,debit:side==='debit'?amount:0,credit:side==='credit'?amount:0},{accountId:equity.id,debit:side==='credit'?amount:0,credit:side==='debit'?amount:0}]});document.getElementById('accOpeningAmount').value='';render();}
 async function accSaveLockDate(){const date=document.getElementById('accLockDate').value||null;state.accountingSettings=state.accountingSettings||{id:sheriUuid(),merchant_id:state.merchant.id};state.accountingSettings.locked_through=date;state.accountingSettings.updated_at=sheriNow();await sheriPut('accountingSettings','settings',{merchant_id:state.merchant.id,record:{...state.accountingSettings}});await sheriQueue({type:'accounting_settings_upsert',record:{...state.accountingSettings}});render();}
-async function accRebuildFromOperations(){if(!confirm('Rebuild missing accounting entries from existing sales, purchases and expenses? Existing entries will be preserved; duplicates are skipped.'))return;await accEnsureBase();for(const s of state.sales){const cash=accAccountCode('1000'),sales=accAccountCode('4000'),inv=accAccountCode('1200'),cogs=accAccountCode('5000'),total=s.qty*s.price,c=s.qty*(s.cost||0);await accPostEntry({date:String(s.created_at).slice(0,10),description:'Sale '+(s.product_name_snapshot||''),sourceType:'sale',sourceId:s.id,lines:[{accountId:cash.id,debit:total},{accountId:sales.id,credit:total}]});if(c>0)await accPostEntry({date:String(s.created_at).slice(0,10),description:'COGS '+(s.product_name_snapshot||''),sourceType:'sale_cogs',sourceId:s.id,lines:[{accountId:cogs.id,debit:c},{accountId:inv.id,credit:c}]})}for(const p of state.purchases.filter(x=>x.status!=='ordered'&&!x.voided_at)){const inv=accAccountCode('1200'),ap=accAccountCode('2000'),total=Number(p.total||p.qty*p.unit_cost);await accPostEntry({date:String(p.purchased_at||p.created_at).slice(0,10),description:'Purchase '+(p.product_name_snapshot||''),sourceType:'purchase',sourceId:p.id,lines:[{accountId:inv.id,debit:total},{accountId:ap.id,credit:total}]})}for(const e of state.expenses.filter(x=>!x.deleted)){const ex=accAccountCode('6000'),payable=accAccountCode('2050'),cash=accAccountCode('1000'),hasLinkedPayments=(state.payments||[]).some(p=>p.source_type==='expense'&&p.source_id===e.id&&p.direction==='payment'),credit=String(e.payment_status||'paid')==='paid'&&!hasLinkedPayments?cash:payable;await accPostEntry({date:String(e.created_at).slice(0,10),description:'Expense '+(e.description||''),sourceType:'expense',sourceId:e.id,lines:[{accountId:ex.id,debit:Number(e.amount||0)},{accountId:credit.id,credit:Number(e.amount||0)}]})}for(const p of (state.payments||[]).filter(x=>x.source_type==='expense'&&x.direction==='payment')){const payable=accAccountCode('2050');await accPostEntry({date:String(p.payment_date||p.created_at).slice(0,10),description:'Expense payment',sourceType:'payment',sourceId:p.id,lines:[{accountId:payable.id,debit:Number(p.amount||0)},{accountId:p.account_id,credit:Number(p.amount||0)}]})}alert('Accounting rebuild completed for records that did not already have ledger entries.');render();}
+async function accRebuildFromOperations(){if(!sheriCan('manage_finance'))return sheriToast('You do not have permission to rebuild accounting entries.','error');if(!confirm('Rebuild missing accounting entries from existing sales, purchases and expenses? Existing entries will be preserved; duplicates are skipped.'))return;await accEnsureBase();for(const s of (state.sales||[]).filter(x=>!x.voided)){const cash=accAccountCode('1000'),sales=accAccountCode('4000'),inv=accAccountCode('1200'),cogs=accAccountCode('5000'),total=s.qty*s.price,c=s.qty*(s.cost||0);await accPostEntry({date:String(s.created_at).slice(0,10),description:'Sale '+(s.product_name_snapshot||''),sourceType:'sale',sourceId:s.id,lines:[{accountId:cash.id,debit:total},{accountId:sales.id,credit:total}]});if(c>0)await accPostEntry({date:String(s.created_at).slice(0,10),description:'COGS '+(s.product_name_snapshot||''),sourceType:'sale_cogs',sourceId:s.id,lines:[{accountId:cogs.id,debit:c},{accountId:inv.id,credit:c}]})}for(const p of state.purchases.filter(x=>x.status!=='ordered'&&!x.voided_at)){const inv=accAccountCode('1200'),ap=accAccountCode('2000'),total=Number(p.total||p.qty*p.unit_cost);await accPostEntry({date:String(p.purchased_at||p.created_at).slice(0,10),description:'Purchase '+(p.product_name_snapshot||''),sourceType:'purchase',sourceId:p.id,lines:[{accountId:inv.id,debit:total},{accountId:ap.id,credit:total}]})}for(const e of state.expenses.filter(x=>!x.deleted)){const ex=accAccountCode('6000'),payable=accAccountCode('2050'),cash=accAccountCode('1000'),hasLinkedPayments=(state.payments||[]).some(p=>p.source_type==='expense'&&p.source_id===e.id&&p.direction==='payment'),credit=String(e.payment_status||'paid')==='paid'&&!hasLinkedPayments?cash:payable;await accPostEntry({date:String(e.created_at).slice(0,10),description:'Expense '+(e.description||''),sourceType:'expense',sourceId:e.id,lines:[{accountId:ex.id,debit:Number(e.amount||0)},{accountId:credit.id,credit:Number(e.amount||0)}]})}for(const p of (state.payments||[]).filter(x=>x.source_type==='expense'&&x.direction==='payment')){const payable=accAccountCode('2050');await accPostEntry({date:String(p.payment_date||p.created_at).slice(0,10),description:'Expense payment',sourceType:'payment',sourceId:p.id,lines:[{accountId:payable.id,debit:Number(p.amount||0)},{accountId:p.account_id,credit:Number(p.amount||0)}]})}alert('Accounting rebuild completed for records that did not already have ledger entries.');render();}
+
 async function accValidateLedger(){let bad=0;for(const e of state.journalEntries.filter(x=>!x.voided)){const ls=accLinesForEntry(e.id),d=ls.reduce((s,x)=>s+Number(x.debit||0),0),c=ls.reduce((s,x)=>s+Number(x.credit||0),0);if(!ls.length||Math.abs(d-c)>0.005)bad++}const orphan=(state.journalLines||[]).filter(l=>!state.journalEntries.some(e=>e.id===l.journal_entry_id)).length;const msg=bad||orphan?`Ledger check found ${bad} unbalanced entries and ${orphan} orphan lines.`:'Ledger integrity check passed: every active journal entry is balanced and every journal line has a parent entry.';document.getElementById('accAccountingStatus').textContent=msg;alert(msg);return !bad&&!orphan;}
 
 function accAdjustTypeChanged(){
@@ -7635,7 +8004,12 @@ function accReceiptPdfClick(id){accReceiptPdf(id).catch(error=>{console.error('R
 async function accInvoicePdf(id){
   const i=(state.invoices||[]).find(x=>x.id===id);
   if(!i){alert(sheriDocumentText('This invoice could not be found. Refresh and try again.','Cette facture est introuvable. Actualisez et réessayez.','Iyi fagitire ntibonetse. Ongera uvugurure ugerageze nanone.','Ankara hii haikupatikana. Onyesha upya kisha ujaribu tena.'));return false;}
-  await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};
+  try{await sheriEnsurePdf()}catch(error){
+    const tr=(en,fr,rw,sw)=>sheriDocumentText(en,fr,rw,sw),rows=(i.items||[]).map(x=>'<tr><td>'+esc(x.description||'')+'</td><td>'+esc(x.qty)+'</td><td>'+esc(sheriDocumentMoney(x.unit_price))+'</td><td>'+esc(sheriDocumentMoney(Number(x.qty||0)*Number(x.unit_price||0)))+'</td></tr>').join('');
+    const body='<p>'+esc(tr('Invoice','Facture','Inyemezabuguzi','Ankara'))+': '+esc(i.invoice_number||'')+'</p><p>'+esc(tr('Customer','Client','Umukiriya','Mteja'))+': '+esc(accCustomer(i.customer_id)?.name||'—')+'</p><table><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Total</th></tr>'+rows+'</table><p>Subtotal: '+esc(sheriDocumentMoney(i.subtotal))+' · Tax: '+esc(sheriDocumentMoney(i.tax_amount))+' · Total: '+esc(sheriDocumentMoney(i.total))+'</p>';
+    return sheriPdfOfflineFallback(tr('Customer invoice','Facture client','Inyemezabuguzi y’umukiriya','Ankara ya mteja'),body,String(i.invoice_number||'invoice')+'.pdf');
+  }
+  const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriDocumentText('The PDF library did not initialize correctly.','La bibliothèque PDF ne s’est pas initialisée correctement.','Porogaramu ikora PDF ntiyatangije neza.','Maktaba ya PDF haikuanza ipasavyo.'));
   const locale=sheriDocumentLocale(),tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)),d=new jsPDF();
   if(typeof d.setLanguage==='function')d.setLanguage(locale);
@@ -7651,7 +8025,12 @@ async function accInvoicePdf(id){
 async function accReceiptPdf(id){
   const p=(state.payments||[]).find(x=>x.id===id);
   if(!p){alert(sheriDocumentText('This payment could not be found. Refresh and try again.','Ce paiement est introuvable. Actualisez et réessayez.','Ubu bwishyu ntibubonetse. Ongera uvugurure ugerageze nanone.','Malipo haya hayakupatikana. Onyesha upya kisha ujaribu tena.'));return false;}
-  await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};
+  try{await sheriEnsurePdf()}catch(error){
+    const tr=(en,fr,rw,sw)=>sheriDocumentText(en,fr,rw,sw);
+    const body='<p>'+esc(tr('Date','Date','Itariki','Tarehe'))+': '+esc(sheriDocumentDate(p.payment_date))+'</p><p>'+esc(tr('Amount','Montant','Amafaranga','Kiasi'))+': '+esc(sheriDocumentMoney(p.amount))+'</p><p>'+esc(tr('Type','Type','Ubwoko','Aina'))+': '+esc(sheriDocumentAutoText(p.direction))+'</p><p>'+esc(tr('Reference','Référence','Nomero iranga ubwishyu','Rejea'))+': '+esc(p.reference||'—')+'</p>';
+    return sheriPdfOfflineFallback(tr('Payment receipt','Reçu de paiement','Inyemezabwishyu','Risiti ya malipo'),body,'receipt-'+p.id+'.pdf');
+  }
+  const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriDocumentText('The PDF library did not initialize correctly.','La bibliothèque PDF ne s’est pas initialisée correctement.','Porogaramu ikora PDF ntiyatangije neza.','Maktaba ya PDF haikuanza ipasavyo.'));
   const tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)),d=new jsPDF(),locale=sheriDocumentLocale();
   if(typeof d.setLanguage==='function')d.setLanguage(locale);
@@ -7667,7 +8046,12 @@ async function accReceiptPdf(id){
 async function accBillPdf(id){
   const b=(state.bills||[]).find(x=>x.id===id);
   if(!b){alert(sheriLocalized('This bill could not be found. Refresh the bills list and try again.','Cette facture fournisseur est introuvable. Actualisez la liste et réessayez.','Iyi fagitire y’utanga ibicuruzwa ntibonetse. Ongera uvugurure urutonde ugerageze nanone.'));return false;}
-  await sheriEnsurePdf();
+  try{await sheriEnsurePdf()}catch(error){
+    const tr=(en,fr,rw,sw)=>sheriDocumentText(en,fr,rw,sw),items=Array.isArray(b.items)?b.items:[];
+    const rows=items.map(x=>'<tr><td>'+esc(x.description||'—')+'</td><td>'+esc(x.qty||0)+'</td><td>'+esc(sheriDocumentMoney(x.unit_cost))+'</td><td>'+esc(sheriDocumentMoney(Math.max(0,Number(x.qty||0)*Number(x.unit_cost||0)-Number(x.discount||0))))+'</td></tr>').join('');
+    const body='<p>Bill: '+esc(b.bill_number||'')+' · Supplier: '+esc(accSupplier(b.supplier_id)?.name||'—')+'</p><table><tr><th>Description</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr>'+rows+'</table><p>Subtotal: '+esc(sheriDocumentMoney(b.subtotal))+' · Tax: '+esc(sheriDocumentMoney(b.tax_amount))+' · Total: '+esc(sheriDocumentMoney(b.total))+'</p><p>Paid: '+esc(sheriDocumentMoney(accBillPaid(b)))+' · Outstanding: '+esc(sheriDocumentMoney(Math.max(0,Number(b.total||0)-Number(accBillPaid(b)||0))))+'</p>';
+    return sheriPdfOfflineFallback(tr('Supplier bill','Facture fournisseur','Inyemezabuguzi y’utanga ibicuruzwa','Bili ya msambazaji'),body,String(b.bill_number||'supplier-bill')+'.pdf');
+  }
   const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriLocalized('The PDF library did not initialize correctly. Please try again.','La bibliothèque PDF ne s’est pas initialisée correctement. Veuillez réessayer.','Porogaramu ikora PDF ntiyatangije neza. Ongera ugerageze.'));
   const d=new jsPDF({unit:'mm',format:'a4'}),tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw));
@@ -8087,9 +8471,16 @@ function accLedgerIntegrity(endDate=null){
   }
   for(const payment of state.payments||[]){
     const date=String(payment.payment_date||payment.created_at||'').slice(0,10);if((endDate&&date>endDate)||Number(payment.amount||0)<=0)continue;
-    const entry=entries.find(e=>e.source_type==='payment'&&e.source_id===payment.id&&!e.voided);
-    if(!activeSources.has('payment|'+payment.id)){addInvalid({id:'missing-payment-'+payment.id,description:'Payment '+(payment.reference||''),source_type:'payment',source_id:payment.id,entry_date:date},'Payment source has no active payment journal');continue;}
-    const amount=Number(payment.amount),expected=payment.source_type==='expense'&&payment.direction==='payment'
+    // Customer credit receipts are posted as sale_receipt journals keyed by payment.id.
+    // Treat that canonical source as the payment's journal; otherwise the audit
+    // creates a false missing-payment finding and can suggest a duplicate repair.
+    const paymentJournals=entries.filter(e=>['payment','sale_receipt'].includes(e.source_type)&&e.source_id===payment.id&&!e.voided);
+    const entry=paymentJournals[0]||null;
+    if(paymentJournals.length>1){const v=paymentJournals.reduce((sum,e)=>{const t=totals.get(e.id)||{count:0,debit:0,credit:0};sum.count+=t.count;sum.debit+=t.debit;sum.credit+=t.credit;return sum;},{count:0,debit:0,credit:0});addInvalid({id:'duplicate-payment-journals-'+payment.id,description:'Payment '+(payment.reference||''),source_type:'payment',source_id:payment.id,entry_date:date},'Payment has multiple active payment/receipt journals',v.count,v.debit,v.credit);continue;}
+    if(!entry){addInvalid({id:'missing-payment-'+payment.id,description:'Payment '+(payment.reference||''),source_type:'payment',source_id:payment.id,entry_date:date},'Payment source has no active payment journal');continue;}
+    const amount=Number(payment.amount),expected=entry.source_type==='sale_receipt'
+      ?[{accountId:payment.account_id,debit:amount,credit:0},{code:'1100',debit:0,credit:amount}]
+      :payment.source_type==='expense'&&payment.direction==='payment'
       ?[{code:'2050',debit:amount,credit:0},{accountId:payment.account_id,debit:0,credit:amount}]
       :payment.source_type==='invoice'
         ?[{accountId:payment.account_id,debit:amount,credit:0},{code:'1100',debit:0,credit:amount}]
@@ -8255,7 +8646,7 @@ async function exportStatement(id,title,kind){
     }
     if(kind==='doc'){
       const html='<html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+esc(docTitle)+'</title></head><body><h2>'+esc(state.merchant?.name||sheriDocumentAutoText('Business'))+' — '+esc(docTitle)+'</h2>'+el.innerHTML+'</body></html>';
-      downloadBlob(new Blob(['\ufeff',html],{type:'application/msword'}),filename+'.doc');return;
+      downloadBlob(new Blob(['\\ufeff',html],{type:'application/msword'}),filename+'.doc');return;
     }
     if(kind==='pdf'){
       await sheriEnsurePdf();
@@ -8265,7 +8656,21 @@ async function exportStatement(id,title,kind){
       d.autoTable({startY:22,head:[[sheriDocumentAutoText('Item'),sheriDocumentAutoText('Amount')]],body:body.length?body:[['',sheriDocumentAutoText('No data')]],styles:{fontSize:9}});
       downloadBlob(d.output('blob'),filename+'.pdf');return;
     }
-  }catch(error){console.error('[AIBOS export] Statement export failed',error);alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuhamisha taarifa hii. Tafadhali jaribu tena.'));}
+  }catch(error){
+    console.warn('[AIBOS export] Statement export using local fallback',error);
+    if(kind==='pdf'){
+      const table='<table><thead><tr>'+rows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      return sheriPdfOfflineFallback(docTitle,table,filename+'.pdf');
+    }
+    if(kind==='xlsx'){
+      const csv=rows.map(row=>row.map(value=>{const cell=String(value??'');return /[",\\n]/.test(cell)?'"'+cell.replace(/"/g,'""')+'"':cell}).join(',')).join('\\n');
+      const table='<table><tbody>'+rows.map(row=>'<tr>'+row.map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),filename+'.csv',sheriDocumentShell(table));
+      sheriToast(sheriDocumentText('Spreadsheet library unavailable. A CSV copy was prepared offline.','Bibliothèque tableur indisponible. Une copie CSV a été préparée hors ligne.','Porogaramu ya Excel ntiboneka. Kopi ya CSV yateguwe udafite internet.','Maktaba ya lahajedwali haipatikani. Nakala ya CSV imetayarishwa nje ya mtandao.'),'warning');
+      return;
+    }
+    alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuhamisha taarifa hii. Tafadhali jaribu tena.'));
+  }
 }
 function accCashFlowForPeriod(startDate,endDate){
   const cashIds=new Set((state.accounts||[]).filter(a=>['1000','1010','1020'].includes(String(a.code))||(state.bankAccounts||[]).some(b=>b.account_id===a.id)).map(a=>a.id));
@@ -8337,14 +8742,15 @@ function renderReports(){sheriHideInternalAccountingUi();if(!state.merchant||!do
   // If the accounting migration is not installed yet, never present zeroes when
   // operational records already contain real business activity. Use the same
   // source-of-truth calculations as Dashboard until ledger data exists.
-  const ledgerReady=Array.isArray(state.accounts)&&state.accounts.length>0&&Array.isArray(state.journalEntries);
+  const hasOperationalActivity=(state.sales||[]).length+(state.expenses||[]).length+(state.purchases||[]).length+(state.payments||[]).length+(state.cashEntries||[]).length>0;
+  const ledgerReady=Array.isArray(state.accounts)&&state.accounts.some(a=>a.active!==false)&&Array.isArray(state.journalEntries)&&Array.isArray(state.journalLines)&&(state.journalLines.length>0||(!hasOperationalActivity&&state.journalEntries.length===0));
   if(!ledgerReady){
-    const salesInRange=state.sales.filter(x=>!x.voided&&sheriDateInReportRange(x.created_at)),expensesInRange=state.expenses.filter(x=>!x.deleted&&sheriDateInReportRange(x.created_at)),cashEntriesInRange=(state.cashEntries||[]).filter(x=>sheriDateInReportRange(x.occurred_at||x.created_at)),cashNetInRange=cashEntriesInRange.reduce((sum,x)=>sum+(x.kind==='income'?Number(x.amount||0):x.kind==='expense'?-Number(x.amount||0):0),0),paymentsInRange=(state.payments||[]).filter(x=>sheriDateInReportRange(x.payment_date||x.created_at)),inc=salesInRange.reduce((s,x)=>s+x.qty*x.price,0),cg=salesInRange.reduce((s,x)=>s+x.qty*(x.cost??0),0),ex=expensesInRange.reduce((s,x)=>s+s.amount,0),net=inc-cg-ex,inv=osInventoryValue();
+    const salesInRange=(state.sales||[]).filter(x=>!x.voided&&sheriDateInReportRange(x.created_at)),expensesInRange=(state.expenses||[]).filter(x=>!x.deleted&&sheriDateInReportRange(x.created_at)),cashEntriesInRange=(state.cashEntries||[]).filter(x=>sheriDateInReportRange(x.occurred_at||x.created_at)),cashNetInRange=cashEntriesInRange.reduce((sum,x)=>sum+(x.kind==='income'?Number(x.amount||0):x.kind==='expense'?-Number(x.amount||0):0),0),paymentsInRange=(state.payments||[]).filter(x=>sheriDateInReportRange(x.payment_date||x.created_at)),inc=salesInRange.reduce((s,x)=>s+x.qty*x.price,0),cg=salesInRange.reduce((s,x)=>s+x.qty*(x.cost??0),0),ex=expensesInRange.reduce((s,x)=>s+s.amount,0),net=inc-cg-ex,inv=osInventoryValue();
     document.getElementById('reportMetrics').innerHTML=[['Revenue',money(inc),''],[sheriLocalized('Net profit','Bénéfice net','Inyungu nyakuri','Faida halisi'),money(net),net>=0?'good':'bad'],['Inventory',money(inv),''],['Transactions',String(salesInRange.length),'']].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric ${x[2]||''}">${x[1]}</div></div>`).join('');
-    document.getElementById('accPL').innerHTML=`<div class="row"><span>Revenue</span><b>${money(inc)}</b></div><div class="row"><span>COGS</span><b>${money(cg)}</b></div><div class="row"><span>Gross profit</span><b>${money(inc-cg)}</b></div><div class="row"><span>Operating expenses</span><b>${money(ex)}</b></div><div class="row"><span>Net profit</span><b>${money(net)}</b></div><div class="sub" style="margin-top:10px">Showing operational business totals. Full financial statements become ledger-based after the accounting migration is installed.</div>`;
+    document.getElementById('accPL').innerHTML=`<div class="row"><span>Revenue</span><b>${money(inc)}</b></div><div class="row"><span>COGS</span><b>${money(cg)}</b></div><div class="row"><span>Gross profit</span><b>${money(inc-cg)}</b></div><div class="row"><span>Operating expenses</span><b>${money(ex)}</b></div><div class="row"><span>Net profit</span><b>${money(net)}</b></div><div class="sub" style="margin-top:10px">Showing operational business totals. The locally cached accounting ledger is incomplete. Operational totals are shown; trial balance, general ledger and audit details are withheld until the complete ledger snapshot is available.</div>`;
     document.getElementById('accBS').innerHTML=`<div class="row"><span>Inventory at cost</span><b>${money(inv)}</b></div><div class="row"><span>Cash movement in selected period</span><b>${money(cashNetInRange)}</b></div><div class="sub" style="margin-top:10px">Balance-sheet accounts are not yet available. No missing value is being invented.</div>`;
     document.getElementById('accCF').innerHTML=`<div class="row"><span>Cash movements net</span><b>${money(cashNetInRange)}</b></div><div class="row"><span>Customer receipts recorded</span><b>${money(paymentsInRange.filter(x=>x.direction==='receipt').reduce((s,x)=>s+Number(x.amount||0),0))}</b></div><div class="row"><span>Supplier / expense payments recorded</span><b>${money(paymentsInRange.filter(x=>x.direction==='payment').reduce((s,x)=>s+Number(x.amount||0),0))}</b></div>`;
-    document.getElementById('accTB').innerHTML='<div class="empty">Accounting ledger not installed yet.</div>';document.getElementById('accGL').innerHTML='<div class="empty">Accounting ledger not installed yet.</div>';document.getElementById('accAudit').innerHTML='<div class="empty">Audit trail will appear after accounting setup.</div>';return;
+    document.getElementById('accTB').innerHTML='<div class="empty">Local ledger snapshot is incomplete; this report is withheld rather than displaying invented figures.</div>';document.getElementById('accGL').innerHTML='<div class="empty">Accounting ledger not installed yet.</div>';document.getElementById('accAudit').innerHTML='<div class="empty">Audit trail will appear after accounting setup.</div>';return;
   }
   const integrity=accLedgerIntegrity(reportEnd);
   const pendingLedgerEntries=(state.journalEntries||[]).filter(entry=>entry._serverConfirmed===false&&!entry.voided&&sheriDateInReportRange(entry.entry_date||entry.created_at));
@@ -10050,13 +10456,13 @@ addOSPurchase=async function(){
   let requiredLocaleKeys=new Set();
 
   const AIBOS_LOCALE_RELEASE_VERSION='14.5.0-rc.6';
-  const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1375;
+  const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1376;
   const AIBOS_LOCALE_CODES=['rw','fr','sw'];
   const AIBOS_LOCALE_CACHE_DB='aibos_locale_cache_v1';
   function isIsolatedLocaleReviewPreview(){
     const host=String(location.hostname||'').toLowerCase(),path=String(location.pathname||'');
-    const previewHost=/^deploy-preview-\\d+--/.test(host)||
-      (host==='jadookay.github.io'&&path.includes('/preview-live/'))||
+    const previewHost=/^deploy-preview-\d+--/.test(host)||
+      (host==='jadookay.github.io'&&(path==='/ai-merchant-os/'||path.startsWith('/ai-merchant-os/preview-live/')))||
       ((host==='localhost'||host==='127.0.0.1')&&path.includes('/preview-live/'));
     // Android APKs are isolated preview builds. Only the trusted local APK
     // origin may review draft language packs; ordinary production web origins
@@ -10093,7 +10499,7 @@ addOSPurchase=async function(){
     });
   }
   function validateLocalePackSet(manifest,packs,options={}){
-    const draftReview=options.allowDraftReview===true&&isIsolatedLocaleReviewPreview()&&manifest?.previewReview?.enabled===true&&manifest.previewReview.scope==='isolated-preview-only';
+    const draftReview=options.allowDraftReview===true&&manifest?.previewReview?.enabled===true&&manifest.previewReview.scope==='all-environments'&&manifest.previewReview.allowDraftPacks===true;
     const approvedRelease=manifest?.status==='approved'&&manifest?.complete===true;
     if(!manifest||manifest.version!==AIBOS_LOCALE_RELEASE_VERSION||manifest.inventoryVersion!=='V14.5.0-rc.6')throw new Error('Language-pack version does not match this application build.');
     if(!approvedRelease&&!draftReview)throw new Error('The complete language-pack release has not been approved.');
@@ -10177,7 +10583,7 @@ addOSPurchase=async function(){
       if(!response.ok)throw new Error('Language-pack manifest request failed: '+response.status);
       manifest=await response.json();
       if(manifest.version!==AIBOS_LOCALE_RELEASE_VERSION)throw new Error('Language-pack manifest version mismatch.');
-      const allowDraftReview=isIsolatedLocaleReviewPreview()&&manifest.previewReview?.enabled===true&&manifest.previewReview.scope==='isolated-preview-only'&&manifest.previewReview.productionEnablement===false;
+      const allowDraftReview=manifest.previewReview?.enabled===true&&manifest.previewReview.scope==='all-environments'&&manifest.previewReview.allowDraftPacks===true;
       if((manifest.status!=='approved'||manifest.complete!==true)&&!allowDraftReview){
         for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest.version,reason:'Language-pack release gates are still pending.'};
         supported=['en'];return false;
@@ -10198,16 +10604,19 @@ addOSPurchase=async function(){
       try{
         const cached=await readCachedLocaleBundle();
         if(cached&&cached.manifest.version===AIBOS_LOCALE_RELEASE_VERSION){
-          const allowDraftReview=isIsolatedLocaleReviewPreview()&&cached.manifest.previewReview?.enabled===true&&cached.manifest.previewReview.scope==='isolated-preview-only'&&cached.manifest.previewReview.productionEnablement===false;
+          const allowDraftReview=cached.manifest.previewReview?.enabled===true&&cached.manifest.previewReview.scope==='all-environments'&&cached.manifest.previewReview.allowDraftPacks===true;
           validateLocalePackSet(cached.manifest,cached.packs,{allowDraftReview});
           const activated=activateLocaleBundle(cached.manifest,cached.packs);
           console.info('[AIBOS locale] activated cached language packs',JSON.stringify({supported,version:cached.manifest.version,reviewOnly:cached.manifest.status!=='approved'}));
           return activated;
         }
       }catch(cacheError){console.error('[AIBOS locale] cached pack load/validation failed',cacheError)}
-      for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,version:manifest?.version||null,reason:'No complete, approved and compatible online or offline language pack is available.'};
-      supported=['en'];
-      console.error('[AIBOS locale] non-English languages remain disabled',JSON.stringify({origin:location.origin,path:location.pathname,nativeBridge:!!window.AIBOSX_NATIVE,preview:isIsolatedLocaleReviewPreview(),manifestVersion:manifest?.version||null}));
+      // Keep every language selectable even if pack fetch/cache validation fails.
+      // Built-in dictionaries remain available and untranslated strings safely
+      // fall back to their English source until the full packs can be loaded.
+      for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,reviewAvailable:true,version:manifest?.version||null,reason:'Translation pack unavailable; built-in translations and English fallbacks remain active.'};
+      supported=['en',...AIBOS_LOCALE_CODES];
+      console.warn('[AIBOS locale] language packs unavailable; all selectors remain enabled with safe fallbacks',JSON.stringify({origin:location.origin,path:location.pathname,manifestVersion:manifest?.version||null}));
       return false;
     }
   }
@@ -10606,8 +11015,10 @@ addOSPurchase=async function(){
       window.prompt=(message,defaultValue)=>nativePrompt(translateString(String(message??''),current),defaultValue);
       window.__AIBOS_I18N_DIALOGS=true;
     }
-    try{await loadLocalePacks()}catch(error){console.error('[AIBOS locale] initialization failed',error);supported=['en'];}
-    Array.from(picker.options).forEach(option=>{option.disabled=option.value!=='en'&&!supported.includes(option.value);});
+    try{await loadLocalePacks()}catch(error){console.error('[AIBOS locale] initialization failed',error);for(const locale of AIBOS_LOCALE_CODES)localeBundleStatus[locale]={complete:false,reviewAvailable:true,reason:'Built-in translations and English fallbacks remain available.'};supported=['en',...AIBOS_LOCALE_CODES];}
+    // Language selection is a permanent product capability, never gated by review or environment.
+    supported=['en',...AIBOS_LOCALE_CODES];
+    Array.from(picker.options).forEach(option=>{option.disabled=false;});
     console.info('[AIBOS locale] picker readiness',JSON.stringify({origin:location.origin,path:location.pathname,supported,options:Array.from(picker.options).map(option=>({value:option.value,disabled:option.disabled})),status:localeBundleStatus}));
     // Draft-language review remains available in this isolated preview without a blocking banner.
     if(!applyLanguage(saved)){
@@ -12352,6 +12763,13 @@ recordSale=async function(){
  if(method==='momo'&&!['mtn_momo','airtel_money'].includes(provider))return sheriToast('Choose MTN MoMo or Airtel Money as the payment provider.','error');
  if(paymentReference&&paymentReference.length>160)return sheriToast('The Mobile Money reference cannot exceed 160 characters.','error');
  const total=checked.reduce((n,x)=>n+x.qty*x.price,0),customer=(state.customers||[]).find(x=>x.id===custId)||null;
+ let creditLedger=null;
+ if(method==='credit'){
+  try{await accEnsureBase();}catch(e){return sheriToast(sheriSafeErrorMessage(e,'The accounting chart is not ready for safe offline credit sales. Reconnect and refresh accounting first.','Le plan comptable n’est pas prêt pour les ventes à crédit hors ligne. Reconnectez-vous et actualisez d’abord la comptabilité.','Konti z’ibaruramari ntiziteguye kugurisha ku nguzanyo udafite internet. Ongera uhuze na internet ubanze uvugurure ibaruramari.','Chati ya hesabu haiko tayari kwa mauzo ya mkopo nje ya mtandao. Unganisha mtandao na uonyeshe upya hesabu kwanza.'),'error');}
+  const receivable=accAccountCode('1100'),revenue=accAccountCode('4000');
+  if(!receivable?.id||!revenue?.id)return sheriToast(sheriDocumentText('Accounts Receivable or Sales account is missing. Refresh accounting before recording credit.','Le compte Clients ou Ventes est introuvable. Actualisez la comptabilité avant d’enregistrer un crédit.','Konti y’imyenda y’abakiriya cyangwa iy’igurisha ntiboneka. Vugurura ibaruramari mbere yo kwandika umwenda.','Akaunti ya wadaiwa au mauzo haipo. Onyesha upya hesabu kabla ya kurekodi mkopo.'),'error');
+  creditLedger={receivable,revenue};
+ }
  const customerName=method==='credit'?String($('saleCreditName')?.value||customer?.name||'').trim():(customer?.name||''),customerPhone=method==='credit'?String($('saleCreditPhone')?.value||customer?.phone||'').trim():(customer?.phone||''),dueDate=method==='credit'?String($('saleCreditDue')?.value||''):null;
  if(method==='credit'&&(!customerName||!customerPhone||!dueDate))return sheriToast('Credit sales require customer name, phone number and due date.','error');
  if(method==='credit'&&dueDate<sheriLocalDateKey(new Date()))return sheriToast('Choose a due date that is today or later.','error');
@@ -12363,6 +12781,14 @@ recordSale=async function(){
  if(!confirm(confirmLines.join('\n')))return;
  const rows=checked.map(x=>({id:sheriUuid(),merchant_id:state.merchant.id,transaction_id:transactionId,invoice_number:invoice,product_id:x.product.id,product_name_snapshot:x.product.name,customer_id:custId,qty:x.qty,price:x.price,cost:x.product.cost,created_at:createdAt,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),payment_method:method,payment_provider:provider,payment_reference:paymentReference||null,credit_due_date:dueDate,customer_name_snapshot:customerName||null,customer_phone_snapshot:customerPhone||null,receipt_note:$('saleReceiptNote')?.value.trim()||null}));
  checked.forEach(x=>{x.product.stock-=x.qty;});state.sales.push(...rows);
+ if(creditLedger){
+  const entry={id:sheriUuid(),merchant_id:state.merchant.id,entry_date:createdAt.slice(0,10),description:'POS customer credit sale · '+invoice,source_type:'sale_credit_local',source_id:transactionId,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),created_at:createdAt};
+  const lines=[
+   {id:sheriUuid(),merchant_id:state.merchant.id,journal_entry_id:entry.id,account_id:creditLedger.receivable.id,debit:total,credit:0,memo:'Customer accounts receivable'},
+   {id:sheriUuid(),merchant_id:state.merchant.id,journal_entry_id:entry.id,account_id:creditLedger.revenue.id,debit:0,credit:total,memo:'POS credit sale revenue'}
+  ];
+  state.journalEntries.push(entry);state.journalLines.push(...lines);
+ }
  window.__lastReceipt={business:state.merchant.name,shopPhone:state.merchant.phone||'',paperWidth:state.merchant.receipt_paper_width||'58mm',cashier:sheriCurrentActor(),invoice,createdAt,total,method:label,paymentProvider:provider,paymentReference,customerName,customerPhone,dueDate,note:$('saleReceiptNote')?.value.trim()||'',items:checked.map(x=>({name:x.product.name,qty:x.qty,price:x.price}))};
  if($('printReceiptBtn'))$('printReceiptBtn').disabled=false;saleCart=[];renderSaleCart();render();sheriToast('Sale captured. Saving securely…','warning');if(confirm('Print this POS receipt now?'))printLastReceipt();
  const stockChecks=[...new Map(checked.map(x=>[x.product.id,x.product])).values()].map(p=>({product_id:p.id,expected_server_stock:Number(p.stock||0)+checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0),local_stock:Number(p.stock||0),qty:checked.filter(x=>x.product.id===p.id).reduce((n,x)=>n+x.qty,0)}));
@@ -12415,9 +12841,9 @@ function renderCreditReminders(){
 }
 window.aibosCollectCredit=async function(id){
  const x=creditRows().find(v=>v.id===id);if(!x)return sheriToast('This balance is already settled.','warning');
- const raw=prompt('Outstanding: '+money(x.balance)+'\nAmount received:');if(raw===null)return;const amount=Number(raw);
- if(!Number.isFinite(amount)||amount<=0||amount>x.balance+0.005)return sheriToast('Enter a valid amount not greater than the outstanding balance.','error');
- const method=String(prompt(sheriDocumentText('Payment method: cash or momo','Mode de paiement : espèces ou MoMo','Uburyo bwo kwishyura: amafaranga cyangwa MoMo','Njia ya malipo: pesa taslimu au MoMo'),'cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast('Payment method must be cash or momo.','error');
+ const raw=prompt(sheriDocumentText('Outstanding:','Solde restant :','Umwenda usigaye:','Salio linalobaki:')+' '+money(x.balance)+'\\n'+sheriDocumentText('Amount received:','Montant reçu :','Amafaranga yakiriwe:','Kiasi kilichopokelewa:'));if(raw===null)return;const amount=Number(raw);
+ if(!Number.isFinite(amount)||amount<=0||amount>x.balance+0.005)return sheriToast(sheriDocumentText('Enter a valid amount not greater than the outstanding balance.','Saisissez un montant valide ne dépassant pas le solde restant.','Andika amafaranga atarenze umwenda usigaye.','Weka kiasi halali kisichozidi salio linalobaki.'),'error');
+ const method=String(prompt(sheriDocumentText('Payment method: cash or momo','Mode de paiement : espèces ou MoMo','Uburyo bwo kwishyura: amafaranga cyangwa MoMo','Njia ya malipo: pesa taslimu au MoMo'),'cash')||'').trim().toLowerCase();if(!['cash','momo'].includes(method))return sheriToast(sheriDocumentText('Payment method must be cash or momo.','Le mode de paiement doit être espèces ou MoMo.','Uburyo bwo kwishyura bugomba kuba amafaranga cyangwa MoMo.','Njia ya malipo lazima iwe pesa taslimu au MoMo.'),'error');
  let provider=null,reference=null;
  if(method==='momo'){
   const choice=prompt(sheriDocumentText('Mobile Money provider: MTN or Airtel','Fournisseur Mobile Money : MTN ou Airtel','Umuyoboro wa Mobile Money: MTN cyangwa Airtel','Mtoa huduma wa Mobile Money: MTN au Airtel'),'MTN');
@@ -12428,40 +12854,55 @@ window.aibosCollectCredit=async function(id){
   const enteredReference=prompt(sheriDocumentText('Provider transaction reference (optional)','Référence de transaction (facultatif)','Nomero y’ikorwa (si ngombwa)','Rejea ya muamala (si lazima)'),'');
   if(enteredReference===null)return;
   reference=String(enteredReference).trim()||null;
-  if(reference&&reference.length>160)return sheriToast('The Mobile Money reference cannot exceed 160 characters.','error');
+  if(reference&&reference.length>160)return sheriToast(sheriDocumentText('The Mobile Money reference cannot exceed 160 characters.','La référence Mobile Money ne peut pas dépasser 160 caractères.','Nomero ya Mobile Money ntishobora kurenga inyuguti 160.','Rejea ya Mobile Money haiwezi kuzidi herufi 160.'),'error');
  }
- if(!navigator.onLine)return sheriToast('Customer repayments require an online connection.','error');
  try{
-  const merchantId=state.merchant.id;
-  const pendingKey='pending_customer_receipt:'+merchantId+':'+id;
+  const merchantId=state.merchant.id,pendingKey='pending_customer_receipt:'+merchantId+':'+id;
   let pending=await sheriGet('meta',pendingKey);
-  if(pending&&(Number(pending.amount)!==amount||pending.method!==method)){
-    throw new Error('A previous receipt attempt for this invoice is still awaiting confirmation. Retry it using the same amount and method before recording another receipt.');
-  }
-  if(pending&&pending.payment_provider===undefined){
-    pending.payment_provider=provider;
-    pending.reference=null;
-    reference=null;
-    await sheriPut('meta',pendingKey,pending);
-  }
-  if(pending&&((pending.payment_provider??null)!==provider||(pending.reference??null)!==reference)){
-    throw new Error('A previous receipt attempt is still awaiting confirmation. Retry it using the same provider and reference before recording another receipt.');
-  }
+  if(pending&&(Number(pending.amount)!==amount||pending.method!==method))throw new Error(sheriDocumentText('A previous receipt attempt is still awaiting sync. Retry it with the same amount and method first.','Un reçu précédent attend encore sa synchronisation. Réessayez d’abord avec le même montant et le même mode.','Inyemezabwishyu ibanza iracyategereje koherezwa. Banza wongere ugerageze ukoresheje amafaranga n’uburyo bimwe.','Risiti ya awali bado inasubiri kusawazishwa. Ijaribu tena kwa kiasi na njia ile ile kwanza.'));
+  if(pending&&pending.payment_provider===undefined){pending.payment_provider=provider;pending.reference=null;reference=null;await sheriPut('meta',pendingKey,pending);}
+  if(pending&&((pending.payment_provider??null)!==provider||(pending.reference??null)!==reference))throw new Error(sheriDocumentText('A previous receipt attempt is still awaiting sync. Retry it with the same provider and reference.','Un reçu précédent attend encore sa synchronisation. Réessayez avec le même fournisseur et la même référence.','Inyemezabwishyu ibanza iracyategereje koherezwa. Ongera ugerageze ukoresheje umuyoboro na nomero bimwe.','Risiti ya awali bado inasubiri kusawazishwa. Ijaribu tena kwa mtoa huduma na rejea ile ile.'));
   if(!pending){
-    pending={key:pendingKey,merchant_id:merchantId,transaction_id:id,amount,method,payment_provider:provider,reference,payment_id:sheriUuid(),payment_date:sheriLocalDateKey(new Date()),created_at:sheriNow()};
-    await sheriPut('meta',pendingKey,pending);
+   pending={key:pendingKey,merchant_id:merchantId,transaction_id:id,amount,method,payment_provider:provider,reference,payment_id:sheriUuid(),payment_date:sheriLocalDateKey(new Date()),created_at:sheriNow()};
+   await sheriPut('meta',pendingKey,pending);
   }
-  const {data,error}=await sb.rpc('shericeri_record_customer_receipt',{
-    p_payment_id:pending.payment_id,p_merchant_id:merchantId,p_transaction_id:id,
-    p_amount:pending.amount,p_method:pending.method,p_payment_date:pending.payment_date,
-    p_reference:pending.reference,p_notes:'Customer credit repayment',p_provider:pending.payment_provider
-  });
-  if(error)throw error;
-  if(data?.ok!==true)throw Object.assign(new Error('Payment was not confirmed.'),{error_code:data?.error_code||data?.code});
-  await sheriDelete('meta',pendingKey);
-  await sheriLoadAccountingSnapshot(merchantId);render();
-  sheriToast(sheriLocalized('Payment recorded. Accounts Receivable reduced.','Paiement enregistré. Les créances clients ont été réduites.','Ubwishyu bwanditswe. Umwenda w’abakiriya wagabanutse.'));
-}catch(e){console.warn('[Customer receipt]',e);sheriToast(sheriSafeErrorMessage(e,'The payment could not be confirmed. Retry using the same pending payment details.','Le paiement n’a pas pu être confirmé. Réessayez avec les mêmes détails de paiement en attente.','Ubwishyu ntibwemejwe. Ongera ugerageze ukoresheje amakuru amwe y’ubwishyu butegereje.','Malipo hayakuweza kuthibitishwa. Jaribu tena kwa kutumia maelezo yale yale ya malipo yanayosubiri.'),'error');}
+  // Persist the receipt and its balanced local journal before queuing server replay.
+  await accEnsureBase();
+  const cash=accAccountCode(method==='momo'?'1020':'1000'),ar=accAccountCode('1100');
+  if(!cash?.id||!ar?.id)throw new Error(sheriDocumentText('Cash, MoMo or Accounts Receivable account is missing.','Le compte espèces, MoMo ou créances clients est introuvable.','Konti y’amafaranga, MoMo cyangwa imyenda y’abakiriya ntiboneka.','Akaunti ya pesa taslimu, MoMo au inayopaswa kupokea haipo.'));
+  pending.journal_entry_id=pending.journal_entry_id||sheriUuid();
+  pending.debit_line_id=pending.debit_line_id||sheriUuid();
+  pending.credit_line_id=pending.credit_line_id||sheriUuid();
+  pending.local_saved=true;
+  await sheriPut('meta',pendingKey,pending);
+  let payment=(state.payments||[]).find(p=>p.id===pending.payment_id);
+  if(!payment){
+   payment={id:pending.payment_id,merchant_id:merchantId,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),direction:'receipt',source_type:'sale_invoice',source_id:id,account_id:cash.id,amount:pending.amount,payment_date:pending.payment_date,reference:pending.reference,notes:'Customer credit repayment',payment_provider:pending.payment_provider,created_at:pending.created_at};
+   state.payments.push(payment);
+  }
+  await sheriPut('payments',payment.id,{merchant_id:merchantId,record:{...payment}});
+  let entry=(state.journalEntries||[]).find(e=>e.id===pending.journal_entry_id);
+  if(!entry){
+   entry={id:pending.journal_entry_id,merchant_id:merchantId,entry_date:pending.payment_date,description:'Customer credit repayment · '+x.invoice,source_type:'sale_receipt',source_id:pending.payment_id,created_by:session?.user?.id||null,created_by_name:sheriCurrentActor(),created_at:pending.created_at};
+   state.journalEntries.push(entry);
+  }
+  await sheriPut('journalEntries',entry.id,{merchant_id:merchantId,record:{...entry}});
+  const journalLines=[
+   {id:pending.debit_line_id,merchant_id:merchantId,journal_entry_id:entry.id,account_id:cash.id,debit:pending.amount,credit:0,memo:method==='momo'?'Customer repayment received by MoMo':'Customer repayment received in cash',created_by_name:sheriCurrentActor()},
+   {id:pending.credit_line_id,merchant_id:merchantId,journal_entry_id:entry.id,account_id:ar.id,debit:0,credit:pending.amount,memo:'Reduce customer accounts receivable',created_by_name:sheriCurrentActor()}
+  ];
+  for(const line of journalLines){
+   const ix=(state.journalLines||[]).findIndex(v=>v.id===line.id);
+   if(ix>=0)state.journalLines[ix]=line;else state.journalLines.push(line);
+   await sheriPut('journalLines',line.id,{merchant_id:merchantId,record:{...line}});
+  }
+  const queued=(await sheriGetAll('outbox')).some(v=>v.op?.type==='customer_credit_receipt'&&v.op.payment_id===pending.payment_id);
+  if(!queued)await sheriQueue({type:'customer_credit_receipt',payment_id:pending.payment_id,merchant_id:merchantId,transaction_id:id,amount:pending.amount,method:pending.method,payment_date:pending.payment_date,reference:pending.reference,p_provider:pending.payment_provider,pending_key:pendingKey,notes:'Customer credit repayment'});
+  try{await accAudit('create','payment',pending.payment_id,{amount:pending.amount,method,provider,source_type:'sale_invoice',source_id:id,reference,offline_capable:true});}catch(auditError){console.warn('[Customer receipt] audit queue failed',auditError);}
+  render();
+  const status=navigator.onLine?sheriDocumentText('Payment saved; synchronization is pending.','Paiement enregistré ; synchronisation en attente.','Ubwishyu bwabitswe; koherezwa birategerejwe.','Malipo yamehifadhiwa; usawazishaji unasubiri.'):sheriDocumentText('Payment saved on this device. It will sync when internet returns.','Paiement enregistré sur cet appareil. Il sera synchronisé au retour d’Internet.','Ubwishyu bwabitswe kuri iki gikoresho. Buzoherezwa internet igarutse.','Malipo yamehifadhiwa kwenye kifaa hiki. Yatasawazishwa mtandao utakaporudi.');
+  sheriToast(status,'success');
+ }catch(e){console.warn('[Customer receipt]',e);sheriToast(sheriSafeErrorMessage(e,'The payment could not be saved safely. No reminder was cleared.','Le paiement n’a pas pu être enregistré en toute sécurité. Aucun rappel n’a été supprimé.','Ubwishyu ntibwabitswe neza. Nta kwibutsa kwakuweho.','Malipo hayakuweza kuhifadhiwa kwa usalama. Hakuna kikumbusho kilichoondolewa.'),'error');}
 };
 document.addEventListener('input',e=>{if(['saleQty','salePrice'].includes(e.target?.id))updateAmount();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addControls);else addControls();
@@ -12494,10 +12935,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     </div>
   </div>
 </div>
+<script src="./browser-offline-vault.js"></script>
 <script id="aibosx-offline-pin-v1">
 (function(){
   'use strict';
-  const bridge=()=>window.AIBOSX_NATIVE;
+  const bridge=()=>window.AIBOSX_NATIVE||window.AIBOSX_BROWSER_VAULT;
   const tr=(en,fr,rw,sw)=>typeof sheriLocalized==='function'?sheriLocalized(en,fr,rw,sw):en;
   const readProfile=()=>{
     try{
@@ -12511,28 +12953,35 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     pinDialogOpen=true;
     return new Promise(resolve=>{
       const setup=mode==='setup';
+      const browserMode=!!bridge()?.isBrowserVault;
       const overlay=document.createElement('div');
       overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:20px';
       const card=document.createElement('div');
       card.style.cssText='width:min(390px,100%);background:var(--card,#fff);color:var(--text,#111827);border:1px solid var(--border,#d1d5db);border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.32)';
       const title=document.createElement('h2');
       title.style.cssText='margin:0 0 8px;font-size:21px';
-      title.textContent=setup?tr('Create your offline PIN','Créer votre code PIN hors ligne','Shyiraho PIN yo gukoresha udafite internet','Weka PIN yako ya nje ya mtandao'):tr('Unlock your saved workspace','Déverrouiller votre espace enregistré','Fungura ububiko bwawe bwabitswe','Fungua eneo lako la kazi lililohifadhiwa');
+      title.textContent=browserMode?(setup?tr('Create browser offline passphrase','Créer la phrase secrète hors ligne du navigateur','Shyiraho ijambo ry’ibanga rya browser','Unda kauli ya siri ya kivinjari'):tr('Unlock browser workspace','Déverrouiller l’espace du navigateur','Fungura ububiko bwa browser','Fungua eneo la kazi la kivinjari')):(setup?tr('Create your offline PIN','Créer votre code PIN hors ligne','Shyiraho PIN yo gukoresha udafite internet','Weka PIN yako ya nje ya mtandao'):tr('Unlock your saved workspace','Déverrouiller votre espace enregistré','Fungura ububiko bwawe bwabitswe','Fungua eneo lako la kazi lililohifadhiwa'));
       const desc=document.createElement('p');
       desc.style.cssText='margin:0 0 16px;color:var(--muted,#64748b);font-size:13px;line-height:1.5';
-      desc.textContent=setup?tr('Choose a four-digit PIN for this phone. It works only for a business account already verified on this device.','Choisissez un code PIN à quatre chiffres pour ce téléphone. Il fonctionne uniquement pour un compte professionnel déjà vérifié sur cet appareil.','Hitamo PIN y’imibare ine kuri iyi telefoni. Ikora gusa kuri konti y’ubucuruzi yigeze kwemezwa kuri iki gikoresho.','Chagua PIN ya tarakimu nne kwa simu hii. Itafanya kazi tu kwa akaunti ya biashara iliyothibitishwa awali kwenye kifaa hiki.'):tr('Enter your four-digit PIN. This unlocks only the business workspace previously authorized on this phone.','Saisissez votre code PIN à quatre chiffres. Il déverrouille uniquement l’espace professionnel déjà autorisé sur ce téléphone.','Andika PIN y’imibare ine. Ifungura gusa ububiko bw’ubucuruzi bwemejwe mbere kuri iyi telefoni.','Weka PIN yako ya tarakimu nne. Hii hufungua tu eneo la biashara lililoidhinishwa awali kwenye simu hii.');
+      desc.textContent=browserMode
+        ? (setup
+          ? tr('Create a strong offline passphrase of at least 12 characters for this browser profile.','Créez une phrase secrète hors ligne d’au moins 12 caractères pour ce profil de navigateur.','Shyiraho ijambo ry’ibanga rya offline rifite nibura inyuguti 12 kuri iyi browser.','Unda kauli ya siri ya nje ya mtandao yenye angalau herufi 12 kwa kivinjari hiki.')
+          : tr('Enter your browser offline passphrase.','Saisissez votre phrase secrète hors ligne.','Andika ijambo ry’ibanga rya offline.','Weka kauli yako ya siri ya nje ya mtandao.'))
+        : (setup
+          ? tr('Choose a four-digit PIN for this phone. It works only for a business account already verified on this device.','Choisissez un code PIN à quatre chiffres pour ce téléphone. Il fonctionne uniquement pour un compte professionnel déjà vérifié sur cet appareil.','Hitamo PIN y’imibare ine kuri iyi telefoni. Ikora gusa kuri konti y’ubucuruzi yigeze kwemezwa kuri iki gikoresho.','Chagua PIN ya tarakimu nne kwa simu hii. Itafanya kazi tu kwa akaunti ya biashara iliyothibitishwa awali kwenye kifaa hiki.')
+          : tr('Enter your four-digit PIN. This unlocks only the business workspace previously authorized on this phone.','Saisissez votre code PIN à quatre chiffres. Il déverrouille uniquement l’espace professionnel déjà autorisé sur cet appareil.','Andika PIN y’imibare ine. Ifungura gusa ububiko bw’ubucuruzi bwemejwe mbere kuri iyi telefoni.','Weka PIN yako ya tarakimu nne. Hii hufungua tu eneo la biashara lililoidhinishwa awali kwenye simu hii.'));
       const makeInput=(placeholder)=>{
         const input=document.createElement('input');
-        input.type='password';input.inputMode='numeric';input.autocomplete='one-time-code';
-        input.maxLength=4;input.pattern='[0-9]{4}';input.placeholder=placeholder;
+        input.type='password';input.inputMode=browserMode?'text':'numeric';input.autocomplete=setup?(browserMode?'new-password':'one-time-code'):(browserMode?'current-password':'one-time-code');
+        input.maxLength=browserMode?128:4;if(!browserMode)input.pattern='[0-9]{4}';input.placeholder=placeholder;
         input.style.cssText='width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid var(--border,#cbd5e1);border-radius:11px;font-size:22px;letter-spacing:.45em;text-align:center;margin:7px 0;background:var(--input-bg,#fff);color:inherit';
-        input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,4)});
+        if(!browserMode)input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,4)});
         return input;
       };
-      const pin=makeInput(tr('4-digit PIN','Code PIN à 4 chiffres','PIN y’imibare 4','PIN ya tarakimu 4'));
+      const pin=makeInput(browserMode?tr('Offline passphrase','Phrase secrète hors ligne','Ijambo ry’ibanga rya offline','Kauli ya siri ya nje ya mtandao'):tr('4-digit PIN','Code PIN à 4 chiffres','PIN y’imibare 4','PIN ya tarakimu 4'));
       card.append(title,desc,pin);
       let confirmPin=null;
-      if(setup){confirmPin=makeInput(tr('Confirm PIN','Confirmer le PIN','Emeza PIN','Thibitisha PIN'));card.appendChild(confirmPin)}
+      if(setup){confirmPin=makeInput(browserMode?tr('Confirm passphrase','Confirmer la phrase secrète','Emeza ijambo ry’ibanga','Thibitisha kauli ya siri'):tr('Confirm PIN','Confirmer le PIN','Emeza PIN','Thibitisha PIN'));card.appendChild(confirmPin)}
       const status=document.createElement('div');
       status.style.cssText='min-height:20px;margin:4px 0 12px;color:#b91c1c;font-size:12px';
       card.appendChild(status);
@@ -12543,13 +12992,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       cancel.textContent=tr('Cancel','Annuler','Hagarika','Ghairi');
       const submit=document.createElement('button');
       submit.type='button';submit.className='btn';
-      submit.textContent=setup?tr('Save PIN','Enregistrer le PIN','Bika PIN','Hifadhi PIN'):tr('Unlock','Déverrouiller','Fungura','Fungua');
+      submit.textContent=setup?(browserMode?tr('Save passphrase','Enregistrer la phrase secrète','Bika ijambo ry’ibanga','Hifadhi kauli ya siri'):tr('Save PIN','Enregistrer le PIN','Bika PIN','Hifadhi PIN')):tr('Unlock','Déverrouiller','Fungura','Fungua');
       actions.append(cancel,submit);card.appendChild(actions);overlay.appendChild(card);document.body.appendChild(overlay);
       const finish=value=>{pinDialogOpen=false;overlay.remove();resolve(value)};
       cancel.addEventListener('click',()=>finish(null));
       submit.addEventListener('click',()=>{
-        if(!/^[0-9]{4}$/.test(pin.value)){status.textContent=tr('Enter exactly four digits.','Saisissez exactement quatre chiffres.','Andika imibare ine neza.','Weka tarakimu nne kamili.');pin.focus();return}
-        if(setup&&confirmPin.value!==pin.value){status.textContent=tr('The PINs do not match.','Les codes PIN ne correspondent pas.','PIN ntizihuye.','PIN hazilingani.');confirmPin.focus();return}
+        if(browserMode?pin.value.length<12:! /^[0-9]{4}$/.test(pin.value)){status.textContent=browserMode?tr('Use at least 12 characters for your browser offline passphrase.','Utilisez au moins 12 caractères pour votre phrase secrète hors ligne.','Koresha nibura inyuguti 12 mu ijambo ry’ibanga rya browser.','Tumia angalau herufi 12 kwa kauli ya siri ya kivinjari.'):tr('Enter exactly four digits.','Saisissez exactement quatre chiffres.','Andika imibare ine neza.','Weka tarakimu nne kamili.');pin.focus();return}
+        if(setup&&confirmPin.value!==pin.value){status.textContent=browserMode?tr('The passphrases do not match.','Les phrases secrètes ne correspondent pas.','Amagambo y’ibanga ntahuye.','Kauli za siri hazilingani.'):tr('The PINs do not match.','Les codes PIN ne correspondent pas.','PIN ntizihuye.','PIN hazilingani.');confirmPin.focus();return}
         finish(pin.value);
       });
       overlay.addEventListener('keydown',event=>{if(event.key==='Enter')submit.click();if(event.key==='Escape')finish(null)});
@@ -12563,7 +13012,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!button){
       button=document.createElement('button');button.id='aibosxOfflinePinButton';button.type='button';
       button.className='btn secondary';button.style.cssText='width:100%;margin-top:9px';
-      button.textContent=tr('Unlock with offline PIN','Déverrouiller avec le PIN hors ligne','Fungura ukoresheje PIN yo kuri offline','Fungua kwa PIN ya nje ya mtandao');
+      button.textContent=bridge()?.isBrowserVault?tr('Unlock with browser passphrase','Déverrouiller avec la phrase secrète du navigateur','Fungura ukoresheje ijambo ry’ibanga rya browser','Fungua kwa kauli ya siri ya kivinjari'):tr('Unlock with offline PIN','Déverrouiller avec le PIN hors ligne','Fungura ukoresheje PIN yo kuri offline','Fungua kwa PIN ya nje ya mtandao');
       signIn.insertAdjacentElement('afterend',button);
       button.addEventListener('click',unlockWithPin);
     }
@@ -12579,13 +13028,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!profile||!profile.userId||!profile.merchantId)return;
     const pin=await showPinDialog('unlock');if(!pin)return;
     let valid=false;
-    try{valid=bridge()?.verifyOfflinePin?.(pin,profile.userId,profile.merchantId)===true}catch(_){}
+    try{valid=await bridge()?.verifyOfflinePin?.(pin,profile.userId,profile.merchantId,sheriDeviceIdentity().id)===true}catch(_){}
     if(!valid){
-      if(typeof setAuthStatus==='function')setAuthStatus(tr('The PIN is incorrect, locked, or expired. Try again later or reconnect to sign in.','Le PIN est incorrect, verrouillé ou expiré. Réessayez plus tard ou reconnectez-vous.','PIN si yo, ifunze cyangwa yarangiye. Ongera ugerageze nyuma cyangwa uhuze na internet.','PIN si sahihi, imefungwa au muda wake umeisha. Jaribu tena baadaye au unganisha intaneti.'),true);
+      if(typeof setAuthStatus==='function')setAuthStatus((bridge()?.isBrowserVault?tr('The passphrase is incorrect or the browser vault is temporarily locked.','La phrase secrète est incorrecte ou le coffre du navigateur est temporairement verrouillé.','Ijambo ry’ibanga si ryo cyangwa ububiko bwa browser bwafunzwe by’agateganyo.','Kauli ya siri si sahihi au hifadhi ya kivinjari imefungwa kwa muda.'):tr('The PIN is incorrect, locked, or expired. Try again later or reconnect to sign in.','Le PIN est incorrect, verrouillé ou expiré. Réessayez plus tard ou reconnectez-vous.','PIN si yo, ifunze cyangwa yarangiye. Ongera ugerageze nyuma cyangwa uhuze na internet.','PIN si sahihi, imefungwa au muda wake umeisha. Jaribu tena baadaye au unganisha intaneti.')),true);
       return;
     }
     let savedSession=null;
-    try{const raw=bridge()?.getOfflineSession?.();savedSession=raw?JSON.parse(raw):null}catch(_){}
+    try{const raw=await bridge()?.getOfflineSession?.();savedSession=raw?JSON.parse(raw):null}catch(_){}
     window.__SHERI_OFFLINE_SESSION_TOKENS=savedSession?.accessToken&&savedSession?.refreshToken?savedSession:null;
     window.__SHERI_OFFLINE_PIN_PROFILE=profile;
     try{
@@ -12615,20 +13064,27 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(typeof setAuthStatus==='function')setAuthStatus(error.message||tr('The saved workspace could not be unlocked.','L’espace enregistré n’a pas pu être déverrouillé.','Ububiko bwabitswe ntibwashoboye gufungurwa.','Eneo lililohifadhiwa halikuweza kufunguliwa.'),true);
     }
   }
+  window.__AIBOSX_BROWSER_UNLOCK_VAULT=async function(){
+    if(!bridge()?.isBrowserVault)return false;
+    const profile=readProfile();if(!profile?.userId||!profile?.merchantId)return false;
+    const passphrase=await showPinDialog('unlock');if(!passphrase)return false;
+    try{return await bridge().verifyOfflinePin(passphrase,profile.userId,profile.merchantId,sheriDeviceIdentity().id)===true}catch(_){return false}
+  };
   async function changeOfflinePin(){
     if(!navigator.onLine||!session?.access_token||!session?.user?.id||!state.merchant?.id){
       if(typeof sheriToast==='function')sheriToast(tr('Connect and sign in normally before changing your offline PIN.','Connectez-vous normalement avant de modifier votre PIN hors ligne.','Huza na internet winjire bisanzwe mbere yo guhindura PIN yo kuri offline.','Unganisha intaneti na uingie kawaida kabla ya kubadilisha PIN yako ya nje ya mtandao.'),'error');
       return;
     }
+    if(bridge()?.isBrowserVault&&readProfile()&&!(await sheriAuthorizeOfflineVault())){if(typeof sheriToast==='function')sheriToast(tr('Unlock your current browser vault before changing its passphrase.','Déverrouillez le coffre actuel du navigateur avant de modifier sa phrase secrète.','Fungura ububiko bwa browser mbere yo guhindura ijambo ry’ibanga.','Fungua hifadhi ya kivinjari kabla ya kubadilisha kauli ya siri.'),'error');return;}
     const pin=await showPinDialog('setup');if(!pin)return;
     try{
       await sheriSaveSnapshot();await sheriSaveAccountingSnapshot();
       const device=sheriDeviceIdentity();
       await sheriPut('meta','offline_snapshot:'+state.merchant.id,{version:1,merchant_id:state.merchant.id,user_id:session.user.id,device_id:device.id,saved_at:new Date().toISOString()});
-      if(bridge()?.setOfflinePin?.(pin,session.user.id,state.merchant.id)!==true)throw new Error(tr('The offline PIN could not be updated securely.','Le PIN hors ligne n’a pas pu être mis à jour de manière sécurisée.','PIN yo kuri offline ntiyabashije kuvugururwa mu mutekano.','PIN ya nje ya mtandao haikuweza kusasishwa kwa usalama.'));
-      bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
+      if(await bridge()?.setOfflinePin?.(pin,session.user.id,state.merchant.id,sheriDeviceIdentity().id)!==true)throw new Error(tr('The offline PIN could not be updated securely.','Le PIN hors ligne n’a pas pu être mis à jour de manière sécurisée.','PIN yo kuri offline ntiyabashije kuvugururwa mu mutekano.','PIN ya nje ya mtandao haikuweza kusasishwa kwa usalama.'));
+      await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
       ensureUnlockButton();
-      if(typeof sheriToast==='function')sheriToast(tr('Your four-digit offline PIN has been updated.','Votre PIN hors ligne à quatre chiffres a été mis à jour.','PIN yawe y’imibare ine yo kuri offline yavuguruwe.','PIN yako ya tarakimu nne ya nje ya mtandao imesasishwa.'));
+      if(typeof sheriToast==='function')sheriToast(bridge()?.isBrowserVault?tr('Browser offline passphrase updated.','Phrase secrète hors ligne du navigateur mise à jour.','Ijambo ry’ibanga rya browser rivuguruwe.','Kauli ya siri ya kivinjari imesasishwa.'):tr('Your four-digit offline PIN has been updated.','Votre PIN hors ligne à quatre chiffres a été mis à jour.','PIN yawe y’imibare ine yo kuri offline yavuguruwe.','PIN yako ya tarakimu nne ya nje ya mtandao imesasishwa.'));
     }catch(error){if(typeof sheriToast==='function')sheriToast(error.message||'Offline PIN update failed.','error')}
   }
   function ensureSettingsPinButton(){
@@ -12638,8 +13094,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!card){
       card=document.createElement('div');card.id='aibosxOfflinePinSettings';card.className='card section';
       const heading=document.createElement('h2');heading.textContent=tr('Offline access','Accès hors ligne','Kwinjira udafite internet','Ufikiaji wa nje ya mtandao');
-      const description=document.createElement('p');description.className='sub';description.textContent=tr('Change the four-digit PIN used to unlock this previously authorized business on this phone.','Modifiez le code PIN à quatre chiffres utilisé pour déverrouiller cette entreprise déjà autorisée sur ce téléphone.','Hindura PIN y’imibare ine ikoreshwa mu gufungura ubucuruzi bwemejwe kuri iyi telefoni.','Badilisha PIN ya tarakimu nne inayotumika kufungua biashara hii iliyoidhinishwa kwenye simu hii.');
-      const button=document.createElement('button');button.id='aibosxChangeOfflinePin';button.type='button';button.className='btn secondary';button.textContent=tr('Change offline PIN','Modifier le PIN hors ligne','Hindura PIN yo kuri offline','Badilisha PIN ya nje ya mtandao');
+      const description=document.createElement('p');description.className='sub';description.textContent=bridge()?.isBrowserVault?tr('Change the browser offline passphrase (12 characters minimum). It is not hardware-backed like the Android Keystore.','Modifiez la phrase secrète hors ligne du navigateur (12 caractères minimum). Elle n’est pas protégée par matériel comme Android Keystore.','Hindura ijambo ry’ibanga rya browser (nibura inyuguti 12). Ntirifite umutekano w’ibikoresho nka Android Keystore.','Badilisha kauli ya siri ya kivinjari (angalau herufi 12). Haina ulinzi wa maunzi kama Android Keystore.'):tr('Change the four-digit PIN used to unlock this previously authorized business on this phone.','Modifiez le code PIN à quatre chiffres utilisé pour déverrouiller cette entreprise déjà autorisée sur ce téléphone.','Hindura PIN y’imibare ine ikoreshwa mu gufungura ubucuruzi bwemejwe kuri iyi telefoni.','Badilisha PIN ya tarakimu nne inayotumika kufungua biashara hii iliyoidhinishwa kwenye simu hii.');
+      const button=document.createElement('button');button.id='aibosxChangeOfflinePin';button.type='button';button.className='btn secondary';button.textContent=bridge()?.isBrowserVault?tr('Change browser passphrase','Modifier la phrase secrète du navigateur','Hindura ijambo ry’ibanga rya browser','Badilisha kauli ya siri ya kivinjari'):tr('Change offline PIN','Modifier le PIN hors ligne','Hindura PIN yo kuri offline','Badilisha PIN ya nje ya mtandao');
       button.addEventListener('click',changeOfflinePin);
       card.append(heading,description,button);settings.appendChild(card);
     }
@@ -12657,11 +13113,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       await sheriSaveAccountingSnapshot();
       const device=sheriDeviceIdentity();
       await sheriPut('meta','offline_snapshot:'+state.merchant.id,{version:1,merchant_id:state.merchant.id,user_id:session.user.id,device_id:device.id,saved_at:new Date().toISOString()});
-      const saved=bridge().setOfflinePin(pin,session.user.id,state.merchant.id)===true;
+      const saved=await bridge().setOfflinePin(pin,session.user.id,state.merchant.id,sheriDeviceIdentity().id)===true;
       if(!saved)throw new Error(tr('The offline PIN could not be saved securely on this phone.','Le PIN hors ligne n’a pas pu être enregistré de manière sécurisée sur ce téléphone.','PIN yo kuri offline ntiyabashije kubikwa mu buryo bwizewe kuri iyi telefoni.','PIN ya nje ya mtandao haikuweza kuhifadhiwa kwa usalama kwenye simu hii.'));
-      window.__SHERI_OFFLINE_SESSION_BACKUP_READY=!!(session.access_token&&session.refresh_token&&bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id)===true);
-      ensureUnlockButton();ensureSettingsPinButton();
-      if(typeof sheriToast==='function')sheriToast(tr('Four-digit offline PIN enabled for this phone.','PIN hors ligne à quatre chiffres activé pour ce téléphone.','PIN y’imibare ine yo kuri offline yashyizweho kuri iyi telefoni.','PIN ya tarakimu nne ya nje ya mtandao imewezeshwa kwa simu hii.'));
+      window.__SHERI_OFFLINE_SESSION_BACKUP_READY=!!(session.access_token&&session.refresh_token&&await bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id)===true);
+      window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON=ensureUnlockButton;
+  ensureUnlockButton();ensureSettingsPinButton();
+      if(typeof sheriToast==='function')sheriToast(bridge()?.isBrowserVault?tr('Browser offline passphrase enabled.','Phrase secrète hors ligne du navigateur activée.','Ijambo ry’ibanga rya browser ryashyizweho.','Kauli ya siri ya kivinjari imewezeshwa.'):tr('Four-digit offline PIN enabled for this phone.','PIN hors ligne à quatre chiffres activé pour ce téléphone.','PIN y’imibare ine yo kuri offline yashyizweho kuri iyi telefoni.','PIN ya tarakimu nne ya nje ya mtandao imewezeshwa kwa simu hii.'));
     }catch(error){
       console.warn('[AIBOSX offline PIN setup]',error);
       if(typeof sheriToast==='function')sheriToast(error.message||'Offline PIN setup failed.','error');
@@ -12684,7 +13141,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       window.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS=true;
       try{
         if(!window.__SHERI_OFFLINE_PIN_SESSION&&session?.access_token&&session?.refresh_token&&session?.user?.id&&state.merchant?.id){
-          bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
+          await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
         }
       }catch(error){console.warn('[AIBOSX offline session] secure token backup failed',error)}
       try{return await originalSignOut.apply(this,arguments)}
@@ -12722,7 +13179,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       ensureSettingsPinButton();
       try{
         if(sess?.user&&navigator.onLine&&session?.access_token&&session?.refresh_token&&state.merchant?.id){
-          bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id);
+          await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
         }
       }catch(error){console.warn('[AIBOSX offline session] secure token refresh backup failed',error)}
       return result;
@@ -12767,11 +13224,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       window.__SHERI_SUPABASE_READY=Promise.resolve(true);
       const client=await sheriInitSupabase();
       if(!window.__SHERI_OFFLINE_PIN_AUTH_LISTENER_BOUND){
-        client.auth.onAuthStateChange((event,authSession)=>{
+        client.auth.onAuthStateChange(async (event,authSession)=>{
           if(authSession){
             session=authSession;
             if(event==='TOKEN_REFRESHED'&&state.merchant?.id&&authSession.refresh_token){
-              bridge()?.storeOfflineSession?.(authSession.access_token,authSession.refresh_token,authSession.user.id,state.merchant.id);
+              await bridge()?.storeOfflineSession?.(authSession.access_token,authSession.refresh_token,authSession.user.id,state.merchant.id,sheriDeviceIdentity().id);
             }
           }
           if(event==='SIGNED_IN'&&authSession)onAuthed(authSession);
@@ -12810,6 +13267,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.addEventListener('offline',()=>{
     if(window.__SHERI_OFFLINE_PIN_SESSION)sheriSetConnectivity('offline',tr('Offline PIN access is active.','L’accès par PIN hors ligne est actif.','PIN yo kuri offline irakora.','Ufikiaji wa PIN ya nje ya mtandao unatumika.'));
   });
+  window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON=ensureUnlockButton;
   ensureUnlockButton();ensureSettingsPinButton();
   window.addEventListener('pageshow',()=>{ensureUnlockButton();ensureSettingsPinButton()});
 })();
