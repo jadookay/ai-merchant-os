@@ -253,4 +253,7 @@ test('POS receipt preview stays at the selected thermal paper width',()=>{
   assert.match(receipt,/size:'\\+width\\+' auto/);
   assert.match(receipt,/width:'\\+inner\\+'/);
   assert.match(receipt,/sheriOpenDocumentViewer\\(new Blob\\(\\[html\\],\\{type:'text\\/html'\\}\\),/);
+  assert.match(native,/PRINT_RECEIPT_MEDIA_SIZE/);
+  assert.match(native,/new PrintAttributes\\.MediaSize/);
+  assert.match(native,/printView\\.getContentHeight\\(\\)/);
 });
