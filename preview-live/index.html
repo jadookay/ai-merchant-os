@@ -4330,7 +4330,7 @@ function downloadBlob(blob,filename,previewHtml){
 function sheriPdfOfflineFallback(title,body,filename){
   const note=sheriDocumentText('PDF tools are not available offline. Choose Print, then select Save as PDF in the system print dialog.','Les outils PDF ne sont pas disponibles hors ligne. Choisissez Imprimer, puis Enregistrer au format PDF dans la boîte de dialogue.','Ibikoresho bya PDF ntibiboneka udafite internet. Hitamo Gucapa, hanyuma uhitemo Kubika nka PDF mu idirishya ryo gucapa.','Zana za PDF hazipatikani nje ya mtandao. Chagua Chapisha, kisha uchague Hifadhi kama PDF kwenye kidirisha cha uchapishaji.');
   const html=sheriDocumentShell('<h2>'+esc(title)+'</h2>'+body+'<p class="sub" style="margin-top:24px">'+esc(note)+'</p>');
-  downloadBlob(new Blob([html],{type:'text/html'}),String(filename||'document').replace(/\\.pdf$/i,'.html'),html);
+  downloadBlob(new Blob([html],{type:'text/html'}),String(filename||'document').replace(/\.pdf$/i,'.html'),html);
   sheriToast(sheriDocumentText('Print-ready offline document opened. Use Print → Save as PDF.','Document prêt à imprimer ouvert hors ligne. Utilisez Imprimer → Enregistrer au format PDF.','Inyandiko yiteguye gucapwa yafunguwe udafite internet. Koresha Gucapa → Kubika nka PDF.','Hati tayari kuchapishwa imefunguliwa nje ya mtandao. Tumia Chapisha → Hifadhi kama PDF.'),'warning');
   return true;
 }
