@@ -4231,7 +4231,7 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
   const name=String(filename||'document').replace(/[<>"]/g,'');
   const type=String(blob?.type||'application/octet-stream').toLowerCase();
   const isReceipt=/^receipt-/i.test(name);
-  const receiptWidth=/@page\\s*\\{\\s*size:\\s*80mm/i.test(String(previewHtml||''))?'80mm':'58mm';
+  const receiptWidth=/@page\s*\{\s*size:\s*80mm/i.test(String(previewHtml||''))?'80mm':'58mm';
   const url=URL.createObjectURL(blob);
   const labels={
     print:sheriDocumentText('Print','Imprimer','Gucapa','Chapisha'),
