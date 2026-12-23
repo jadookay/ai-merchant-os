@@ -4957,6 +4957,16 @@ async function checkAdvisor(){
     :'Shericeri isn\'t reachable yet — same fix as the AI Advisor: deploy the "advisor" function and set GROQ_API_KEY.';
 }
 // ── Offline-first AI Advisor: permission-aware local business tools ────────
+function sheriAdvisorOfflineClarification(){
+  const lang=sheriUiLangCode();
+  const messages={
+    en:"I can answer local business questions while offline, but I could not confidently match that question to a supported business task. Try asking about sales, profit, expenses, cash and MoMo payments, inventory, customers and credit, suppliers, accounting reports, payroll, contractors, staff or audit history. I will not guess or invent figures.",
+    rw:"Nshobora gusubiza ibibazo by’ubucuruzi nkoresheje amakuru abitswe kuri iki gikoresho, n’iyo nta murandasi ihari. Ariko sinashoboye kumenya neza icyo ushaka muri iki kibazo. Gerageza kubaza ibyerekeye igurisha, inyungu, amafaranga yakoreshejwe, ubwishyu bwa MoMo, ububiko, abakiriya n’imyenda, abatanga ibicuruzwa, raporo z’ibaruramari, imishahara, abakorana n’ikigo, abakozi cyangwa igenzura. Sinzihimbira imibare cyangwa ngo nkeke igisubizo.",
+    fr:"Je peux répondre hors ligne aux questions sur votre entreprise à partir des données locales, mais je n’ai pas pu associer cette question avec suffisamment de certitude à une tâche prise en charge. Essayez une question sur les ventes, les bénéfices, les dépenses, la caisse et les paiements MoMo, les stocks, les clients et les crédits, les fournisseurs, les rapports comptables, la paie, les prestataires, le personnel ou l’audit. Je n’inventerai aucun chiffre.",
+    sw:"Ninaweza kujibu maswali ya biashara nje ya mtandao kwa kutumia data iliyohifadhiwa kwenye kifaa hiki, lakini sikuweza kutambua kwa uhakika kazi inayoulizwa. Jaribu kuuliza kuhusu mauzo, faida, matumizi, fedha taslimu na malipo ya MoMo, bidhaa na akiba, wateja na mikopo, wasambazaji, ripoti za uhasibu, mishahara, wakandarasi, wafanyakazi au ukaguzi. Sitabuni takwimu wala kukisia jibu."
+  };
+  return messages[lang]||messages.en;
+}
 function sheriAdvisorNormalizeQuestion(value){
   return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 }
@@ -5193,7 +5203,8 @@ async function askAI(webSearch){
     const webOffline=lang==='rw'?'Gushakisha kuri murandasi ntibikora ubu. Ongera ugerageze nyuma.':lang==='fr'?'La recherche sur le Web est momentanément indisponible. Réessayez plus tard.':'Web search isn\'t reachable right now. Please try again later.';
     const photoOffline=lang==='rw'?'Sinshobora gusoma ifoto igihe ntari kuri murandasi — ':lang==='fr'?'Je ne peux pas analyser les photos hors ligne — ':'I can\'t read photos while offline — ';
     const offlineNote=lang==='rw'?'(Ibarura rishingiye ku makuru abitswe kuri iki gikoresho. Ibitarahuzwa na murandasi bishobora kutagaragaramo.)':lang==='fr'?'(Calcul effectué à partir des données enregistrées sur cet appareil. Les modifications non synchronisées peuvent manquer.)':'(Calculated from records saved on this device. Changes not yet synchronized may be missing.)';
-    document.getElementById(thinkingId).innerHTML=webSearch?webOffline:(img?photoOffline:'')+offlineAnswer(q||'how am I doing')+'<div class="sub" style="margin-top:6px">'+offlineNote+'</div>';
+    const safeLocalFallback=(!webSearch&&!img&&!doc&&typeof sheriAdvisorOfflineClarification==='function')?sheriAdvisorOfflineClarification():offlineAnswer(q||'how am I doing');
+    document.getElementById(thinkingId).innerHTML=webSearch?webOffline:(img?photoOffline:'')+safeLocalFallback+'<div class="sub" style="margin-top:6px">'+offlineNote+'</div>';
   }
   box.scrollTop=box.scrollHeight;
 }

@@ -190,3 +190,12 @@ test('AI Advisor payroll and contractor tools read encrypted local module caches
   assert.match(contractors,/window\.aibosContractorAdvisorSnapshot=function/);
   assert.match(contractors,/sheriCan\('manage_finance'\)/);
 });
+test('unknown offline AI Advisor questions receive honest clarification in all four supported languages',()=>{
+  const fallback=body(preview,'function sheriAdvisorOfflineClarification(){','function sheriAdvisorNormalizeQuestion(value){');
+  for(const language of ['en','rw','fr','sw']) assert.match(fallback,new RegExp(language+':'));
+  assert.match(fallback,/Sinzihimbira imibare/);
+  assert.match(fallback,/Je n’inventerai aucun chiffre/);
+  assert.match(fallback,/Sitabuni takwimu/);
+  assert.match(fallback,/I will not guess or invent figures/);
+  assert.match(preview,/safeLocalFallback/);
+});
