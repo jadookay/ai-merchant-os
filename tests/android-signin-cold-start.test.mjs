@@ -26,11 +26,11 @@ test('Android reveals the locally rendered sign-in shell immediately at first pa
 });
 
 test('slow first paint receives repeated DOM checks rather than an immediate false recovery screen', () => {
-  assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 5, false\)/);
+  assert.match(activity, /NATIVE_SIGNIN_SURFACE_FORCED=/);\n  assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 8, true\)/);\n  assert.match(activity, /window\\.__AIBOSX_REVEAL_ENTRY/);
   assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true\)/);
   assert.match(activity, /postDelayed\(\(\) -> verifyEntrySurface\(target, stage, attempt \+ 1, maxAttempts, recoverOnFailure\), 350L\)/);
   assert.match(activity, /startupRecoveryFallback = \(\) ->/);
-  assert.match(activity, /postDelayed\(startupRecoveryFallback, 4000L\)/);
+  assert.match(activity, /postDelayed\(startupRecoveryFallback, 1500L\)/);\n  assert.match(activity, /startupTimeout, 8000/);
 });
 
 test('V15 retains the original AIBOSX package identity and offline PIN native bridge', () => {
