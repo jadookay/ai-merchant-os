@@ -243,7 +243,7 @@ public class MainActivity extends Activity {
                 Log.i(TAG, "NATIVE_FIRST_PAINT_REVEALED=true");
                 // Force the sign-in surface visible immediately at first paint.
                 // This is independent of Supabase/CDN, IndexedDB and optional scripts.
-                view.evaluateJavascript("(function(){try{return typeof window.__AIBOSX_REVEAL_ENTRY==='function'?window.__AIBOSX_REVEAL_ENTRY():false}catch(e){return false}})()", value -> {
+                view.evaluateJavascript("(function(){try{if(typeof window.__AIBOSX_REVEAL_ENTRY==='function')window.__AIBOSX_REVEAL_ENTRY();var a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(p)p.style.display='none';if(o)o.style.display='none';if(a){a.style.display='flex';a.setAttribute('aria-hidden','false')}return !!a}catch(e){return false}})()", value -> {
                     Log.i(TAG, "NATIVE_SIGNIN_SURFACE_FORCED=" + value);
                     verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 8, true);
                 });
