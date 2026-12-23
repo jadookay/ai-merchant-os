@@ -49,7 +49,7 @@ test('new owner businesses can provision the standard accounting chart offline',
 });
 
 test('financial reports calculate from local state without making network requests',()=>{
-  const reports=body(preview,'function renderReports(){','function isIsolatedLocaleReviewPreview(');
+  const reports=body(preview,'function renderReports(){','// POS sale revenue and COGS are posted atomically.');
   assert.doesNotMatch(reports,/\bsb\.(?:from|rpc)\s*\(/);
   assert.match(reports,/state\.journalEntries/);
   assert.match(reports,/state\.journalLines/);
@@ -162,10 +162,11 @@ test('AI Advisor combines sales, cost of goods and expenses for cross-domain que
 
 test('AI Advisor executes a local sales question and enforces the caller permission',async()=>{
   const agent=body(preview,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
-  const make=new Function('state','sheriAiAccessScope','sheriUiLangCode','sheriGetAll','money','profit',agent+';return sheriAdvisorLocalAgent;');
+  const normalizeQuestion=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\\s+/g,' ').trim();
+  const make=new Function('state','sheriAiAccessScope','sheriUiLangCode','sheriGetAll','money','profit','sheriAdvisorNormalizeQuestion',agent+';return sheriAdvisorLocalAgent;');
   const state={sales:[{id:'s1',qty:2,price:150,created_at:'2026-12-23T08:00:00Z'}],products:[],expenses:[],customers:[],suppliers:[],purchases:[],payments:[],cashEntries:[],journalEntries:[],journalLines:[],accounts:[],auditLog:[],teamMembers:[]};
   const scope={sales:true,inventory:false,customers:false,suppliers:false,expenses:false,finance:false,audit:false,team:false,inventoryCosts:false};
-  const agentRun=make(state,()=>scope,()=>'en',async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0);
+  const agentRun=make(state,()=>scope,()=>'en',async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0,normalizeQuestion);
   const answer=await agentRun('How much did I sell?');
   assert.equal(answer.handled,true);
   assert.match(answer.answer,/RF 300\.00/);
