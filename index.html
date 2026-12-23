@@ -2600,7 +2600,7 @@ function dailyProfitTrend(windowDays=7){
 let sheriViewHistory=[];let sheriCurrentView='dashboard';
 function sheriEnsureViewBack(v){if(v==='dashboard')return;const view=document.getElementById(v),top=view?.querySelector('.top');if(!top||top.querySelector('.view-back'))return;const back=document.createElement('button');back.type='button';back.className='btn small secondary view-back';back.textContent='← Back';back.setAttribute('aria-label','Go back to previous page');back.onclick=sheriGoBack;top.insertBefore(back,top.firstChild);}
 function sheriGoBack(){const previous=sheriViewHistory.pop()||'dashboard';show(previous,true);}
-function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','payroll'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(v==='reports'){try{renderReports()}catch(error){console.error('[AIBOSX offline reports]',error);sheriToast('Reports could not be refreshed from this device.','error')}}render()}
+function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','payroll'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);render();if(v==='reports'){try{renderReports()}catch(error){console.error('[AIBOSX offline reports]',error);sheriToast('Reports could not be refreshed from this device.','error')}}}
 function openStockRestock(){show('suppliersPurchases');requestAnimationFrame(()=>{const card=document.getElementById('recordPurchaseCard');card?.scrollIntoView({behavior:'auto',block:'start'});document.getElementById('osPurchaseProduct')?.focus({preventScroll:true});});}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 
@@ -6191,13 +6191,13 @@ async function accEnsureOperationalLedger({approved=false}={}){
     catch(e){blocked++;console.warn('[Shericeri ledger repair] entry left unchanged for review',payload.sourceType,payload.sourceId,e)}
   };
   // Voided sales are retained for history but must never be re-posted as revenue/COGS.
-  for(const s of (state.sales||[]).filter(x=>!x.voided)){
+  for(const s of state.sales.filter(x=>!x.voided)){
     const cash=accAccountCode('1000'),sales=accAccountCode('4000'),inv=accAccountCode('1200'),cogs=accAccountCode('5000');
     const total=Number(s.qty||0)*Number(s.price||0), cost=Number(s.qty||0)*Number(s.cost||0), date=String(s.created_at||s.sold_at||s.date||sheriNow()).slice(0,10);
     if(total>0&&cash&&sales)await safePost({date,description:'Sale '+(s.product_name_snapshot||''),sourceType:'sale',sourceId:s.id,lines:[{accountId:cash.id,debit:total},{accountId:sales.id,credit:total}]});
     if(cost>0&&inv&&cogs)await safePost({date,description:'COGS '+(s.product_name_snapshot||''),sourceType:'sale_cogs',sourceId:s.id,lines:[{accountId:cogs.id,debit:cost},{accountId:inv.id,credit:cost}]});
   }
-  for(const e of (state.expenses||[]).filter(x=>!x.deleted)){
+  for(const e of state.expenses.filter(x=>!x.deleted)){
     const ex=accAccountCode('6000'),payable=accAccountCode('2050'),cash=accAccountCode('1000'),amount=Number(e.amount||0),date=String(e.created_at||e.date||sheriNow()).slice(0,10);
     const linkedPayments=(state.payments||[]).filter(p=>p.source_type==='expense'&&p.source_id===e.id&&p.direction==='payment').reduce((sum,p)=>sum+Number(p.amount||0),0);
     const usesPayable=linkedPayments>0||['unpaid','partial'].includes(String(e.payment_status||'').toLowerCase());
