@@ -7988,9 +7988,6 @@ async function accReceiptPdf(id){
   d.text(tr('Type','Type','Ubwoko','Aina')+': '+sheriDocumentAutoText(p.direction),20,62);
   d.text(tr('Reference','Référence','Nomero iranga ubwishyu','Rejea')+': '+String(p.reference||'—'),20,72);
   downloadBlob(d.output('blob'),'receipt-'+p.id+'.pdf');return true;
-
-  })();
-  window.__AIBOSX_PDF_READY=task;task.catch(()=>{if(window.__AIBOSX_PDF_READY===task)window.__AIBOSX_PDF_READY=null});return task;
 }
 async function accBillPdf(id){
   const b=(state.bills||[]).find(x=>x.id===id);
