@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const previewHtml = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 
 function functionBody(name) {
   const asyncMarker = 'async function ' + name;
@@ -98,4 +99,34 @@ test('the existing transaction and sync functions remain in place with the estab
   }
   assert.match(html, /function sheriWrapSyncBatch\(name\)\{/);
   assert.match(html, /wrapped=function\(\.\.\.args\)\{return sheriWithSyncBatch\(\(\)=>original\.apply\(this,args\)\);\};/);
+});
+
+test('bank reconciliation uses the selected statement date, not the current account balance', () => {
+  assert.match(html, /function accBalanceAsOf\\(accountId,throughDate\\)/);
+  assert.match(html, /accBalanceAsOf\\(account\\.id,date\\)/);
+  assert.match(html, /reconciled_ledger_balance=ledger/);
+  assert.match(html, /reconciliation_status=Math\\.abs\\(difference\\)<=0\\.005/);
+  assert.match(previewHtml, /function accBalanceAsOf\\(accountId,throughDate\\)/);
+  assert.match(previewHtml, /accBalanceAsOf\\(account\\.id,date\\)/);
+  assert.match(previewHtml, /through_date:date/);
+});
+
+test('deployed preview posts expense-payment journal before persisting payment and paid status', () => {
+  const start = previewHtml.indexOf('async function accRecordExpensePayment(');
+  const end = previewHtml.indexOf('\\nasync function accCreatePayment(', start);
+  const helper = previewHtml.slice(start, end);
+  assert.ok(helper.indexOf('await accPostEntry') < helper.indexOf('state.payments.push(row)'));
+  assert.ok(helper.indexOf('await accPostEntry') < helper.indexOf('expense.payment_status='));
+});
+
+test('deployed preview excludes voided sales from accounting rebuild and rejects taxable linked-purchase bill mismatch', () => {
+  const start = previewHtml.indexOf('async function accRebuildFromOperations(');
+  const end = previewHtml.indexOf('\\nasync function accValidateLedger(', start);
+  const rebuild = previewHtml.slice(start, end);
+  assert.match(rebuild, /state\\.sales\\|\\|\\[\\]\\)\\.filter\\(x=>!x\\.voided\\)/);
+  const billStart = previewHtml.indexOf('async function accCreateBill(');
+  const billEnd = previewHtml.indexOf('\\nfunction accPaymentSourceOptions(', billStart);
+  const bill = previewHtml.slice(billStart, billEnd);
+  assert.match(bill, /taxAmount>0\\.005/);
+  assert.match(bill, /discount>0\\.005/);
 });
