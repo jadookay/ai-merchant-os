@@ -227,3 +227,30 @@ test('Shericeri offline conversation uses the full permission-aware local agent 
   assert.ok(calls.some(x=>x[0]==='tts'&&x[1]==='Réponse métier locale'&&x[2]==='fr-FR'));
   assert.match(messageBox.innerHTML,/Réponse métier locale/);
 });
+
+test('Shericeri recognizes expanded everyday sales questions in all four languages',async()=>{
+  const agent=body(preview,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
+  const normalizeQuestion=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\\s+/g,' ').trim();
+  const make=new Function('state','sheriAiAccessScope','sheriUiLangCode','sheriGetAll','money','profit','sheriAdvisorNormalizeQuestion',agent+';return sheriAdvisorLocalAgent;');
+  const state={sales:[{id:'s1',qty:2,price:150,created_at:'2026-12-23T08:00:00Z'}],products:[],expenses:[],customers:[],suppliers:[],purchases:[],payments:[],cashEntries:[],journalEntries:[],journalLines:[],accounts:[],auditLog:[],teamMembers:[]};
+  const scope={sales:true,inventory:true,customers:true,suppliers:true,expenses:true,finance:true,audit:true,team:true,inventoryCosts:true,payroll:false,contractors:false};
+  const cases=[['en','How much did I sell?'],['fr','Combien ai-je vendu ?'],['rw','Twacuruje angahe?'],['sw','Mauzo ya leo ni kiasi gani?']];
+  for(const [lang,question] of cases){
+    const run=make(state,()=>scope,()=>lang,async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0,normalizeQuestion);
+    const result=await run(question);
+    assert.equal(result.handled,true,lang+' question should be handled');
+    assert.match(result.answer,/RF 300\\.00/,lang+' answer should use local sales data');
+  }
+});
+
+test('POS receipt preview stays at the selected thermal paper width',()=>{
+  const viewer=body(preview,'function sheriOpenDocumentViewer(blob,filename,previewHtml){','function downloadBlob(blob,filename,previewHtml){');
+  assert.match(viewer,/const isReceipt=\\/\\^receipt-\\/i/);
+  assert.match(viewer,/const receiptWidth=\\/@page\\\\s\\*\\\\\\{/);
+  assert.match(viewer,/isReceipt\\?'420px':'980px'/);
+  assert.match(viewer,/isReceipt\\?receiptWidth:'100%'/);
+  const receipt=body(preview,'printLastReceipt=function(){','printSaleTransaction=function(transactionId){');
+  assert.match(receipt,/size:'\\+width\\+' auto/);
+  assert.match(receipt,/width:'\\+inner\\+'/);
+  assert.match(receipt,/sheriOpenDocumentViewer\\(new Blob\\(\\[html\\],\\{type:'text\\/html'\\}\\),/);
+});
