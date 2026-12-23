@@ -4355,7 +4355,11 @@ async function exportExcel(){
     const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     const preview=sheriDocumentShell(XLSX.utils.sheet_to_html(ws));
     downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'inventory-'+new Date().toISOString().slice(0,10)+'.xlsx',preview);
-  }catch(error){console.error('[AIBOS export] Excel failed',error);alert(sheriLocalizedErrorMessage(error,'Excel export failed. Please try again.','L’exportation Excel a échoué. Veuillez réessayer.','Kohereza muri Excel ntibyashobotse. Ongera ugerageze.','Uhamishaji wa Excel umeshindwa. Tafadhali jaribu tena.'))}
+  }catch(error){
+    console.warn('[AIBOS export] Spreadsheet library unavailable; falling back to CSV',error);
+    exportCSV();
+    sheriToast(sheriDocumentText('Excel is unavailable offline; a CSV copy was prepared instead.','Excel est indisponible hors ligne ; une copie CSV a été préparée.','Excel ntiboneka udafite internet; hateguwe kopi ya CSV.','Excel haipatikani nje ya mtandao; nakala ya CSV imeandaliwa.'),'warning');
+  }
 }
 function exportWord(){
   const rows=exportRows(),headers=sheriInventoryExportHeaders(),locale=sheriDocumentLocale(),title=sheriDocumentAutoText('Inventory');
