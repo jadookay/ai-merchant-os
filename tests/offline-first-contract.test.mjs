@@ -84,6 +84,14 @@ test('multi-device sale stock conflicts remain queued for manual review instead 
   }
 });
 
+test('multi-device inventory adjustment conflicts remain queued for manual review',()=>{
+  for(const source of [root,preview]){
+    const stock=body(source,'async function sheriSyncInventoryAdjustmentOperation(op){','async function sheriSyncVoidSale(op){');
+    assert.match(stock,/inventory_adjustment_conflict/);
+    assert.match(stock,/conflict\.status=422;throw conflict/);
+  }
+});
+
 test('offline owner chart provisioning creates all standard accounts locally and queues them',async()=>{
   const match=preview.match(/const ACC_DEFAULT_ACCOUNTS=(\[[\s\S]*?\]);/);
   assert.ok(match,'Standard chart definition must be present');
