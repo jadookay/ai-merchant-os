@@ -7353,7 +7353,7 @@ function renderBusinessOS(){
 }
 function buildOSBusinessInsightContext(){
   const a=sheriAiAccessScope(),now=new Date(),d30=new Date(now.getTime()-30*86400000),d60=new Date(now.getTime()-60*86400000);
-  const sales=(state.sales||[]).filter(x=>!x.voided),expenses=(state.expenses||[]).filter(x=>!x.deleted),cash=(state.cashEntries||[]).filter(x=>!x.voided_at);
+  const sales=state.sales.filter(x=>!x.voided),expenses=state.expenses.filter(x=>!x.deleted),cash=(state.cashEntries||[]).filter(x=>!x.voided_at);
   const products=a.inventory?activeProducts():[],suppliers=a.suppliers?osActiveSuppliers():[],purchases=a.suppliers?(state.purchases||[]).filter(x=>x.status!=='ordered'):[];
   const trackedCustomers=a.customers?activeCustomers():[],recent=sales.filter(x=>new Date(x.created_at||0)>=d30),prior=sales.filter(x=>new Date(x.created_at||0)>=d60&&new Date(x.created_at||0)<d30);
   const byExpense={};expenses.forEach(x=>{const k=String(x.category||x.description||'Uncategorised');byExpense[k]=(byExpense[k]||0)+Number(x.amount||0)});
