@@ -3169,11 +3169,15 @@ function exportRows(){return activeProducts().map(p=>[p.name,p.cat,p.cost,p.sell
 const sheriExportScriptPromises=new Map();
 function sheriLoadExportScript(url,ready){
   if(ready())return Promise.resolve();
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.reject(new Error('Export library is not cached and network is unavailable.'));
   if(sheriExportScriptPromises.has(url))return sheriExportScriptPromises.get(url);
   const task=new Promise((resolve,reject)=>{
     const script=document.createElement('script');script.src=url;script.async=true;
-    script.onload=()=>ready()?resolve():reject(new Error('Export library loaded but its API is unavailable.'));
-    script.onerror=()=>reject(new Error('Could not load an export library. Check your connection and try again.'));
+    let settled=false;
+    const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=null;script.onerror=null;fn(value)};
+    const timer=setTimeout(()=>{script.remove();finish(reject,new Error('Timed out loading an export library.'))},4500);
+    script.onload=()=>ready()?finish(resolve):finish(reject,new Error('Export library loaded but its API is unavailable.'));
+    script.onerror=()=>finish(reject,new Error('Could not load an export library. Check your connection and try again.'));
     document.head.appendChild(script);
   });
   sheriExportScriptPromises.set(url,task);
@@ -3190,9 +3194,8 @@ async function sheriEnsurePdf(){
   const task=(async()=>{
 const loadFirst=async(urls,ready)=>{
     if(ready())return;
-    let lastError=null;
-    for(const url of urls){try{await sheriLoadExportScript(url,ready);if(ready())return;}catch(error){lastError=error;}}
-    throw lastError||new Error('Could not load the PDF export library. Check your connection and try again.');
+    try{await Promise.any(urls.map(url=>sheriLoadExportScript(url,ready)))}catch(error){throw error||new Error('Could not load the PDF export library. Check your connection and try again.')}
+    if(!ready())throw new Error('The PDF export library did not initialize.');
   };
   await loadFirst([
     'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
