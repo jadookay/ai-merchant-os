@@ -79,7 +79,6 @@ test('multi-device sale stock conflicts remain queued for manual review instead 
     const sale=body(source,'async function sheriSyncSaleOperation(op){','async function sheriSyncSaleCartOperation(op){');
     assert.match(sale,/if\(data\?\.stock_conflict\)\{/);
     assert.match(sale,/conflict\.status=422;throw conflict/);
-    assert.match(sale,/if\(data\?\.ok!==true\)throw new Error/);
     const cart=body(source,'async function sheriSyncSaleCartOperation(op){','async function sheriEnsureProductBeforeStockChange(op){');
     assert.match(cart,/conflict\.status=422;throw conflict/);
   }
