@@ -2623,7 +2623,7 @@ function sheriCan(permission){if(!session?.user||!state.merchant)return false;if
 function sheriPermissionButton(permission,html){return sheriCan(permission)?html:''}
 function sheriAiAccessScope(){
   const owner=state.merchant?.user_id===session?.user?.id||state.currentMembership?.role==='admin';
-  return {owner,finance:owner||sheriCan('view_financial_reports')||sheriCan('manage_finance'),sales:owner||sheriCan('view_sales'),inventory:owner||sheriCan('view_inventory'),inventoryCosts:owner||sheriCan('view_inventory_costs')||sheriCan('view_financial_reports'),expenses:owner||sheriCan('view_expenses'),customers:owner||sheriCan('view_customers'),suppliers:owner||sheriCan('view_suppliers'),audit:owner||sheriCan('view_audit_log'),team:owner||sheriCan('manage_team')};
+  return {owner,finance:owner||sheriCan('view_financial_reports')||sheriCan('manage_finance'),sales:owner||sheriCan('view_sales'),inventory:owner||sheriCan('view_inventory'),inventoryCosts:owner||sheriCan('view_inventory_costs')||sheriCan('view_financial_reports'),expenses:owner||sheriCan('view_expenses'),customers:owner||sheriCan('view_customers'),suppliers:owner||sheriCan('view_suppliers'),audit:owner||sheriCan('view_audit_log'),team:owner||sheriCan('manage_team'),payroll:owner||sheriCan('manage_payroll'),contractors:owner||sheriCan('manage_finance')};
 }
 function sheriAiSystemSnapshot(calendar){
   const a=sheriAiAccessScope();
@@ -3971,7 +3971,9 @@ async function sheriAdvisorLocalAgent(question){
   const isCash=/(cash|payment|mobile money|momo|bank|liquidity|cash flow|amafaranga mfite|ubwishyu|kwishyura|paiement|tresorerie|encaissement|malipo|fedha|mtandao wa simu)/.test(q);
   const isFinance=/(profit|loss|margin|balance sheet|trial balance|ledger|accounting|financial|finance|inyungu|igihombo|ibaruramari|raporo y imari|comptabilite|benefice|perte|marge|bilan|rapport financier|faida|hasara|uhasibu|mizania)/.test(q);
   const isAudit=/(audit|who changed|who recorded|history|igenzura|uwakoze|uwanditse|historique|qui a modifie|ukaguzi|nani alibadilisha)/.test(q);
-  const isTeam=/(staff|employee|team|payroll|salary|employee|abakozi|umushahara|equipe|salarie|employe|wafanyakazi|mshahara)/.test(q);
+  const isPayroll=/(payroll|salary|salaries|umushahara|imishahara|paie|salaires|mshahara|mishahara)/.test(q);
+  const isContractor=/(contractor|consultant|service provider|withholding tax|wht|umukorana nawe|abakorana|prestataire|sous traitant|mkandarasi|mshauri|wht)/.test(q);
+  const isTeam=/(staff|employee|team|abakozi|equipe|salarie|employe|wafanyakazi)/.test(q);
   if(isSales&&isFinance){
     if(!scope.sales||!scope.finance)return denied('sales and finance');
     if(unavailable('sales')||unavailable('expenses')||unavailable('journalEntries')||unavailable('journalLines')||unavailable('accounts'))return missing('finance');
@@ -4059,6 +4061,26 @@ async function sheriAdvisorLocalAgent(question){
     if(unavailable('auditLog'))return missing('audit');
     const rows=records('auditLog').slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,10);
     return response('Available audit events: '+records('auditLog').length+'. Latest events:\n• '+rows.map(x=>(x.created_at||'date not recorded')+' — '+(x.action||'event')+' '+(x.entity_type||'record')+' by '+(x.actor_name||x.created_by_name||'actor not recorded')).join('\n• '),{toolTrace:['audit.latest_events']});
+  }
+  if(isPayroll){
+    if(!scope.payroll)return denied('payroll');
+    if(typeof window.aibosPayrollAdvisorSnapshot!=='function')return missing('payroll');
+    let snap;try{snap=await window.aibosPayrollAdvisorSnapshot()}catch(_){return missing('payroll')}
+    if(!snap?.authorized)return denied('payroll');
+    if(!snap.available)return response(say('No encrypted payroll cache is available on this device. Open Payroll while connected once to cache authorized records, then retry offline.','Aucun cache de paie chiffré n’est disponible sur cet appareil. Ouvrez la paie une fois en ligne pour mettre en cache les données autorisées, puis réessayez hors ligne.','Nta makuru y’imishahara abitswe mu buryo bw’ibanga kuri iki gikoresho. Fungura Imishahara uri kuri internet rimwe kugira ngo amakuru abikwe, wongere ugerageze uri offline.','Hakuna akiba ya mishahara iliyosimbwa kwenye kifaa hiki. Fungua Mishahara ukiwa mtandaoni mara moja ili kuhifadhi rekodi zilizoidhinishwa, kisha ujaribu tena ukiwa nje ya mtandao.'),{incomplete:'payroll cache'});
+    const employees=[...(snap.employees||[]),...(snap.employeeDrafts||[]).map(x=>x.row||x).filter(Boolean)],runs=[...(snap.runs||[]),...(snap.runDrafts||[]).map(x=>x.row||x).filter(Boolean)];
+    const active=employees.filter(x=>!['terminated','inactive'].includes(String(x.status||'').toLowerCase()));
+    const monthlyBase=sum(active,x=>x.base_salary),latest=runs.slice().sort((a,b)=>String(b.pay_date||'').localeCompare(String(a.pay_date||''))).slice(0,5);
+    return response(say('Authorized payroll snapshot: ','Aperçu de paie autorisé : ','Amakuru y’imishahara yemerewe kurebwa: ','Muhtasari wa mishahara ulioidhinishwa: ')+active.length+' '+say('employee records. Recorded monthly base salary total: ','dossiers employés. Total des salaires de base mensuels enregistrés : ','abakozi. Igiteranyo cy’imishahara fatizo ya buri kwezi yanditswe: ','rekodi za wafanyakazi. Jumla ya mishahara ya msingi ya mwezi iliyorekodiwa: ')+fmt(monthlyBase)+'. '+say('Cached payroll runs: ','Cycles de paie en cache : ','Ibihe by’imishahara bibitswe: ','Mizunguko ya mishahara iliyohifadhiwa: ')+runs.length+'.'+(latest.length?'\n'+say('Recent runs:','Cycles récents :','Imishahara iheruka:','Mizunguko ya hivi karibuni:')+'\n• '+latest.map(x=>(x.run_number||'Run')+' — '+(x.status||'status unavailable')+' — net '+fmt(x.net_pay_total)).join('\n• '):''),{toolTrace:['payroll.encrypted_employee_cache','payroll.encrypted_run_cache']});
+  }
+  if(isContractor){
+    if(!scope.contractors)return denied('contractors');
+    if(typeof window.aibosContractorAdvisorSnapshot!=='function')return missing('contractors');
+    let snap;try{snap=window.aibosContractorAdvisorSnapshot()}catch(_){return missing('contractors')}
+    if(!snap?.authorized)return denied('contractors');
+    if(!snap.available)return response(say('Contractor records are not loaded locally yet. Open Contractors while connected once to cache authorized records, then retry offline.','Les dossiers des prestataires ne sont pas encore chargés localement. Ouvrez les prestataires une fois en ligne pour mettre en cache les données autorisées, puis réessayez hors ligne.','Amakuru y’abakora ku masezerano ntarabikwa kuri iki gikoresho. Fungura Abakora ku masezerano uri kuri internet rimwe kugira ngo abikwe, wongere ugerageze uri offline.','Rekodi za wakandarasi bado hazijapakiwa ndani ya kifaa. Fungua Wakandarasi ukiwa mtandaoni mara moja ili kuhifadhi rekodi zilizoidhinishwa, kisha ujaribu tena nje ya mtandao.'),{incomplete:'contractor cache'});
+    const contractors=snap.contractors||[],invoices=snap.invoices||[],payments=snap.payments||[],remittances=snap.remittances||[];
+    return response(say('Contractor snapshot: ','Aperçu des prestataires : ','Amakuru y’abakora ku masezerano: ','Muhtasari wa wakandarasi: ')+contractors.length+' '+say('contractor records, ','dossiers de prestataires, ','abakorana ku masezerano, ','rekodi za wakandarasi, ')+invoices.length+' '+say('service invoices totalling ','factures de services totalisant ','inyemezabuguzi za serivisi zifite igiteranyo cya ','ankara za huduma zenye jumla ya ')+fmt(sum(invoices,x=>x.gross_amount))+'; '+payments.length+' '+say('settlement records and ','règlements et ','ubwishyu n’ ','rekodi za malipo na ')+remittances.length+' '+say('withholding-tax remittances.','remises de retenue à la source.','ubwishyu bw’umusoro wafatiriwe.','rekodi za kuwasilisha kodi iliyokatwa.'),{toolTrace:['contractors.encrypted_cache','contractor_invoices.encrypted_cache','contractor_payments.encrypted_cache','contractor_remittances.encrypted_cache']});
   }
   if(isTeam){
     if(!scope.team)return denied('team');
