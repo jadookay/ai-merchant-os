@@ -4993,12 +4993,12 @@ async function sheriAdvisorLocalAgent(question){
   try{pending=await sheriGetAll('outbox')}catch(_){}
   try{conflicts=await sheriGetAll('conflicts')}catch(_){}
   const pendingCount=Array.isArray(pending)?pending.length:null,conflictCount=Array.isArray(conflicts)?conflicts.length:null;
+  const today=new Date(),todayKey=today.toISOString().slice(0,10),monthKey=todayKey.slice(0,7);
   const footer='\n\n'+L.basis+' ('+todayKey+'). '+L.pending+': '+(pendingCount===null?'unknown':pendingCount)+'.'+(conflictCount===null?'':' Conflicts requiring review: '+conflictCount)+ '\n'+L.coverage+': '+coverage.join(' · ');
   const response=(body,meta={})=>({handled:true,answer:body+footer+(meta.toolTrace?'\nTools used: '+meta.toolTrace.join(', '):''),...meta});
   const denied=(key)=>response(L.denied,{restricted:key});
   const missing=(key)=>response(L.limited+' '+(L[key]||key)+' — '+L.incomplete,{incomplete:key});
   const sales=records('sales').filter(x=>!x.voided),products=records('products').filter(x=>!x.deleted),expenses=records('expenses').filter(x=>!x.deleted);
-  const today=new Date(),todayKey=today.toISOString().slice(0,10),monthKey=todayKey.slice(0,7);
   const period=(rows,dateField='created_at')=>{
     if(/\b(today|aujourd hui|uyu munsi|leo)\b/.test(q))return rows.filter(x=>String(x[dateField]||'').slice(0,10)===todayKey);
     if(/\b(this month|ce mois|uku kwezi|mwezi huu)\b/.test(q))return rows.filter(x=>String(x[dateField]||'').slice(0,7)===monthKey);
