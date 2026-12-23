@@ -199,3 +199,31 @@ test('unknown offline AI Advisor questions receive honest clarification in all f
   assert.match(fallback,/I will not guess or invent figures/);
   assert.match(preview,/safeLocalFallback/);
 });
+
+test('Shericeri offline conversation uses the full permission-aware local agent before legacy quick answers',async()=>{
+  const route=body(preview,'async function sheriOfflineRouteText(text){','// ── Authentication + Business Identity');
+  const calls=[];
+  const messageBox={innerHTML:'',scrollTop:0,scrollHeight:0};
+  const run=new Function(
+    'sheriAdvisorLocalAgent','sheriOfflineLocalAnswer','sheriPushHistory','document','esc',
+    'sheriDiagSet','window','sheriLocalTts','currentShericeriLang',
+    route+';return sheriOfflineRouteText;'
+  );
+  const handler=run(
+    async question=>{calls.push(['agent',question]);return {handled:true,answer:'Réponse métier locale\nTools used: sales.aggregate'}},
+    ()=>{calls.push(['legacy']);return 'legacy answer'},
+    (...args)=>calls.push(['history',...args]),
+    {getElementById:id=>id==='shericeriMessages'?messageBox:null},
+    value=>String(value),
+    (...args)=>calls.push(['diag',...args]),
+    {speechSynthesis:true},
+    async(answer,lang)=>calls.push(['tts',answer,lang]),
+    ()=>'fr-FR'
+  );
+  const handled=await handler('Combien ai-je vendu ?');
+  assert.equal(handled,true);
+  assert.deepEqual(calls[0],['agent','Combien ai-je vendu ?']);
+  assert.equal(calls.some(x=>x[0]==='legacy'),false);
+  assert.ok(calls.some(x=>x[0]==='tts'&&x[1]==='Réponse métier locale'&&x[2]==='fr-FR'));
+  assert.match(messageBox.innerHTML,/Réponse métier locale/);
+});
