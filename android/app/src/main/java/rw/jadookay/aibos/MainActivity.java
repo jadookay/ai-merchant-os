@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
         if (startupVerified || startupContentCommitted || webView == null) return;
         Log.w(TAG, "STARTUP_TIMEOUT_RECHECK url=" + webView.getUrl());
         handler.removeCallbacks(startupRecoveryFallback);
-        handler.postDelayed(startupRecoveryFallback, 4000L);
+        handler.postDelayed(startupRecoveryFallback, 1500L);
         verifyEntrySurface(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true);
     };
 
@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
                 return;
             }
             if (attempt + 1 < maxAttempts) {
-                handler.postDelayed(() -> verifyEntrySurface(target, stage, attempt + 1, maxAttempts, recoverOnFailure), 350L);
+                handler.postDelayed(() -> verifyEntrySurface(target, stage, attempt + 1, maxAttempts, recoverOnFailure), 150L);
             } else if (recoverOnFailure) {
                 handler.removeCallbacks(startupRecoveryFallback);
                 pageLoadFailed = true;
@@ -227,7 +227,7 @@ public class MainActivity extends Activity {
                 showLoading();
                 handler.removeCallbacks(startupTimeout);
                 handler.removeCallbacks(startupRecoveryFallback);
-                handler.postDelayed(startupTimeout, 18000);
+                handler.postDelayed(startupTimeout, 8000);
             }
 
             @Override public void onPageCommitVisible(WebView view, String url) {
@@ -241,11 +241,15 @@ public class MainActivity extends Activity {
                 handler.removeCallbacks(startupRecoveryFallback);
                 hideRecovery();
                 Log.i(TAG, "NATIVE_FIRST_PAINT_REVEALED=true");
+                // Force the sign-in surface visible immediately at first paint.
+                // This is independent of Supabase/CDN, IndexedDB and optional scripts.
+                view.evaluateJavascript("(function(){try{return typeof window.__AIBOSX_REVEAL_ENTRY==='function'?window.__AIBOSX_REVEAL_ENTRY():false}catch(e){return false}})()", value -> {
+                    Log.i(TAG, "NATIVE_SIGNIN_SURFACE_FORCED=" + value);
+                    verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 8, true);
+                });
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.saveFile==='function'&&typeof window.AIBOSX_NATIVE.printHtml==='function'})()", value -> Log.i(TAG, "NATIVE_DOCUMENT_BRIDGE_READY=" + value));
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.setOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.getOfflinePinProfile==='function'&&typeof window.AIBOSX_NATIVE.verifyOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.storeOfflineSession==='function'&&typeof window.AIBOSX_NATIVE.getOfflineSession==='function'})()", value -> Log.i(TAG, "NATIVE_OFFLINE_PIN_BRIDGE_READY=" + value));
-                // Reveal the real sign-in/workspace DOM at first paint rather
-                // than waiting for every deferred library and voice asset.
-                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 5, false);
+                // The callback above verifies the forced sign-in surface.
             }
 
             @Override public void onPageFinished(WebView view, String url) {
