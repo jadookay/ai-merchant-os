@@ -174,3 +174,18 @@ test('AI Advisor executes a local sales question and enforces the caller permiss
   const denied=await agentRun('How much did I sell?');
   assert.match(denied.answer,/permissions do not allow/);
 });
+
+test('AI Advisor payroll and contractor tools read encrypted local module caches behind their own permissions',()=>{
+  const agent=body(preview,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
+  const payroll=readFileSync(new URL('../preview-live/payroll.js',import.meta.url),'utf8');
+  const contractors=readFileSync(new URL('../preview-live/contractors.js',import.meta.url),'utf8');
+  assert.match(agent,/scope\.payroll/);
+  assert.match(agent,/scope\.contractors/);
+  assert.match(agent,/window\.aibosPayrollAdvisorSnapshot/);
+  assert.match(agent,/window\.aibosContractorAdvisorSnapshot/);
+  assert.match(payroll,/window\.aibosPayrollAdvisorSnapshot=async function/);
+  assert.match(payroll,/sheriLoadSecureDrafts\('payroll_employee_cache'\)/);
+  assert.match(payroll,/sheriLoadSecureDrafts\('payroll_runs_cache'\)/);
+  assert.match(contractors,/window\.aibosContractorAdvisorSnapshot=function/);
+  assert.match(contractors,/sheriCan\('manage_finance'\)/);
+});
