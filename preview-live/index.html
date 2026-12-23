@@ -4159,10 +4159,10 @@ function sheriEnsureXlsx(){
   const task=sheriLoadExportScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',()=>!!window.XLSX?.utils);
   window.__AIBOSX_XLSX_READY=task;task.catch(()=>{if(window.__AIBOSX_XLSX_READY===task)window.__AIBOSX_XLSX_READY=null});return task;
 }
-function sheriEnsurePdf(){
+async function sheriEnsurePdf(){
   if(window.__AIBOSX_PDF_READY)return window.__AIBOSX_PDF_READY;
   const task=(async()=>{
-  const loadFirst=async(urls,ready)=>{
+const loadFirst=async(urls,ready)=>{
     if(ready())return;
     let lastError=null;
     for(const url of urls){try{await sheriLoadExportScript(url,ready);if(ready())return;}catch(error){lastError=error;}}
@@ -4188,6 +4188,10 @@ function sheriEnsurePdf(){
     api.__aibosxInAppSave=true;
     api.__aibosxOriginalSave=originalSave;
   }
+  })();
+  window.__AIBOSX_PDF_READY=task;
+  task.catch(()=>{if(window.__AIBOSX_PDF_READY===task)window.__AIBOSX_PDF_READY=null});
+  return task;
 }
 async function sheriRenderPdfPreviewHtml(blob){
   const pdfjs=await window.ensurePdfJs();
