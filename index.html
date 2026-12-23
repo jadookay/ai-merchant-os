@@ -3222,7 +3222,10 @@ const loadFirst=async(urls,ready)=>{
 async function accBillPdf(id){
   const b=(state.bills||[]).find(x=>x.id===id);
   if(!b){alert(sheriLocalized('This bill could not be found. Refresh the bills list and try again.','Cette facture fournisseur est introuvable. Actualisez la liste et réessayez.','Iyi fagitire y’utanga ibicuruzwa ntibonetse. Ongera uvugurure urutonde ugerageze nanone.'));return false;}
-  await sheriEnsurePdf();
+  try{await sheriEnsurePdf()}catch(error){
+    const rows=(b.items||[]).map(x=>'<tr><td>'+esc(x.description||'—')+'</td><td>'+esc(x.qty||0)+'</td><td>'+esc(money(x.unit_cost))+'</td><td>'+esc(money(Number(x.qty||0)*Number(x.unit_cost||0)-Number(x.discount||0)))+'</td></tr>').join('');
+    return sheriPdfOfflineFallback('Supplier bill','<p>'+esc(b.bill_number||'')+' · '+esc(accSupplier(b.supplier_id)?.name||'Supplier')+'</p><table><tr><th>Description</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr>'+rows+'</table><p>Total: '+esc(money(b.total))+' · Paid: '+esc(money(accBillPaid(b)))+'</p>',String(b.bill_number||'supplier-bill')+'.pdf');
+  }
   const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriLocalized('The PDF library did not initialize correctly. Please try again.','La bibliothèque PDF ne s’est pas initialisée correctement. Veuillez réessayer.','Porogaramu ikora PDF ntiyatangije neza. Ongera ugerageze.'));
   const d=new jsPDF({unit:'mm',format:'a4'}),tr=(en,fr,rw)=>sheriLocalized(en,fr,rw);
@@ -3256,8 +3259,11 @@ async function accBillPdf(id){
   const safeName=String(b.bill_number||'supplier-bill').replace(/[^a-z0-9._-]+/gi,'-');
   d.save(safeName+'.pdf');return true;
 }
-async function accInvoicePdf(id){const i=(state.invoices||[]).find(x=>x.id===id);if(!i){alert(sheriLocalized('This invoice could not be found. Refresh and try again.','Cette facture est introuvable. Actualisez et réessayez.','Iyi fagitire ntibonetse. Ongera uvugurure ugerageze nanone.'));return false;}await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};if(typeof jsPDF!=='function')throw new Error('The PDF library did not initialize correctly.');const d=new jsPDF();d.text(state.merchant.name||'Business',20,20);d.text(i.invoice_number,150,20);d.text('Customer: '+(accCustomer(i.customer_id)?.name||'Walk-in'),20,32);d.text('Issue: '+i.issue_date+'  Due: '+i.due_date,20,40);d.autoTable({startY:50,head:[['Description','Qty','Unit','Total']],body:(i.items||[]).map(x=>[x.description,x.qty,money(x.unit_price),money(x.qty*x.unit_price)]).concat([['','','Subtotal',money(i.subtotal)],['','','Tax',money(i.tax_amount)],['','','Total',money(i.total)]] )});d.save(i.invoice_number+'.pdf');return true;}
-async function accReceiptPdf(id){const p=(state.payments||[]).find(x=>x.id===id);if(!p){alert(sheriLocalized('This payment could not be found. Refresh and try again.','Ce paiement est introuvable. Actualisez et réessayez.','Ubu bwishyu ntibubonetse. Ongera uvugurure ugerageze nanone.'));return false;}await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};if(typeof jsPDF!=='function')throw new Error('The PDF library did not initialize correctly.');const d=new jsPDF();d.text(state.merchant.name||'Business',20,20);d.text('PAYMENT RECEIPT',20,32);d.text('Date: '+p.payment_date,20,42);d.text('Amount: '+money(p.amount),20,52);d.text('Type: '+p.direction,20,62);d.text('Reference: '+(p.reference||'—'),20,72);d.save('receipt-'+p.id+'.pdf');return true;}
+async function accInvoicePdf(id){const i=(state.invoices||[]).find(x=>x.id===id);if(!i){alert(sheriLocalized('This invoice could not be found. Refresh and try again.','Cette facture est introuvable. Actualisez et réessayez.','Iyi fagitire ntibonetse. Ongera uvugurure ugerageze nanone.'));return false;}try{await sheriEnsurePdf()}catch(error){
+  const rows=(i.items||[]).map(x=>'<tr><td>'+esc(x.description||'')+'</td><td>'+esc(x.qty)+'</td><td>'+esc(money(x.unit_price))+'</td><td>'+esc(money(Number(x.qty||0)*Number(x.unit_price||0)))+'</td></tr>').join('');
+  return sheriPdfOfflineFallback('Customer invoice','<p>'+esc(i.invoice_number||'')+' · '+esc(accCustomer(i.customer_id)?.name||'Walk-in')+'</p><table><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Total</th></tr>'+rows+'</table><p>Subtotal: '+esc(money(i.subtotal))+' · Tax: '+esc(money(i.tax_amount))+' · Total: '+esc(money(i.total))+'</p>',String(i.invoice_number||'invoice')+'.pdf');
+}const {jsPDF}=window.jspdf||{};if(typeof jsPDF!=='function')throw new Error('The PDF library did not initialize correctly.');const d=new jsPDF();d.text(state.merchant.name||'Business',20,20);d.text(i.invoice_number,150,20);d.text('Customer: '+(accCustomer(i.customer_id)?.name||'Walk-in'),20,32);d.text('Issue: '+i.issue_date+'  Due: '+i.due_date,20,40);d.autoTable({startY:50,head:[['Description','Qty','Unit','Total']],body:(i.items||[]).map(x=>[x.description,x.qty,money(x.unit_price),money(x.qty*x.unit_price)]).concat([['','','Subtotal',money(i.subtotal)],['','','Tax',money(i.tax_amount)],['','','Total',money(i.total)]] )});d.save(i.invoice_number+'.pdf');return true;}
+async function accReceiptPdf(id){const p=(state.payments||[]).find(x=>x.id===id);if(!p){alert(sheriLocalized('This payment could not be found. Refresh and try again.','Ce paiement est introuvable. Actualisez et réessayez.','Ubu bwishyu ntibubonetse. Ongera uvugurure ugerageze nanone.'));return false;}try{await sheriEnsurePdf()}catch(error){return sheriPdfOfflineFallback('Payment receipt','<p>Date: '+esc(p.payment_date||'')+'</p><p>Amount: '+esc(money(p.amount))+'</p><p>Type: '+esc(p.direction||'')+'</p><p>Reference: '+esc(p.reference||'—')+'</p>','receipt-'+p.id+'.pdf')}const {jsPDF}=window.jspdf||{};if(typeof jsPDF!=='function')throw new Error('The PDF library did not initialize correctly.');const d=new jsPDF();d.text(state.merchant.name||'Business',20,20);d.text('PAYMENT RECEIPT',20,32);d.text('Date: '+p.payment_date,20,42);d.text('Amount: '+money(p.amount),20,52);d.text('Type: '+p.direction,20,62);d.text('Reference: '+(p.reference||'—'),20,72);d.save('receipt-'+p.id+'.pdf');return true;}
 function accBillPdfClick(id){accBillPdf(id).catch(error=>{console.error('[AIBOS PDF] supplier bill export failed',error);alert(error?.message||'Supplier bill PDF export failed.');});}
 function accInvoicePdfClick(id){accInvoicePdf(id).catch(error=>{console.error('[AIBOS PDF] invoice export failed',error);alert(error?.message||'Invoice PDF export failed.');});}
 function accReceiptPdfClick(id){accReceiptPdf(id).catch(error=>{console.error('[AIBOS PDF] receipt export failed',error);alert(error?.message||'Payment receipt PDF export failed.');});}
@@ -3267,6 +3273,12 @@ function downloadBlob(blob,filename){
   document.body.appendChild(a);a.click();a.remove();
   // Revoke only after the browser has had time to start the download.
   setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function sheriPdfOfflineFallback(title,body,filename){
+  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial,sans-serif;padding:24px;color:#172033}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:7px;text-align:left}</style></head><body><h2>'+esc(title)+'</h2>'+body+'<p>PDF library is unavailable offline. Open this print-ready document and choose Print → Save as PDF.</p></body></html>';
+  downloadBlob(new Blob([html],{type:'text/html'}),String(filename||'document').replace(/\\.pdf$/i,'.html'));
+  alert('Offline print-ready document downloaded. Open it and choose Print → Save as PDF.');
+  return true;
 }
 function exportCSV(){
   const rows=[EXPORT_HEADERS,...exportRows()];
@@ -3305,7 +3317,11 @@ async function exportPDF(){
     doc.text(`${state.merchant.name} — Inventory`,14,15);
     doc.autoTable({startY:22,head:[EXPORT_HEADERS],body:exportRows(),styles:{fontSize:8}});
     doc.save(`inventory-${new Date().toISOString().slice(0,10)}.pdf`);
-  }catch(error){console.error('[AIBOS export] PDF failed',error);alert(error?.message||'PDF export failed. Please try again.')}
+  }catch(error){
+    console.warn('[AIBOS export] PDF library unavailable offline',error);
+    const rows=[EXPORT_HEADERS,...exportRows()],table='<table><tr>'+rows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>'+rows.slice(1).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>';
+    return sheriPdfOfflineFallback('Inventory',table,'inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
+  }
 }
 
 // ── Import ───────────────────────────────────────────────────────────────
