@@ -63,7 +63,7 @@ test('bank reconciliation calculates the ledger balance as of the selected state
     assert.ok(reconcile.includes('accBalanceAsOf(account.id,date)'));
     assert.ok(reconcile.includes('reconciled_ledger_balance=ledger'));
     assert.ok(reconcile.includes('through_date:date'));
-    assert.ok(reconcile.includes('No ledger adjustment was posted'));
+    assert.ok(reconcile.includes('no ledger adjustment was posted'));
   }
 });
 
