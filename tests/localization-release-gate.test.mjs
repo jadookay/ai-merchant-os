@@ -370,7 +370,7 @@ test('rc.6 editorial cleanup is applied without representing native approval', (
   assert.equal(rc6Packs.rw.translations['view suppliers'], 'Reba abaranguza');
   assert.equal(rc6Packs.rw.translations['restock'], 'Rangura');
   assert.equal(rc6Packs.rw.translations['record purchase / restock'], 'Andika ibyo uguze / Rangura');
-  assert.equal(rc6Packs.rw.translations['▦ stock'], '▦ Ibicuruzwa / Stock');
+  assert.equal(rc6Packs.rw.translations['▦ stock'], '▦ Ububiko');
   assert.equal(rc6Packs.rw.translations['low stock items'], 'Ibicuruzwa bike mu bubiko');
   assert.equal(rc6Packs.rw.translations['no suppliers yet.'], 'Nta muranguza uraboneka.');
   assert.equal(rc6Packs.rw.translations['debit'], 'Debiti');
