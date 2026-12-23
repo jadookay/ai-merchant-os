@@ -5082,7 +5082,7 @@ async function sheriAdvisorLocalAgent(question){
   if(isAudit){
     if(!scope.audit)return denied('audit');
     if(unavailable('auditLog'))return missing('audit');
-    const rows=records('auditLog').slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')).slice(0,10);
+    const rows=records('auditLog').slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,10);
     return response('Available audit events: '+records('auditLog').length+'. Latest events:\n• '+rows.map(x=>(x.created_at||'date not recorded')+' — '+(x.action||'event')+' '+(x.entity_type||'record')+' by '+(x.actor_name||x.created_by_name||'actor not recorded')).join('\n• '),{toolTrace:['audit.latest_events']});
   }
   if(isTeam){
