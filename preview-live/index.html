@@ -2569,7 +2569,11 @@ async function sheriLocalStt(blob,lang){
   return null;
 }
 async function sheriOfflineRouteText(text){
-  const answer=sheriOfflineLocalAnswer(text);
+  // Route offline Shericeri through the same permission-aware, full-domain local agent
+  // used by AI Advisor before falling back to the legacy quick-answer helper.
+  let agentResult=null;
+  try{if(typeof sheriAdvisorLocalAgent==='function')agentResult=await sheriAdvisorLocalAgent(text)}catch(error){console.warn('[Shericeri offline agent]',error)}
+  const answer=agentResult?.handled?String(agentResult.answer||'').replace(/\nTools used:.*$/s,''):sheriOfflineLocalAnswer(text);
   if(answer){
     sheriPushHistory('user',text);sheriPushHistory('assistant',answer);
     const box=document.getElementById('shericeriMessages');if(box){box.innerHTML+=`<div class="msg me">${esc(text)}</div><div class="msg ai">${esc(answer)}</div>`;box.scrollTop=box.scrollHeight}
