@@ -50,5 +50,13 @@ test('inventory terminology is present in Kinyarwanda, French and Kiswahili pack
       assert.ok(typeof pack.translations[key] === 'string' && pack.translations[key].trim(), locale + ' missing ' + key);
       if (!(locale === 'fr' && key === 'stock')) assert.notEqual(pack.translations[key].trim().toLowerCase(), key.toLowerCase(), locale + ' untranslated ' + key);
     }
+    if (locale === 'rw') {
+      assert.equal(pack.translations['stock'], 'Ububiko');
+      assert.equal(pack.translations['unit cost'], 'Ikiguzi cya kimwe');
+      assert.doesNotMatch(pack.translations['batch / lot number'], /batch/i);
+    }
+    if (locale === 'fr') assert.doesNotMatch(pack.translations['batch / lot number'], /batch/i);
+    if (locale === 'sw') assert.doesNotMatch(pack.translations['batch / lot number'], /lot/i);
+    }
   }
 });
