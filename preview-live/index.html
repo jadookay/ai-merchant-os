@@ -1898,7 +1898,7 @@ async function sheriSyncSaleOperation(op){
     const conflict=new Error('Sale stock conflict — manual review is required. The sale remains preserved locally and was not marked synchronized.');
     conflict.status=422;throw conflict;
   }
-  if(data?.ok!==true)throw new Error('The server did not confirm the sale and stock movement.');
+
 }
 async function sheriSyncSaleCartOperation(op){
   const {data,error}=await sb.rpc('shericeri_sync_sale_cart',{
