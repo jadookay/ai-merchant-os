@@ -245,15 +245,15 @@ test('Shericeri recognizes expanded everyday sales questions in all four languag
 
 test('POS receipt preview stays at the selected thermal paper width',()=>{
   const viewer=body(preview,'function sheriOpenDocumentViewer(blob,filename,previewHtml){','function downloadBlob(blob,filename,previewHtml){');
-  assert.match(viewer,/const isReceipt=\\/\\^receipt-\\/i/);
-  assert.match(viewer,/const receiptWidth=\\/@page\\\\s\\*\\\\\\{/);
-  assert.match(viewer,/isReceipt\\?'420px':'980px'/);
-  assert.match(viewer,/isReceipt\\?receiptWidth:'100%'/);
+  assert.ok(viewer.includes("const isReceipt=/^receipt-/i.test(name);"));
+  assert.ok(viewer.includes("const receiptWidth=/@page\\s*\\{\\s*size:\\s*80mm/i.test"));
+  assert.ok(viewer.includes("width:min(100%,'+(isReceipt?'420px':'980px')+"));
+  assert.ok(viewer.includes("width:'+(isReceipt?receiptWidth:'100%')+"));
   const receipt=body(preview,'printLastReceipt=function(){','printSaleTransaction=function(transactionId){');
-  assert.match(receipt,/size:'\\+width\\+' auto/);
-  assert.match(receipt,/width:'\\+inner\\+'/);
-  assert.match(receipt,/sheriOpenDocumentViewer\\(new Blob\\(\\[html\\],\\{type:'text\\/html'\\}\\),/);
-  assert.match(native,/PRINT_RECEIPT_MEDIA_SIZE/);
-  assert.match(native,/new PrintAttributes\\.MediaSize/);
-  assert.match(native,/printView\\.getContentHeight\\(\\)/);
+  assert.ok(receipt.includes("@page{size:'+width+' auto;margin:2mm}"));
+  assert.ok(receipt.includes("html,body{width:'+inner+';"));
+  assert.ok(receipt.includes("sheriOpenDocumentViewer(new Blob([html],{type:'text/html'}),"));
+  assert.ok(native.includes("PRINT_RECEIPT_MEDIA_SIZE"));
+  assert.ok(native.includes("new PrintAttributes.MediaSize"));
+  assert.ok(native.includes("printView.getContentHeight()"));
 });
