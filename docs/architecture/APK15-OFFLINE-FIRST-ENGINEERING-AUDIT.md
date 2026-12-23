@@ -22,7 +22,7 @@
 - The local snapshot includes chart of accounts, journal entries, journal lines, invoices, bills, payments, bank accounts, tax rates, recurring transactions, settings and audit history.
 - Financial report calculations operate on the local state. Server refresh is a separate synchronization process.
 - A complete cached ledger is necessary for trial balance, general ledger and audit reporting. When the ledger snapshot is incomplete, the UI must disclose the limitation rather than invent balances.
-- Offline chart provisioning is being enabled for authorized owners using stable account codes; server sync reconciles locally generated account IDs by merchant + account code.
+- APK15 now provisions the standard chart locally for authorized owners using stable account codes; server sync reconciles locally generated account IDs by merchant + account code.
 
 ## 2. External services — optional boundaries
 
@@ -40,7 +40,7 @@
 ## 3. Known gaps and release risks
 
 1. First-time online account identity verification and provider-side payment confirmation cannot be performed without their respective networks. These are external trust boundaries, not local transaction dependencies.
-2. A new offline owner business previously could not create the standard chart of accounts until the chart had been synchronized once. APK15 is being changed to seed the standard chart locally and reconcile by account code on reconnect.
+2. The previous implementation required a synchronized chart before an offline owner could post accounting entries. This revision removes that prerequisite by seeding the standard chart locally and reconciling by account code on reconnect; automated and device validation are still required.
 3. Shericeri's full generative response and cloud speech services remain network-dependent. The local business-answer path must be clearly separated from cloud AI.
 4. Bank statement feeds, provider confirmations, cloud backups and cross-device server state cannot be authoritative while disconnected. Local records must be marked pending/unverified where appropriate.
 5. Multi-device offline edits require conflict-aware reconciliation. No last-write-wins shortcut is acceptable for money, stock, journals or payment records.
