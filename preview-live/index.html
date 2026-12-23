@@ -7526,7 +7526,7 @@ function accBalance(accountId){
   return n;
 }
 function accBalanceAsOf(accountId,throughDate){
-  if(!accountId||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(throughDate||'')))throw new Error('A valid account and reconciliation date are required.');
+  if(!accountId||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(throughDate||'')))throw new Error('A valid account and reconciliation date are required.');
   const entries=new Map((state.journalEntries||[]).map(e=>[e.id,e]));
   const dateOf=e=>String(e.entry_date||e.created_at||'').slice(0,10);
   const reversals=new Set((state.journalEntries||[]).filter(e=>!e.voided&&dateOf(e)<=throughDate&&['sale_void','sale_cogs_void','accounting_correction','purchase_void','expense_delete','payment_void','cash_entry_delete'].includes(e.source_type)).map(e=>e.source_id));
@@ -7540,6 +7540,7 @@ function accBalanceAsOf(accountId,throughDate){
   }
   return balance;
 }
+
 function accNormalAmount(a){const b=accBalance(a.id),defaultSide=['liability','equity','income'].includes(a.type)?'credit':'debit',normalSide=String(a.normal_balance||defaultSide).toLowerCase();return normalSide==='credit'?-b:b}
 function accPeriodLocked(date){const lock=state.accountingSettings?.locked_through;return !!(lock&&date&&date<=lock)}
 async function accUpsert(table,record){
@@ -7886,7 +7887,8 @@ async function accCreateBankAccount(){await accEnsureBase();const name=document.
 async function accReconcileBank(id){
   const bank=state.bankAccounts.find(x=>x.id===id);if(!bank)return;
   const date=prompt('Reconciled through date (YYYY-MM-DD):',accToday());
-  if(!date||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date)return alert('Use a valid date in YYYY-MM-DD format.');
+  const parsedDate=date?new Date(date+'T00:00:00Z'):null;
+  if(!date||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||!parsedDate||Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date)return alert('Use a valid date in YYYY-MM-DD format.');
   const account=accAccount(bank.account_id);if(!account||account.type!=='asset')return alert('This bank account is not linked to a valid asset ledger account.');
   let ledger;try{const raw=accBalanceAsOf(account.id,date),normalSide=String(account.normal_balance||(['liability','equity','income'].includes(account.type)?'credit':'debit')).toLowerCase();ledger=normalSide==='credit'?-raw:raw;}catch(error){return alert(error.message||'Could not calculate the ledger balance for that date.');}
   const entered=prompt('Statement closing balance as of '+date+':',String(ledger));
