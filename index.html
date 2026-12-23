@@ -3204,9 +3204,16 @@ const loadFirst=async(urls,ready)=>{
     'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
     'https://unpkg.com/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
   ],()=>typeof window.jspdf?.jsPDF?.API?.autoTable==='function');
-
-  })();
-  window.__AIBOSX_PDF_READY=task;task.catch(()=>{if(window.__AIBOSX_PDF_READY===task)window.__AIBOSX_PDF_READY=null});return task;
+  const api=window.jspdf?.jsPDF?.API;
+  if(api&&typeof api.save==='function'&&!api.__aibosxInAppSave){
+    const originalSave=api.save;
+    api.save=function(filename){
+      sheriOpenDocumentViewer(this.output('blob'),filename||'document.pdf');
+      return this;
+    };
+    api.__aibosxInAppSave=true;
+    api.__aibosxOriginalSave=originalSave;
+  }
   })();
   window.__AIBOSX_PDF_READY=task;
   task.catch(()=>{if(window.__AIBOSX_PDF_READY===task)window.__AIBOSX_PDF_READY=null});
