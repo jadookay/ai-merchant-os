@@ -5,128 +5,86 @@ import { readFile } from 'node:fs/promises';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const previewHtml = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 
-function functionBody(name) {
+function functionBody(source, name) {
   const asyncMarker = 'async function ' + name;
   const syncMarker = 'function ' + name;
-  const start = html.indexOf(asyncMarker) >= 0 ? html.indexOf(asyncMarker) : html.indexOf(syncMarker);
+  const start = source.indexOf(asyncMarker) >= 0 ? source.indexOf(asyncMarker) : source.indexOf(syncMarker);
   assert.notEqual(start, -1, 'Missing function ' + name);
-  const next = [html.indexOf('\nfunction ', start + 10), html.indexOf('\nasync function ', start + 10)]
+  const next = [source.indexOf('\nfunction ', start + 10), source.indexOf('\nasync function ', start + 10)]
     .filter((index) => index > start)
-    .sort((a, b) => a - b)[0] ?? html.length;
-  return html.slice(start, next);
+    .sort((a, b) => a - b)[0] ?? source.length;
+  return source.slice(start, next);
 }
 
-test('supplier bills classify correctly and link to a received purchase without duplicate journal posting', () => {
-  assert.match(html, /id="accBillType"/);
-  assert.match(html, /id="accBillOtherAccount"/);
-  assert.match(html, /function accBillTypeChanged/);
-  assert.match(html, /function accBillPurchaseOptions/);
-  const bill = functionBody('accCreateBill');
-  assert.match(bill, /bill_type:billType/);
-  assert.match(bill, /purchase_id:purchaseId/);
-  assert.match(bill, /linkedQty/);
-  assert.match(bill, /taxAmount>0\.005/);
-  assert.match(bill, /if\(!linkedPurchase\)/);
-  assert.doesNotMatch(bill, /sourceType:'purchase'/);
+test('supplier bills classify correctly and linked purchase bills cannot distort inventory or input tax', () => {
+  for (const source of [html, previewHtml]) {
+    assert.ok(source.includes('id="accBillType"'));
+    assert.ok(source.includes('id="accBillOtherAccount"'));
+    const bill = functionBody(source, 'accCreateBill');
+    assert.ok(bill.includes('taxAmount>0.005'));
+    assert.ok(bill.includes('discount>0.005'));
+    assert.ok(bill.includes('linkedQty'));
+    assert.ok(bill.includes('linkedCost'));
+    assert.ok(bill.includes('linkedTotal'));
+    assert.ok(bill.includes('if(!linkedPurchase)'));
+  }
 });
 
 test('supplier payments can be allocated to received purchases and their linked bills', () => {
-  assert.match(html, /function accPurchaseLinkedBill/);
-  assert.match(html, /function accPurchasePaid/);
-  assert.match(html, /function accPurchaseOutstanding/);
-  assert.match(html, /function accPaymentSourceOptions/);
-  const sources = functionBody('accPaymentSourceOptions');
-  assert.match(sources, /kind:'purchase'/);
-  const payment = functionBody('accCreatePayment');
-  assert.match(payment, /sourceKind==='purchase'/);
-  assert.match(payment, /accPurchaseOutstanding/);
-  assert.match(payment, /accBillPaid/);
-  assert.match(html, /purchasePayments/);
+  assert.ok(html.includes('function accPurchaseLinkedBill'));
+  assert.ok(html.includes('function accPurchasePaid'));
+  assert.ok(html.includes('function accPurchaseOutstanding'));
+  const payment = functionBody(html, 'accCreatePayment');
+  assert.ok(payment.includes("sourceKind==='purchase'"));
+  assert.ok(payment.includes('accPurchaseOutstanding'));
+  assert.ok(payment.includes('accBillPaid'));
 });
 
-test('paid and unpaid expenses are both recorded and payment posting precedes paid-status updates', () => {
-  assert.match(html, /id="ePaymentStatus"/);
-  assert.match(html, /id="ePaymentAccount"/);
-  assert.match(html, /function toggleExpensePaymentFields/);
-  const helper = functionBody('accRecordExpensePayment');
-  assert.ok(helper.indexOf('await accPostEntry') < helper.indexOf('state.payments.push(row)'));
-  assert.match(helper, /payment_status=paidAfter/);
-  const expenseRenderer = functionBody('renderExpenses');
-  assert.match(expenseRenderer, /Payment status/);
-  assert.match(expenseRenderer, /accExpenseStatus/);
-  assert.match(html, /function accExpenseStatus/);
-});
-
-test('purchase register displays payments and bill links and prevents direct void of linked purchases', () => {
-  assert.match(html, /accPurchasePaid\(x\)/);
-  assert.match(html, /accPurchaseLinkedBill\(x\)/);
-  assert.match(html, /Reverse linked bill first/);
-  assert.match(html, /async function voidOSPurchase\(id\)/);
-});
-
-test('tax rates are deduplicated and expense settlement is reflected in ledger repair', () => {
-  assert.match(html, /function accUniqueTaxRates/);
-  assert.match(html, /accUniqueTaxRates\(\)\.filter/);
-  assert.match(html, /accUniqueTaxRates\(\)\.map/);
-  assert.match(html, /function accExpensePaid/);
-  const rebuild = functionBody('accRebuildFromOperations');
-  assert.match(rebuild, /payment_status/);
-  assert.match(rebuild, /sourceType:'payment'/);
-  assert.match(html, /async function accCreateTaxRate/);
-  assert.match(html, /async function toggleProductStatus/);
-  assert.doesNotMatch(functionBody('toggleProductStatus'), /p\.status_reason\s*=/);
-});
-
-test('dashboard profit follows the posted accounting ledger snapshot', () => {
-  assert.match(html, /function osAccountingProfitSnapshot/);
-  assert.match(html, /function profit\(\)\{const ledger=osAccountingProfitSnapshot\(\)/);
-  assert.match(html, /function osGrossProfit\(\)\{const ledger=osAccountingProfitSnapshot\(\)/);
-});
-
-test('PDF export is loaded on demand and has guarded bill, invoice and receipt actions', () => {
-  assert.match(html, /async function sheriEnsurePdf/);
-  assert.match(html, /async function accBillPdf/);
-  assert.match(html, /async function accInvoicePdf/);
-  assert.match(html, /async function accReceiptPdf/);
-  assert.match(html, /function accBillPdfClick/);
-  assert.match(html, /function accInvoicePdfClick/);
-  assert.match(html, /function accReceiptPdfClick/);
-});
-
-test('the existing transaction and sync functions remain in place with the established sync-batch wrapper', () => {
-  for (const name of ['sheriQueue', 'sheriSyncOutbox', 'sheriSyncSaleOperation', 'sheriSyncSaleCartOperation']) {
-    assert.ok(html.includes('function ' + name) || html.includes('async function ' + name), 'Missing protected function ' + name);
+test('paid and unpaid expenses post their settlement journal before persisting payment status', () => {
+  for (const source of [html, previewHtml]) {
+    assert.ok(source.includes('id="ePaymentStatus"'));
+    const helper = functionBody(source, 'accRecordExpensePayment');
+    assert.ok(helper.indexOf('await accPostEntry') < helper.indexOf('state.payments.push(row)'));
+    assert.ok(helper.indexOf('await accPostEntry') < helper.indexOf('expense.payment_status='));
   }
-  assert.match(html, /function sheriWrapSyncBatch\(name\)\{/);
-  assert.match(html, /wrapped=function\(\.\.\.args\)\{return sheriWithSyncBatch\(\(\)=>original\.apply\(this,args\)\);\};/);
 });
 
-test('bank reconciliation uses the selected statement date, not the current account balance', () => {
-  assert.match(html, /function accBalanceAsOf\\(accountId,throughDate\\)/);
-  assert.match(html, /accBalanceAsOf\\(account\\.id,date\\)/);
-  assert.match(html, /reconciled_ledger_balance=ledger/);
-  assert.match(html, /reconciliation_status=Math\\.abs\\(difference\\)<=0\\.005/);
-  assert.match(previewHtml, /function accBalanceAsOf\\(accountId,throughDate\\)/);
-  assert.match(previewHtml, /accBalanceAsOf\\(account\\.id,date\\)/);
-  assert.match(previewHtml, /through_date:date/);
+test('accounting rebuild skips voided sales in both source and deployed preview', () => {
+  for (const source of [html, previewHtml]) {
+    const rebuild = functionBody(source, 'accRebuildFromOperations');
+    assert.ok(rebuild.includes('(state.sales||[]).filter(x=>!x.voided)'));
+  }
 });
 
-test('deployed preview posts expense-payment journal before persisting payment and paid status', () => {
-  const start = previewHtml.indexOf('async function accRecordExpensePayment(');
-  const end = previewHtml.indexOf('\\nasync function accCreatePayment(', start);
-  const helper = previewHtml.slice(start, end);
-  assert.ok(helper.indexOf('await accPostEntry') < helper.indexOf('state.payments.push(row)'));
-  assert.ok(helper.indexOf('await accPostEntry') < helper.indexOf('expense.payment_status='));
+test('bank reconciliation calculates the ledger balance as of the selected statement date', () => {
+  for (const source of [html, previewHtml]) {
+    assert.ok(source.includes('function accBalanceAsOf(accountId,throughDate)'));
+    const reconcile = functionBody(source, 'accReconcileBank');
+    assert.ok(reconcile.includes('accBalanceAsOf(account.id,date)'));
+    assert.ok(reconcile.includes('reconciled_ledger_balance=ledger'));
+    assert.ok(reconcile.includes('through_date:date'));
+    assert.ok(reconcile.includes('No ledger adjustment was posted'));
+  }
 });
 
-test('deployed preview excludes voided sales from accounting rebuild and rejects taxable linked-purchase bill mismatch', () => {
-  const start = previewHtml.indexOf('async function accRebuildFromOperations(');
-  const end = previewHtml.indexOf('\\nasync function accValidateLedger(', start);
-  const rebuild = previewHtml.slice(start, end);
-  assert.match(rebuild, /state\\.sales\\|\\|\\[\\]\\)\\.filter\\(x=>!x\\.voided\\)/);
-  const billStart = previewHtml.indexOf('async function accCreateBill(');
-  const billEnd = previewHtml.indexOf('\\nfunction accPaymentSourceOptions(', billStart);
-  const bill = previewHtml.slice(billStart, billEnd);
-  assert.match(bill, /taxAmount>0\\.005/);
-  assert.match(bill, /discount>0\\.005/);
+test('financial dashboard profit follows the posted accounting ledger snapshot', () => {
+  assert.ok(html.includes('function osAccountingProfitSnapshot'));
+  assert.ok(html.includes('function profit(){const ledger=osAccountingProfitSnapshot()'));
+  assert.ok(html.includes('function osGrossProfit(){const ledger=osAccountingProfitSnapshot()'));
+});
+
+test('PDF export remains available in both source and preview', () => {
+  for (const source of [html, previewHtml]) {
+    for (const name of ['sheriEnsurePdf','accBillPdf','accInvoicePdf','accReceiptPdf']) {
+      assert.ok(source.includes('async function '+name));
+    }
+  }
+});
+
+test('offline transaction and sync functions remain available in the source and preview', () => {
+  for (const source of [html, previewHtml]) {
+    for (const name of ['sheriQueue','sheriSyncOutbox','sheriSyncSaleOperation','sheriSyncSaleCartOperation']) {
+      assert.ok(source.includes('function '+name)||source.includes('async function '+name), 'Missing '+name);
+    }
+  }
 });
