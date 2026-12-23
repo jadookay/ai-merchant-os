@@ -119,3 +119,36 @@ test('offline staff cannot silently create a missing accounting chart',async()=>
   await assert.rejects(()=>run({onLine:false},state,{user:{id:'staff-offline'}},defaults,()=>false,()=>'id',()=>'now',()=>'Staff',async()=>{throw new Error('must not seed')},async()=>{}),/standard chart of accounts is not cached/);
   assert.equal(state.accounts.length,0);
 });
+
+
+test('AI Advisor local agent is parsed and routed before any cloud request',()=>{
+  for(const source of [root,preview]){
+    const agent=body(source,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
+    assert.doesNotThrow(()=>new Function(agent),'Local AI Advisor agent must be valid JavaScript');
+    assert.doesNotMatch(agent,/\\bsb\\.(?:from|rpc|functions\\.invoke)\\s*\\(/);
+    const ask=body(source,'async function askAI(webSearch){','function offlineAnswer(q){');
+    assert.ok(ask.indexOf('await sheriAdvisorLocalAgent(typedQuestion)')<ask.indexOf("sb.functions.invoke('quick-service'"),'Local agent must run before cloud AI');
+    assert.match(agent,/sheriAiAccessScope\(\)/);
+    assert.match(agent,/await sheriGetAll\('outbox'\)/);
+    assert.match(agent,/toolTrace/);
+    for(const language of ["en:","fr:","rw:","sw:"])assert.ok(agent.includes(language),'Missing Advisor language '+language);
+  }
+});
+
+test('AI Advisor respects module permissions and refuses unsupported debt or cash certainty',()=>{
+  const agent=body(preview,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
+  for(const permission of ['scope.sales','scope.inventory','scope.customers','scope.suppliers','scope.expenses','scope.finance','scope.audit','scope.team'])assert.ok(agent.includes(permission));
+  assert.match(agent,/Credit sales linked to customer records/);
+  assert.match(agent,/not confirmed outstanding balances/);
+  assert.match(agent,/not a live cash balance/);
+  assert.match(agent,/Your current staff permissions do not allow me/);
+  assert.match(agent,/The local data is incomplete/);
+});
+
+test('AI Advisor covers core business domains from device-local state',()=>{
+  const agent=body(preview,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
+  for(const store of ['sales','products','customers','suppliers','purchases','expenses','payments','cashEntries','journalEntries','journalLines','accounts','auditLog','teamMembers'])assert.ok(agent.includes("records('"+store+"')")||agent.includes("has('"+store+"')")||agent.includes("unavailable('"+store+"')"),'Missing local tool data source '+store);
+  assert.match(agent,/Business snapshot/);
+  assert.match(agent,/inventory\\.expiry/);
+  assert.match(agent,/accounting\\.trial_balance/);
+});
