@@ -4970,7 +4970,7 @@ function sheriAdvisorOfflineClarification(){
   return messages[lang]||messages.en;
 }
 function sheriAdvisorNormalizeQuestion(value){
-  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
+  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/[-–—]/g,' ').replace(/\s+/g,' ').trim();
 }
 async function sheriAdvisorLocalAgent(question){
   const q=sheriAdvisorNormalizeQuestion(question),lang=sheriUiLangCode(),scope=sheriAiAccessScope();
