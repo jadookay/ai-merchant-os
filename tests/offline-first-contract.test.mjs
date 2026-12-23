@@ -253,6 +253,7 @@ test('POS receipt preview stays at the selected thermal paper width',()=>{
   assert.ok(receipt.includes("@page{size:'+width+' auto;margin:2mm}"));
   assert.ok(receipt.includes("html,body{width:'+inner+';"));
   assert.ok(receipt.includes("sheriOpenDocumentViewer(new Blob([html],{type:'text/html'}),"));
+  assert.ok(receipt.includes("String(r.invoice||'sale')+'.html',html);"));
   assert.ok(native.includes("PRINT_RECEIPT_MEDIA_SIZE"));
   assert.ok(native.includes("new PrintAttributes.MediaSize"));
   assert.ok(native.includes("printView.getContentHeight()"));
