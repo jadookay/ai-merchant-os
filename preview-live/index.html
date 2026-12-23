@@ -4961,7 +4961,7 @@ function sheriAdvisorNormalizeQuestion(value){
   return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 }
 async function sheriAdvisorLocalAgent(question){
-  const q=sheriAdvisorNormalizeQuestion(question),lang=sheriLanguageKey(),scope=sheriAiAccessScope();
+  const q=sheriAdvisorNormalizeQuestion(question),lang=sheriUiLangCode(),scope=sheriAiAccessScope();
   const has=(key)=>Array.isArray(state[key]);
   const records=(key)=>has(key)?state[key]:[];
   const unavailable=(key)=>!has(key);
@@ -4971,7 +4971,7 @@ async function sheriAdvisorLocalAgent(question){
     rw:{limited:'Sinshobora gutanga igisubizo cyizewe kuko amakuru akenewe atabitswe kuri iki gikoresho.',denied:'Uburenganzira ufite ubu ntibukwemerera kureba aya makuru.',pending:'Amakuru ategereje koherezwa',basis:'Amakuru y’ubucuruzi abitswe kuri iki gikoresho',coverage:'Amakuru aboneka',none:'Nta makuru ahuye n’icyo kibazo abonetse mu makuru abitswe.',incomplete:'Amakuru abitswe ntiyuzuye; ibi ntibivuze ko igisubizo ari zeru.',sales:'Igurisha',stock:'Ububiko',customers:'Abakiriya',suppliers:'Abatanga ibicuruzwa',expenses:'Amafaranga yakoreshejwe',finance:'Ibaruramari',cash:'Ubwishyu',audit:'Igenzura',team:'Abakozi'},
     sw:{limited:'Siwezi kutoa jibu la uhakika kwa sababu rekodi zinazohitajika hazipatikani kwenye kifaa hiki.',denied:'Ruhusa zako za sasa hazikuruhusu kuona taarifa hizi.',pending:'Inasubiri kusawazishwa',basis:'Rekodi za biashara zilizohifadhiwa kwenye kifaa hiki',coverage:'Upatikanaji wa data',none:'Hakuna rekodi zinazolingana zilizopatikana kwenye data ya ndani.',incomplete:'Data ya ndani haijakamilika; hii haimaanishi kuwa thamani ni sifuri.',sales:'Mauzo',stock:'Hisa',customers:'Wateja',suppliers:'Wasambazaji',expenses:'Matumizi',finance:'Uhasibu',cash:'Malipo',audit:'Ukaguzi',team:'Timu'}
   };
-  const L=labels[lang]||labels.en,fmt=(n)=>money(Number(n||0)),num=(v)=>Number(v||0);
+  const L=labels[lang]||labels.en,fmt=(n)=>money(Number(n||0)),num=(v)=>Number(v||0),say=(en,fr,rw,sw)=>lang==='rw'?rw:lang==='fr'?fr:lang==='sw'?sw:en;
   const moduleAccess={sales:scope.sales,stock:scope.inventory,customers:scope.customers,suppliers:scope.suppliers,expenses:scope.expenses,finance:scope.finance,cash:scope.finance,audit:scope.audit,team:scope.team};
   const moduleStore={sales:'sales',stock:'products',customers:'customers',suppliers:'suppliers',expenses:'expenses',finance:'journalEntries',cash:'payments',audit:'auditLog',team:'teamMembers'};
   const coverage=[];
@@ -5025,7 +5025,8 @@ async function sheriAdvisorLocalAgent(question){
     if(!count)return response(L.none);
     const grouped={};for(const x of rows){const name=x.product_name_snapshot||products.find(p=>p.id===x.product_id)?.name||'Unlinked product';grouped[name]=(grouped[name]||0)+num(x.qty)*num(x.price)}
     const top=Object.entries(grouped).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,v])=>n+': '+fmt(v)).join('; ');
-    return response('Sales recorded: '+fmt(total)+' across '+count+' sale lines ('+units+' units). Top products by recorded sales value: '+(top||'not available')+'. Period: '+(q.match(/today|aujourd hui|uyu munsi|leo/i)?'today':q.match(/this month|ce mois|uku kwezi|mwezi huu/i)?'this month':q.match(/last 7 days|past week|7 derniers jours|iminsi 7|siku 7/i)?'last 7 days':'all locally stored dates')+'. Voided sales excluded.',{toolTrace:['sales.aggregate','sales.top_products']});
+    const periodLabel=q.match(/today|aujourd hui|uyu munsi|leo/i)?say('today','aujourd’hui','uyu munsi','leo'):q.match(/this month|ce mois|uku kwezi|mwezi huu/i)?say('this month','ce mois-ci','uku kwezi','mwezi huu'):q.match(/last 7 days|past week|7 derniers jours|iminsi 7|siku 7/i)?say('last 7 days','les 7 derniers jours','iminsi 7 ishize','siku 7 zilizopita'):say('all locally stored dates','toutes les dates locales','amatariki yose abitswe','tarehe zote zilizohifadhiwa');
+    return response(say('Sales recorded: ','Ventes enregistrées : ','Igurisha ryanditswe: ','Mauzo yaliyorekodiwa: ')+fmt(total)+say(' across ',' sur ',' mu mirongo ',' katika ')+count+say(' sale lines (',' lignes de vente (',' imirongo y’igurisha (',' mistari ya mauzo (')+units+say(' units). Top products by sales value: ',' unités). Meilleurs produits par valeur des ventes : ',' ibicuruzwa). Ibicuruzwa byinjije menshi: ',' bidhaa). Bidhaa zilizoingiza zaidi: ')+(top||say('not available','non disponible','ntibiboneka','havipatikani'))+'. '+say('Period: ','Période : ','Igihe: ','Kipindi: ')+periodLabel+'. '+say('Voided sales excluded.','Ventes annulées exclues.','Amagurisha yahagaritswe ntiyabaruwe.','Mauzo yaliyobatilishwa hayajajumuishwa.'),{toolTrace:['sales.aggregate','sales.top_products']});
   }
   if(isStock){
     if(!scope.inventory)return denied('inventory');
@@ -5034,7 +5035,7 @@ async function sheriAdvisorLocalAgent(question){
     const expiring=products.filter(p=>p.expiry_date).map(p=>({p,days:Math.ceil((Date.parse(p.expiry_date+'T00:00:00')-Date.parse(todayKey+'T00:00:00'))/86400000)})).filter(x=>x.days<=30).sort((a,b)=>a.days-b.days);
     const list=low.slice(0,10).map(p=>p.name+': '+num(p.stock)+' in stock; reorder threshold '+num(p.reorder)+(scope.inventoryCosts&&p.cost!=null?'; unit cost '+fmt(p.cost):'')).join('\n• ');
     const expiry=expiring.slice(0,10).map(x=>x.p.name+': '+(x.days<0?'expired '+Math.abs(x.days)+' days ago':x.days===0?'expires today':'expires in '+x.days+' days')).join('\n• ');
-    return response('Active products: '+products.length+'. At or below reorder level: '+low.length+'.'+(list?'\nRestock attention:\n• '+list:'')+(expiry?'\nExpiry attention:\n• '+expiry:'\nNo expiry dates within the next 30 days are recorded.'),{toolTrace:['inventory.products','inventory.reorder','inventory.expiry']});
+    return response(say('Active products: ','Produits actifs : ','Ibicuruzwa bikora: ','Bidhaa zinazotumika: ')+products.length+'. '+say('At or below reorder level: ','Au seuil ou sous le seuil de réapprovisionnement : ','Ibiri ku rugero rwo kongera cyangwa munsi yarwo: ','Zilizo kwenye au chini ya kiwango cha kuagiza: ')+low.length+'.'+(list?'\n'+say('Restock attention:','À réapprovisionner :','Ibyihutirwa kongerwa mu bubiko:','Vipaumbele vya kuongeza hisa:')+'\n• '+list:'')+(expiry?'\n'+say('Expiry attention:','Dates d’expiration à surveiller :','Igihe cyo kurangira kigomba kwitabwaho:','Tarehe za mwisho wa matumizi za kuzingatia:')+'\n• '+expiry:'\n'+say('No expiry dates within the next 30 days are recorded.','Aucune date d’expiration dans les 30 prochains jours n’est enregistrée.','Nta matariki yo kurangira mu minsi 30 iri imbere yanditswe.','Hakuna tarehe za mwisho wa matumizi ndani ya siku 30 zijazo zilizorekodiwa.')),{toolTrace:['inventory.products','inventory.reorder','inventory.expiry']});
   }
   if(isCustomer){
     if(!scope.customers)return denied('customers');
@@ -5058,14 +5059,14 @@ async function sheriAdvisorLocalAgent(question){
     if(unavailable('expenses'))return missing('expenses');
     const rows=period(expenses),total=sum(rows,x=>x.amount);
     const groups={};for(const x of rows){const k=x.category||x.description||'Unclassified';groups[k]=(groups[k]||0)+num(x.amount)}
-    return response('Recorded expenses: '+fmt(total)+' across '+rows.length+' records. By category/description: '+(Object.entries(groups).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+': '+fmt(v)).join('; ')||L.none)+'. Deleted expenses excluded.',{toolTrace:['expenses.aggregate','expenses.breakdown']});
+    return response(say('Recorded expenses: ','Dépenses enregistrées : ','Amafaranga yakoreshejwe yanditswe: ','Matumizi yaliyorekodiwa: ')+fmt(total)+' '+say('across ','sur ','mu nyandiko ','katika ')+rows.length+' '+say('records. By category/description: ','enregistrements. Par catégorie/description : ','nyandiko. Ukurikije ibyiciro/ibisobanuro: ','rekodi. Kwa kundi/maelezo: ')+(Object.entries(groups).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+': '+fmt(v)).join('; ')||L.none)+'. '+say('Deleted expenses excluded.','Dépenses supprimées exclues.','Amafaranga yakuweho ntiyabaruwe.','Matumizi yaliyofutwa hayajajumuishwa.'),{toolTrace:['expenses.aggregate','expenses.breakdown']});
   }
   if(isCash){
     if(!scope.finance)return denied('cash');
     if(!has('payments')&&!has('cashEntries'))return missing('cash');
     const payments=records('payments'),receipts=payments.filter(x=>x.direction==='receipt'),outgoing=payments.filter(x=>x.direction!=='receipt');
     const cash=records('cashEntries').filter(x=>!x.voided_at);
-    return response('Recorded payment entries: '+payments.length+'. Receipts: '+fmt(sum(receipts,x=>x.amount))+' ('+receipts.length+'); outgoing payments: '+fmt(sum(outgoing,x=>x.amount))+' ('+outgoing.length+'). Separate cash entries: '+cash.length+'. This is movement activity, not a live cash balance; bank/MoMo balances require reconciled account records.',{toolTrace:['payments.receipts','payments.outgoing','cash.entries']});
+    return response(say('Recorded payment entries: ','Mouvements de paiement enregistrés : ','Ubwishyu bwanditswe: ','Rekodi za malipo: ')+payments.length+'. '+say('Receipts: ','Encaissements : ','Amafaranga yakiriwe: ','Mapokezi: ')+fmt(sum(receipts,x=>x.amount))+' ('+receipts.length+'); '+say('outgoing payments: ','décaissements : ','amafaranga yishyuwe: ','malipo yaliyotolewa: ')+fmt(sum(outgoing,x=>x.amount))+' ('+outgoing.length+'). '+say('Separate cash entries: ','Mouvements de caisse distincts : ','Ibikorwa byihariye by’amafaranga: ','Maingizo tofauti ya fedha taslimu: ')+cash.length+'. '+say('This is movement activity, not a live cash balance; bank/MoMo balances require reconciled account records.','Il s’agit des mouvements, pas d’un solde de caisse en temps réel ; les soldes bancaires/MoMo exigent des comptes rapprochés.','Aya ni amafaranga yinjiye n’asohotse, si amafaranga asigaye ubu; amafaranga yo muri banki cyangwa MoMo asaba konti zagereranyijwe.','Hizi ni shughuli za fedha, si salio la sasa; salio la benki/MoMo linahitaji akaunti zilizolinganishwa.'),{toolTrace:['payments.receipts','payments.outgoing','cash.entries']});
   }
   if(isFinance){
     if(!scope.finance)return denied('finance');
