@@ -50,7 +50,10 @@ test('new owner businesses can provision the standard accounting chart offline',
 
 test('financial reports calculate from local state without making network requests',()=>{
   const reports=body(preview,'function renderReports(){','function sheriWrapSyncBatch(');
-  assert.doesNotMatch(reports,/\bsb\.(?:from|rpc)\s*\(/);
+  // The same source block also contains later mutation wrappers; isolate report rendering itself.
+  const reportRender=reports.slice(0,reports.indexOf("\nconst _v14_1_addOSPurchase"));
+  assert.ok(reportRender.length>1000,'Report renderer must be present');
+  assert.doesNotMatch(reportRender,/\bsb\.(?:from|rpc)\s*\(/);
   assert.match(reports,/state\.journalEntries/);
   assert.match(reports,/state\.journalLines/);
   assert.match(reports,/state\.sales/);
@@ -239,8 +242,19 @@ test('Shericeri recognizes expanded everyday sales questions in all four languag
     const run=make(state,()=>scope,()=>lang,async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0,normalizeQuestion);
     const result=await run(question);
     assert.equal(result.handled,true,lang+' question should be handled');
-    assert.match(result.answer,/RF 300\\.00/,lang+' answer should use local sales data');
+    assert.match(result.answer,/RF 300\.00/,lang+' answer should use local sales data');
   }
+});
+
+test('Shericeri records voice offline into durable local storage for later transcription',()=>{
+  const voice=body(preview,'const SHERI_OFFLINE_VOICE_DB=','function startVoice(){');
+  assert.match(voice,/aibosx_offline_voice_recordings_v1/);
+  assert.match(voice,/indexedDB\.open\(SHERI_OFFLINE_VOICE_DB,1\)/);
+  assert.match(voice,/objectStore\('recordings'\)\.put/);
+  assert.match(voice,/sheriStoreOfflineVoiceRecording\(blob,statusId,hint\)/);
+  assert.match(voice,/sheriRetryOfflineVoice/);
+  assert.match(voice,/sheriGetOfflineVoiceRecordings/);
+  assert.doesNotMatch(voice,/if\(!navigator\.onLine&&!window\.SHERICERI_VOICE_BRIDGE\?\.transcribeBlob\)throw/);
 });
 
 test('POS receipt preview stays at the selected thermal paper width',()=>{
