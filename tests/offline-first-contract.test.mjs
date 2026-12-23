@@ -159,3 +159,18 @@ test('AI Advisor combines sales, cost of goods and expenses for cross-domain que
   assert.match(agent,/grossProfit|gross=/);
   assert.match(agent,/operational estimate; not a full ledger profit/);
 });
+
+test('AI Advisor executes a local sales question and enforces the caller permission',async()=>{
+  const agent=body(preview,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
+  const make=new Function('state','sheriAiAccessScope','sheriUiLangCode','sheriGetAll','money','profit',agent+';return sheriAdvisorLocalAgent;');
+  const state={sales:[{id:'s1',qty:2,price:150,created_at:'2026-12-23T08:00:00Z'}],products:[],expenses:[],customers:[],suppliers:[],purchases:[],payments:[],cashEntries:[],journalEntries:[],journalLines:[],accounts:[],auditLog:[],teamMembers:[]};
+  const scope={sales:true,inventory:false,customers:false,suppliers:false,expenses:false,finance:false,audit:false,team:false,inventoryCosts:false};
+  const agentRun=make(state,()=>scope,()=>'en',async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0);
+  const answer=await agentRun('How much did I sell?');
+  assert.equal(answer.handled,true);
+  assert.match(answer.answer,/RF 300\.00/);
+  assert.match(answer.answer,/sales\.aggregate/);
+  scope.sales=false;
+  const denied=await agentRun('How much did I sell?');
+  assert.match(denied.answer,/permissions do not allow/);
+});
