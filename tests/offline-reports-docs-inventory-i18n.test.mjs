@@ -15,6 +15,11 @@ test('opening financial reports renders immediately from the local workspace in 
     assert.ok(source.includes("if(v==='reports'){try{renderReports()}"));
     assert.ok(source.includes('function renderReports()'));
     assert.ok(source.includes('function accReportTotals('));
+    assert.ok(source.includes('const hasOperationalActivity='));
+    assert.ok(source.includes('Array.isArray(state.journalLines)'));
+    assert.ok(source.includes('Local ledger snapshot is incomplete'));
+    assert.ok(source.includes('async function sheriLoadAccountingSnapshot('));
+    assert.ok(source.includes('await sheriLoadAccountingSnapshot(merchantId)'));
     assert.ok(source.includes('(state.sales||[]).filter('));
     assert.ok(source.includes('(state.expenses||[]).filter('));
   }
