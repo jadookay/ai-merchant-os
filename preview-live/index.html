@@ -5007,7 +5007,7 @@ async function sheriAdvisorLocalAgent(question){
   };
   const sum=(rows,fn)=>rows.reduce((n,x)=>n+num(fn(x)),0);
   const isOverview=/(how am i doing|business health|business overview|overall business|assess my business|business performance|ubucuruzi bwanjye buhagaze|ubucuruzi bumeze bute|uko ubucuruzi buhagaze|etat de mon entreprise|sante de mon entreprise|comment va mon entreprise|hali ya biashara|biashara yangu inaendeleaje|tathmini biashara)/.test(q);
-  const isSales=/(sales|revenue|turnover|sell|sold|sales today|igurisha|ibyagurishijwe|amafaranga yinjiye|nagurishije|vente|chiffre affaires|vendu|mauzo|nimeuza|mapato)/.test(q);
+  const isSales=/(sales|revenue|turnover|sell|sold|sales today|igurisha|ibyagurishijwe|amafaranga yinjiye|nagurishije|nacuruje|ncuruje|ncurije|twacuruje|twaracuruje|vente|chiffre affaires|vendu|mauzo|nimeuza|tumeuza|mapato)/.test(q);
   const isStock=/(stock|inventory|restock|reorder|expiry|expired|ububiko|ibicuruzwa|kongera.*bubiko|kurangiza igihe|produit|approvision|reappro|stock|kuisha|bidhaa|hisa|kuagiza)/.test(q);
   const isCustomer=/(customer|client|credit|receivable|owe me|debt|umukiriya|abakiriya|amadeni|angurije|umwenda|dette|creance|clients|wateja|deni|wanadaiwa)/.test(q);
   const isSupplier=/(supplier|vendor|purchase|payable|bill|fournisseur|achat|facture fournisseur|umutanga|abatanga|ibyo naguze|abacuruzi|wasambazaji|manunuzi|madeni ya wasambazaji)/.test(q);
@@ -5092,7 +5092,7 @@ async function sheriAdvisorLocalAgent(question){
     if(!scope.finance)return denied('finance');
     if(!has('journalEntries')||!has('journalLines')||!has('accounts'))return missing('finance');
     const activeJournals=records('journalEntries').filter(x=>!x.voided),lines=records('journalLines');
-    if(!activeJournals.length||!lines.length)return response(L.incomplete+' No complete posted journal activity is available for a reliable ledger-backed answer.',{incomplete:'ledger'});
+    if(!activeJournals.length||!lines.length)return response(L.incomplete+' '+say('No complete posted journal activity is available for a reliable ledger-backed answer.','Aucune activité comptable validée complète ne permet une réponse fiable fondée sur le grand livre.','Nta bikorwa by’ibaruramari byemejwe bihagije ngo hatangwe igisubizo cyizewe gishingiye ku gitabo cy’ibaruramari.','Hakuna shughuli kamili za uhasibu zilizochapishwa zinazotosha kutoa jibu la kuaminika linalotegemea leja.'),{incomplete:'ledger'});
     const balances=typeof accReportTotals==='function'?accReportTotals(null,sheriLocalDateKey(new Date())):null;
     if(!balances)return missing('finance');
     const totalIncome=typeof accStatementTotal==='function'?accStatementTotal('income',balances,'credit'):null;
