@@ -5006,6 +5006,14 @@ async function sheriAdvisorLocalAgent(question){
   const isFinance=/(profit|loss|margin|balance sheet|trial balance|ledger|accounting|financial|finance|inyungu|igihombo|ibaruramari|raporo y imari|comptabilite|benefice|perte|marge|bilan|rapport financier|faida|hasara|uhasibu|mizania)/.test(q);
   const isAudit=/(audit|who changed|who recorded|history|igenzura|uwakoze|uwanditse|historique|qui a modifie|ukaguzi|nani alibadilisha)/.test(q);
   const isTeam=/(staff|employee|team|payroll|salary|employee|abakozi|umushahara|equipe|salarie|employe|wafanyakazi|mshahara)/.test(q);
+  if(isSales&&isFinance){
+    if(!scope.sales||!scope.finance)return denied('sales and finance');
+    if(unavailable('sales')||unavailable('expenses')||unavailable('journalEntries')||unavailable('journalLines')||unavailable('accounts'))return missing('finance');
+    const rows=period(sales),salesValue=sum(rows,x=>num(x.qty)*num(x.price)),costValue=sum(rows,x=>num(x.qty)*(x.cost??0)),expenseRows=period(expenses),expenseValue=sum(expenseRows,x=>x.amount);
+    const ledger=typeof osAccountingProfitSnapshot==='function'?osAccountingProfitSnapshot():null;
+    const gross=salesValue-costValue,net=ledger?ledger.netProfit:gross-expenseValue;
+    return response(say('Combined sales and profitability view','Vue combinée des ventes et de la rentabilité','Isesengura rihuriza hamwe igurisha n’inyungu','Muhtasari wa mauzo na faida')+':\n'+say('Recorded sales: ','Ventes enregistrées : ','Igurisha ryanditswe: ','Mauzo yaliyorekodiwa: ')+fmt(salesValue)+'.\n'+say('Recorded cost of goods sold: ','Coût des marchandises vendues : ','Ikiguzi cy’ibicuruzwa byagurishijwe: ','Gharama ya bidhaa zilizouzwa: ')+fmt(costValue)+'.\n'+say('Gross profit estimate: ','Estimation du bénéfice brut : ','Inyungu mbumbe igereranijwe: ','Makadirio ya faida ghafi: ')+fmt(gross)+'.\n'+say('Recorded operating expenses: ','Dépenses d’exploitation enregistrées : ','Amafaranga y’imikorere yanditswe: ','Matumizi ya uendeshaji yaliyorekodiwa: ')+fmt(expenseValue)+'.\n'+say('Net result: ','Résultat net : ','Inyungu nyuma y’ibindi byishyuwe: ','Matokeo halisi: ')+fmt(net)+(ledger?' ('+say('ledger-backed','basé sur le grand livre','bishingiye ku bitabo by’ibaruramari','kutokana na leja')+')':' ('+say('operational estimate; not a full ledger profit','estimation opérationnelle ; pas un résultat comptable complet','igereranyo ry’ibikorwa; si inyungu yuzuye y’ibaruramari','makadirio ya shughuli; si faida kamili ya leja')+')'),{toolTrace:['sales.aggregate','expenses.aggregate','accounting.profit'],incomplete:!ledger});
+  }
   if(isOverview){
     const parts=[];
     if(scope.sales&&has('sales'))parts.push('Sales: '+fmt(sum(sales,x=>num(x.qty)*num(x.price)))+' from '+sales.length+' non-voided sale lines.');
