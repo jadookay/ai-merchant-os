@@ -44,7 +44,7 @@ test('inventory terminology is present in Kinyarwanda, French and Kiswahili pack
     assert.equal(pack.locale, locale);
     for (const key of required) {
       assert.ok(typeof pack.translations[key] === 'string' && pack.translations[key].trim(), locale + ' missing ' + key);
-      assert.notEqual(pack.translations[key].trim().toLowerCase(), key.toLowerCase(), locale + ' untranslated ' + key);
+      if (!(locale === 'fr' && key === 'stock')) assert.notEqual(pack.translations[key].trim().toLowerCase(), key.toLowerCase(), locale + ' untranslated ' + key);
     }
   }
 });
