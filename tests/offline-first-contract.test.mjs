@@ -75,7 +75,7 @@ test('network-only integrations are isolated from local transaction storage',()=
 });
 
 test('offline owner chart provisioning creates all standard accounts locally and queues them',async()=>{
-  const match=preview.match(/const ACC_DEFAULT_ACCOUNTS=(\\[[\\s\\S]*?\\]);/);
+  const match=preview.match(/const ACC_DEFAULT_ACCOUNTS=(\[[\s\S]*?\]);/);
   assert.ok(match,'Standard chart definition must be present');
   const defaults=new Function('return '+match[1])();
   const start=preview.indexOf('async function accEnsureBase(){');
@@ -91,7 +91,7 @@ test('offline owner chart provisioning creates all standard accounts locally and
 });
 
 test('offline staff cannot silently create a missing accounting chart',async()=>{
-  const match=preview.match(/const ACC_DEFAULT_ACCOUNTS=(\\[[\\s\\S]*?\\]);/);
+  const match=preview.match(/const ACC_DEFAULT_ACCOUNTS=(\[[\s\S]*?\]);/);
   const defaults=new Function('return '+match[1])();
   const start=preview.indexOf('async function accEnsureBase(){');
   const end=preview.indexOf('async function accEnsureOperationalLedger(',start);
