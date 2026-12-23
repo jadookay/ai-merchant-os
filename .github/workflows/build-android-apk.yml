@@ -127,7 +127,7 @@ jobs:
           APK=app/build/outputs/apk/release/app-release.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee release-signature.txt
-          grep -qi '1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b' release-signature.txt
+          grep -qi '1f6f5a89477b9e6000809e848b0e1172440627508b044fb5e204ae9d4355a82d' release-signature.txt
           sha256sum "$APK"
       - name: Upload persistent signed V15 migration release
         if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
@@ -143,7 +143,7 @@ jobs:
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee debug-signature.txt
-          grep -qi '1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b' debug-signature.txt
+          grep -qi '1f6f5a89477b9e6000809e848b0e1172440627508b044fb5e204ae9d4355a82d' debug-signature.txt
       - name: Enable KVM acceleration for Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
