@@ -74,6 +74,17 @@ test('network-only integrations are isolated from local transaction storage',()=
   }
 });
 
+test('multi-device sale stock conflicts remain queued for manual review instead of being silently cleared',()=>{
+  for(const source of [root,preview]){
+    const sale=body(source,'async function sheriSyncSaleOperation(op){','async function sheriSyncSaleCartOperation(op){');
+    assert.match(sale,/if\(data\?\.stock_conflict\)\{/);
+    assert.match(sale,/conflict\.status=422;throw conflict/);
+    assert.match(sale,/if\(data\?\.ok!==true\)throw new Error/);
+    const cart=body(source,'async function sheriSyncSaleCartOperation(op){','async function sheriEnsureProductBeforeStockChange(op){');
+    assert.match(cart,/conflict\.status=422;throw conflict/);
+  }
+});
+
 test('offline owner chart provisioning creates all standard accounts locally and queues them',async()=>{
   const match=preview.match(/const ACC_DEFAULT_ACCOUNTS=(\[[\s\S]*?\]);/);
   assert.ok(match,'Standard chart definition must be present');
