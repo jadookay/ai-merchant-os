@@ -817,11 +817,29 @@ public class MainActivity extends Activity {
                     PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                     if (manager == null) throw new IllegalStateException("Android print service is unavailable.");
                     PrintDocumentAdapter adapter = printView.createPrintDocumentAdapter(jobName);
-                    PrintAttributes attributes = new PrintAttributes.Builder()
+                    PrintAttributes.Builder attributesBuilder = new PrintAttributes.Builder()
                             .setResolution(new PrintAttributes.Resolution("aibosx", "AIBOSX", 300, 300))
-                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                            .build();
-                    PrintJob job = manager.print(jobName, adapter, attributes);
+                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS);
+                    // POS receipts use a custom roll width and content-derived height.
+                    // This prevents the Android print framework from silently laying a
+                    // 58/80 mm receipt onto an oversized default A4 sheet.
+                    int receiptWidthMm = html.contains("@page{size:80mm") ? 80
+                            : html.contains("@page{size:58mm") ? 58 : 0;
+                    if (receiptWidthMm > 0) {
+                        int contentHeightPx = printView.getContentHeight();
+                        int receiptHeightMils = contentHeightPx > 0
+                                ? Math.max(1000, Math.min(50000, Math.round(contentHeightPx * 1000f / 96f) + 100))
+                                : 10000;
+                        int receiptWidthMils = Math.round(receiptWidthMm * 1000f / 25.4f);
+                        PrintAttributes.MediaSize receiptMedia = new PrintAttributes.MediaSize(
+                                "AIBOSX_RECEIPT_" + receiptWidthMm + "MM_" + receiptHeightMils,
+                                receiptWidthMm + " mm thermal receipt",
+                                receiptWidthMils, receiptHeightMils);
+                        attributesBuilder.setMediaSize(receiptMedia);
+                        Log.i(TAG, "PRINT_RECEIPT_MEDIA_SIZE widthMm=" + receiptWidthMm
+                                + " heightMils=" + receiptHeightMils + " contentHeightPx=" + contentHeightPx);
+                    }
+                    PrintJob job = manager.print(jobName, adapter, attributesBuilder.build());
                     if (job == null) releasePrintView(printView);
                     else monitorPrintJob(job, printView);
                 } catch (Exception ex) {
