@@ -205,7 +205,7 @@ function Assert-MigrationApk {
     $signatureText = $signature -join "`n"
     if ($signatureText -notmatch 'Signer #1 certificate SHA-256 digest: ([0-9a-fA-F]+)') { throw "Could not read APK signing certificate: $Path" }
     $fingerprint = $Matches[1].ToLowerInvariant()
-    if ($fingerprint -ne '1e72bf603638296b1d527dc1e7045cadfa314fb04075d2ec6f052388c4a8932b') {
+    if ($fingerprint -ne '1f6f5a89477b9e6000809e848b0e1172440627508b044fb5e204ae9d4355a82d') {
         throw "APK signing certificate does not match the persistent V15 migration key: $Path"
     }
     Write-Host "Verified V15 package, version and signing certificate: $Path"
