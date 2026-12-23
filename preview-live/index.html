@@ -1893,10 +1893,12 @@ async function sheriSyncSaleOperation(op){
     p_expected_server_stock:op.expectedServerStock
   });
   if(error)throw error;
-  if(data?.stock_conflict)await sheriRecordConflict({
-    type:'stock_conflict',product_id:op.productId,local_stock:op.localStock,
-    server_stock:data.server_stock,sale_id:op.record.id,operation:op
-  });
+  if(data?.stock_conflict){
+    await sheriRecordConflict({type:'stock_conflict',product_id:op.productId,local_stock:op.localStock,server_stock:data.server_stock,sale_id:op.record.id,operation:op});
+    const conflict=new Error('Sale stock conflict — manual review is required. The sale remains preserved locally and was not marked synchronized.');
+    conflict.status=422;throw conflict;
+  }
+
 }
 async function sheriSyncSaleCartOperation(op){
   const {data,error}=await sb.rpc('shericeri_sync_sale_cart',{
@@ -1910,7 +1912,8 @@ async function sheriSyncSaleCartOperation(op){
       local_stock:conflict.local_stock,server_stock:conflict.server_stock,
       sale_ids:(op.records||[]).map(x=>x.id),operation:op
     });
-    return;
+    const conflict=new Error('Sale cart stock conflict — manual review is required. The complete cart remains preserved locally and was not marked synchronized.');
+    conflict.status=422;throw conflict;
   }
   if(data?.ok!==true)throw new Error('The complete sale cart was not synchronized.');
 }
@@ -1941,6 +1944,8 @@ async function sheriSyncInventoryAdjustmentOperation(op){
   if(data?.stock_conflict){
     const p=product(op.product_id);if(p&&Number.isFinite(Number(data.server_stock))){p.stock=Number(data.server_stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});render();}
     await sheriRecordConflict({type:'inventory_adjustment_conflict',product_id:op.product_id,expected_stock:op.expected_stock,server_stock:data.server_stock,operation:op});
+    const conflict=new Error('Inventory stock conflict — manual review is required. The adjustment remains preserved locally and was not marked synchronized.');
+    conflict.status=422;throw conflict;
   }else if(data?.ok===true){
     const p=product(op.product_id);if(p&&Number.isFinite(Number(data.stock))){p.stock=Number(data.stock);await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});}
   }else throw new Error('Inventory adjustment was not recorded.');
@@ -2068,7 +2073,7 @@ async function sheriSyncPurchaseOperation(op){
     throw new Error('Purchase record exists but the server has not confirmed its stock receipt. The operation remains queued for review.');
   }
 }
-function sheriOutboxPriority(op){return ({merchant_upsert:0,product_upsert:1,supplier_upsert:1,customer_upsert:1,inventory_adjustment:2,purchase_upsert:3,sale_cart_upsert:4,sale_upsert:4})[op?.type]??5;}
+function sheriOutboxPriority(op){if(op?.type==='accounting_upsert'&&op.table==='chart_of_accounts')return 1;return ({merchant_upsert:0,product_upsert:1,supplier_upsert:1,customer_upsert:1,inventory_adjustment:2,purchase_upsert:3,sale_cart_upsert:4,sale_upsert:4})[op?.type]??5;}
 async function sheriUnblockSchemaRepairedOperations(){
   const queued=await sheriGetAll('outbox');
   const canManageInventory=sheriCan('manage_inventory');
@@ -3403,7 +3408,7 @@ function dailyProfitTrend(windowDays=7){
 let sheriViewHistory=[];let sheriCurrentView='dashboard';
 function sheriEnsureViewBack(v){if(v==='dashboard')return;const view=document.getElementById(v),top=view?.querySelector('.top');if(!top||top.querySelector('.view-back'))return;const back=document.createElement('button');back.type='button';back.className='btn small secondary view-back';back.textContent='← Back';back.setAttribute('aria-label','Go back to previous page');back.onclick=sheriGoBack;top.insertBefore(back,top.firstChild);}
 function sheriGoBack(){const previous=sheriViewHistory.pop()||'dashboard';show(previous,true);}
-function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(v==='settings')sheriRenderMigrationBackupPanel();if(!sheriWorkspaceRendered){if(!sheriDeferBackgroundRender())render();}if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
+function show(v,fromBack=false){if(!document.getElementById(v))return;if(!fromBack&&sheriCurrentView&&sheriCurrentView!==v)sheriViewHistory.push(sheriCurrentView);document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');const commandViews=['customers','suppliersPurchases','expenses','reports','money','advisor','forecast','adjustments','businessInsight','actionCentre','payroll','contractors'];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(b.dataset.view==='businessOS'&&commandViews.includes(v))));if(v!=='businessOS'){const sn=document.getElementById('aibosCommandSubnav'),cb=document.querySelector('[data-nav-command-center=\"1\"]');sn?.classList.remove('open');cb?.setAttribute('aria-expanded','false')}sheriCurrentView=v;sheriEnsureViewBack(v);if(v==='settings')sheriRenderMigrationBackupPanel();if(!sheriWorkspaceRendered){if(!sheriDeferBackgroundRender())render();}if(v==='reports'){try{renderReports()}catch(error){console.error('[AIBOSX offline reports]',error);sheriToast('Reports could not be refreshed from this device.','error')}}if(v==='shericeri'){sheriRestoreTranscript();sheriObserveTranscript()}}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 
 function sheriRecentActivitiesHtml(){
@@ -4143,35 +4148,42 @@ function exportRows(){return activeProducts().map(p=>[p.name,p.cat,p.cost,p.sell
 const sheriExportScriptPromises=new Map();
 function sheriLoadExportScript(url,ready){
   if(ready())return Promise.resolve();
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.reject(new Error('Export library is not cached and network is unavailable.'));
   if(sheriExportScriptPromises.has(url))return sheriExportScriptPromises.get(url);
   const task=new Promise((resolve,reject)=>{
     const script=document.createElement('script');script.src=url;script.async=true;
-    script.onload=()=>ready()?resolve():reject(new Error('Export library loaded but its API is unavailable.'));
-    script.onerror=()=>reject(new Error('Could not load an export library. Check your connection and try again.'));
+    let settled=false;
+    const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=null;script.onerror=null;fn(value)};
+    const timer=setTimeout(()=>{script.remove();finish(reject,new Error('Timed out loading an export library.'))},4500);
+    script.onload=()=>ready()?finish(resolve):finish(reject,new Error('Export library loaded but its API is unavailable.'));
+    script.onerror=()=>finish(reject,new Error('Could not load an export library. Check your connection and try again.'));
     document.head.appendChild(script);
   });
   sheriExportScriptPromises.set(url,task);
   task.catch(()=>sheriExportScriptPromises.delete(url));
   return task;
 }
-async function sheriEnsureXlsx(){
-  await sheriLoadExportScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',()=>!!window.XLSX?.utils);
+function sheriEnsureXlsx(){
+  if(window.__AIBOSX_XLSX_READY)return window.__AIBOSX_XLSX_READY;
+  const task=sheriLoadExportScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',()=>!!window.XLSX?.utils);
+  window.__AIBOSX_XLSX_READY=task;task.catch(()=>{if(window.__AIBOSX_XLSX_READY===task)window.__AIBOSX_XLSX_READY=null});return task;
 }
 async function sheriEnsurePdf(){
-  const loadFirst=async(urls,ready)=>{
+  if(window.__AIBOSX_PDF_READY)return window.__AIBOSX_PDF_READY;
+  const task=(async()=>{
+const loadFirst=async(urls,ready)=>{
     if(ready())return;
-    let lastError=null;
-    for(const url of urls){try{await sheriLoadExportScript(url,ready);if(ready())return;}catch(error){lastError=error;}}
-    throw lastError||new Error('Could not load the PDF export library. Check your connection and try again.');
+    try{await Promise.any(urls.map(url=>sheriLoadExportScript(url,ready)))}catch(error){throw error||new Error('Could not load the PDF export library. Check your connection and try again.')}
+    if(!ready())throw new Error('The PDF export library did not initialize.');
   };
   await loadFirst([
-    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
     'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
     'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
   ],()=>!!window.jspdf?.jsPDF);
   await loadFirst([
-    'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',
     'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',
     'https://unpkg.com/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
   ],()=>typeof window.jspdf?.jsPDF?.API?.autoTable==='function');
   const api=window.jspdf?.jsPDF?.API;
@@ -4184,12 +4196,17 @@ async function sheriEnsurePdf(){
     api.__aibosxInAppSave=true;
     api.__aibosxOriginalSave=originalSave;
   }
+  })();
+  window.__AIBOSX_PDF_READY=task;
+  task.catch(()=>{if(window.__AIBOSX_PDF_READY===task)window.__AIBOSX_PDF_READY=null});
+  return task;
 }
-async function sheriRenderPdfPreviewHtml(blob){
+async function sheriRenderPdfPreviewHtml(blob,allPages=false){
   const pdfjs=await window.ensurePdfJs();
   const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
   const pages=[];
-  for(let number=1;number<=pdf.numPages;number++){
+  const pageLimit=allPages?pdf.numPages:Math.min(pdf.numPages,1);
+  for(let number=1;number<=pageLimit;number++){
     const page=await pdf.getPage(number),viewport=page.getViewport({scale:1.08});
     const canvas=document.createElement('canvas');
     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
@@ -4230,7 +4247,7 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
   const host=panel.querySelector('.sheri-doc-preview'),frame=document.createElement('iframe');
   frame.title='Document preview';frame.style.cssText='display:block;width:100%;height:100%;min-height:100%;border:0;background:#fff';
   frame.setAttribute('sandbox','allow-modals');
-  let documentHtml=null,previewReady=false,closed=false;
+  let documentHtml=null,pdfPrintHtml=null,previewReady=false,closed=false;
   const loadingHtml=sheriDocumentShell('<p>'+labels.preparing+'</p>');
   if(previewHtml!==undefined&&previewHtml!==null){
     const raw=String(previewHtml);
@@ -4293,6 +4310,13 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
     if(action==='print'){
       sheriPerfMark('document-print-start');
       if(window.AIBOSX_NATIVE?.printHtml){
+        if(type.includes('pdf')){
+          try{
+            if(!pdfPrintHtml)pdfPrintHtml=await sheriRenderPdfPreviewHtml(blob,true);
+            window.AIBOSX_NATIVE.printHtml(name,pdfPrintHtml);
+          }catch(error){sheriToast(error?.message||'Could not prepare the full PDF for printing.','error')}
+          return;
+        }
         if(!documentHtml){sheriToast(labels.preparing,'warning');return}
         try{window.AIBOSX_NATIVE.printHtml(name,documentHtml)}
         catch(error){sheriToast(error?.message||'Could not open the print dialog.','error')}
@@ -4310,6 +4334,13 @@ function sheriOpenDocumentViewer(blob,filename,previewHtml){
 }
 function downloadBlob(blob,filename,previewHtml){
   return sheriOpenDocumentViewer(blob,filename,previewHtml);
+}
+function sheriPdfOfflineFallback(title,body,filename){
+  const note=sheriDocumentText('PDF tools are not available offline. Choose Print, then select Save as PDF in the system print dialog.','Les outils PDF ne sont pas disponibles hors ligne. Choisissez Imprimer, puis Enregistrer au format PDF dans la boîte de dialogue.','Ibikoresho bya PDF ntibiboneka udafite internet. Hitamo Gucapa, hanyuma uhitemo Kubika nka PDF mu idirishya ryo gucapa.','Zana za PDF hazipatikani nje ya mtandao. Chagua Chapisha, kisha uchague Hifadhi kama PDF kwenye kidirisha cha uchapishaji.');
+  const html=sheriDocumentShell('<h2>'+esc(title)+'</h2>'+body+'<p class="sub" style="margin-top:24px">'+esc(note)+'</p>');
+  downloadBlob(new Blob([html],{type:'text/html'}),String(filename||'document').replace(/\.pdf$/i,'.html'),html);
+  sheriToast(sheriDocumentText('Print-ready offline document opened. Use Print → Save as PDF.','Document prêt à imprimer ouvert hors ligne. Utilisez Imprimer → Enregistrer au format PDF.','Inyandiko yiteguye gucapwa yafunguwe udafite internet. Koresha Gucapa → Kubika nka PDF.','Hati tayari kuchapishwa imefunguliwa nje ya mtandao. Tumia Chapisha → Hifadhi kama PDF.'),'warning');
+  return true;
 }
 function sheriInventoryExportHeaders(){
   return [
@@ -4332,7 +4363,11 @@ async function exportExcel(){
     const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     const preview=sheriDocumentShell(XLSX.utils.sheet_to_html(ws));
     downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'inventory-'+new Date().toISOString().slice(0,10)+'.xlsx',preview);
-  }catch(error){console.error('[AIBOS export] Excel failed',error);alert(sheriLocalizedErrorMessage(error,'Excel export failed. Please try again.','L’exportation Excel a échoué. Veuillez réessayer.','Kohereza muri Excel ntibyashobotse. Ongera ugerageze.','Uhamishaji wa Excel umeshindwa. Tafadhali jaribu tena.'))}
+  }catch(error){
+    console.warn('[AIBOS export] Spreadsheet library unavailable; falling back to CSV',error);
+    exportCSV();
+    sheriToast(sheriDocumentText('Excel is unavailable offline; a CSV copy was prepared instead.','Excel est indisponible hors ligne ; une copie CSV a été préparée.','Excel ntiboneka udafite internet; hateguwe kopi ya CSV.','Excel haipatikani nje ya mtandao; nakala ya CSV imeandaliwa.'),'warning');
+  }
 }
 function exportWord(){
   const rows=exportRows(),headers=sheriInventoryExportHeaders(),locale=sheriDocumentLocale(),title=sheriDocumentAutoText('Inventory');
@@ -4349,7 +4384,12 @@ async function exportPDF(){
     doc.text(String(state.merchant.name)+' — '+title,14,15);
     doc.autoTable({startY:22,head:[sheriInventoryExportHeaders()],body:exportRows(),styles:{fontSize:8}});
     downloadBlob(doc.output('blob'),'inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
-  }catch(error){console.error('[AIBOS export] PDF failed',error);alert(sheriLocalizedErrorMessage(error,'PDF export failed. Please try again.','L’exportation PDF a échoué. Veuillez réessayer.','Kohereza muri PDF ntibyashobotse. Ongera ugerageze.','Uhamishaji wa PDF umeshindwa. Tafadhali jaribu tena.'))}
+  }catch(error){
+    console.warn('[AIBOS export] PDF library unavailable; opening offline print fallback',error);
+    const rows=[sheriInventoryExportHeaders(),...exportRows()];
+    const table='<table><thead><tr>'+rows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    return sheriPdfOfflineFallback(sheriDocumentAutoText('Inventory'),table,'inventory-'+new Date().toISOString().slice(0,10)+'.pdf');
+  }
 }
 // ── Import ───────────────────────────────────────────────────────────────
 async function handleImportFile(input){
@@ -7345,7 +7385,7 @@ function renderBusinessOS(){
 }
 function buildOSBusinessInsightContext(){
   const a=sheriAiAccessScope(),now=new Date(),d30=new Date(now.getTime()-30*86400000),d60=new Date(now.getTime()-60*86400000);
-  const sales=(state.sales||[]).filter(x=>!x.voided),expenses=(state.expenses||[]).filter(x=>!x.deleted),cash=(state.cashEntries||[]).filter(x=>!x.voided_at);
+  const sales=state.sales.filter(x=>!x.voided),expenses=state.expenses.filter(x=>!x.deleted),cash=(state.cashEntries||[]).filter(x=>!x.voided_at);
   const products=a.inventory?activeProducts():[],suppliers=a.suppliers?osActiveSuppliers():[],purchases=a.suppliers?(state.purchases||[]).filter(x=>x.status!=='ordered'):[];
   const trackedCustomers=a.customers?activeCustomers():[],recent=sales.filter(x=>new Date(x.created_at||0)>=d30),prior=sales.filter(x=>new Date(x.created_at||0)>=d60&&new Date(x.created_at||0)<d30);
   const byExpense={};expenses.forEach(x=>{const k=String(x.category||x.description||'Uncategorised');byExpense[k]=(byExpense[k]||0)+Number(x.amount||0)});
@@ -7568,10 +7608,22 @@ async function accEnsureBase(){
     state.accounts=serverAccounts;
     await sheriSaveAccountingSnapshot();
   }else{
-    // Offline posting is allowed only against a complete, previously synced
-    // chart. Never manufacture local ledger-account IDs.
-    const missing=ACC_DEFAULT_ACCOUNTS.filter(([code])=>!state.accounts.some(a=>a.code===code&&a.active));
-    if(missing.length)throw new Error('The complete chart of accounts is not cached. Reconnect and refresh accounting before recording this transaction.');
+    // Offline-first provisioning: an owner may create the standard chart locally
+    // when a new business has never connected. Server sync resolves accounts by
+    // the stable merchant + account-code key and remaps locally generated IDs.
+    // Staff without finance-management permission must use the owner's cached chart.
+    const duplicates=ACC_DEFAULT_ACCOUNTS.filter(([code])=>state.accounts.filter(a=>String(a.code)===code).length>1);
+    if(duplicates.length)throw new Error('Duplicate local chart accounts need review: '+duplicates.map(x=>x[0]).join(', ')+'. No accounting entry was created.');
+    const missing=ACC_DEFAULT_ACCOUNTS.filter(([code])=>!state.accounts.some(a=>String(a.code)===code));
+    if(missing.length&&!sheriCan('manage_finance'))throw new Error('The standard chart of accounts is not cached. Ask the business owner to open accounting online once or restore the business backup.');
+    for(const [code,name,type,normal_balance] of missing){
+      const account={id:sheriUuid(),merchant_id:state.merchant.id,code,name,type,normal_balance,active:true,created_at:sheriNow(),created_by:session?.user?.id||null,created_by_name:sheriCurrentActor()};
+      await accUpsert('chart_of_accounts',account);
+    }
+    const inactive=ACC_DEFAULT_ACCOUNTS.filter(([code])=>state.accounts.some(a=>String(a.code)===code&&a.active===false));
+    if(inactive.length)throw new Error('Required accounting accounts are inactive and need owner review: '+inactive.map(x=>x[0]).join(', ')+'. No accounting entry was created.');
+    const stillMissing=ACC_DEFAULT_ACCOUNTS.filter(([code])=>!state.accounts.some(a=>String(a.code)===code&&a.active!==false));
+    if(stillMissing.length)throw new Error('The local chart of accounts could not be completed: '+stillMissing.map(x=>x[0]).join(', ')+'.');
   }
   if(sheriCan('manage_team')&&sheriCan('manage_finance')){
     const now=sheriNow();
@@ -7952,7 +8004,12 @@ function accReceiptPdfClick(id){accReceiptPdf(id).catch(error=>{console.error('R
 async function accInvoicePdf(id){
   const i=(state.invoices||[]).find(x=>x.id===id);
   if(!i){alert(sheriDocumentText('This invoice could not be found. Refresh and try again.','Cette facture est introuvable. Actualisez et réessayez.','Iyi fagitire ntibonetse. Ongera uvugurure ugerageze nanone.','Ankara hii haikupatikana. Onyesha upya kisha ujaribu tena.'));return false;}
-  await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};
+  try{await sheriEnsurePdf()}catch(error){
+    const tr=(en,fr,rw,sw)=>sheriDocumentText(en,fr,rw,sw),rows=(i.items||[]).map(x=>'<tr><td>'+esc(x.description||'')+'</td><td>'+esc(x.qty)+'</td><td>'+esc(sheriDocumentMoney(x.unit_price))+'</td><td>'+esc(sheriDocumentMoney(Number(x.qty||0)*Number(x.unit_price||0)))+'</td></tr>').join('');
+    const body='<p>'+esc(tr('Invoice','Facture','Inyemezabuguzi','Ankara'))+': '+esc(i.invoice_number||'')+'</p><p>'+esc(tr('Customer','Client','Umukiriya','Mteja'))+': '+esc(accCustomer(i.customer_id)?.name||'—')+'</p><table><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Total</th></tr>'+rows+'</table><p>Subtotal: '+esc(sheriDocumentMoney(i.subtotal))+' · Tax: '+esc(sheriDocumentMoney(i.tax_amount))+' · Total: '+esc(sheriDocumentMoney(i.total))+'</p>';
+    return sheriPdfOfflineFallback(tr('Customer invoice','Facture client','Inyemezabuguzi y’umukiriya','Ankara ya mteja'),body,String(i.invoice_number||'invoice')+'.pdf');
+  }
+  const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriDocumentText('The PDF library did not initialize correctly.','La bibliothèque PDF ne s’est pas initialisée correctement.','Porogaramu ikora PDF ntiyatangije neza.','Maktaba ya PDF haikuanza ipasavyo.'));
   const locale=sheriDocumentLocale(),tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)),d=new jsPDF();
   if(typeof d.setLanguage==='function')d.setLanguage(locale);
@@ -7968,7 +8025,12 @@ async function accInvoicePdf(id){
 async function accReceiptPdf(id){
   const p=(state.payments||[]).find(x=>x.id===id);
   if(!p){alert(sheriDocumentText('This payment could not be found. Refresh and try again.','Ce paiement est introuvable. Actualisez et réessayez.','Ubu bwishyu ntibubonetse. Ongera uvugurure ugerageze nanone.','Malipo haya hayakupatikana. Onyesha upya kisha ujaribu tena.'));return false;}
-  await sheriEnsurePdf();const {jsPDF}=window.jspdf||{};
+  try{await sheriEnsurePdf()}catch(error){
+    const tr=(en,fr,rw,sw)=>sheriDocumentText(en,fr,rw,sw);
+    const body='<p>'+esc(tr('Date','Date','Itariki','Tarehe'))+': '+esc(sheriDocumentDate(p.payment_date))+'</p><p>'+esc(tr('Amount','Montant','Amafaranga','Kiasi'))+': '+esc(sheriDocumentMoney(p.amount))+'</p><p>'+esc(tr('Type','Type','Ubwoko','Aina'))+': '+esc(sheriDocumentAutoText(p.direction))+'</p><p>'+esc(tr('Reference','Référence','Nomero iranga ubwishyu','Rejea'))+': '+esc(p.reference||'—')+'</p>';
+    return sheriPdfOfflineFallback(tr('Payment receipt','Reçu de paiement','Inyemezabwishyu','Risiti ya malipo'),body,'receipt-'+p.id+'.pdf');
+  }
+  const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriDocumentText('The PDF library did not initialize correctly.','La bibliothèque PDF ne s’est pas initialisée correctement.','Porogaramu ikora PDF ntiyatangije neza.','Maktaba ya PDF haikuanza ipasavyo.'));
   const tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw)),d=new jsPDF(),locale=sheriDocumentLocale();
   if(typeof d.setLanguage==='function')d.setLanguage(locale);
@@ -7984,7 +8046,12 @@ async function accReceiptPdf(id){
 async function accBillPdf(id){
   const b=(state.bills||[]).find(x=>x.id===id);
   if(!b){alert(sheriLocalized('This bill could not be found. Refresh the bills list and try again.','Cette facture fournisseur est introuvable. Actualisez la liste et réessayez.','Iyi fagitire y’utanga ibicuruzwa ntibonetse. Ongera uvugurure urutonde ugerageze nanone.'));return false;}
-  await sheriEnsurePdf();
+  try{await sheriEnsurePdf()}catch(error){
+    const tr=(en,fr,rw,sw)=>sheriDocumentText(en,fr,rw,sw),items=Array.isArray(b.items)?b.items:[];
+    const rows=items.map(x=>'<tr><td>'+esc(x.description||'—')+'</td><td>'+esc(x.qty||0)+'</td><td>'+esc(sheriDocumentMoney(x.unit_cost))+'</td><td>'+esc(sheriDocumentMoney(Math.max(0,Number(x.qty||0)*Number(x.unit_cost||0)-Number(x.discount||0))))+'</td></tr>').join('');
+    const body='<p>Bill: '+esc(b.bill_number||'')+' · Supplier: '+esc(accSupplier(b.supplier_id)?.name||'—')+'</p><table><tr><th>Description</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr>'+rows+'</table><p>Subtotal: '+esc(sheriDocumentMoney(b.subtotal))+' · Tax: '+esc(sheriDocumentMoney(b.tax_amount))+' · Total: '+esc(sheriDocumentMoney(b.total))+'</p><p>Paid: '+esc(sheriDocumentMoney(accBillPaid(b)))+' · Outstanding: '+esc(sheriDocumentMoney(Math.max(0,Number(b.total||0)-Number(accBillPaid(b)||0))))+'</p>';
+    return sheriPdfOfflineFallback(tr('Supplier bill','Facture fournisseur','Inyemezabuguzi y’utanga ibicuruzwa','Bili ya msambazaji'),body,String(b.bill_number||'supplier-bill')+'.pdf');
+  }
   const {jsPDF}=window.jspdf||{};
   if(typeof jsPDF!=='function')throw new Error(sheriLocalized('The PDF library did not initialize correctly. Please try again.','La bibliothèque PDF ne s’est pas initialisée correctement. Veuillez réessayer.','Porogaramu ikora PDF ntiyatangije neza. Ongera ugerageze.'));
   const d=new jsPDF({unit:'mm',format:'a4'}),tr=(en,fr,rw,sw)=>sheriDocumentPdfText(sheriDocumentText(en,fr,rw,sw));
@@ -8579,7 +8646,7 @@ async function exportStatement(id,title,kind){
     }
     if(kind==='doc'){
       const html='<html lang="'+esc(locale)+'"><head><meta charset="utf-8"><title>'+esc(docTitle)+'</title></head><body><h2>'+esc(state.merchant?.name||sheriDocumentAutoText('Business'))+' — '+esc(docTitle)+'</h2>'+el.innerHTML+'</body></html>';
-      downloadBlob(new Blob(['\ufeff',html],{type:'application/msword'}),filename+'.doc');return;
+      downloadBlob(new Blob(['\\ufeff',html],{type:'application/msword'}),filename+'.doc');return;
     }
     if(kind==='pdf'){
       await sheriEnsurePdf();
@@ -8589,7 +8656,21 @@ async function exportStatement(id,title,kind){
       d.autoTable({startY:22,head:[[sheriDocumentAutoText('Item'),sheriDocumentAutoText('Amount')]],body:body.length?body:[['',sheriDocumentAutoText('No data')]],styles:{fontSize:9}});
       downloadBlob(d.output('blob'),filename+'.pdf');return;
     }
-  }catch(error){console.error('[AIBOS export] Statement export failed',error);alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuhamisha taarifa hii. Tafadhali jaribu tena.'));}
+  }catch(error){
+    console.warn('[AIBOS export] Statement export using local fallback',error);
+    if(kind==='pdf'){
+      const table='<table><thead><tr>'+rows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      return sheriPdfOfflineFallback(docTitle,table,filename+'.pdf');
+    }
+    if(kind==='xlsx'){
+      const csv=rows.map(row=>row.map(value=>{const cell=String(value??'');return /[",\\n]/.test(cell)?'"'+cell.replace(/"/g,'""')+'"':cell}).join(',')).join('\\n');
+      const table='<table><tbody>'+rows.map(row=>'<tr>'+row.map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),filename+'.csv',sheriDocumentShell(table));
+      sheriToast(sheriDocumentText('Spreadsheet library unavailable. A CSV copy was prepared offline.','Bibliothèque tableur indisponible. Une copie CSV a été préparée hors ligne.','Porogaramu ya Excel ntiboneka. Kopi ya CSV yateguwe udafite internet.','Maktaba ya lahajedwali haipatikani. Nakala ya CSV imetayarishwa nje ya mtandao.'),'warning');
+      return;
+    }
+    alert(sheriLocalizedErrorMessage(error,'Could not export this statement. Please try again.','Impossible d’exporter cet état. Veuillez réessayer.','Ntibyashobotse kohereza iyi raporo. Ongera ugerageze.','Imeshindwa kuhamisha taarifa hii. Tafadhali jaribu tena.'));
+  }
 }
 function accCashFlowForPeriod(startDate,endDate){
   const cashIds=new Set((state.accounts||[]).filter(a=>['1000','1010','1020'].includes(String(a.code))||(state.bankAccounts||[]).some(b=>b.account_id===a.id)).map(a=>a.id));
@@ -8661,14 +8742,15 @@ function renderReports(){sheriHideInternalAccountingUi();if(!state.merchant||!do
   // If the accounting migration is not installed yet, never present zeroes when
   // operational records already contain real business activity. Use the same
   // source-of-truth calculations as Dashboard until ledger data exists.
-  const ledgerReady=Array.isArray(state.accounts)&&state.accounts.length>0&&Array.isArray(state.journalEntries);
+  const hasOperationalActivity=(state.sales||[]).length+(state.expenses||[]).length+(state.purchases||[]).length+(state.payments||[]).length+(state.cashEntries||[]).length>0;
+  const ledgerReady=Array.isArray(state.accounts)&&state.accounts.some(a=>a.active!==false)&&Array.isArray(state.journalEntries)&&Array.isArray(state.journalLines)&&(state.journalLines.length>0||(!hasOperationalActivity&&state.journalEntries.length===0));
   if(!ledgerReady){
-    const salesInRange=state.sales.filter(x=>!x.voided&&sheriDateInReportRange(x.created_at)),expensesInRange=state.expenses.filter(x=>!x.deleted&&sheriDateInReportRange(x.created_at)),cashEntriesInRange=(state.cashEntries||[]).filter(x=>sheriDateInReportRange(x.occurred_at||x.created_at)),cashNetInRange=cashEntriesInRange.reduce((sum,x)=>sum+(x.kind==='income'?Number(x.amount||0):x.kind==='expense'?-Number(x.amount||0):0),0),paymentsInRange=(state.payments||[]).filter(x=>sheriDateInReportRange(x.payment_date||x.created_at)),inc=salesInRange.reduce((s,x)=>s+x.qty*x.price,0),cg=salesInRange.reduce((s,x)=>s+x.qty*(x.cost??0),0),ex=expensesInRange.reduce((s,x)=>s+s.amount,0),net=inc-cg-ex,inv=osInventoryValue();
+    const salesInRange=(state.sales||[]).filter(x=>!x.voided&&sheriDateInReportRange(x.created_at)),expensesInRange=(state.expenses||[]).filter(x=>!x.deleted&&sheriDateInReportRange(x.created_at)),cashEntriesInRange=(state.cashEntries||[]).filter(x=>sheriDateInReportRange(x.occurred_at||x.created_at)),cashNetInRange=cashEntriesInRange.reduce((sum,x)=>sum+(x.kind==='income'?Number(x.amount||0):x.kind==='expense'?-Number(x.amount||0):0),0),paymentsInRange=(state.payments||[]).filter(x=>sheriDateInReportRange(x.payment_date||x.created_at)),inc=salesInRange.reduce((s,x)=>s+x.qty*x.price,0),cg=salesInRange.reduce((s,x)=>s+x.qty*(x.cost??0),0),ex=expensesInRange.reduce((s,x)=>s+s.amount,0),net=inc-cg-ex,inv=osInventoryValue();
     document.getElementById('reportMetrics').innerHTML=[['Revenue',money(inc),''],[sheriLocalized('Net profit','Bénéfice net','Inyungu nyakuri','Faida halisi'),money(net),net>=0?'good':'bad'],['Inventory',money(inv),''],['Transactions',String(salesInRange.length),'']].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric ${x[2]||''}">${x[1]}</div></div>`).join('');
-    document.getElementById('accPL').innerHTML=`<div class="row"><span>Revenue</span><b>${money(inc)}</b></div><div class="row"><span>COGS</span><b>${money(cg)}</b></div><div class="row"><span>Gross profit</span><b>${money(inc-cg)}</b></div><div class="row"><span>Operating expenses</span><b>${money(ex)}</b></div><div class="row"><span>Net profit</span><b>${money(net)}</b></div><div class="sub" style="margin-top:10px">Showing operational business totals. Full financial statements become ledger-based after the accounting migration is installed.</div>`;
+    document.getElementById('accPL').innerHTML=`<div class="row"><span>Revenue</span><b>${money(inc)}</b></div><div class="row"><span>COGS</span><b>${money(cg)}</b></div><div class="row"><span>Gross profit</span><b>${money(inc-cg)}</b></div><div class="row"><span>Operating expenses</span><b>${money(ex)}</b></div><div class="row"><span>Net profit</span><b>${money(net)}</b></div><div class="sub" style="margin-top:10px">Showing operational business totals. The locally cached accounting ledger is incomplete. Operational totals are shown; trial balance, general ledger and audit details are withheld until the complete ledger snapshot is available.</div>`;
     document.getElementById('accBS').innerHTML=`<div class="row"><span>Inventory at cost</span><b>${money(inv)}</b></div><div class="row"><span>Cash movement in selected period</span><b>${money(cashNetInRange)}</b></div><div class="sub" style="margin-top:10px">Balance-sheet accounts are not yet available. No missing value is being invented.</div>`;
     document.getElementById('accCF').innerHTML=`<div class="row"><span>Cash movements net</span><b>${money(cashNetInRange)}</b></div><div class="row"><span>Customer receipts recorded</span><b>${money(paymentsInRange.filter(x=>x.direction==='receipt').reduce((s,x)=>s+Number(x.amount||0),0))}</b></div><div class="row"><span>Supplier / expense payments recorded</span><b>${money(paymentsInRange.filter(x=>x.direction==='payment').reduce((s,x)=>s+Number(x.amount||0),0))}</b></div>`;
-    document.getElementById('accTB').innerHTML='<div class="empty">Accounting ledger not installed yet.</div>';document.getElementById('accGL').innerHTML='<div class="empty">Accounting ledger not installed yet.</div>';document.getElementById('accAudit').innerHTML='<div class="empty">Audit trail will appear after accounting setup.</div>';return;
+    document.getElementById('accTB').innerHTML='<div class="empty">Local ledger snapshot is incomplete; this report is withheld rather than displaying invented figures.</div>';document.getElementById('accGL').innerHTML='<div class="empty">Accounting ledger not installed yet.</div>';document.getElementById('accAudit').innerHTML='<div class="empty">Audit trail will appear after accounting setup.</div>';return;
   }
   const integrity=accLedgerIntegrity(reportEnd);
   const pendingLedgerEntries=(state.journalEntries||[]).filter(entry=>entry._serverConfirmed===false&&!entry.voided&&sheriDateInReportRange(entry.entry_date||entry.created_at));
@@ -10374,7 +10456,7 @@ addOSPurchase=async function(){
   let requiredLocaleKeys=new Set();
 
   const AIBOS_LOCALE_RELEASE_VERSION='14.5.0-rc.6';
-  const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1375;
+  const AIBOS_LOCALE_REQUIRED_KEY_COUNT=1376;
   const AIBOS_LOCALE_CODES=['rw','fr','sw'];
   const AIBOS_LOCALE_CACHE_DB='aibos_locale_cache_v1';
   function isIsolatedLocaleReviewPreview(){

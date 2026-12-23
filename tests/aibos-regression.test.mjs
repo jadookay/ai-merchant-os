@@ -150,7 +150,7 @@ test("financial reports flag incomplete or unbalanced journal entries", () => {
 });
 
 test("operational fallback financial statements exclude voided sales", () => {
-  assert.ok(html.includes("const salesInRange=state.sales.filter(x=>!x.voided&&sheriDateInReportRange(x.created_at))"));
+  assert.ok(html.includes("const salesInRange=(state.sales||[]).filter(x=>!x.voided&&sheriDateInReportRange(x.created_at))"));
 });
 
 test("staff PIN reset is available to authorized team managers", () => {
