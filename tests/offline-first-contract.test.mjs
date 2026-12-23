@@ -256,11 +256,11 @@ test('Android startup forces the sign-in surface at first paint without waiting 
   assert.match(preview,/id="appRoot" style="display:none"/);
   assert.match(native,/NATIVE_FIRST_PAINT_REVEALED=true/);
   assert.match(native,/NATIVE_SIGNIN_SURFACE_FORCED=/);
-  assert.match(native,/window\\.__AIBOSX_REVEAL_ENTRY/);
-  assert.match(native,/a\\.style\\.display='flex'/);
-  assert.match(native,/p\\.style\\.display='none'/);
-  assert.match(native,/postDelayed\\(startupTimeout,\\s*8000L\\)/);
-  assert.match(native,/verifyEntrySurface\\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 8, true\\)/);
+  assert.match(native,/window\.__AIBOSX_REVEAL_ENTRY/);
+  assert.match(native,/a\.style\.display='flex'/);
+  assert.match(native,/p\.style\.display='none'/);
+  assert.match(native,/postDelayed\(startupTimeout,\s*8000L\)/);
+  assert.match(native,/verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 8, true\)/);
 });
 test('Shericeri records voice offline into durable local storage for later transcription',()=>{
   const voice=body(preview,'const SHERI_OFFLINE_VOICE_DB=','function startVoice(){');
