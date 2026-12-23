@@ -116,3 +116,12 @@ test('performance marks cover auth, security, refresh, sync, voice and documents
   ]) assert.ok(app.includes(mark), 'missing performance mark: ' + mark);
   assert.match(app, /touch-action:manipulation/);
 });
+
+test('PDF export loads the exact pre-cached CDN URLs before fallback CDNs', () => {
+  const start=app.indexOf('async function sheriEnsurePdf()');
+  const end=app.indexOf('async function sheriRenderPdfPreviewHtml(',start);
+  const body=app.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.ok(body.indexOf('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')<body.indexOf('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
+  assert.ok(body.indexOf('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js')<body.indexOf('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'));
+});
