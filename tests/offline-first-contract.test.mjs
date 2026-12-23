@@ -233,7 +233,7 @@ test('Shericeri offline conversation uses the full permission-aware local agent 
 
 test('Shericeri recognizes expanded everyday sales questions in all four languages',async()=>{
   const agent=body(preview,'async function sheriAdvisorLocalAgent(question){','async function askAI(webSearch){');
-  const normalizeQuestion=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/[-–—]/g,' ').replace(/\\s+/g,' ').trim();
+  const normalizeQuestion=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/[-–—]/g,' ').replace(/\s+/g,' ').trim();
   const make=new Function('state','sheriAiAccessScope','sheriUiLangCode','sheriGetAll','money','profit','sheriAdvisorNormalizeQuestion',agent+';return sheriAdvisorLocalAgent;');
   const state={sales:[{id:'s1',qty:2,price:150,created_at:'2026-12-23T08:00:00Z'}],products:[],expenses:[],customers:[],suppliers:[],purchases:[],payments:[],cashEntries:[],journalEntries:[],journalLines:[],accounts:[],auditLog:[],teamMembers:[]};
   const scope={sales:true,inventory:true,customers:true,suppliers:true,expenses:true,finance:true,audit:true,team:true,inventoryCosts:true,payroll:false,contractors:false};
@@ -241,7 +241,7 @@ test('Shericeri recognizes expanded everyday sales questions in all four languag
   for(const [lang,question] of cases){
     const run=make(state,()=>scope,()=>lang,async()=>[],n=>'RF '+Number(n||0).toFixed(2),()=>0,normalizeQuestion);
     const result=await run(question);
-    assert.equal(result.handled,true,lang+' question should be handled');
+    assert.ok(result&&result.handled,lang+' question should be handled; got '+JSON.stringify(result));
     assert.match(result.answer,/RF 300\.00/,lang+' answer should use local sales data');
   }
 });
