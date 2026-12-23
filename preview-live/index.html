@@ -1893,10 +1893,12 @@ async function sheriSyncSaleOperation(op){
     p_expected_server_stock:op.expectedServerStock
   });
   if(error)throw error;
-  if(data?.stock_conflict)await sheriRecordConflict({
-    type:'stock_conflict',product_id:op.productId,local_stock:op.localStock,
-    server_stock:data.server_stock,sale_id:op.record.id,operation:op
-  });
+  if(data?.stock_conflict){
+    await sheriRecordConflict({type:'stock_conflict',product_id:op.productId,local_stock:op.localStock,server_stock:data.server_stock,sale_id:op.record.id,operation:op});
+    const conflict=new Error('Sale stock conflict — manual review is required. The sale remains preserved locally and was not marked synchronized.');
+    conflict.status=422;throw conflict;
+  }
+  if(data?.ok!==true)throw new Error('The server did not confirm the sale and stock movement.');
 }
 async function sheriSyncSaleCartOperation(op){
   const {data,error}=await sb.rpc('shericeri_sync_sale_cart',{
@@ -1910,7 +1912,8 @@ async function sheriSyncSaleCartOperation(op){
       local_stock:conflict.local_stock,server_stock:conflict.server_stock,
       sale_ids:(op.records||[]).map(x=>x.id),operation:op
     });
-    return;
+    const conflict=new Error('Sale cart stock conflict — manual review is required. The complete cart remains preserved locally and was not marked synchronized.');
+    conflict.status=422;throw conflict;
   }
   if(data?.ok!==true)throw new Error('The complete sale cart was not synchronized.');
 }
