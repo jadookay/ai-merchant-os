@@ -2583,11 +2583,7 @@ async function sheriOfflineRouteText(text){
     await sheriLocalTts(answer,currentShericeriLang?.()||'en-US');
     return true;
   }
-  const fallback=sheriLanguageKey()==='rw'
-    ? `Ndi offline, ariko ndacyashobora kureba ibicuruzwa, ububiko, ibyo wagurishije, amafaranga wakoresheje n’inyungu bibitswe kuri telefoni. Ku bushakashatsi bushya cyangwa isesengura ryimbitse, nkeneye internet.`
-    : sheriLanguageKey()==='fr'
-      ? `Je suis hors ligne, mais je peux encore analyser vos ventes, votre stock, vos dépenses et votre bénéfice enregistrés. Pour des recherches récentes ou une analyse approfondie, j’ai besoin d’internet.`
-      : `I’m offline, darling. I can still crunch your saved sales, stock, expenses and profit, but I need internet for fresh research or deeper AI analysis.`;
+  const fallback=typeof sheriAdvisorOfflineClarification==='function'?sheriAdvisorOfflineClarification():`I’m offline. I can answer supported questions from your saved business records, but I will not guess.`;
   sheriDiagSet('Offline route','OFFLINE CAPABILITY LIMIT');
   sheriDiagSet('Offline LLM tokens','0');
   await sheriLocalTts(fallback,currentShericeriLang?.()||'en-US');
