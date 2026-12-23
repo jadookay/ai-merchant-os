@@ -7392,7 +7392,23 @@ async function shericeriRespond(transcript){
     ensureVoicesLoaded(350).catch(()=>{});
   }
 })();
+function sheriRevealSignInImmediately(){
+  // First visible frame is always a usable sign-in surface. Remote auth,
+  // local database restoration, translation packs and optional services
+  // continue in the background and may replace it with the workspace.
+  const auth=document.getElementById('authScreen'),app=document.getElementById('appRoot'),onboarding=document.getElementById('onboardingScreen');
+  if(app)app.style.display='none';
+  if(onboarding)onboarding.style.display='none';
+  if(auth){auth.style.display='flex';auth.setAttribute('aria-hidden','false')}
+  try{if(typeof switchAuthMode==='function')switchAuthMode('signin')}catch(_){}
+  sheriPerfMark('signin-first-paint');
+  return !!auth;
+}
+window.__AIBOSX_REVEAL_ENTRY=sheriRevealSignInImmediately;
 (async function boot(){
+  // Never leave the native shell waiting for a CDN or IndexedDB before
+  // exposing the login screen.
+  sheriRevealSignInImmediately();
   sheriPerfMark('boot-start');
   // Start the offline store while Supabase downloads; neither task waits for
   // the other, and repeated IndexedDB opens share one in-flight request.
