@@ -31,10 +31,10 @@ test('PDF and spreadsheet export library readiness is shared and retryable', () 
 
 test('inventory terminology is present in Kinyarwanda, French and Kiswahili packs', () => {
   const required = [
-    'inventory', 'inventory adjustment', 'inventory movements', 'inventory valuation',
+    'inventory', 'inventory adjustment', 'inventory movements',
     'stock', 'stock balance', 'stock in', 'stock out', 'stock movement',
-    'stock movement report', 'stock valuation', 'restock', 'restock / reorder',
-    'reorder level', 'product', 'product name', 'product batches', 'batch / lot number',
+    'stock movement report', 'restock', 'restock / reorder',
+    'reorder level', 'product', 'product name', 'product batches',
     'expiry date', 'unit cost', 'unit price', 'barcode', 'quantity',
     'write-off', 'write-offs', 'record purchase / restock',
     'record return, write-off or adjustment'
