@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
         if (startupVerified || startupContentCommitted || webView == null) return;
         Log.w(TAG, "STARTUP_TIMEOUT_RECHECK url=" + webView.getUrl());
         handler.removeCallbacks(startupRecoveryFallback);
-        handler.postDelayed(startupRecoveryFallback, 4000L);
+        handler.postDelayed(startupRecoveryFallback, 1500L);
         verifyEntrySurface(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true);
     };
 
@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
                 return;
             }
             if (attempt + 1 < maxAttempts) {
-                handler.postDelayed(() -> verifyEntrySurface(target, stage, attempt + 1, maxAttempts, recoverOnFailure), 350L);
+                handler.postDelayed(() -> verifyEntrySurface(target, stage, attempt + 1, maxAttempts, recoverOnFailure), 150L);
             } else if (recoverOnFailure) {
                 handler.removeCallbacks(startupRecoveryFallback);
                 pageLoadFailed = true;
@@ -227,7 +227,7 @@ public class MainActivity extends Activity {
                 showLoading();
                 handler.removeCallbacks(startupTimeout);
                 handler.removeCallbacks(startupRecoveryFallback);
-                handler.postDelayed(startupTimeout, 18000);
+                handler.postDelayed(startupTimeout, 8000);
             }
 
             @Override public void onPageCommitVisible(WebView view, String url) {
@@ -241,11 +241,15 @@ public class MainActivity extends Activity {
                 handler.removeCallbacks(startupRecoveryFallback);
                 hideRecovery();
                 Log.i(TAG, "NATIVE_FIRST_PAINT_REVEALED=true");
+                // Force the sign-in surface visible immediately at first paint.
+                // This is independent of Supabase/CDN, IndexedDB and optional scripts.
+                view.evaluateJavascript("(function(){try{if(typeof window.__AIBOSX_REVEAL_ENTRY==='function')window.__AIBOSX_REVEAL_ENTRY();var a=document.getElementById('authScreen'),p=document.getElementById('appRoot'),o=document.getElementById('onboardingScreen');if(p)p.style.display='none';if(o)o.style.display='none';if(a){a.style.display='flex';a.setAttribute('aria-hidden','false')}return !!a}catch(e){return false}})()", value -> {
+                    Log.i(TAG, "NATIVE_SIGNIN_SURFACE_FORCED=" + value);
+                    verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 8, true);
+                });
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.saveFile==='function'&&typeof window.AIBOSX_NATIVE.printHtml==='function'})()", value -> Log.i(TAG, "NATIVE_DOCUMENT_BRIDGE_READY=" + value));
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.setOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.getOfflinePinProfile==='function'&&typeof window.AIBOSX_NATIVE.verifyOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.storeOfflineSession==='function'&&typeof window.AIBOSX_NATIVE.getOfflineSession==='function'})()", value -> Log.i(TAG, "NATIVE_OFFLINE_PIN_BRIDGE_READY=" + value));
-                // Reveal the real sign-in/workspace DOM at first paint rather
-                // than waiting for every deferred library and voice asset.
-                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 5, false);
+                // The callback above verifies the forced sign-in surface.
             }
 
             @Override public void onPageFinished(WebView view, String url) {
@@ -817,11 +821,29 @@ public class MainActivity extends Activity {
                     PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                     if (manager == null) throw new IllegalStateException("Android print service is unavailable.");
                     PrintDocumentAdapter adapter = printView.createPrintDocumentAdapter(jobName);
-                    PrintAttributes attributes = new PrintAttributes.Builder()
+                    PrintAttributes.Builder attributesBuilder = new PrintAttributes.Builder()
                             .setResolution(new PrintAttributes.Resolution("aibosx", "AIBOSX", 300, 300))
-                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                            .build();
-                    PrintJob job = manager.print(jobName, adapter, attributes);
+                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS);
+                    // POS receipts use a custom roll width and content-derived height.
+                    // This prevents the Android print framework from silently laying a
+                    // 58/80 mm receipt onto an oversized default A4 sheet.
+                    int receiptWidthMm = html.contains("@page{size:80mm") ? 80
+                            : html.contains("@page{size:58mm") ? 58 : 0;
+                    if (receiptWidthMm > 0) {
+                        int contentHeightPx = printView.getContentHeight();
+                        int receiptHeightMils = contentHeightPx > 0
+                                ? Math.max(1000, Math.min(50000, Math.round(contentHeightPx * 1000f / 96f) + 100))
+                                : 10000;
+                        int receiptWidthMils = Math.round(receiptWidthMm * 1000f / 25.4f);
+                        PrintAttributes.MediaSize receiptMedia = new PrintAttributes.MediaSize(
+                                "AIBOSX_RECEIPT_" + receiptWidthMm + "MM_" + receiptHeightMils,
+                                receiptWidthMm + " mm thermal receipt",
+                                receiptWidthMils, receiptHeightMils);
+                        attributesBuilder.setMediaSize(receiptMedia);
+                        Log.i(TAG, "PRINT_RECEIPT_MEDIA_SIZE widthMm=" + receiptWidthMm
+                                + " heightMils=" + receiptHeightMils + " contentHeightPx=" + contentHeightPx);
+                    }
+                    PrintJob job = manager.print(jobName, adapter, attributesBuilder.build());
                     if (job == null) releasePrintView(printView);
                     else monitorPrintJob(job, printView);
                 } catch (Exception ex) {

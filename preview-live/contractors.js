@@ -60,6 +60,12 @@
   draw();
   if(contractorsOffline()&&!data.contractors.length&&!data.invoices.length&&!data.payments.length&&!data.remittances.length){const panel=$('ctDirectory');if(panel)panel.textContent=t('offlineNoCache')}
  }
+ window.aibosContractorAdvisorSnapshot=function(){
+  if(!state.merchant||!sheriCan('manage_finance'))return {authorized:false};
+  return {authorized:true,available:Array.isArray(data.contractors)&&Array.isArray(data.invoices),
+    contractors:Array.isArray(data.contractors)?data.contractors:[],invoices:Array.isArray(data.invoices)?data.invoices:[],
+    payments:Array.isArray(data.payments)?data.payments:[],remittances:Array.isArray(data.remittances)?data.remittances:[]};
+ };
  async function saveContractor(){try{guard();if(!$('ctConfirm').checked)throw new Error(t('confirmError'));
  const args={p_merchant_id:state.merchant.id,p_contractor_code:$('ctCode').value.trim(),p_contractor_kind:$('ctKind').value,p_legal_name:$('ctName').value.trim(),p_trading_name:$('ctTrading').value.trim()||null,p_tin:$('ctTin').value.trim()||null,p_email:$('ctEmail').value.trim()||null,p_phone:$('ctPhone').value.trim()||null,p_rssb_self_managed:$('ctRssb').value==='true',p_rssb_member_number:$('ctRssbNo').value.trim()||null,p_engagement_type:$('ctType').value,p_contract_number:$('ctContract').value.trim(),p_contract_start:$('ctStart').value,p_contract_end:$('ctEnd').value||null,p_service_description:$('ctService').value.trim(),p_contract_value:Number($('ctValue').value||0),p_rra_notified_on:$('ctNotified').value||null,p_notes:$('ctNotes').value.trim()||null};
  if(!args.p_contractor_code||!args.p_legal_name||!args.p_contract_number||!args.p_contract_start||!args.p_service_description||!Number.isFinite(args.p_contract_value)||args.p_contract_value<0)throw new Error(t('offlineContractorRequired'));

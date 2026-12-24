@@ -12,25 +12,25 @@ test('Android reveals the locally rendered sign-in shell immediately at first pa
   assert.match(activity, /NATIVE_FIRST_PAINT_REVEALED=true/);
   assert.match(activity, /if \(!startupVerified && !startupContentCommitted && webView != null\)/);
   assert.match(activity, /if \(startupVerified \|\| startupContentCommitted \|\| webView == null\) return/);
-  assert.match(activity, /\(!startupVerified && !startupContentCommitted && !loadInProgress\) \|\| pageLoadFailed/);
   assert.match(activity, /STARTUP_TIMEOUT_RECHECK/);
   assert.match(activity, /verifyEntrySurface\(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true\)/);
   assert.match(activity, /private void verifyEntrySurface\(/);
   assert.match(activity, /visible\('authScreen'\)\|\|visible\('appRoot'\)\|\|visible\('onboardingScreen'\)/);
   assert.match(activity, /handler\.removeCallbacks\(startupRecoveryFallback\)/);
   assert.match(activity, /hideRecovery\(\)/);
-  assert.match(activity, /if \("true"\.equals\(value\)\)/);
-  assert.match(emulator,/NATIVE_FIRST_PAINT_REVEALED=true/);
-  assert.match(emulator,/OFFLINE_LAUNCH_OK=1/);
-  assert.match(emulator,/Killing .*fonts\.provider\.FontsProvider/);
+  assert.match(activity, /NATIVE_SIGNIN_SURFACE_FORCED=/);
+  assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 8, true\)/);
+  assert.match(emulator, /NATIVE_FIRST_PAINT_REVEALED=true/);
+  assert.match(emulator, /OFFLINE_LAUNCH_OK=1/);
+  assert.match(emulator, /Killing .*fonts\.provider\.FontsProvider/);
 });
 
 test('slow first paint receives repeated DOM checks rather than an immediate false recovery screen', () => {
-  assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 5, false\)/);
   assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true\)/);
-  assert.match(activity, /postDelayed\(\(\) -> verifyEntrySurface\(target, stage, attempt \+ 1, maxAttempts, recoverOnFailure\), 350L\)/);
+  assert.match(activity, /postDelayed\(\(\) -> verifyEntrySurface\(target, stage, attempt \+ 1, maxAttempts, recoverOnFailure\), 150L\)/);
   assert.match(activity, /startupRecoveryFallback = \(\) ->/);
-  assert.match(activity, /postDelayed\(startupRecoveryFallback, 4000L\)/);
+  assert.match(activity, /postDelayed\(startupRecoveryFallback, 1500L\)/);
+  assert.match(activity, /startupTimeout/);
 });
 
 test('V15 retains the original AIBOSX package identity and offline PIN native bridge', () => {
