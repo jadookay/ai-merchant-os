@@ -288,3 +288,12 @@ test('POS receipt preview stays at the selected thermal paper width',()=>{
   assert.ok(native.includes("new PrintAttributes.MediaSize"));
   assert.ok(native.includes("printView.getContentHeight()"));
 });
+
+test('Shericeri keeps all four voice languages selectable even when offline engines are not installed',()=>{
+  const selector=body(preview,'<select id="shericeriLang"','</select>');
+  for(const code of ['en-US','fr-FR','rw-RW','sw-KE']){
+    const option=selector.match(new RegExp('<option value="'+code+'"[^>]*>'));
+    assert.ok(option,'Missing Shericeri language '+code);
+    assert.doesNotMatch(option[0],/\sdisabled(?:=|\s|>)/,'Language must remain selectable: '+code);
+  }
+});
