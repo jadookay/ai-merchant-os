@@ -8762,7 +8762,7 @@ function renderReports(){sheriHideInternalAccountingUi();if(!state.merchant||!do
       const repairableFallback=!!fallbackAudit?.invalid?.some(item=>
         ['sale','sale_cogs','expense','purchase'].includes(item.entry?.source_type));
       fallbackRepairButton.style.display=repairableFallback?'inline-flex':'none';
-      fallbackRepairButton.textContent=sheriPendingText('Review and repair missing ledger entries');
+      fallbackRepairButton.textContent=sheriLocalized('Review and repair missing ledger entries','Examiner et réparer les écritures manquantes','Genzura kandi ukosore inyandiko z’ibaruramari zabuze','Kagua na urekebishe rekodi za leja zinazokosekana');
     }
     return;
   }
