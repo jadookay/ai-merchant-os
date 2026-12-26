@@ -154,7 +154,7 @@ test('financial reports rehydrate the local accounting ledger when opened offlin
   const fallback=reports.slice(0,reports.indexOf('const integrity=accLedgerIntegrity(reportEnd)'));
   assert.match(fallback,/canReviewFallback=navigator\.onLine&&accServerSnapshotAuthoritative/);
   assert.match(fallback,/accLedgerIntegrity\(reportEnd\)/);
-  assert.match(fallback,/\['sale','sale_cogs','expense','purchase'\]/);
+  assert.match(fallback,/\['sale','sale_cogs','expense','payment','purchase'\]/);
   assert.match(fallback,/fallbackRepairButton\.style\.display=repairableFallback\?'inline-flex':'none'/);
   assert.match(fallback,/sheriLocalized\('Review and repair missing ledger entries'/);
 });
