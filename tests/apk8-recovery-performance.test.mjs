@@ -24,20 +24,19 @@ test('navigation does not rebuild the hydrated workspace and accounting setup is
   assert.doesNotMatch(html,/accEnsureBase\(\)\.then\(\(\)=>\{renderMoney\(\);renderReports\(\)\}\)/);
 });
 
-test('online sign-in overlaps local snapshot reads with mandatory device authorization without rendering early',()=>{
+test('online sign-in verifies device authorization before hydrating or rendering cached business data',()=>{
   const start=html.indexOf('async function sheriRunAuthBootstrap(sess){');
   const end=html.indexOf('function sheriIsActuallyOffline()',start);
   assert.ok(start>=0&&end>start);
   const auth=html.slice(start,end);
-  const snapshotStart=auth.indexOf('localSnapshotPromise=sheriLoadLocalSnapshot(state.merchant.id)');
   const authCheck=auth.indexOf('const authorized=await sheriVerifyActiveStaffMembership');
-  const snapshotAwait=auth.indexOf('const localLoaded=localSnapshotPromise?await localSnapshotPromise');
-  const render=auth.indexOf('render();',snapshotAwait);
-  assert.ok(snapshotStart>=0&&authCheck>snapshotStart,'local snapshot loading must overlap the online authorization request');
-  assert.ok(snapshotAwait>authCheck&&render>snapshotAwait,'workspace must not render until authorization and local hydration are both complete');
-  assert.match(auth,/sheriPerfMark\('local-snapshot-started'\)/);
-  assert.match(auth,/sheriPerfMark\('membership-check-started'\)/);
-  assert.match(auth,/sheriPerfMark\('local-snapshot-ready'\)/);
+  const snapshotStart=auth.indexOf('const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id)');
+  const render=auth.indexOf('render();',snapshotStart);
+  assert.ok(authCheck>=0&&snapshotStart>authCheck,'cached business data must not be hydrated before mandatory online authorization');
+  assert.ok(render>snapshotStart,'workspace must not render before local snapshot restoration completes');
+  assert.match(auth,/sheriPerfMark\\('membership-check-started'\\)/);
+  assert.match(auth,/sheriPerfMark\\('local-snapshot-started'\\)/);
+  assert.match(auth,/sheriPerfMark\\('local-snapshot-ready'\\)/);
 });
 
 test('locale DOM observer batches translated nodes and skips work for English',()=>{
