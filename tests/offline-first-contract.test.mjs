@@ -134,10 +134,20 @@ test('financial reports rehydrate the local accounting ledger when opened offlin
   assert.match(show,/if\(v==='reports'\)\s*\{/);
   assert.match(show,/drawLocalReports\(\)/);
   assert.match(show,/sheriIsActuallyOffline\(\)&&state\.merchant\?\.id/);
-  assert.match(show,/sheriLoadAccountingSnapshot\(state\.merchant\.id\)/);
+  assert.match(show,/sheriLoadLocalSnapshot\(state\.merchant\.id\)/);
   const reports=body(preview,'function renderReports(){','\nfunction sheriWrapSyncBatch(');
   assert.match(reports,/if\(!ledgerReady\)/);
   assert.match(reports,/document\.getElementById\('accPL'\)\.innerHTML/);
   assert.match(reports,/document\.getElementById\('accCF'\)\.innerHTML/);
   assert.match(reports,/Local ledger snapshot is incomplete/);
+});
+
+
+test('offline PIN unlock restores operational and accounting records before rendering the workspace',()=>{
+  const unlock=preview.slice(preview.indexOf('async function unlockWithPin'),preview.indexOf('window.__AIBOSX_BROWSER_UNLOCK_VAULT'));
+  assert.match(unlock,/sheriLoadLocalSnapshot\(profile\.merchantId\)/);
+  assert.match(unlock,/if\(!snapshotLoaded\)throw new Error/);
+  const local=body(preview,'async function sheriLoadLocalSnapshot(merchantId){','function sherriSyncKick(){');
+  for(const store of ['products','sales','expenses','customers','suppliers','purchases','cashEntries','budgets'])assert.match(local,new RegExp("sheriGetAll\\('"+store+"'\\)"));
+  assert.match(local,/await sheriLoadAccountingSnapshot\(merchantId\)/);
 });
