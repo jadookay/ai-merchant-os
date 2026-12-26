@@ -35,6 +35,11 @@ test('all PIN set and verify callsites select native three-arg or browser four-a
     const calls = callsUntilStatementEnd(app, method);
     assert.ok(calls.length >= 2, method + ' should cover all setup/change/unlock paths');
     for (const call of calls) {
+      if (method === 'verifyOfflinePin' && call.includes('verifyOfflinePin(passphrase')) {
+        assert.ok(app.includes('window.__AIBOSX_BROWSER_UNLOCK_VAULT=async function'), 'the passphrase helper is browser-vault-only');
+        assert.match(call, /sheriDeviceIdentity\(\)\.id/, 'browser-only unlock includes its device identity');
+        continue;
+      }
       assert.match(call, /isBrowserVault\s*\?\s*\[/, method + ' must branch for browser vault');
       assert.match(call, /:\s*\[/, method + ' must retain native three-argument form');
     }
