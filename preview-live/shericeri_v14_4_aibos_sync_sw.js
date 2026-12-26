@@ -4,6 +4,8 @@ const APP='./index.html';
 const APP_URL=new URL(APP,self.registration.scope).href;
 const BRAND_LOGO='./assets/aibosx-logo.webp';
 const BRAND_LOGO_URL=new URL(BRAND_LOGO,self.registration.scope).href;
+const BRAND_SLOGAN='./assets/boss-your-business.svg';
+const BRAND_SLOGAN_URL=new URL(BRAND_SLOGAN,self.registration.scope).href;
 const RELEASE='V14.4.108';
 const ZXING_FALLBACK_URL='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const CORE_ASSETS=[
@@ -65,6 +67,8 @@ self.addEventListener('install',event=>{
         }catch(_){}
         // Pre-cache the official AIBOSX logo so the app remains branded offline.
         try{const logo=await fetch(BRAND_LOGO_URL,{cache:'reload'});if(logo&&logo.ok)await cache.put(BRAND_LOGO_URL,logo.clone());}catch(_){}
+        // Keep the brand slogan visible when the merchant opens the app offline.
+        try{const slogan=await fetch(BRAND_SLOGAN_URL,{cache:'reload'});if(slogan&&slogan.ok)await cache.put(BRAND_SLOGAN_URL,slogan.clone());}catch(_){}
         // Cache every first-party script needed by the full business workspace.
         // These modules may be opened lazily, so relying only on runtime caching
         // would leave a fresh offline browser without payroll/contractor/POS UI.

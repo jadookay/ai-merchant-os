@@ -775,6 +775,7 @@ test("AIBOSX official logo and product name are applied to the preview app", () 
   assert.match(previewHtml, /<title>AIBOSX — AI Business Operating System<\/title>/);
   assert.match(previewHtml, /ISOLATED AIBOSX PREVIEW/);
   assert.equal((previewHtml.match(/src="assets\/aibosx-logo\.webp"/g)||[]).length,3);
+  assert.match(previewHtml, /src="assets\/boss-your-business\.svg"/);
   assert.match(previewHtml, /aibosx-official-branding-v1/);
   assert.match(previewHtml, /Do not record transactions offline; changes may be lost/);
 });
@@ -782,6 +783,8 @@ test("AIBOSX official logo and product name are applied to the preview app", () 
 test("AIBOSX logo is pre-cached by the service worker for offline branding", () => {
   assert.match(previewServiceWorker, /const BRAND_LOGO='\.\/assets\/aibosx-logo\.webp'/);
   assert.match(previewServiceWorker, /cache\.put\(BRAND_LOGO_URL,logo\.clone\(\)\)/);
+  assert.match(previewServiceWorker, /const BRAND_SLOGAN='\.\/assets\/boss-your-business\.svg'/);
+  assert.match(previewServiceWorker, /cache\.put\(BRAND_SLOGAN_URL,slogan\.clone\(\)\)/);
 });
 
 test("installable preview manifest uses AIBOSX branding", () => {
