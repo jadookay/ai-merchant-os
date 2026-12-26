@@ -85,6 +85,8 @@ public class MainActivity extends Activity {
     private boolean startupContentCommitted = false;
     private boolean pageLoadFailed = false;
     private boolean loadInProgress = false;
+    private int rendererCrashRecoveryAttempts = 0;
+    private long lastRendererCrashAt = 0L;
     private final Runnable startupRecoveryFallback = () -> {
         if (!startupVerified && !startupContentCommitted && webView != null) {
             Log.e(TAG, "STARTUP_TIMEOUT url=" + webView.getUrl());
@@ -102,7 +104,7 @@ public class MainActivity extends Activity {
 
     private void verifyEntrySurface(WebView target, String stage, int attempt, int maxAttempts, boolean recoverOnFailure) {
         if (target == null || target != webView || startupVerified) return;
-        String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
+        String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return window.__AIBOSX_APP_BOOT_READY===true&&(visible('authScreen')||visible('appRoot')||visible('onboardingScreen'));})()";
         target.evaluateJavascript(probe, value -> {
             if (target != webView || startupVerified) return;
             Log.i(TAG, stage + "=" + value);
@@ -166,6 +168,12 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
         webView = new WebView(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // Keep the foreground WebView renderer bound to the app process priority;
+            // low-memory Android devices must not casually kill the active business UI.
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_BOUND, true);
+            Log.i(TAG, "WEBVIEW_RENDERER_PRIORITY_BOUND=true");
+        }
         webView.setBackgroundColor(Color.WHITE);
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -284,10 +292,18 @@ public class MainActivity extends Activity {
 
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 boolean rendererCrashed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && detail.didCrash();
-                Log.e(TAG, "WEBVIEW_RENDERER_GONE crashed=" + rendererCrashed);
+                long now = SystemClock.elapsedRealtime();
+                if (now - lastRendererCrashAt > 120000L) rendererCrashRecoveryAttempts = 0;
+                lastRendererCrashAt = now;
+                rendererCrashRecoveryAttempts++;
+                Log.e(TAG, "WEBVIEW_RENDERER_GONE crashed=" + rendererCrashed
+                        + " recovery_attempt=" + rendererCrashRecoveryAttempts
+                        + " free_heap_bytes=" + Runtime.getRuntime().freeMemory()
+                        + " max_heap_bytes=" + Runtime.getRuntime().maxMemory());
                 startupVerified = false;
                 startupContentCommitted = false;
                 pageLoadFailed = true;
+                loadInProgress = false;
                 handler.removeCallbacks(startupTimeout);
                 handler.removeCallbacks(startupRecoveryFallback);
                 if (webView != null) {
@@ -296,8 +312,19 @@ public class MainActivity extends Activity {
                     webView = null;
                 }
                 createWebView();
-                showRecovery("AIBOSX restarted its app display",
-                        "Android stopped the page renderer. Retry to reopen the sign-in screen.");
+                if (rendererCrashRecoveryAttempts == 1) {
+                    Log.w(TAG, "WEBVIEW_RENDERER_AUTO_RECOVERY=1");
+                    handler.postDelayed(() -> {
+                        if (webView != null && !isFinishing()) {
+                            showLoading();
+                            loadAppUrl();
+                        }
+                    }, 500L);
+                } else {
+                    Log.e(TAG, "WEBVIEW_RENDERER_AUTO_RECOVERY_EXHAUSTED=true");
+                    showRecovery("AIBOSX needs attention",
+                            "Android stopped the app display more than once. Retry to reopen AIBOSX.");
+                }
                 return true;
             }
         });
