@@ -192,6 +192,16 @@ DECLARE
   v_helper regprocedure := 'private.user_can_access_merchant(uuid,text)'::regprocedure;
   v_overbroad integer;
 BEGIN
+  IF has_table_privilege('anon','public.team_login_attempts','SELECT')
+     OR has_table_privilege('anon','public.team_login_attempts','INSERT')
+     OR has_table_privilege('anon','public.team_login_attempts','UPDATE')
+     OR has_table_privilege('anon','public.team_login_attempts','DELETE')
+     OR has_table_privilege('authenticated','public.team_login_attempts','SELECT')
+     OR has_table_privilege('authenticated','public.team_login_attempts','INSERT')
+     OR has_table_privilege('authenticated','public.team_login_attempts','UPDATE')
+     OR has_table_privilege('authenticated','public.team_login_attempts','DELETE') THEN
+    RAISE EXCEPTION 'team_login_attempts must remain RPC-only and inaccessible to client roles.';
+  END IF;
   IF NOT has_function_privilege('authenticated',v_helper,'EXECUTE') THEN
     RAISE EXCEPTION 'authenticated must retain private.user_can_access_merchant for RLS policies.';
   END IF;
