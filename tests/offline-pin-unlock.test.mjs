@@ -15,7 +15,7 @@ test('offline PIN is a four-digit Android Keystore-backed verifier', () => {
   assert.match(java, /OFFLINE_PIN_VALIDITY_MS/);
   assert.match(java, /Cipher.getInstance\("AES\/GCM\/NoPadding"\)/);
   assert.match(java, /KeyProperties.KEY_ALGORITHM_AES/);
-  assert.match(java, /public boolean storeOfflineSession/);
+  assert.match(java, /public boolean storeOfflineSession\(String accessToken, String refreshToken, String userId, String merchantId\)/);
   assert.match(java, /public String getOfflineSession/);
   assert.match(java, /!hasValidatedNetwork\(\).*pin == null/);
   assert.match(java, /hasValidatedNetwork\(\).*pin == null/);
@@ -27,7 +27,7 @@ test('offline PIN is bound to the previously authorized user and merchant', () =
   assert.match(html, /cached\.user_id===profile\.userId\|\|cached\.local_user_id===profile\.userId\|\|cached\.membership\?\.user_id===profile\.userId/);
   assert.match(html, /snapshot\.device_id!==device\.id/);
   assert.match(html, /snapshot\.user_id!==profile\.userId/);
-  assert.match(html, /verifyOfflinePin\?\.\(pin,profile\.userId,profile\.merchantId,sheriDeviceIdentity\(\)\.id\)/);
+  assert.match(html, /b\?\.verifyOfflinePin\?\.\(\.\.\.\(b\?\.isBrowserVault\?\[pin,profile\.userId,profile\.merchantId,sheriDeviceIdentity\(\)\.id\]:\[pin,profile\.userId,profile\.merchantId\]\)\)/);
 });
 
 test('PIN-only access restores local snapshots without creating a server session', () => {
@@ -47,9 +47,9 @@ test('PIN setup saves the local business snapshots before enabling unlock', () =
   const setup = html.indexOf('async function maybeOfferPinSetup()');
   const snapshot = html.indexOf('await sheriSaveSnapshot();', setup);
   const accounting = html.indexOf('await sheriSaveAccountingSnapshot();', snapshot);
-  const setPin = html.indexOf('bridge().setOfflinePin(pin,session.user.id,state.merchant.id,sheriDeviceIdentity().id)', accounting);
+  const setPin = html.indexOf('b.setOfflinePin(...(b.isBrowserVault?[pin,session.user.id,state.merchant.id,sheriDeviceIdentity().id]:[pin,session.user.id,state.merchant.id]))', accounting);
   assert.ok(snapshot >= 0 && accounting > snapshot && setPin > accounting);
-  assert.ok(html.indexOf('bridge().storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id)', setPin) > setPin);
+  assert.ok(html.indexOf('storeOfflineSession?.(...(bridge()?.isBrowserVault?', setPin) > setPin);
   assert.match(html, /function changeOfflinePin\(\)/);
   assert.match(html, /aibosxChangeOfflinePin/);
 });
