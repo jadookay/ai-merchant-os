@@ -6,7 +6,7 @@ const app = readFileSync(new URL('../preview-live/index.html', import.meta.url),
 const native = readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java', import.meta.url), 'utf8');
 
 function callsUntilStatementEnd(source, method) {
-  const pattern = new RegExp(method + "\\?\\.\\s*\\(", 'g');
+  const pattern = new RegExp(method + "(?:\\?\\.)?\\s*\\(", 'g');
   return [...source.matchAll(pattern)].map(match => {
     const end = source.indexOf(';', match.index);
     return source.slice(match.index, end < 0 ? source.length : end + 1);
