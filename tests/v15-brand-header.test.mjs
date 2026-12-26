@@ -18,3 +18,13 @@ test('V15 sidebar displays the complete AIBOSX logo and Boss Your Business sloga
   assert.ok(worker.includes("const BRAND_SLOGAN='./assets/boss-your-business.svg'"));
   assert.ok(worker.includes('cache.put(BRAND_SLOGAN_URL,slogan.clone())'));
 });
+
+test('sign-in logo and white slogan fit narrow phone headers without clipping', () => {
+  assert.ok(app.includes('aibosx-signin-brand-fit-v2'));
+  assert.ok(app.includes('width:min(100%,270px)!important'));
+  assert.ok(app.includes('height:auto!important'));
+  assert.ok(app.includes('max-height:104px!important'));
+  assert.ok(app.includes('width:min(100%,220px)!important'));
+  assert.ok(app.includes('@media(max-width:480px)'));
+  assert.ok(app.includes('overflow:visible!important'));
+});
