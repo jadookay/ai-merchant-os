@@ -134,6 +134,11 @@ test('Android cold start waits for the complete app boot and recovers once from 
   assert.doesNotMatch(native,/showRecovery\("AIBOSX restarted its app display"/);
 });
 
+test('historical COGS repair is limited to sales whose stock was actually applied',()=>{
+  const repair=body(preview,'async function accEnsureOperationalLedger({approved=false}={}){','function accShowRepairConfirmation(');
+  assert.match(repair,/if\(s\.stock_applied&&cost>0&&inv&&cogs\)/);
+});
+
 test('financial reports rehydrate the local accounting ledger when opened offline',()=>{
   const show=body(preview,'function show(v,fromBack=false){','function sheriRecentActivitiesHtml(){');
   assert.match(show,/if\(v==='reports'\)\{/);
