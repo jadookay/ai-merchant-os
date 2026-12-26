@@ -125,7 +125,7 @@ test('Android cold start waits for the complete app boot and recovers once from 
   assert.match(native,/window\.__AIBOSX_APP_BOOT_READY===true/);
   assert.match(native,/webView\.setRendererPriorityPolicy\(WebView\.RENDERER_PRIORITY_BOUND,\s*true\)/);
   assert.match(native,/WEBVIEW_RENDERER_AUTO_RECOVERY=1/);
-  assert.match(native,/handler\.postDelayed\(\(\)->\{[\s\S]*?loadAppUrl\(\)/);
+  assert.match(native,/handler\.postDelayed\(\(\)\s*->\s*\{[\s\S]*?loadAppUrl\(\)/);
   assert.doesNotMatch(native,/showRecovery\("AIBOSX restarted its app display"/);
 });
 
