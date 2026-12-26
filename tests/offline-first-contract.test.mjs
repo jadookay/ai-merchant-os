@@ -125,9 +125,10 @@ test('offline staff cannot silently create a missing accounting chart',async()=>
   assert.equal(state.accounts.length,0);
 });
 
-test('Android cold start waits for the complete app boot and recovers once from a killed WebView renderer',()=>{
+test('Android cold start reveals the sign-in surface before complete app boot and recovers once from a killed WebView renderer',()=>{
   assert.match(preview,/window\.__AIBOSX_APP_BOOT_READY=true/);
-  assert.match(native,/window\.__AIBOSX_APP_BOOT_READY===true/);
+  assert.match(native,/return visible\('authScreen'\)\|\|visible\('appRoot'\)\|\|visible\('onboardingScreen'\)/);
+  assert.doesNotMatch(native,/window\.__AIBOSX_APP_BOOT_READY===true/);
   assert.match(native,/webView\.setRendererPriorityPolicy\(WebView\.RENDERER_PRIORITY_BOUND,\s*true\)/);
   assert.match(native,/WEBVIEW_RENDERER_AUTO_RECOVERY=1/);
   assert.match(native,/handler\.postDelayed\(\(\)\s*->\s*\{[\s\S]*?loadAppUrl\(\)/);
