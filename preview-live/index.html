@@ -13113,6 +13113,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(!belongs)throw new Error('This phone no longer has the saved workspace for this account.');
       const loaded=await sheriLoadLocalSnapshot(profile.merchantId);
       if(!loaded||!state.merchant||!merchantProfileComplete(state.merchant))throw new Error('The saved business workspace is incomplete on this phone.');
+      sheriAccountingBaseReady=Array.isArray(state.accounts)&&Array.isArray(state.journalEntries)&&Array.isArray(state.journalLines);
       state.currentMembership=cached.membership||null;
       session={user:{id:profile.userId},access_token:null,offlinePinUnlock:true};
       window.__SHERI_OFFLINE_PIN_SESSION=true;
