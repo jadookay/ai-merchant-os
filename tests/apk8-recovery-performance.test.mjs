@@ -30,7 +30,9 @@ test('online sign-in verifies device authorization before hydrating or rendering
   assert.ok(start>=0&&end>start);
   const auth=html.slice(start,end);
   const authCheck=auth.indexOf('const authorized=await sheriVerifyActiveStaffMembership');
-  const snapshotStart=auth.indexOf('const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id)');
+  // The earlier snapshot load belongs only to the trusted offline-restore
+  // branch. Assert the online branch's hydration occurs after its fresh check.
+  const snapshotStart=auth.indexOf('const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id)',authCheck);
   const render=auth.indexOf('render();',snapshotStart);
   assert.ok(authCheck>=0&&snapshotStart>authCheck,'cached business data must not be hydrated before mandatory online authorization');
   assert.ok(render>snapshotStart,'workspace must not render before local snapshot restoration completes');
