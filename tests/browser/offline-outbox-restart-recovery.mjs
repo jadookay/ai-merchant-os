@@ -208,6 +208,72 @@ try{
   ]);
   assert.equal(finalState.serverCommitCount,1,'the server-side transaction must be committed once');
 
+  // Seed a complete, internally balanced finance snapshot and prove that the
+  // actual Reports renderer can restore and display it after an offline restart.
+  await page.evaluate(async()=>{
+    localStorage.setItem('__aibos_test_online','false');
+    window.dispatchEvent(new Event('offline'));
+    const merchantId='10000000-0000-4000-8000-000000000001';
+    const saleId='70000000-0000-4000-8000-000000000101';
+    const entryIds={sale:'71000000-0000-4000-8000-000000000101',cogs:'71000000-0000-4000-8000-000000000102',opening:'71000000-0000-4000-8000-000000000103'};
+    const accountIds={cash:'72000000-0000-4000-8000-000000000101',inventory:'72000000-0000-4000-8000-000000000102',sales:'72000000-0000-4000-8000-000000000103',cogs:'72000000-0000-4000-8000-000000000104',equity:'72000000-0000-4000-8000-000000000105'};
+    state.merchant={id:merchantId,user_id:'20000000-0000-4000-8000-000000000001',name:'Offline financial report simulation'};
+    state.products=[{id:'40000000-0000-4000-8000-000000000101',merchant_id:merchantId,name:'Report test item',stock:0,cost:25,sell:50,active:true}];
+    state.sales=[{id:saleId,merchant_id:merchantId,product_id:state.products[0].id,product_name_snapshot:'Report test item',qty:1,price:50,cost:25,stock_applied:true,voided:false,created_at:'2026-12-26T08:00:00.000Z'}];
+    state.expenses=[];state.memory=[];state.customers=[];state.suppliers=[];state.purchases=[];state.productBatches=[];state.cashEntries=[];state.budgets=[];
+    state.accounts=[
+      {id:accountIds.cash,merchant_id:merchantId,code:'1000',name:'Cash',type:'asset',normal_balance:'debit',active:true},
+      {id:accountIds.inventory,merchant_id:merchantId,code:'1200',name:'Inventory',type:'asset',normal_balance:'debit',active:true},
+      {id:accountIds.sales,merchant_id:merchantId,code:'4000',name:'Sales revenue',type:'income',normal_balance:'credit',active:true},
+      {id:accountIds.cogs,merchant_id:merchantId,code:'5000',name:'Cost of goods sold',type:'cogs',normal_balance:'debit',active:true},
+      {id:accountIds.equity,merchant_id:merchantId,code:'3000',name:'Owner equity',type:'equity',normal_balance:'credit',active:true}
+    ];
+    state.journalEntries=[
+      {id:entryIds.sale,merchant_id:merchantId,entry_date:'2026-12-26',description:'POS sale',source_type:'sale',source_id:saleId,voided:false},
+      {id:entryIds.cogs,merchant_id:merchantId,entry_date:'2026-12-26',description:'POS cost of goods sold',source_type:'sale_cogs',source_id:saleId,voided:false},
+      {id:entryIds.opening,merchant_id:merchantId,entry_date:'2026-12-25',description:'Opening inventory',source_type:'product_opening_stock',source_id:state.products[0].id,voided:false}
+    ];
+    state.journalLines=[
+      {id:'73000000-0000-4000-8000-000000000101',merchant_id:merchantId,journal_entry_id:entryIds.sale,account_id:accountIds.cash,debit:50,credit:0},
+      {id:'73000000-0000-4000-8000-000000000102',merchant_id:merchantId,journal_entry_id:entryIds.sale,account_id:accountIds.sales,debit:0,credit:50},
+      {id:'73000000-0000-4000-8000-000000000103',merchant_id:merchantId,journal_entry_id:entryIds.cogs,account_id:accountIds.cogs,debit:25,credit:0},
+      {id:'73000000-0000-4000-8000-000000000104',merchant_id:merchantId,journal_entry_id:entryIds.cogs,account_id:accountIds.inventory,debit:0,credit:25},
+      {id:'73000000-0000-4000-8000-000000000105',merchant_id:merchantId,journal_entry_id:entryIds.opening,account_id:accountIds.inventory,debit:25,credit:0},
+      {id:'73000000-0000-4000-8000-000000000106',merchant_id:merchantId,journal_entry_id:entryIds.opening,account_id:accountIds.equity,debit:0,credit:25}
+    ];
+    state.invoices=[];state.bills=[];state.payments=[];state.bankAccounts=[];state.taxRates=[];state.recurringTransactions=[];state.accountingSettings=null;state.auditLog=[];
+    await sheriSaveSnapshot();
+    await sheriSaveAccountingSnapshot();
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof sheriLoadLocalSnapshot==='function'&&typeof renderReports==='function',{timeout:20000});
+  const offlineReport=await page.evaluate(async()=>{
+    const loaded=await sheriLoadLocalSnapshot('10000000-0000-4000-8000-000000000001');
+    if(!loaded)throw new Error('Seeded merchant snapshot was not restored');
+    renderReports();
+    return {
+      online:navigator.onLine,
+      accounts:state.accounts.length,
+      journalEntries:state.journalEntries.length,
+      journalLines:state.journalLines.length,
+      trialBalance:document.getElementById('accTB')?.innerText||'',
+      generalLedger:document.getElementById('accGL')?.innerText||'',
+      profitLoss:document.getElementById('accPL')?.innerText||'',
+      balanceSheet:document.getElementById('accBS')?.innerText||''
+    };
+  });
+  assert.equal(offlineReport.online,false,'the report restoration scenario must remain offline');
+  assert.equal(offlineReport.accounts,5);
+  assert.equal(offlineReport.journalEntries,3);
+  assert.equal(offlineReport.journalLines,6);
+  assert.doesNotMatch(offlineReport.trialBalance,/Local ledger snapshot is incomplete/);
+  assert.doesNotMatch(offlineReport.generalLedger,/Accounting ledger not installed yet/);
+  assert.match(offlineReport.trialBalance,/Debit|Credit|1000|1200/);
+  assert.match(offlineReport.generalLedger,/Cash|Sales revenue|5000/);
+  assert.match(offlineReport.profitLoss,/50/);
+  assert.match(offlineReport.balanceSheet,/50/);
+  console.log('PASS: complete financial statements rehydrate from IndexedDB and render after offline restart.');
+
   console.log('PASS: real app IndexedDB outbox survives offline reload.');
   console.log('PASS: lost sale-sync response leaves a retryable durable queue item.');
   console.log('PASS: reconnect retries the same transaction ID and clears the queue after idempotent confirmation.');
