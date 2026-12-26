@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
 
     private void verifyEntrySurface(WebView target, String stage, int attempt, int maxAttempts, boolean recoverOnFailure) {
         if (target == null || target != webView || startupVerified) return;
-        String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return window.__AIBOSX_APP_BOOT_READY===true&&(visible('authScreen')||visible('appRoot')||visible('onboardingScreen'));})()";
+        String probe = "(function(){const visible=id=>{const e=document.getElementById(id);if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return visible('authScreen')||visible('appRoot')||visible('onboardingScreen');})()";
         target.evaluateJavascript(probe, value -> {
             if (target != webView || startupVerified) return;
             Log.i(TAG, stage + "=" + value);
