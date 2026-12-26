@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const root = new URL('../', import.meta.url);
 const appPath = new URL('../preview-live/index.html', import.meta.url);
 const source = readFileSync(appPath, 'utf8').replace(/\r\n/g, '\n');
 const sourceBlobSha = createHash('sha1')
@@ -28,7 +27,7 @@ for (const file of files) {
   const original = readFileSync(path, 'utf8');
   const data = JSON.parse(original);
   if (data.sourceBlobSha) data.sourceBlobSha = sourceBlobSha;
-  if (data.sourceSnapshot?.path === 'preview-live/index.html') {
+  if (data.sourceSnapshot?.blobSha) {
     data.sourceSnapshot.blobSha = sourceBlobSha;
     data.sourceSnapshot.lineCount = sourceLineCount;
     data.sourceSnapshot.ref = sourceRef;
