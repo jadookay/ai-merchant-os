@@ -25,6 +25,20 @@ test('opening financial reports renders immediately from the local workspace in 
   }
 });
 
+test('offline financial reports wait for the full local accounting snapshot before rendering', () => {
+  const start = preview.indexOf("if(v==='reports'){");
+  const end = preview.indexOf("if(v==='shericeri')", start);
+  assert.ok(start >= 0 && end > start, 'preview report navigation branch must exist');
+  const branch = preview.slice(start, end);
+  assert.match(branch, /sheriLoadLocalSnapshot\(merchantId\)\.then\(loaded=>/);
+  assert.match(branch, /if\(!loaded\)throw new Error/);
+  assert.match(branch, /!Array\.isArray\(state\.accounts\).*!Array\.isArray\(state\.journalEntries\).*!Array\.isArray\(state\.journalLines\)/);
+  const reload = branch.indexOf('sheriLoadLocalSnapshot(merchantId)');
+  const draw = branch.indexOf('drawLocalReports()', reload);
+  assert.ok(reload >= 0 && draw > reload, 'reports must render only after local operational and accounting data reloads');
+  assert.doesNotMatch(branch, /;drawLocalReports\(\);if\(sheriIsActuallyOffline/);
+});
+
 test('PDF and spreadsheet export library readiness is shared and retryable', () => {
   for (const source of [root, preview]) {
     assert.ok(source.includes('window.__AIBOSX_PDF_READY'));
