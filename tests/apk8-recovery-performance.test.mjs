@@ -30,6 +30,25 @@ test('locale DOM observer batches translated nodes and skips work for English',(
   assert.match(html,/requestAnimationFrame\(flushPendingTranslations\)/);
 });
 
+test('Android captures the sign-in hydration phases as non-sensitive performance events',()=>{
+  for(const phase of [
+    'auth-session-received',
+    'offline-init-started',
+    'offline-init-complete',
+    'merchant-lookup-started',
+    'merchant-lookup-complete',
+    'membership-check-started',
+    'membership-check-complete',
+    'local-snapshot-started',
+    'local-snapshot-ready',
+    'workspace-first-paint',
+    'remote-refresh-complete'
+  ])assert.ok(html.includes("sheriPerfMark('"+phase+"')"),'missing sign-in timing phase: '+phase);
+  assert.match(html,/AIBOSX_PERF \+JSON\.stringify\(event\)/);
+  assert.match(native,/text\.startsWith\("AIBOSX_PERF "\)/);
+  assert.match(native,/Log\.i\(TAG, text\)/);
+});
+
 test('APK8 preview remains isolated from production Supabase',()=>{
   assert.match(html,/https:\/\/hicvgrkltwkqhnioakcg\.supabase\.co/);
   assert.doesNotMatch(html,/bhtodxjhgucgwarpaqzy/);
