@@ -248,6 +248,10 @@ try{
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof sheriLoadLocalSnapshot==='function'&&typeof renderReports==='function',{timeout:20000});
   const offlineReport=await page.evaluate(async()=>{
+    // The test harness initializes online mode on every navigation; explicitly
+    // restore airplane-mode simulation after this reload before hydrating reports.
+    localStorage.setItem('__aibos_test_online','false');
+    window.dispatchEvent(new Event('offline'));
     const loaded=await sheriLoadLocalSnapshot('10000000-0000-4000-8000-000000000001');
     if(!loaded)throw new Error('Seeded merchant snapshot was not restored');
     renderReports();
