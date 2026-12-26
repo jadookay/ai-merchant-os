@@ -8750,7 +8750,21 @@ function renderReports(){sheriHideInternalAccountingUi();if(!state.merchant||!do
     document.getElementById('accPL').innerHTML=`<div class="row"><span>Revenue</span><b>${money(inc)}</b></div><div class="row"><span>COGS</span><b>${money(cg)}</b></div><div class="row"><span>Gross profit</span><b>${money(inc-cg)}</b></div><div class="row"><span>Operating expenses</span><b>${money(ex)}</b></div><div class="row"><span>Net profit</span><b>${money(net)}</b></div><div class="sub" style="margin-top:10px">Showing operational business totals. The locally cached accounting ledger is incomplete. Operational totals are shown; trial balance, general ledger and audit details are withheld until the complete ledger snapshot is available.</div>`;
     document.getElementById('accBS').innerHTML=`<div class="row"><span>Inventory at cost</span><b>${money(inv)}</b></div><div class="row"><span>Cash movement in selected period</span><b>${money(cashNetInRange)}</b></div><div class="sub" style="margin-top:10px">Balance-sheet accounts are not yet available. No missing value is being invented.</div>`;
     document.getElementById('accCF').innerHTML=`<div class="row"><span>Cash movements net</span><b>${money(cashNetInRange)}</b></div><div class="row"><span>Customer receipts recorded</span><b>${money(paymentsInRange.filter(x=>x.direction==='receipt').reduce((s,x)=>s+Number(x.amount||0),0))}</b></div><div class="row"><span>Supplier / expense payments recorded</span><b>${money(paymentsInRange.filter(x=>x.direction==='payment').reduce((s,x)=>s+Number(x.amount||0),0))}</b></div>`;
-    document.getElementById('accTB').innerHTML='<div class="empty">Local ledger snapshot is incomplete; this report is withheld rather than displaying invented figures.</div>';document.getElementById('accGL').innerHTML='<div class="empty">Accounting ledger not installed yet.</div>';document.getElementById('accAudit').innerHTML='<div class="empty">Audit trail will appear after accounting setup.</div>';return;
+    document.getElementById('accTB').innerHTML='<div class="empty">Local ledger snapshot is incomplete; this report is withheld rather than displaying invented figures.</div>';document.getElementById('accGL').innerHTML='<div class="empty">Accounting ledger not installed yet.</div>';document.getElementById('accAudit').innerHTML='<div class="empty">Audit trail will appear after accounting setup.</div>';
+    // The incomplete-ledger fallback must not hide the only safe repair path.
+    // Offer it only when an authoritative online snapshot and finance approval
+    // are present, and only for source types the repair routine can rebuild.
+    const fallbackRepairButton=document.getElementById('accReconcileButton');
+    if(fallbackRepairButton){
+      const canReviewFallback=navigator.onLine&&accServerSnapshotAuthoritative&&
+        sheriCan('manage_finance')&&sheriCan('view_financial_reports');
+      const fallbackAudit=canReviewFallback?accLedgerIntegrity(reportEnd):null;
+      const repairableFallback=!!fallbackAudit?.invalid?.some(item=>
+        ['sale','sale_cogs','expense','purchase'].includes(item.entry?.source_type));
+      fallbackRepairButton.style.display=repairableFallback?'inline-flex':'none';
+      fallbackRepairButton.textContent=sheriPendingText('Review and repair missing ledger entries');
+    }
+    return;
   }
   const integrity=accLedgerIntegrity(reportEnd);
   const pendingLedgerEntries=(state.journalEntries||[]).filter(entry=>entry._serverConfirmed===false&&!entry.voided&&sheriDateInReportRange(entry.entry_date||entry.created_at));
