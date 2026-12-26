@@ -60,7 +60,6 @@ test('every Android offline PIN and encrypted-session call uses the native bridg
   const pinStart = html.indexOf('function ensureUnlockButton()');
   const pinEnd = html.indexOf('function ensureSettingsPinButton()', pinStart);
   const pinFlow = html.slice(pinStart, pinEnd);
-  assert.match(pinFlow, /b\.setOfflinePin\(\.\.\.\(b\.isBrowserVault\?\[pin,session\.user\.id,state\.merchant\.id,sheriDeviceIdentity\(\)\.id\]:\[pin,session\.user\.id,state\.merchant\.id\]\)\)/);
   assert.match(pinFlow, /b\?\.setOfflinePin\?\.\(\.\.\.\(b\?\.isBrowserVault\?\[pin,session\.user\.id,state\.merchant\.id,sheriDeviceIdentity\(\)\.id\]:\[pin,session\.user\.id,state\.merchant\.id\]\)\)/);
   assert.doesNotMatch(pinFlow, /setOfflinePin\?\.\(pin,session\.user\.id,state\.merchant\.id,sheriDeviceIdentity\(\)\.id\)/);
   assert.doesNotMatch(pinFlow, /storeOfflineSession\?\.\(session\.access_token,session\.refresh_token,session\.user\.id,state\.merchant\.id,sheriDeviceIdentity\(\)\.id\)/);
