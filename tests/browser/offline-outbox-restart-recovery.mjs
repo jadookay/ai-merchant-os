@@ -98,11 +98,13 @@ try{
     const outboxRows=await sheriGetAll('outbox');
     const saleOutbox=outboxRows.find(x=>x.op?.type==='sale_cart_upsert');
     if(!saleOutbox)throw new Error('recordSale did not persist a sale_cart_upsert outbox operation');
-    window.__receiptHtml=null;
-    window.sheriOpenDocumentViewer=async blob=>{window.__receiptHtml=await blob.text()};
+    window.__receiptBlob=null;
+    window.sheriOpenDocumentViewer=blob=>{window.__receiptBlob=blob};
     printLastReceipt();
-    if(!window.__receiptHtml?.includes(record.invoice_number)||!window.__receiptHtml.includes('Offline restart test item'))throw new Error('The actual receipt renderer did not include the recorded sale');
-    return {key:saleOutbox.key,transactionId:record.transaction_id,invoice:record.invoice_number,receiptHtml:window.__receiptHtml};
+    if(!window.__receiptBlob)throw new Error('The actual receipt renderer did not open a receipt document');
+    const receiptHtml=await window.__receiptBlob.text();
+    if(!receiptHtml.includes(record.invoice_number)||!receiptHtml.includes('Offline restart test item'))throw new Error('The actual receipt renderer did not include the recorded sale');
+    return {key:saleOutbox.key,transactionId:record.transaction_id,invoice:record.invoice_number,receiptHtml};
   });
   const key=saleCapture.key;
   const transactionId=saleCapture.transactionId;
