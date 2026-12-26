@@ -12,6 +12,7 @@ test('V15 sidebar displays the complete AIBOSX logo and Boss Your Business sloga
   assert.ok(app.includes('src="assets/boss-your-business.svg"'));
   assert.ok(app.includes('aibosx-boss-your-business-header-v1'));
   assert.ok(slogan.includes('Boss Your Business'));
+  assert.match(slogan, /fill="#FFFFFF"/);
   assert.ok(worker.includes("const BRAND_SLOGAN='./assets/boss-your-business.svg'"));
   assert.ok(worker.includes('cache.put(BRAND_SLOGAN_URL,slogan.clone())'));
 });
