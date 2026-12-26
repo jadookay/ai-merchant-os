@@ -13270,6 +13270,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.__AIBOSX_ENSURE_OFFLINE_PIN_BUTTON=ensureUnlockButton;
   ensureUnlockButton();ensureSettingsPinButton();
   window.addEventListener('pageshow',()=>{ensureUnlockButton();ensureSettingsPinButton()});
+  // Native Android waits for all app scripts and entry controls, not just first HTML paint.
+  window.__AIBOSX_APP_BOOT_READY=true;
+  document.dispatchEvent(new Event('aibosx:app-ready'));
 })();
 </script>
 </body>
