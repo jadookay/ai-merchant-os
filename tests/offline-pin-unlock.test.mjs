@@ -56,6 +56,20 @@ test('PIN setup saves the local business snapshots before enabling unlock', () =
   assert.match(html, /aibosxChangeOfflinePin/);
 });
 
+test('every Android offline PIN and encrypted-session call uses the native bridge argument contract', () => {
+  const pinStart = html.indexOf('function ensureUnlockButton()');
+  const pinEnd = html.indexOf('function ensureSettingsPinButton()', pinStart);
+  const pinFlow = html.slice(pinStart, pinEnd);
+  assert.match(pinFlow, /b\.setOfflinePin\(\.\.\.\(b\.isBrowserVault\?\[pin,session\.user\.id,state\.merchant\.id,sheriDeviceIdentity\(\)\.id\]:\[pin,session\.user\.id,state\.merchant\.id\]\)\)/);
+  assert.match(pinFlow, /b\?\.setOfflinePin\?\.\(\.\.\.\(b\?\.isBrowserVault\?\[pin,session\.user\.id,state\.merchant\.id,sheriDeviceIdentity\(\)\.id\]:\[pin,session\.user\.id,state\.merchant\.id\]\)\)/);
+  assert.doesNotMatch(pinFlow, /setOfflinePin\?\.\(pin,session\.user\.id,state\.merchant\.id,sheriDeviceIdentity\(\)\.id\)/);
+  assert.doesNotMatch(pinFlow, /storeOfflineSession\?\.\(session\.access_token,session\.refresh_token,session\.user\.id,state\.merchant\.id,sheriDeviceIdentity\(\)\.id\)/);
+  assert.match(pinFlow, /storeOfflineSession\?\.\(\.\.\.\(bridge\(\)\?\.isBrowserVault\?/);
+  assert.match(java, /public boolean setOfflinePin\(String pin, String userId, String merchantId\)/);
+  assert.match(java, /public boolean verifyOfflinePin\(String pin, String userId, String merchantId\)/);
+  assert.match(java, /public boolean storeOfflineSession\(String accessToken, String refreshToken, String userId, String merchantId\)/);
+});
+
 test('explicit sign-out still exposes offline PIN unlock without loading Supabase', () => {
   const offlineGate = html.indexOf("if(sheriIsActuallyOffline()){", html.indexOf("(async function boot()"));
   const supabaseInit = html.indexOf("try{await sheriInitSupabase();sheriPerfMark('supabase-ready')", offlineGate);
