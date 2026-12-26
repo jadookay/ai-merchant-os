@@ -343,7 +343,12 @@ public class MainActivity extends Activity {
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
-                Log.e(TAG, "WEB_CONSOLE " + message.message() + " at " + message.sourceId() + ":" + message.lineNumber());
+                String text = message.message();
+                if (text != null && text.startsWith("AIBOSX_PERF ")) {
+                    Log.i(TAG, text);
+                } else {
+                    Log.e(TAG, "WEB_CONSOLE " + text + " at " + message.sourceId() + ":" + message.lineNumber());
+                }
                 return true;
             }
 
