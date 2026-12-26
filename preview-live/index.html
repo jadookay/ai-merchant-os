@@ -8760,7 +8760,7 @@ function renderReports(){sheriHideInternalAccountingUi();if(!state.merchant||!do
         sheriCan('manage_finance')&&sheriCan('view_financial_reports');
       const fallbackAudit=canReviewFallback?accLedgerIntegrity(reportEnd):null;
       const repairableFallback=!!fallbackAudit?.invalid?.some(item=>
-        ['sale','sale_cogs','expense','purchase'].includes(item.entry?.source_type));
+        ['sale','sale_cogs','expense','payment','purchase'].includes(item.entry?.source_type));
       fallbackRepairButton.style.display=repairableFallback?'inline-flex':'none';
       fallbackRepairButton.textContent=sheriLocalized('Review and repair missing ledger entries','Examiner et réparer les écritures manquantes','Genzura kandi ukosore inyandiko z’ibaruramari zabuze','Kagua na urekebishe rekodi za leja zinazokosekana');
     }
