@@ -339,6 +339,46 @@ window.ensurePdfJs=async function(){
  #appRoot .side>.aibosx-sidebar-brand .aibosx-brand-slogan{width:min(100%,180px)!important;height:22px!important;max-height:22px!important}
 }
 </style>
+
+<style id="aibosx-signin-brand-fit-v2">
+/* Keep the complete logo and white slogan legible on narrow Android screens. */
+#authScreen .auth-card>.brand{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  padding:16px 14px 15px!important;
+  overflow:visible!important;
+}
+#authScreen .auth-card>.brand .aibosx-brand-logo{
+  display:block!important;
+  width:min(100%,270px)!important;
+  height:auto!important;
+  max-height:104px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  flex:0 1 auto!important;
+}
+#authScreen .auth-card>.brand .aibosx-brand-slogan{
+  display:block!important;
+  width:min(100%,220px)!important;
+  height:auto!important;
+  max-height:30px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  flex:0 1 auto!important;
+}
+@media(max-width:480px){
+  #authScreen .auth-card>.brand{padding:14px 10px 13px!important;gap:7px!important}
+  #authScreen .auth-card>.brand .aibosx-brand-logo{width:min(100%,250px)!important;max-height:94px!important}
+  #authScreen .auth-card>.brand .aibosx-brand-slogan{width:min(100%,205px)!important;max-height:27px!important}
+}
+</style>
 </head>
 <body>
 <div id="aibos-preview-environment-banner" role="status" style="position:sticky;top:0;z-index:10000;background:#7f1d1d;color:#fff;text-align:center;padding:9px 12px;font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.02em">ISOLATED AIBOSX PREVIEW · TEST DATA ONLY · NOT PRODUCTION</div>
