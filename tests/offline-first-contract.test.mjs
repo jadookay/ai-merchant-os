@@ -56,6 +56,11 @@ test('financial reports calculate from local state without making network reques
   assert.match(reports,/state\.sales/);
   assert.match(reports,/state\.expenses/);
   assert.match(reports,/Local ledger snapshot is incomplete/);
+  const fallback=reports.slice(0,reports.indexOf('const integrity=accLedgerIntegrity(reportEnd)'));
+  assert.match(fallback,/canReviewFallback=navigator\.onLine&&accServerSnapshotAuthoritative/);
+  assert.match(fallback,/accLedgerIntegrity\(reportEnd\)/);
+  assert.match(fallback,/\['sale','sale_cogs','expense','purchase'\]/);
+  assert.match(fallback,/fallbackRepairButton\.style\.display=repairableFallback\?'inline-flex':'none'/);
 });
 
 test('Android opens the bundled app shell and service worker serves cached shell offline',()=>{
