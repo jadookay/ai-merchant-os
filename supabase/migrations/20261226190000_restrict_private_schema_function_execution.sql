@@ -3,6 +3,7 @@
 -- remains executable by authenticated users. All other private routines are
 -- internal implementation details invoked by owner-controlled RPCs/triggers.
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA private FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.team_login_attempts FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION private.user_can_access_merchant(uuid, text)
   TO authenticated;
@@ -24,6 +25,16 @@ BEGIN
     RAISE EXCEPTION 'anon must not execute the private merchant-permission helper.';
   END IF;
 
+  IF has_table_privilege('anon','public.team_login_attempts','SELECT')
+     OR has_table_privilege('anon','public.team_login_attempts','INSERT')
+     OR has_table_privilege('anon','public.team_login_attempts','UPDATE')
+     OR has_table_privilege('anon','public.team_login_attempts','DELETE')
+     OR has_table_privilege('authenticated','public.team_login_attempts','SELECT')
+     OR has_table_privilege('authenticated','public.team_login_attempts','INSERT')
+     OR has_table_privilege('authenticated','public.team_login_attempts','UPDATE')
+     OR has_table_privilege('authenticated','public.team_login_attempts','DELETE') THEN
+    RAISE EXCEPTION 'team_login_attempts must remain RPC-only and inaccessible to client roles.';
+  END IF;
   SELECT count(*)::integer INTO v_overbroad
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid=p.pronamespace
