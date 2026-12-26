@@ -13054,8 +13054,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       document.getElementById('authScreen').style.display='none';
       document.getElementById('onboardingScreen').style.display='none';
       document.getElementById('appRoot').style.display='';
-      const snapshotLoaded=await sheriLoadLocalSnapshot(profile.merchantId);
-      if(!snapshotLoaded)throw new Error(tr('The saved business snapshot is unavailable on this device. Reconnect and sign in online to refresh it.','La sauvegarde locale de l’entreprise est indisponible sur cet appareil. Reconnectez-vous pour l’actualiser.','Amakuru y’ubucuruzi yabitswe kuri iki gikoresho ntabonetse. Ongera uhuze na internet winjire kugira ngo uyavugurure.','Muhtasari wa biashara uliohifadhiwa haupatikani kwenye kifaa hiki. Unganisha intaneti na uingie ili kuusasisha.'));
       render();
       sheriSetConnectivity('offline',tr('Unlocked with your offline PIN. Sign in online to verify your account and sync pending changes.','Déverrouillé avec votre PIN hors ligne. Connectez-vous en ligne pour vérifier votre compte et synchroniser les opérations en attente.','Byafunguwe na PIN yo kuri offline. Injira ukoresheje internet kugira ngo wemeze konti no kohereza ibikorwa bitegereje.','Imefunguliwa kwa PIN ya nje ya mtandao. Ingia ukiwa mtandaoni ili kuthibitisha akaunti na kusawazisha miamala inayosubiri.'));
       const notice=document.getElementById('shericeriNotice');
