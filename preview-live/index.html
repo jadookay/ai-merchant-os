@@ -1004,6 +1004,7 @@ function sheriPerfMark(label){
     SHERI_PERF_EVENTS.push(event);
     if(SHERI_PERF_EVENTS.length>80)SHERI_PERF_EVENTS.shift();
     performance.mark('aibosx:'+event.label);
+    if(window.AIBOSX_NATIVE&&typeof console!=='undefined')console.info('AIBOSX_PERF '+JSON.stringify(event));
   }catch(_){}
 }
 try{
@@ -3039,10 +3040,14 @@ async function sheriRunAuthBootstrap(sess){
   // local workspace hydration are complete; never flash a blank WebView.
   setAuthStatus(sheriDocumentText('Verifying business access and loading your saved workspace…','Vérification de l’accès à votre entreprise et chargement de votre espace de travail…','Turimo kugenzura uburenganzira bwo kugera ku bucuruzi no gutegura amakuru yabwo…','Inathibitisha ruhusa ya biashara na kupakia nafasi yako ya kazi…'));
   document.getElementById('resetPasswordPanel').style.display='none';
+  sheriPerfMark('offline-init-started');
   try{await (window.__SHERI_OFFLINE_READY||sheriWithTimeout(sheriOfflineInit(),5000,'Local workspace initialization timed out'))}catch(e){console.warn('[Shericeri auth] offline init delayed',e)}
+  sheriPerfMark('offline-init-complete');
   let complete=false;
   try{
+    sheriPerfMark('merchant-lookup-started');
     complete=await ensureMerchant();
+    sheriPerfMark('merchant-lookup-complete');
   }catch(e){
     console.warn('[Shericeri auth] merchant lookup failed',e);
     // A server lookup failure while online must never expose a cached workspace.
@@ -3073,7 +3078,9 @@ async function sheriRunAuthBootstrap(sess){
   // authorization have been revalidated. Offline-first access is preserved.
   if(complete&&navigator.onLine){
     try{
+      sheriPerfMark('membership-check-started');
       const authorized=await sheriVerifyActiveStaffMembership(state.merchant?.id);
+      sheriPerfMark('membership-check-complete');
       if(!authorized){session=null;showSignIn();setAuthStatus('This account or device is no longer authorized. Sign in again.',true);return;}
     }catch(e){
       console.warn('[Shericeri auth] online authorization check failed',e);
@@ -3085,6 +3092,7 @@ async function sheriRunAuthBootstrap(sess){
   }
   if(complete&&merchantProfileComplete(state.merchant)){
     sheriPerfMark('auth-access-verified');
+    sheriPerfMark('local-snapshot-started');
     const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(error=>{console.warn('[Shericeri auth] local snapshot delayed',error);return false});
     sheriPerfMark('local-snapshot-ready');
     document.getElementById('authScreen').style.display='none';
