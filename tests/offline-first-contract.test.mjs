@@ -146,7 +146,9 @@ test('financial reports rehydrate the local accounting ledger when opened offlin
   assert.match(show,/if\(v==='reports'\)\{/);
   assert.match(show,/drawLocalReports\(\)/);
   assert.match(show,/sheriIsActuallyOffline\(\)&&state\.merchant\?\.id/);
-  assert.match(show,/sheriLoadLocalSnapshot\(state\.merchant\.id\)/);
+  assert.match(show,/const merchantId=state\.merchant\.id/);
+  assert.match(show,/sheriLoadLocalSnapshot\(merchantId\)\.then\(loaded=>/);
+  assert.match(show,/if\(!loaded\)throw new Error/);
   const reports=body(preview,'function renderReports(){','\nfunction sheriWrapSyncBatch(');
   assert.match(reports,/if\(!ledgerReady\)/);
   assert.match(reports,/document\.getElementById\('accPL'\)\.innerHTML/);
