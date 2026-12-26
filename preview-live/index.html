@@ -13106,8 +13106,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       await sheriSaveSnapshot();await sheriSaveAccountingSnapshot();
       const device=sheriDeviceIdentity();
       await sheriPut('meta','offline_snapshot:'+state.merchant.id,{version:1,merchant_id:state.merchant.id,user_id:session.user.id,device_id:device.id,saved_at:new Date().toISOString()});
-      if(await bridge()?.setOfflinePin?.(pin,session.user.id,state.merchant.id,sheriDeviceIdentity().id)!==true)throw new Error(tr('The offline PIN could not be updated securely.','Le PIN hors ligne n’a pas pu être mis à jour de manière sécurisée.','PIN yo kuri offline ntiyabashije kuvugururwa mu mutekano.','PIN ya nje ya mtandao haikuweza kusasishwa kwa usalama.'));
-      await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
+      const b=bridge();if(await b?.setOfflinePin?.(...(b?.isBrowserVault?[pin,session.user.id,state.merchant.id,sheriDeviceIdentity().id]:[pin,session.user.id,state.merchant.id]))!==true)throw new Error(tr('The offline PIN could not be updated securely.','Le PIN hors ligne n’a pas pu être mis à jour de manière sécurisée.','PIN yo kuri offline ntiyabashije kuvugururwa mu mutekano.','PIN ya nje ya mtandao haikuweza kusasishwa kwa usalama.'));
+      await bridge()?.storeOfflineSession?.(...(bridge()?.isBrowserVault?[session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id]:[session.access_token,session.refresh_token,session.user.id,state.merchant.id]));
       ensureUnlockButton();
       if(typeof sheriToast==='function')sheriToast(bridge()?.isBrowserVault?tr('Browser offline passphrase updated.','Phrase secrète hors ligne du navigateur mise à jour.','Ijambo ry’ibanga rya browser rivuguruwe.','Kauli ya siri ya kivinjari imesasishwa.'):tr('Your four-digit offline PIN has been updated.','Votre PIN hors ligne à quatre chiffres a été mis à jour.','PIN yawe y’imibare ine yo kuri offline yavuguruwe.','PIN yako ya tarakimu nne ya nje ya mtandao imesasishwa.'));
     }catch(error){if(typeof sheriToast==='function')sheriToast(error.message||'Offline PIN update failed.','error')}
@@ -13166,7 +13166,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       window.__SHERI_EXPLICIT_SIGNOUT_IN_PROGRESS=true;
       try{
         if(!window.__SHERI_OFFLINE_PIN_SESSION&&session?.access_token&&session?.refresh_token&&session?.user?.id&&state.merchant?.id){
-          await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
+          await bridge()?.storeOfflineSession?.(...(bridge()?.isBrowserVault?[session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id]:[session.access_token,session.refresh_token,session.user.id,state.merchant.id]));
         }
       }catch(error){console.warn('[AIBOSX offline session] secure token backup failed',error)}
       try{return await originalSignOut.apply(this,arguments)}
@@ -13204,7 +13204,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       ensureSettingsPinButton();
       try{
         if(sess?.user&&navigator.onLine&&session?.access_token&&session?.refresh_token&&state.merchant?.id){
-          await bridge()?.storeOfflineSession?.(session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id);
+          await bridge()?.storeOfflineSession?.(...(bridge()?.isBrowserVault?[session.access_token,session.refresh_token,session.user.id,state.merchant.id,sheriDeviceIdentity().id]:[session.access_token,session.refresh_token,session.user.id,state.merchant.id]));
         }
       }catch(error){console.warn('[AIBOSX offline session] secure token refresh backup failed',error)}
       return result;
