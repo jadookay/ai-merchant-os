@@ -158,7 +158,7 @@ END $$;
 COMMIT;
 RESET ROLE;
 
-DO $
+DO $$
 DECLARE
   v_stock integer;
   v_sales integer;
@@ -213,4 +213,4 @@ BEGIN
       v_cash_debit,v_revenue_credit,v_cogs_debit,v_inventory_credit;
   END IF;
   RAISE NOTICE 'PASS: actual sale-cart RPC posts once, exact retry is idempotent, changed-payload replay is rejected, stock remains reconciled, and balanced Dr Cash/Cr Revenue plus Dr COGS/Cr Inventory journals match the sale.';
-END $;
+END $$;
