@@ -36,9 +36,9 @@ test('online sign-in verifies device authorization before hydrating or rendering
   const render=auth.indexOf('render();',snapshotStart);
   assert.ok(authCheck>=0&&snapshotStart>authCheck,'cached business data must not be hydrated before mandatory online authorization');
   assert.ok(render>snapshotStart,'workspace must not render before local snapshot restoration completes');
-  assert.match(auth,/sheriPerfMark\\('membership-check-started'\\)/);
-  assert.match(auth,/sheriPerfMark\\('local-snapshot-started'\\)/);
-  assert.match(auth,/sheriPerfMark\\('local-snapshot-ready'\\)/);
+  assert.match(auth,/sheriPerfMark\('membership-check-started'\)/);
+  assert.match(auth,/sheriPerfMark\('local-snapshot-started'\)/);
+  assert.match(auth,/sheriPerfMark\('local-snapshot-ready'\)/);
 });
 
 test('locale DOM observer batches translated nodes and skips work for English',()=>{
