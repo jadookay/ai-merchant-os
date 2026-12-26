@@ -12,7 +12,7 @@ const locales = {
 
 test('opening financial reports renders immediately from the local workspace in both app surfaces', () => {
   for (const source of [root, preview]) {
-    assert.ok(source.includes("if(v==='reports'){try{renderReports()}"));
+    assert.match(source,/function show\(v,fromBack=false\)\{[\s\S]*?reports[\s\S]*?renderReports\(/);
     assert.ok(source.includes('function renderReports()'));
     assert.ok(source.includes('function accReportTotals('));
     assert.ok(source.includes('const hasOperationalActivity='));
