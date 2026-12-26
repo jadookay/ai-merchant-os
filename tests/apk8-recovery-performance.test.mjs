@@ -26,7 +26,7 @@ test('navigation does not rebuild the hydrated workspace and accounting setup is
 
 test('online sign-in overlaps local snapshot reads with mandatory device authorization without rendering early',()=>{
   const start=html.indexOf('async function sheriRunAuthBootstrap(sess){');
-  const end=html.indexOf('async function sheriSaveSnapshot()',start);
+  const end=html.indexOf('function sheriIsActuallyOffline()',start);
   assert.ok(start>=0&&end>start);
   const auth=html.slice(start,end);
   const snapshotStart=auth.indexOf('localSnapshotPromise=sheriLoadLocalSnapshot(state.merchant.id)');
@@ -60,7 +60,7 @@ test('Android captures the sign-in hydration phases as non-sensitive performance
     'workspace-first-paint',
     'remote-refresh-complete'
   ])assert.ok(html.includes("sheriPerfMark('"+phase+"')"),'missing sign-in timing phase: '+phase);
-  assert.match(html,/AIBOSX_PERF \+JSON\.stringify\(event\)/);
+  assert.match(html,/AIBOSX_PERF '\+JSON\.stringify\(event\)/);
   assert.match(native,/text\.startsWith\("AIBOSX_PERF "\)/);
   assert.match(native,/Log\.i\(TAG, text\)/);
 });
