@@ -130,8 +130,8 @@ test('Android cold start waits for the complete app boot and recovers once from 
 });
 
 test('financial reports rehydrate the local accounting ledger when opened offline',()=>{
-  const show=body(preview,'function show(v,fromBack=false){','document.querySelectorAll(\'.nav button\')');
-  assert.match(show,/if\(v==='reports'\)\s*\{/);
+  const show=body(preview,'function show(v,fromBack=false){','function sheriRecentActivitiesHtml(){');
+  assert.match(show,/if\(v==='reports'\)\{/);
   assert.match(show,/drawLocalReports\(\)/);
   assert.match(show,/sheriIsActuallyOffline\(\)&&state\.merchant\?\.id/);
   assert.match(show,/sheriLoadLocalSnapshot\(state\.merchant\.id\)/);
@@ -144,9 +144,10 @@ test('financial reports rehydrate the local accounting ledger when opened offlin
 
 
 test('offline PIN unlock restores operational and accounting records before rendering the workspace',()=>{
-  const unlock=preview.slice(preview.indexOf('async function unlockWithPin'),preview.indexOf('window.__AIBOSX_BROWSER_UNLOCK_VAULT'));
-  assert.match(unlock,/sheriLoadLocalSnapshot\(profile\.merchantId\)/);
-  assert.match(unlock,/if\(!snapshotLoaded\)throw new Error/);
+  const unlockStart=preview.indexOf('async function unlockWithPin');
+  const unlock=preview.slice(unlockStart,preview.indexOf('async function changeOfflinePin',unlockStart));
+  assert.match(unlock,/const loaded=await sheriLoadLocalSnapshot\(profile\.merchantId\)/);
+  assert.match(unlock,/if\(!loaded\|\|!state\.merchant\|\|!merchantProfileComplete\(state\.merchant\)\)throw new Error/);
   const local=body(preview,'async function sheriLoadLocalSnapshot(merchantId){','function sherriSyncKick(){');
   for(const store of ['products','sales','expenses','customers','suppliers','purchases','cashEntries','budgets'])assert.match(local,new RegExp("sheriGetAll\\('"+store+"'\\)"));
   assert.match(local,/await sheriLoadAccountingSnapshot\(merchantId\)/);
