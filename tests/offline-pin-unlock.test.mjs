@@ -45,6 +45,17 @@ test('PIN-only access restores local snapshots without creating a server session
   assert.match(html, /Sign in with your account password to verify access and synchronize pending transactions/);
 });
 
+test('offline PIN unlock marks the restored accounting snapshot ready before the first app render', () => {
+  const start = html.indexOf('async function unlockWithPin(){');
+  const end = html.indexOf('window.__AIBOSX_BROWSER_UNLOCK_VAULT', start);
+  assert.ok(start >= 0 && end > start);
+  const unlock = html.slice(start, end);
+  const load = unlock.indexOf('await sheriLoadLocalSnapshot(profile.merchantId)');
+  const ready = unlock.indexOf('sheriAccountingBaseReady=Array.isArray(state.accounts)&&Array.isArray(state.journalEntries)&&Array.isArray(state.journalLines)');
+  const render = unlock.indexOf('render()');
+  assert.ok(load >= 0 && ready > load && render > ready, 'reports and money views must render only after the offline accounting stores are restored');
+});
+
 test('PIN setup saves the local business snapshots before enabling unlock', () => {
   const setup = html.indexOf('async function maybeOfferPinSetup()');
   const snapshot = html.indexOf('await sheriSaveSnapshot();', setup);
