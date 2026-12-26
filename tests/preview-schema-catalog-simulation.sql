@@ -187,4 +187,27 @@ BEGIN
 END $$;
 RESET ROLE;
 
+DO $
+DECLARE
+  v_helper regprocedure := 'private.user_can_access_merchant(uuid,text)'::regprocedure;
+  v_overbroad integer;
+BEGIN
+  IF NOT has_function_privilege('authenticated',v_helper,'EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated must retain private.user_can_access_merchant for RLS policies.';
+  END IF;
+  IF has_function_privilege('anon',v_helper,'EXECUTE') THEN
+    RAISE EXCEPTION 'anon must not execute private.user_can_access_merchant.';
+  END IF;
+  SELECT count(*)::integer INTO v_overbroad
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname='private' AND p.prokind='f' AND p.oid<>v_helper
+    AND (has_function_privilege('anon',p.oid,'EXECUTE')
+      OR has_function_privilege('authenticated',p.oid,'EXECUTE'));
+  IF v_overbroad<>0 THEN
+    RAISE EXCEPTION 'Found % private-schema functions with overbroad client execution grants.',v_overbroad;
+  END IF;
+  RAISE NOTICE 'PASS: private-schema functions are least-privilege; authenticated retains only the RLS helper.';
+END $;
+
 \echo 'PASS: disposable schema/catalog simulation completed'
