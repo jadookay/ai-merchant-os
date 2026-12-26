@@ -123,7 +123,7 @@ test('offline staff cannot silently create a missing accounting chart',async()=>
 test('Android cold start waits for the complete app boot and recovers once from a killed WebView renderer',()=>{
   assert.match(preview,/window\.__AIBOSX_APP_BOOT_READY=true/);
   assert.match(native,/window\.__AIBOSX_APP_BOOT_READY===true/);
-  assert.match(native,/setRendererPriorityPolicy\(WebView\.RENDERER_PRIORITY_BOUND,true\)/);
+  assert.match(native,/webView\.setRendererPriorityPolicy\(WebView\.RENDERER_PRIORITY_BOUND,\s*true\)/);
   assert.match(native,/WEBVIEW_RENDERER_AUTO_RECOVERY=1/);
   assert.match(native,/handler\.postDelayed\(\(\)->\{[\s\S]*?loadAppUrl\(\)/);
   assert.doesNotMatch(native,/showRecovery\("AIBOSX restarted its app display"/);
@@ -131,7 +131,7 @@ test('Android cold start waits for the complete app boot and recovers once from 
 
 test('financial reports rehydrate the local accounting ledger when opened offline',()=>{
   const show=body(preview,'function show(v,fromBack=false){','document.querySelectorAll(\'.nav button\')');
-  assert.match(show,/if\(v==='reports'\)/);
+  assert.match(show,/if\(v==='reports'\)\s*\{/);
   assert.match(show,/drawLocalReports\(\)/);
   assert.match(show,/sheriIsActuallyOffline\(\)&&state\.merchant\?\.id/);
   assert.match(show,/sheriLoadAccountingSnapshot\(state\.merchant\.id\)/);
