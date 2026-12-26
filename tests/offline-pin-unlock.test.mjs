@@ -15,7 +15,7 @@ test('offline PIN is a four-digit Android Keystore-backed verifier', () => {
   assert.match(java, /OFFLINE_PIN_VALIDITY_MS/);
   assert.match(java, /Cipher.getInstance\("AES\/GCM\/NoPadding"\)/);
   assert.match(java, /KeyProperties.KEY_ALGORITHM_AES/);
-  assert.match(java, /public boolean storeOfflineSession\(String accessToken, String refreshToken, String userId, String merchantId\)/);
+  assert.match(java, /public boolean setOfflinePin\(String pin, String userId, String merchantId\)/);\n  assert.match(java, /public boolean verifyOfflinePin\(String pin, String userId, String merchantId\)/);\n  assert.match(java, /public boolean storeOfflineSession\(String accessToken, String refreshToken, String userId, String merchantId\)/);
   assert.match(java, /public String getOfflineSession/);
   assert.match(java, /!hasValidatedNetwork\(\).*pin == null/);
   assert.match(java, /hasValidatedNetwork\(\).*pin == null/);
@@ -86,7 +86,7 @@ test('browser users get a WebCrypto-encrypted, device-bound offline vault',()=>{
   const browserVault=readFileSync(new URL('../preview-live/browser-offline-vault.js',import.meta.url),'utf8');
   assert.match(html,/<script src="\.\/browser-offline-vault\.js"><\/script>/);
   assert.match(html,/function sheriNativeOfflineVault\(\)\{return window\.AIBOSX_NATIVE\|\|window\.AIBOSX_BROWSER_VAULT\|\|null;\}/);
-  assert.match(html,/verifyOfflinePin\?\.\(pin,profile\.userId,profile\.merchantId,sheriDeviceIdentity\(\)\.id\)/);
+  assert.match(html,/b\?\.verifyOfflinePin\?\.\(\.\.\.\(b\?\.isBrowserVault\?\[pin,profile\.userId,profile\.merchantId,sheriDeviceIdentity\(\)\.id\]:\[pin,profile\.userId,profile\.merchantId\]\)\)/);
   assert.match(browserVault,/PBKDF2/);
   assert.match(browserVault,/iterations:ITERATIONS/);
   assert.match(browserVault,/AES-GCM/);
