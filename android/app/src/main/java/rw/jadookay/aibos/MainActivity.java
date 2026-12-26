@@ -80,6 +80,9 @@ public class MainActivity extends Activity {
     private String pendingSaveMimeType;
     private volatile boolean trustedAppOrigin = false;
     private long pageStartedAt = 0L;
+    private long activityCreatedAt = 0L;
+    private long webViewCreatedAt = 0L;
+    private long loadRequestedAt = 0L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean startupVerified = false;
     private boolean startupContentCommitted = false;
@@ -111,6 +114,8 @@ public class MainActivity extends Activity {
             if ("true".equals(value)) {
                 startupVerified = true;
                 startupContentCommitted = true;
+                Log.i(TAG, "LOAD_TO_ENTRY_VISIBLE_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - pageStartedAt));
+                if (activityCreatedAt > 0L && pageStartedAt >= activityCreatedAt) Log.i(TAG, "ACTIVITY_TO_ENTRY_VISIBLE_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - activityCreatedAt));
                 pageLoadFailed = false;
                 loadInProgress = false;
                 handler.removeCallbacks(startupTimeout);
@@ -132,9 +137,13 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        activityCreatedAt = SystemClock.elapsedRealtime();
+        Log.i(TAG, "ACTIVITY_CREATE_STARTED=true");
         getWindow().setStatusBarColor(0xFF010080);
         getWindow().setNavigationBarColor(0xFF010080);
         createWebView();
+        webViewCreatedAt = SystemClock.elapsedRealtime();
+        Log.i(TAG, "WEBVIEW_CREATE_DURATION_MS=" + Math.max(0L, webViewCreatedAt - activityCreatedAt));
         registerNetworkMonitor();
         showLoading();
         loadAppUrl();
@@ -224,6 +233,7 @@ public class MainActivity extends Activity {
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 Log.i(TAG, "PAGE_STARTED " + url);
                 pageStartedAt = SystemClock.elapsedRealtime();
+                if (loadRequestedAt > 0L) Log.i(TAG, "LOAD_REQUEST_TO_PAGE_START_MS=" + Math.max(0L, pageStartedAt - loadRequestedAt));
                 Uri pageUri = Uri.parse(url);
                 trustedAppOrigin = "appassets.androidplatform.net".equalsIgnoreCase(pageUri.getHost())
                         && pageUri.getPath() != null
@@ -241,6 +251,8 @@ public class MainActivity extends Activity {
             @Override public void onPageCommitVisible(WebView view, String url) {
                 Log.i(TAG, "PAGE_COMMIT_VISIBLE " + url);
                 Log.i(TAG, "WEBVIEW_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - pageStartedAt));
+                if (activityCreatedAt > 0L) Log.i(TAG, "ACTIVITY_TO_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - activityCreatedAt));
+                if (webViewCreatedAt > 0L) Log.i(TAG, "WEBVIEW_CREATE_TO_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - webViewCreatedAt));
                 // Reveal the locally rendered app shell immediately. Authentication
                 // and remote services must never gate the first visible frame.
                 startupContentCommitted = true;
@@ -968,6 +980,8 @@ public class MainActivity extends Activity {
     private void loadAppUrl() {
         if (webView == null) return;
         Log.i(TAG, "LOAD_LOCAL_ASSET_URL " + LOCAL_APP_URL);
+        loadRequestedAt = SystemClock.elapsedRealtime();
+        Log.i(TAG, "ACTIVITY_TO_LOAD_REQUEST_MS=" + Math.max(0L, loadRequestedAt - activityCreatedAt));
         startupVerified = false;
         startupContentCommitted = false;
         pageLoadFailed = false;
