@@ -34,3 +34,22 @@ test('APK8 preview remains isolated from production Supabase',()=>{
   assert.match(html,/https:\/\/hicvgrkltwkqhnioakcg\.supabase\.co/);
   assert.doesNotMatch(html,/bhtodxjhgucgwarpaqzy/);
 });
+
+
+const native=fs.readFileSync(new URL('../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java',import.meta.url),'utf8');
+
+test('Android startup records each cold-start stage without delaying the first visible sign-in surface',()=>{
+  for(const marker of [
+    'ACTIVITY_CREATE_STARTED=true',
+    'WEBVIEW_CREATE_DURATION_MS=',
+    'ACTIVITY_TO_LOAD_REQUEST_MS=',
+    'LOAD_REQUEST_TO_PAGE_START_MS=',
+    'WEBVIEW_FIRST_PAINT_MS=',
+    'ACTIVITY_TO_FIRST_PAINT_MS=',
+    'WEBVIEW_CREATE_TO_FIRST_PAINT_MS=',
+    'LOAD_TO_ENTRY_VISIBLE_MS=',
+    'ACTIVITY_TO_ENTRY_VISIBLE_MS='
+  ])assert.ok(native.includes(marker),'missing startup timing marker: '+marker);
+  assert.match(native,/verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 5, false\)/);
+  assert.match(native,/handler\.postDelayed\(startupTimeout, 18000\)/);
+});
