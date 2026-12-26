@@ -3074,6 +3074,17 @@ async function sheriRunAuthBootstrap(sess){
     initProfileSelectors();
     return;
   }
+  // Begin the local IndexedDB read while online membership/device
+  // authorization is being checked. The app remains on the sign-in screen
+  // until both the authorization check and local snapshot have completed.
+  let localSnapshotPromise=null;
+  if(complete&&merchantProfileComplete(state.merchant)){
+    sheriPerfMark('local-snapshot-started');
+    localSnapshotPromise=sheriLoadLocalSnapshot(state.merchant.id).catch(error=>{
+      console.warn('[Shericeri auth] local snapshot delayed',error);
+      return false;
+    });
+  }
   // Do not reveal a cached workspace until online membership and device
   // authorization have been revalidated. Offline-first access is preserved.
   if(complete&&navigator.onLine){
@@ -3092,8 +3103,7 @@ async function sheriRunAuthBootstrap(sess){
   }
   if(complete&&merchantProfileComplete(state.merchant)){
     sheriPerfMark('auth-access-verified');
-    sheriPerfMark('local-snapshot-started');
-    const localLoaded=await sheriLoadLocalSnapshot(state.merchant.id).catch(error=>{console.warn('[Shericeri auth] local snapshot delayed',error);return false});
+    const localLoaded=localSnapshotPromise?await localSnapshotPromise:await sheriLoadLocalSnapshot(state.merchant.id).catch(error=>{console.warn('[Shericeri auth] local snapshot delayed',error);return false});
     sheriPerfMark('local-snapshot-ready');
     document.getElementById('authScreen').style.display='none';
     document.getElementById('onboardingScreen').style.display='none';
