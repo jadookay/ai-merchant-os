@@ -71,7 +71,7 @@ try{
   await page.waitForFunction(()=>typeof window.sheriQueue==='function'&&typeof window.sheriGetAll==='function',{timeout:20000});
 
   // Queue a sale while offline. The app's actual IndexedDB/outbox functions are used.
-  const key=await page.evaluate(async()=>{
+  const saleCapture=await page.evaluate(async()=>{
     localStorage.setItem('__aibos_test_online','false');
     window.dispatchEvent(new Event('offline'));
     const merchantId='10000000-0000-4000-8000-000000000001';
@@ -85,24 +85,30 @@ try{
     await sheriPut('merchants',merchantId,{user_id:state.merchant.user_id,record:{...state.merchant}});
     await sheriBulkPut('products',state.products.map(x=>({key:x.id,merchant_id:merchantId,record:{...x}})));
     await sheriBulkPut('batches',state.productBatches.map(x=>({key:x.id,merchant_id:merchantId,record:{...x}})));
-    const record={
-      id:'70000000-0000-4000-8000-000000000001',
-      merchant_id:merchantId,
-      product_id:productId,
-      transaction_id:'60000000-0000-4000-8000-000000000099',
-      invoice_number:'OFFLINE-RESTART-001',
-      product_name_snapshot:'Offline restart test item',
-      qty:1,price:50,cost:25,payment_method:'cash',
-      created_at:'2026-12-13T00:00:00.000Z'
-    };
-    const outboxKey=await sheriQueue({type:'sale_cart_upsert',records:[record],stockChecks:[{
-      product_id:record.product_id,expected_server_stock:3,local_stock:2,qty:1
-    }]});
-    state.products[0].stock=2;
-    await sheriPut('products',productId,{merchant_id:merchantId,record:{...state.products[0]}});
-    return outboxKey;
+    window.sheriCan=()=>true;
+    window.confirm=()=>true;
+    window.render=()=>{};
+    window.renderSaleCart=()=>{};
+    window.sheriToast=()=>{};
+    saleCart=[{productId,qty:1,price:50}];
+    state.sales=[];
+    await recordSale();
+    const record=state.sales[0];
+    if(!record||record.qty!==1||record.price!==50)throw new Error('recordSale did not create the expected sale line');
+    const outboxRows=await sheriGetAll('outbox');
+    const saleOutbox=outboxRows.find(x=>x.op?.type==='sale_cart_upsert');
+    if(!saleOutbox)throw new Error('recordSale did not persist a sale_cart_upsert outbox operation');
+    window.__receiptHtml=null;
+    window.sheriOpenDocumentViewer=async blob=>{window.__receiptHtml=await blob.text()};
+    printLastReceipt();
+    if(!window.__receiptHtml?.includes(record.invoice_number)||!window.__receiptHtml.includes('Offline restart test item'))throw new Error('The actual receipt renderer did not include the recorded sale');
+    return {key:saleOutbox.key,transactionId:record.transaction_id,invoice:record.invoice_number,receiptHtml:window.__receiptHtml};
   });
+  const key=saleCapture.key;
+  const transactionId=saleCapture.transactionId;
   assert.ok(key,'the app should return a durable outbox key');
+  assert.ok(transactionId,'recordSale must generate a transaction ID');
+  assert.ok(saleCapture.receiptHtml.includes(saleCapture.invoice),'receipt should contain the actual generated invoice number');
   let queued=await page.evaluate(()=>sheriGetAll('outbox'));
   assert.equal(queued.length,1);
   assert.equal(queued[0].key,key);
@@ -127,7 +133,7 @@ try{
     return {item:rows.find(x=>x.key===key)||null,batches:state.productBatches};
   },key);
   assert.ok(afterRestart.item,'queued sale must survive an app restart');
-  assert.equal(afterRestart.item.op.records[0].transaction_id,'60000000-0000-4000-8000-000000000099');
+  assert.equal(afterRestart.item.op.records[0].transaction_id,transactionId);
   assert.equal(afterRestart.batches.find(x=>x.batch_number==='LOT-EARLY')?.quantity_remaining,0,'offline batch depletion must survive restart');
   assert.equal(afterRestart.batches.find(x=>x.batch_number==='LOT-LATE')?.quantity_remaining,2);
 
@@ -203,8 +209,8 @@ try{
   assert.equal(finalState.remaining,false,'successful exact retry should remove the outbox item');
   assert.equal(finalState.saleCallCount,2,'one lost response and one idempotent retry are expected');
   assert.deepEqual(finalState.transactionIds,[
-    '60000000-0000-4000-8000-000000000099',
-    '60000000-0000-4000-8000-000000000099'
+    transactionId,
+    transactionId
   ]);
   assert.equal(finalState.serverCommitCount,1,'the server-side transaction must be committed once');
 
@@ -278,6 +284,7 @@ try{
   assert.match(offlineReport.balanceSheet,/50/);
   console.log('PASS: complete financial statements rehydrate from IndexedDB and render after offline restart.');
 
+  console.log('PASS: actual POS recordSale path creates sale, reduces stock, consumes FEFO batch, persists outbox and renders receipt.');
   console.log('PASS: real app IndexedDB outbox survives offline reload.');
   console.log('PASS: lost sale-sync response leaves a retryable durable queue item.');
   console.log('PASS: reconnect retries the same transaction ID and clears the queue after idempotent confirmation.');
