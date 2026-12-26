@@ -49,7 +49,7 @@ test('new owner businesses can provision the standard accounting chart offline',
 });
 
 test('financial reports calculate from local state without making network requests',()=>{
-  const reports=body(preview,'function renderReports(){','function isIsolatedLocaleReviewPreview(');
+  const reports=body(preview,'function renderReports(){','// POS sale revenue and COGS are posted atomically');
   assert.doesNotMatch(reports,/\bsb\.(?:from|rpc)\s*\(/);
   assert.match(reports,/state\.journalEntries/);
   assert.match(reports,/state\.journalLines/);
