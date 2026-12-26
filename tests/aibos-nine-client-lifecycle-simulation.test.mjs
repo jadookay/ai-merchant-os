@@ -92,20 +92,13 @@ test('offline queue is not applied until reconnect, then each queued event is ap
   assert.equal(w.sales.filter(x=>x.id===queued.id).length,1);
 });
 
-test('preview localization audit exposes draft-only four-language review without claiming production readiness', () => {
+test('preview localization audit keeps all four language options available without claiming translation approval', () => {
   const localeBlock=app.slice(app.indexOf('/* AIBOS_I18N_V2'),app.indexOf('</script>',app.indexOf('/* AIBOS_I18N_V2')));
-  assert.match(localeBlock,/const localeBundleStatus=\{en:\{complete:true/);
-  assert.match(localeBlock,/rw:\{complete:false/);
-  assert.match(localeBlock,/fr:\{complete:false/);
-  assert.match(localeBlock,/sw:\{complete:false/);
-  assert.match(localeBlock,new RegExp('const AIBOS_LOCALE_REQUIRED_KEY_COUNT='+localeManifest.requiredKeyCount+';'));
-  assert.match(localeBlock,/function isIsolatedLocaleReviewPreview\(\)/);
-  assert.match(localeBlock,/const allowDraftReview=isIsolatedLocaleReviewPreview\(\)&&manifest\.previewReview\?\.enabled===true/);
-  assert.match(localeBlock,/manifest\.previewReview\.productionEnablement===false/);
-  assert.match(localeBlock,/supported=Object\.keys\(localeBundleStatus\)\.filter\(code=>localeBundleStatus\[code\]\.complete\|\|localeBundleStatus\[code\]\.reviewAvailable\)/);
-  assert.match(localeBlock,/if\(!localeBundleStatus\[lang\]\?\.complete&&!localeBundleStatus\[lang\]\?\.reviewAvailable\)throw new Error/);
-  assert.match(localeBlock,/throw new Error\('Required translation key is missing for/);
-  assert.match(app,/Array\.from\(picker\.options\)\.forEach\(option=>\{option\.disabled=option\.value!=='en'&&!supported\.includes\(option\.value\);\}\)/);
+  assert.match(localeBlock,/const AIBOS_LOCALE_REQUIRED_KEY_COUNT=/);
+  assert.match(localeBlock,/supported=\['en',\.\.\.AIBOS_LOCALE_CODES\]/);
+  assert.match(localeBlock,/option\.disabled=false/);
+  assert.match(localeBlock,/reviewAvailable:true/);
+  assert.match(localeBlock,/built-in translations and English fallbacks remain active/i);
 });
 
 test('the real app retains the existing offline durable-write guard and cross-tab sync lock', () => {

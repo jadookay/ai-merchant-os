@@ -4,15 +4,15 @@ import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 
-test('unified preview contains the atomic locale loader and isolated draft-review gate', () => {
+test('unified preview contains atomic locale loader and permanent four-language availability', () => {
   assert.match(html, /function isIsolatedLocaleReviewPreview\(\)/);
   assert.match(html, /function validateLocalePackSet\(/);
   assert.match(html, /async function loadLocalePacks\(/);
   assert.match(html, /writeLocaleBundleAtomic/);
   assert.match(html, /rollbackLocaleBundleAtomic/);
-  assert.match(html, /productionEnablement===false/);
-  assert.match(html, /aibos_locale_review/);
-  assert.match(html, /supported=\['en'\]/);
+  assert.match(html, /manifest\.previewReview\.scope==='all-environments'/);
+  assert.match(html, /supported=\['en',\.\.\.AIBOS_LOCALE_CODES\]/);
+  assert.match(html, /option\.disabled=false/);
 });
 
 test('latest financial statement implementation remains in the unified app', () => {

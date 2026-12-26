@@ -10,7 +10,7 @@ function section(startMarker, endMarker) {
   assert.ok(start >= 0 && end > start, 'Missing active export source: ' + startMarker);
   return app.slice(start, end);
 }
-const downloadSource = section('function downloadBlob(blob,filename){', 'function sheriInventoryExportHeaders(){');
+const downloadSource = section('function downloadBlob(blob,filename,previewHtml){', 'function sheriInventoryExportHeaders(){');
 const inventoryHeadersSource = section('function sheriInventoryExportHeaders(){', 'function exportCSV(){');
 const csvSource = section('function exportCSV(){', 'async function exportExcel(){');
 const excelSource = section('async function exportExcel(){', 'function exportWord(){');
@@ -21,7 +21,7 @@ const receiptPdfSource = section('async function accReceiptPdf(id){', 'async fun
 const billPdfSource = section('async function accBillPdf(id){', 'function accUniqueTaxRates(');
 const receiptSource = section('printLastReceipt=function(){', 'printSaleTransaction=function(');
 
-function receiptHtml(paperWidth) {
+async function receiptHtml(paperWidth) {
   let html = '';
   const receiptWindow = { closed:false, document:{write(value){html=value;},close(){}}, focus(){}, print(){} };
   const window = {
@@ -41,13 +41,14 @@ function receiptHtml(paperWidth) {
     'window','sheriToast','sheriDocumentLocale','sheriDocumentText',
     'sheriDocumentPdfText','sheriDocumentMoney','sheriDocumentReceiptDateTime',
     'sheriDocumentAutoText','esc','setTimeout',
-    'let printLastReceipt;\n'+receiptSource+'\nreturn printLastReceipt;'
+    'let printLastReceipt; let openedBlob=null; const sheriOpenDocumentViewer=(blob)=>{openedBlob=blob;return true};\n'+receiptSource+'\nreturn ()=>{printLastReceipt();return openedBlob};'
   );
-  render(
+  const receiptBlob=render(
     window,()=>{},()=>'en-US',(en)=>en,value=>String(value),
     value=>'RWF '+Number(value).toFixed(2),()=>'14 Dec 2026, 10:30',
     value=>value,esc,()=>0
   )();
+  html=await receiptBlob.text();
   return html;
 }
 
@@ -67,18 +68,26 @@ test('real statement PDF, Word and Excel exports produce readable files', async 
       window.sheriDocumentDate=value=>String(value||'—');
       window.esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       window.sheriEnsureXlsx=async()=>{};
+      window.sheriDocumentShell=html=>String(html);
+      window.sheriLocalizedErrorMessage=(error,fallback)=>fallback;
       window.sheriEnsurePdf=async()=>{};
+      window.sheriDocumentShell=html=>String(html);
+      window.sheriLocalizedErrorMessage=(error,fallback)=>fallback;
+      window.__openedDocument=null;
+      window.sheriOpenDocumentViewer=(blob,filename,previewHtml)=>{window.__openedDocument={blob,filename,previewHtml};return true;};
       ${downloadSource}
       ${statementSource}
     `});
     async function exportFile(kind,extension){
-      const pending=page.waitForEvent('download',{timeout:30000});
       await page.evaluate(kind=>exportStatement('statement','Profit and Loss',kind),kind);
-      const download=await pending;
-      assert.ok(download.suggestedFilename().endsWith(extension));
-      const filePath=await download.path();
-      assert.ok(filePath,'Browser did not produce a downloadable file');
-      return readFileSync(filePath);
+      const result=await page.evaluate(async()=>{
+        const item=window.__openedDocument;if(!item)throw new Error('In-app document viewer did not receive an export');
+        const bytes=new Uint8Array(await item.blob.arrayBuffer());let binary='';
+        for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+        return {filename:item.filename,base64:btoa(binary)};
+      });
+      assert.ok(result.filename.endsWith(extension));
+      return Buffer.from(result.base64,'base64');
     }
     const pdf=await exportFile('pdf','.pdf');
     assert.equal(pdf.subarray(0,5).toString('ascii'),'%PDF-');
@@ -124,6 +133,10 @@ test('invoice, payment receipt and supplier bill PDF generators produce real fil
         bills:[{id:'bill-1',bill_number:'BILL-TEST-001',supplier_id:'supplier-1',bill_type:'inventory',issue_date:'2026-12-01',due_date:'2026-12-30',items:[{description:'Rice',qty:2,unit_cost:300,discount:0}],subtotal:600,tax_amount:0,total:600,notes:'Demo bill'}]
       };
       window.sheriEnsurePdf=async()=>{};
+      window.sheriDocumentShell=html=>String(html);
+      window.sheriLocalizedErrorMessage=(error,fallback)=>fallback;
+      window.__openedDocument=null;
+      window.sheriOpenDocumentViewer=(blob,filename,previewHtml)=>{window.__openedDocument={blob,filename,previewHtml};return true;};
       window.sheriDocumentLocale=()=> 'en';
       window.sheriDocumentAutoText=value=>String(value);
       window.sheriDocumentText=(en)=>String(en);
@@ -134,20 +147,25 @@ test('invoice, payment receipt and supplier bill PDF generators produce real fil
       window.accSupplier=()=>({name:'Demo Supplier'});
       window.accBillPaid=()=>150;
       window.accBillStatus=()=> 'Partially paid';
+      ${downloadSource}
       ${invoicePdfSource}
       ${receiptPdfSource}
       ${billPdfSource}
     `});
     async function downloadPdf(which,expectedText){
-      const pending=page.waitForEvent('download',{timeout:30000});
       await page.evaluate(async which=>{
         if(which==='invoice')await accInvoicePdf('invoice-1');
         if(which==='receipt')await accReceiptPdf('payment-1');
         if(which==='bill')await accBillPdf('bill-1');
       },which);
-      const download=await pending;
-      assert.ok(download.suggestedFilename().endsWith('.pdf'));
-      const file=readFileSync(await download.path());
+      const result=await page.evaluate(async()=>{
+        const item=window.__openedDocument;if(!item)throw new Error('In-app document viewer did not receive PDF');
+        const bytes=new Uint8Array(await item.blob.arrayBuffer());let binary='';
+        for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+        return {filename:item.filename,base64:btoa(binary)};
+      });
+      assert.ok(result.filename.endsWith('.pdf'));
+      const file=Buffer.from(result.base64,'base64');
       assert.equal(file.subarray(0,5).toString('ascii'),'%PDF-');
       assert.ok(file.length>1000);
       assert.ok(file.toString('latin1').includes(expectedText),'PDF does not contain '+expectedText);
@@ -173,6 +191,10 @@ test('inventory CSV and Word exports produce readable files', async () => {
       window.sheriDocumentAutoText=value=>String(value);
       window.sheriDocumentLocale=()=> 'en';
       window.sheriEnsureXlsx=async()=>{};
+      window.sheriDocumentShell=html=>String(html);
+      window.sheriLocalizedErrorMessage=(error,fallback)=>fallback;
+      window.__openedDocument=null;
+      window.sheriOpenDocumentViewer=(blob,filename,previewHtml)=>{window.__openedDocument={blob,filename,previewHtml};return true;};
       window.exportRows=()=>[['Rice','Food',500,650,10,2,'RICE-001','2027-01-01']];
       window.esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       ${downloadSource}
@@ -181,17 +203,18 @@ test('inventory CSV and Word exports produce readable files', async () => {
       ${excelSource}
       ${wordSource}
     `});
-    const csvPending=page.waitForEvent('download',{timeout:30000});
     await page.evaluate(()=>exportCSV());
-    const csvDownload=await csvPending;
-    const csv=readFileSync(await csvDownload.path(),'utf8');
+    const csv=await page.evaluate(async()=>await window.__openedDocument.blob.text());
     assert.ok(csv.includes('Rice'));
     assert.ok(csv.includes('RICE-001'));
 
-    const excelPending=page.waitForEvent('download',{timeout:30000});
     await page.evaluate(()=>exportExcel());
-    const excelDownload=await excelPending;
-    const excelBytes=readFileSync(await excelDownload.path());
+    const excelBase64=await page.evaluate(async()=>{
+      const bytes=new Uint8Array(await window.__openedDocument.blob.arrayBuffer());let binary='';
+      for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+      return btoa(binary);
+    });
+    const excelBytes=Buffer.from(excelBase64,'base64');
     const inventoryWorkbook=await page.evaluate(base64=>{
       const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
       const workbook=XLSX.read(bytes,{type:'array'});
@@ -202,10 +225,8 @@ test('inventory CSV and Word exports produce readable files', async () => {
     assert.ok(JSON.stringify(inventoryWorkbook.rows).includes('Rice'));
     assert.ok(JSON.stringify(inventoryWorkbook.rows).includes('RICE-001'));
 
-    const wordPending=page.waitForEvent('download',{timeout:30000});
     await page.evaluate(()=>exportWord());
-    const wordDownload=await wordPending;
-    const word=readFileSync(await wordDownload.path(),'utf8');
+    const word=await page.evaluate(async()=>await window.__openedDocument.blob.text());
     assert.ok(word.includes('xmlns:w="urn:schemas-microsoft-com:office:word"'));
     assert.ok(word.includes('AIBOSX Demo Merchant'));
     assert.ok(word.includes('Rice'));
@@ -219,7 +240,7 @@ test('58 mm and 80 mm POS receipts render provider and reference details into pr
   const browser = await chromium.launch({headless:true});
   try {
     for (const width of ['58mm','80mm']) {
-      const html=receiptHtml(width);
+      const html=await receiptHtml(width);
       assert.ok(html.includes('@page{size:'+width+' auto;margin:2mm}'));
       assert.ok(html.includes('Airtel Money'));
       assert.ok(html.includes('AIRTEL-RENDER-001'));
