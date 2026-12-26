@@ -145,6 +145,12 @@ test('financial reports rehydrate the local accounting ledger when opened offlin
   assert.match(reports,/document\.getElementById\('accPL'\)\.innerHTML/);
   assert.match(reports,/document\.getElementById\('accCF'\)\.innerHTML/);
   assert.match(reports,/Local ledger snapshot is incomplete/);
+  const fallback=reports.slice(0,reports.indexOf('const integrity=accLedgerIntegrity(reportEnd)'));
+  assert.match(fallback,/canReviewFallback=navigator\.onLine&&accServerSnapshotAuthoritative/);
+  assert.match(fallback,/accLedgerIntegrity\(reportEnd\)/);
+  assert.match(fallback,/\['sale','sale_cogs','expense','purchase'\]/);
+  assert.match(fallback,/fallbackRepairButton\.style\.display=repairableFallback\?'inline-flex':'none'/);
+  assert.match(fallback,/sheriLocalized\('Review and repair missing ledger entries'/);
 });
 
 
