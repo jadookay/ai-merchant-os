@@ -187,7 +187,7 @@ BEGIN
 END $$;
 RESET ROLE;
 
-DO $
+DO $$
 DECLARE
   v_helper regprocedure := 'private.user_can_access_merchant(uuid,text)'::regprocedure;
   v_overbroad integer;
@@ -208,6 +208,6 @@ BEGIN
     RAISE EXCEPTION 'Found % private-schema functions with overbroad client execution grants.',v_overbroad;
   END IF;
   RAISE NOTICE 'PASS: private-schema functions are least-privilege; authenticated retains only the RLS helper.';
-END $;
+END $$;
 
 \echo 'PASS: disposable schema/catalog simulation completed'
