@@ -24,6 +24,22 @@ test('navigation does not rebuild the hydrated workspace and accounting setup is
   assert.doesNotMatch(html,/accEnsureBase\(\)\.then\(\(\)=>\{renderMoney\(\);renderReports\(\)\}\)/);
 });
 
+test('online sign-in overlaps local snapshot reads with mandatory device authorization without rendering early',()=>{
+  const start=html.indexOf('async function sheriRunAuthBootstrap(sess){');
+  const end=html.indexOf('async function sheriSaveSnapshot()',start);
+  assert.ok(start>=0&&end>start);
+  const auth=html.slice(start,end);
+  const snapshotStart=auth.indexOf('localSnapshotPromise=sheriLoadLocalSnapshot(state.merchant.id)');
+  const authCheck=auth.indexOf('const authorized=await sheriVerifyActiveStaffMembership');
+  const snapshotAwait=auth.indexOf('const localLoaded=localSnapshotPromise?await localSnapshotPromise');
+  const render=auth.indexOf('render();',snapshotAwait);
+  assert.ok(snapshotStart>=0&&authCheck>snapshotStart,'local snapshot loading must overlap the online authorization request');
+  assert.ok(snapshotAwait>authCheck&&render>snapshotAwait,'workspace must not render until authorization and local hydration are both complete');
+  assert.match(auth,/sheriPerfMark\('local-snapshot-started'\)/);
+  assert.match(auth,/sheriPerfMark\('membership-check-started'\)/);
+  assert.match(auth,/sheriPerfMark\('local-snapshot-ready'\)/);
+});
+
 test('locale DOM observer batches translated nodes and skips work for English',()=>{
   assert.match(html,/const pendingTranslationNodes=new Set\(\)/);
   assert.match(html,/if\(current==='en'\)return/);
