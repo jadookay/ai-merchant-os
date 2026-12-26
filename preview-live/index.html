@@ -13293,7 +13293,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           if(authSession){
             session=authSession;
             if(event==='TOKEN_REFRESHED'&&state.merchant?.id&&authSession.refresh_token){
-              await bridge()?.storeOfflineSession?.(authSession.access_token,authSession.refresh_token,authSession.user.id,state.merchant.id,sheriDeviceIdentity().id);
+              await bridge()?.storeOfflineSession?.(...(bridge()?.isBrowserVault?[authSession.access_token,authSession.refresh_token,authSession.user.id,state.merchant.id,sheriDeviceIdentity().id]:[authSession.access_token,authSession.refresh_token,authSession.user.id,state.merchant.id]));
             }
           }
           if(event==='SIGNED_IN'&&authSession)onAuthed(authSession);
