@@ -30,7 +30,7 @@ test('owner registration accepts either email-first or phone-first login without
   assert.match(html, /contact_phone:phone\|\|null,contact_email:email\|\|null,auth_method:email\?'email_password':'phone_password_test'/);
   assert.match(html, /const loginEmail=email\|\|sheriPhoneLoginEmail\(phone\)/);
   assert.match(html, /Legacy phone sign-in request timed out/);
-  assert.match(html, /Enter either an email address or a phone number to use as your login/);\n  assert.match(html, /const loginEmail=email\\|\\|sheriPhoneLoginEmail\\(phone\\)/);
+  assert.match(html, /Enter either an email address or a phone number to use as your login/);
 });
 
 test('owner and staff PIN sign-in accept phone or email identifiers', () => {
