@@ -36,7 +36,7 @@ test('owner registration accepts either email-first or phone-first login without
 test('owner and staff PIN sign-in accept phone or email identifiers', () => {
   assert.match(html, /sb\.auth\.signInWithPassword\(credentials\)/);
   assert.match(html, /function signInWithTeamPin\(\)[\s\S]*?rawIdentifier[\s\S]*?identifier,pin/);
-  assert.match(html, /Phone number or email/);
+  assert.match(html, /Email address or phone number/);
   assert.match(html, /id="staffIdentifier" type="text" inputmode="text" autocomplete="username"/);
   assert.match(html, /id="teamPhone" type="tel" required/);
   assert.match(edge, /p_identifier:\s*identifier/);
