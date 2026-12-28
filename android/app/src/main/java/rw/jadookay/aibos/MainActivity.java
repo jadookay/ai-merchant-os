@@ -91,18 +91,24 @@ public class MainActivity extends Activity {
     private int rendererCrashRecoveryAttempts = 0;
     private long lastRendererCrashAt = 0L;
     private final Runnable startupRecoveryFallback = () -> {
-        if (!startupVerified && !startupContentCommitted && webView != null) {
-            Log.e(TAG, "STARTUP_TIMEOUT url=" + webView.getUrl());
-            showRecovery("AIBOSX is taking too long to open",
-                    "The sign-in page did not become responsive. Check your connection and retry.");
+        if (!startupVerified && !startupContentCommitted && webView != null && !pageLoadFailed) {
+            // A slow first render is not a network failure. Keep the local WebView
+            // alive and do not force the user into a misleading Retry screen.
+            Log.w(TAG, "STARTUP_STILL_RENDERING url=" + webView.getUrl());
+            ensureRecoveryPanel();
+            recoveryTitle.setText("AIBOSX is still opening…");
+            recoveryMessage.setText("Please wait. Your saved business data and offline sign-in are being kept safe.");
+            recoveryPanel.setVisibility(View.VISIBLE);
+            recoveryPanel.findViewWithTag("retry").setVisibility(View.GONE);
+            recoveryPanel.findViewWithTag("browser").setVisibility(View.GONE);
         }
     };
     private final Runnable startupTimeout = () -> {
         if (startupVerified || startupContentCommitted || webView == null) return;
         Log.w(TAG, "STARTUP_TIMEOUT_RECHECK url=" + webView.getUrl());
         handler.removeCallbacks(startupRecoveryFallback);
-        handler.postDelayed(startupRecoveryFallback, 4000L);
-        verifyEntrySurface(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true);
+        handler.postDelayed(startupRecoveryFallback, 2500L);
+        verifyEntrySurface(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 12, false);
     };
 
     private void verifyEntrySurface(WebView target, String stage, int attempt, int maxAttempts, boolean recoverOnFailure) {
@@ -184,6 +190,8 @@ public class MainActivity extends Activity {
             Log.i(TAG, "WEBVIEW_RENDERER_PRIORITY_BOUND=true");
         }
         webView.setBackgroundColor(Color.WHITE);
+        webView.setFocusable(true);
+        webView.setFocusableInTouchMode(true);
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -203,7 +211,9 @@ public class MainActivity extends Activity {
         // Keep WebView forms visible to Android Autofill/password managers.
         settings.setSaveFormData(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // Explicitly opt the WebView into Android's Autofill framework.
             webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
+            Log.i(TAG, "WEBVIEW_AUTOFILL_ENABLED=true");
         }
 
         CookieManager.getInstance().setAcceptCookie(true);
@@ -250,7 +260,7 @@ public class MainActivity extends Activity {
                 showLoading();
                 handler.removeCallbacks(startupTimeout);
                 handler.removeCallbacks(startupRecoveryFallback);
-                handler.postDelayed(startupTimeout, 18000);
+                handler.postDelayed(startupTimeout, 7000);
             }
 
             @Override public void onPageCommitVisible(WebView view, String url) {
