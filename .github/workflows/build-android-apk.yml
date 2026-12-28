@@ -1,4 +1,4 @@
-name: Build AIBOSX V15 offline migration APK
+name: Build AIBOSX V17 speed, authentication and legal upgrade
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ on:
       - foundation/apk8-locked-preview-live-2026-12-16
       - feature/offline-pin-unlock-4digit-2026-12-16
       - feature/android-signin-cold-start-2026-12-16
-      - work/v15-mainline-continuation-2026-12-26
+      - work/v15-mainline-continuation-2026-12-26\n      - work/v16-speed-auth-legal-2026-12-28
     paths:
       - 'android/**'
       - 'preview-live/**'
@@ -101,7 +101,7 @@ jobs:
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-V15-Migration-Debug
+          name: AIBOSX-V17-Speed-Auth-Legal-Debug
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -113,7 +113,7 @@ jobs:
           PACKAGE=$(apkanalyzer manifest application-id "$APK")
           test "$PACKAGE" = "rw.jadookay.aibos"
           VERSION_CODE=$(apkanalyzer manifest version-code "$APK")
-          test "$VERSION_CODE" = "16"
+          test "$VERSION_CODE" = "17"
           MIN_SDK=$(apkanalyzer manifest min-sdk "$APK")
           TARGET_SDK=$(apkanalyzer manifest target-sdk "$APK")
           echo "Verified versionCode=$VERSION_CODE minSdk=$MIN_SDK targetSdk=$TARGET_SDK"
@@ -138,7 +138,7 @@ jobs:
         if: ${{ env.AIBOS_UPLOAD_KEYSTORE_BASE64 != '' && env.AIBOS_UPLOAD_STORE_PASSWORD != '' && env.AIBOS_UPLOAD_KEY_ALIAS != '' && env.AIBOS_UPLOAD_KEY_PASSWORD != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: AIBOSX-V15-Migration-Release
+          name: AIBOSX-V17-Speed-Auth-Legal-Release
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
