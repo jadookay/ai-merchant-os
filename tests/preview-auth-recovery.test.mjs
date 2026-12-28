@@ -107,7 +107,7 @@ test('V15 migration APK retains the original AIBOSX package identity and increme
   const workflow = readFileSync(new URL('../.github/workflows/build-android-apk.yml', import.meta.url), 'utf8');
   const emulatorScript = readFileSync(new URL('../scripts/verify-android-emulator.sh', import.meta.url), 'utf8');
   assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos'"));
-  assert.match(gradle, /versionCode 15/);
+  assert.match(gradle, /versionCode 16/);
   assert.ok(workflow.includes('test "$PACKAGE" = "rw.jadookay.aibos"'));
   assert.ok(emulatorScript.includes("PACKAGE=rw.jadookay.aibos"));
 });
