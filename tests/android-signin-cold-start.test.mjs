@@ -34,6 +34,10 @@ test('slow first paint receives repeated DOM checks rather than an immediate fal
   assert.match(activity, /IMPORTANT_FOR_AUTOFILL_YES/);
   assert.match(activity, /startupRecoveryFallback = \(\) ->/);
   assert.match(activity, /postDelayed\(startupRecoveryFallback, 2500L\)/);
+  assert.match(activity, /postDelayed\(startupTimeout, 7000\)/);
+  assert.match(activity, /STARTUP_STILL_RENDERING/);
+  assert.match(activity, /setFocusableInTouchMode\(true\)/);
+  assert.match(activity, /WEBVIEW_AUTOFILL_ENABLED=true/);
 });
 
 test('V15 retains the original AIBOSX package identity and offline PIN native bridge', () => {
