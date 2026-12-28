@@ -1011,7 +1011,7 @@ test("Android APK keeps the existing AIBOSX package identity while loading isola
   const activity = readFileSync(new URL("../android/app/src/main/java/rw/jadookay/aibos/MainActivity.java", import.meta.url), "utf8");
   assert.ok(gradle.includes("applicationId 'rw.jadookay.aibos'"));
   assert.ok(gradle.includes("versionCode 16"));
-  assert.ok(gradle.includes("versionName 'AIBOSX-offline-completion-migration.15'"));
+  assert.ok(gradle.includes("versionName 'AIBOSX-offline-completion-migration.16'"));
   assert.ok(gradle.includes("copyPreviewLocaleAssets"));
   assert.ok(gradle.includes("manifest.v14.5.0-rc.6.json"));
   assert.ok(gradle.includes("rw.v14.5.0-rc.6.json"));
