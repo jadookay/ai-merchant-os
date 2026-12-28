@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
     private static final int MIC_PERMISSION = 4103;
     private static final int SAVE_FILE = 4104;
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
-    private static final String LOCAL_APP_URL = "https://appassets.androidplatform.net/assets/preview-live/index.html";
+    private static final String LOCAL_APP_URL = "https://appassets.androidplatform.net/assets/preview-live/android-entry.html";
 
     private WebView webView;
     private ConnectivityManager connectivityManager;
