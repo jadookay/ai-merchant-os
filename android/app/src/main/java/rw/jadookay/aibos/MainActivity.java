@@ -1007,7 +1007,7 @@ public class MainActivity extends Activity {
         pageLoadFailed = false;
         loadInProgress = true;
         handler.removeCallbacks(startupTimeout);
-        handler.postDelayed(startupTimeout, 18000);
+        handler.postDelayed(startupTimeout, 7000);
         webView.loadUrl(LOCAL_APP_URL);
     }
 
