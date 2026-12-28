@@ -272,7 +272,7 @@ public class MainActivity extends Activity {
                 Log.i(TAG, "PAGE_FINISHED " + url);
                 // Do not equate HTTP completion with a rendered login screen.
                 // Verify that one of the three valid entry surfaces is visible.
-                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true);
+                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 45, true);
             }
 
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
