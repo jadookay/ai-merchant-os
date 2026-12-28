@@ -200,7 +200,7 @@ test('preview authentication clearly separates isolated test users from producti
 });
 
 test('updated preview APK has a higher installable version code', () => {
-  assert.match(androidGradle, /versionCode 15/);
+  assert.match(androidGradle, /versionCode 16/);
   assert.match(androidGradle, /versionName 'AIBOSX-offline-completion-migration.15'/);
 });
 
