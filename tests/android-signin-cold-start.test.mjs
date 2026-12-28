@@ -30,7 +30,8 @@ test('slow first paint receives repeated DOM checks rather than an immediate fal
   assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 5, false\)/);
   assert.match(activity, /verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 16, true\)/);
   assert.match(activity, /postDelayed\(\(\) -> verifyEntrySurface\(target, stage, attempt \+ 1, maxAttempts, recoverOnFailure\), 90L\)/);
-  assert.match(activity, /setSaveFormData\(true\)/);\n  assert.match(activity, /IMPORTANT_FOR_AUTOFILL_YES/);
+  assert.match(activity, /setSaveFormData\(true\)/);
+  assert.match(activity, /IMPORTANT_FOR_AUTOFILL_YES/);
   assert.match(activity, /startupRecoveryFallback = \(\) ->/);
   assert.match(activity, /postDelayed\(startupRecoveryFallback, 4000L\)/);
 });
