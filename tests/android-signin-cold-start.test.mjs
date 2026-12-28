@@ -55,11 +55,11 @@ const androidEntry = fs.readFileSync(new URL('../preview-live/android-entry.html
 
 test('Android entry renders the sign-in shell before ordered app scripts execute', () => {
   assert.ok(activity.includes('https://appassets.androidplatform.net/assets/preview-live/android-entry.html'));
-  const tags = [...androidEntry.matchAll(/<script\\b([^>]*)>/gi)];
+  const tags = [...androidEntry.matchAll(/<script\b([^>]*)>/gi)];
   assert.ok(tags.length >= 20, 'Android entry must retain the complete application script chain');
   for (const [, attrs] of tags) {
-    assert.match(attrs, /\\bdefer\\b/, 'every Android script must defer until the HTML sign-in shell is parsed');
-    const src = attrs.match(/\\bsrc=["']([^"']+)["']/i)?.[1];
+    assert.match(attrs, /\bdefer\b/, 'every Android script must defer until the HTML sign-in shell is parsed');
+    const src = attrs.match(/\bsrc=["']([^"']+)["']/i)?.[1];
     assert.ok(src, 'Android entry scripts must be external assets');
     const localPath = new URL('../preview-live/' + src.split('?')[0], import.meta.url);
     assert.ok(fs.existsSync(localPath), 'deferred Android script asset must be bundled: ' + src);
