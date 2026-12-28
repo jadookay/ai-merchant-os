@@ -1,10 +1,10 @@
-name: Deploy AIBOSX V15 browser preview
-# Publish the isolated V15 browser app from the current V15 continuation branch.
+name: Deploy AIBOSX V17 browser preview
+# Publish the isolated V15 browser app from the current V17 upgrade branch.
 
 on:
   push:
     branches:
-      - work/v15-mainline-continuation-2026-12-26
+      - work/v15-mainline-continuation-2026-12-26\n      - work/v16-speed-auth-legal-2026-12-28
     paths:
       - 'preview-live/**'
       - '.github/workflows/deploy-v15-browser-preview.yml'
@@ -26,7 +26,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out the exact V15 source commit
+      - name: Check out the exact V17 source commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -34,7 +34,7 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload V15 browser application
+      - name: Upload V17 browser application
         uses: actions/upload-pages-artifact@v3
         with:
           path: preview-live
