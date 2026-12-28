@@ -87,5 +87,5 @@ test('Android startup records each cold-start stage without delaying the first v
     'ACTIVITY_TO_ENTRY_VISIBLE_MS='
   ])assert.ok(native.includes(marker),'missing startup timing marker: '+marker);
   assert.match(native,/verifyEntrySurface\(view, "DOM_ENTRY_SURFACE_VISIBLE_EARLY", 0, 5, false\)/);
-  assert.match(native,/handler\.postDelayed\(startupTimeout, 18000\)/);
+  assert.match(native,/handler\.postDelayed\(startupTimeout, 7000\)/);
 });
