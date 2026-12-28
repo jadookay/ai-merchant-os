@@ -14,7 +14,7 @@ test('Android reveals the locally rendered sign-in shell immediately at first pa
   assert.match(activity, /if \(startupVerified \|\| startupContentCommitted \|\| webView == null\) return/);
   assert.match(activity, /\(!startupVerified && !startupContentCommitted && !loadInProgress\) \|\| pageLoadFailed/);
   assert.match(activity, /STARTUP_TIMEOUT_RECHECK/);
-  assert.match(activity, /verifyEntrySurface\\(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 12, false\\)/);
+  assert.match(activity, /verifyEntrySurface\(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 12, false\)/);
   assert.match(activity, /private void verifyEntrySurface\(/);
   assert.match(activity, /return visible\('authScreen'\)\|\|visible\('appRoot'\)\|\|visible\('onboardingScreen'\)/);
   assert.doesNotMatch(activity, /window\.__AIBOSX_APP_BOOT_READY===true/, 'entry-screen visibility must not wait for all app scripts to finish');
