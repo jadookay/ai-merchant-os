@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
                 return;
             }
             if (attempt + 1 < maxAttempts) {
-                handler.postDelayed(() -> verifyEntrySurface(target, stage, attempt + 1, maxAttempts, recoverOnFailure), 350L);
+                handler.postDelayed(() -> verifyEntrySurface(target, stage, attempt + 1, maxAttempts, recoverOnFailure), 90L);
             } else if (recoverOnFailure) {
                 handler.removeCallbacks(startupRecoveryFallback);
                 pageLoadFailed = true;
@@ -200,6 +200,11 @@ public class MainActivity extends Activity {
         settings.setLoadsImagesAutomatically(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // Keep WebView forms visible to Android Autofill/password managers.
+        settings.setSaveFormData(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
+        }
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -272,7 +277,7 @@ public class MainActivity extends Activity {
                 Log.i(TAG, "PAGE_FINISHED " + url);
                 // Do not equate HTTP completion with a rendered login screen.
                 // Verify that one of the three valid entry surfaces is visible.
-                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 45, true);
+                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 16, true);
             }
 
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
