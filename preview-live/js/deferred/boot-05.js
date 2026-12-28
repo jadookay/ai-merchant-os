@@ -2957,6 +2957,7 @@ async function saveProduct(){
   if(editingProductId){
     const p=product(editingProductId); if(!p)return;
     const previousStock=Number(p.stock||0),previousCost=Number(p.cost||0),stockDelta=(stock||0)-previousStock,costChanged=Math.abs(cost-previousCost)>0.0000001;
+    if(stockDelta<0){const reductionValue=Math.abs(stockDelta)*previousCost;const warning='You are reducing stock by '+Math.abs(stockDelta)+' unit(s) for '+p.name+'. Estimated inventory value removed: '+money(reductionValue)+'. This adjustment may create a stock-loss expense. If you are undoing a recent test purchase, cancel/void that purchase instead of editing stock here. Continue only if the physical stock really decreased.';if(!confirm(warning))return;}
     if(expiry_date!==(p.expiry_date||null)&&previousStock>0){
       let productBatches=(state.productBatches||[]).filter(b=>b.product_id===p.id);
       if(!productBatches.length){
@@ -3054,6 +3055,7 @@ async function recordInventoryMovement(){
   if(!p||!Number.isInteger(qty)||qty<1||reason.length<3)return sheriToast('Choose a product, enter a quantity and provide a clear reason.','error');
   const delta=type==='customer_return'?qty:(type==='supplier_return'||type==='writeoff'?-qty:(direction==='increase'?qty:-qty));
   if(Number(p.stock||0)+delta<0)return sheriToast('The movement would make stock negative.','error');
+  if(delta<0){const reductionValue=Math.abs(delta)*Number(p.cost||0);const warning=type==='writeoff'?'Confirm genuine stock loss for '+p.name+'?\\nQuantity: '+Math.abs(delta)+'\\nEstimated cost value to expense: '+money(reductionValue)+'\\nThis will record a stock write-off in the accounts.':'You are reducing stock for '+p.name+' by '+Math.abs(delta)+' unit(s).\\nEstimated inventory value: '+money(reductionValue)+'\\nA negative adjustment may be recorded as a stock-loss expense. If this is to undo a purchase, use the purchase cancellation/return workflow instead. Continue only if this stock reduction is genuine.';if(!confirm(warning))return;}
   const expected=Number(p.stock||0);
   p.stock=expected+delta;
   await sheriPut('products',p.id,{merchant_id:state.merchant.id,record:{...p}});
