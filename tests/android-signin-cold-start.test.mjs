@@ -10,7 +10,7 @@ const emulator = fs.readFileSync(new URL('../scripts/verify-android-emulator.sh'
 test('Android reveals the locally rendered sign-in shell immediately at first paint', () => {
   assert.match(activity, /startupContentCommitted = true/);
   assert.match(activity, /NATIVE_FIRST_PAINT_REVEALED=true/);
-  assert.match(activity, /if \(!startupVerified && !startupContentCommitted && webView != null\)/);
+  assert.match(activity, /if \(!startupVerified && !startupContentCommitted && webView != null && !pageLoadFailed\)/);
   assert.match(activity, /if \(startupVerified \|\| startupContentCommitted \|\| webView == null\) return/);
   assert.match(activity, /\(!startupVerified && !startupContentCommitted && !loadInProgress\) \|\| pageLoadFailed/);
   assert.match(activity, /STARTUP_TIMEOUT_RECHECK/);
