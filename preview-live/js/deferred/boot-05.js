@@ -1780,8 +1780,9 @@ async function handleSignUp(){
   document.getElementById('signupPhone').value=phone||'';
   document.getElementById('signupEmail').value=email;
   if(!full_name)return setAuthStatus('Enter your full legal name as it appears on your official identification document. Use at least two name parts.',true);
-  if(!phone)return setAuthStatus('Enter a valid phone number in international format, such as +25078… .',true);
-  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return setAuthStatus('Enter a valid optional email address.',true);
+  if(!phone&&!email)return setAuthStatus('Enter either an email address or a phone number to use as your login.',true);
+  if(phone&&!sheriNormalizeAuthPhone(phone))return setAuthStatus('Enter a valid phone number in international format, such as +25078… .',true);
+  if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return setAuthStatus('Enter a valid email address.',true);
   if(!password||!confirm)return setAuthStatus('Enter your password and password confirmation.',true);
   if(password.length<8)return setAuthStatus('Use a password with at least 8 characters.',true);
   if(password!==confirm)return setAuthStatus('Passwords do not match.',true);
@@ -1789,8 +1790,8 @@ async function handleSignUp(){
   try{
     if(!sb)await sheriInitSupabase();
     sheriTurnstileBusy=true;setAuthStatus('Creating account…');
-    const loginEmail=sheriPhoneLoginEmail(phone);
-    const options={data:{full_name,contact_phone:phone,contact_email:email||null,auth_method:'phone_password_test'}};
+    const loginEmail=email||sheriPhoneLoginEmail(phone);
+    const options={data:{full_name,contact_phone:phone||null,contact_email:email||null,auth_method:email?'email_password':'phone_password_test'}};
     let result=await sheriWithTimeout(sb.auth.signUp({email:loginEmail,password,options}),12000,'Account creation timed out');
     let {data,error}=result;
     if(error&&/captcha|turnstile|challenge/i.test(String(error?.message||''))){
@@ -1799,12 +1800,12 @@ async function handleSignUp(){
       result=await sheriWithTimeout(sb.auth.signUp({email:loginEmail,password,options:{...options,captchaToken}}),12000,'Verified account creation timed out');
       ({data,error}=result);
     }
-    if(error)return markSignupExistingEmail(sheriLocalizedErrorMessage(error,friendlyAuthError(error),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'));
+    if(error)return markSignupExistingEmail(sheriLocalizedErrorMessage(error,friendlyAuthError(error),'Account creation failed. Check your details and try again.','La création du compte a échoué. Vérifiez vos informations et réessayez.','Konti ntiyafunguwe. Reba amakuru wanditse wongere ugerageze.'));
     const returnedUser=data?.user,identities=Array.isArray(returnedUser?.identities)?returnedUser.identities:[];
-    if(returnedUser&&identities.length===0&&!data?.session)return markSignupExistingEmail('This phone number already has a testing account. Sign in with your phone number and password.');
+    if(returnedUser&&identities.length===0&&!data?.session)return setAuthStatus('An account with that login already exists. Sign in using the same email or phone number, or reset its password.',true);
     if(data.session){setAuthStatus('Account created. Let’s set up your business…');await onAuthed(data.session);}
-    else setAuthStatus('Supabase created the account but did not return a session. For this no-SMS testing mode, turn OFF Confirm email under Supabase Auth → Providers → Email, then retry with a new phone number.');
-  }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'La connexion n’a pas pu être établie. Vérifiez vos identifiants et réessayez.','Kwinjira ntibyashobotse. Reba amakuru ukoresha wongere ugerageze.','Kuingia hakukuwezekana. Kagua taarifa zako kisha ujaribu tena.'),true)}
+    else setAuthStatus(email?'Account created. Check your email and confirm it before signing in.':'Account created, but confirmation is required before sign-in. Check your account email.');
+  }catch(e){setAuthStatus(sheriLocalizedErrorMessage(e,friendlyAuthError(e),'Account creation failed. Check your details and try again.','La création du compte a échoué. Vérifiez vos informations et réessayez.','Konti ntiyafunguwe. Reba amakuru wanditse wongere ugerageze.'),true)}
   finally{sheriTurnstileBusy=false;sheriTurnstileReset()}
 }
 async function resendOwnerPhoneOtp(){
