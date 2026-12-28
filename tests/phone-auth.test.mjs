@@ -180,7 +180,7 @@ test('Android cold launch and foreground resume load the bundled APK8 app shell 
   assert.match(androidMain, /onCreate\(Bundle state\)[\s\S]*?loadAppUrl\(\)/);
   assert.ok(androidMain.includes('verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 16, true)'));
   assert.match(androidMain, /WebViewAssetLoader/);
-  assert.match(androidMain, /appassets\.androidplatform\.net\/assets\/preview-live\/index\.html/);
+  assert.match(androidMain, /appassets\\.androidplatform\\.net\\/assets\\/preview-live\\/android-entry\\.html/);
   assert.match(androidMain, /private void loadAppUrl\(\)[\s\S]*?webView\.loadUrl\(LOCAL_APP_URL\)/);
   assert.match(androidMain, /protected void onResume\(\)[\s\S]*?\(!startupVerified && !startupContentCommitted && !loadInProgress\) \|\| pageLoadFailed[\s\S]*?loadAppUrl\(\)/);
   assert.match(androidMain, /onRenderProcessGone/);
