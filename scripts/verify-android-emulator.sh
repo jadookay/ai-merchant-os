@@ -17,7 +17,7 @@ adb logcat -c
 # Confirm no earlier test package is being silently upgraded/replaced.
 adb install "$APK"
 adb shell pm path "$PACKAGE" | grep -q 'base.apk'
-adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=15'
+adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=16'
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
 sleep 25
@@ -119,7 +119,7 @@ rm -f "$MIGRATION_ARCHIVE"
 RELEASE_APK=android/app/build/outputs/apk/release/app-release.apk
 if [[ -s "$RELEASE_APK" ]]; then
   adb install -r "$RELEASE_APK"
-  adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=15'
+  adb shell dumpsys package "$PACKAGE" | grep -q 'versionCode=16'
   adb logcat -c
   adb shell am force-stop "$PACKAGE"
   adb shell am start -W -n "$PACKAGE/rw.jadookay.aibos.MainActivity"
