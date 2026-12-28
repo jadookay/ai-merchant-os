@@ -64,7 +64,7 @@ test('financial reports calculate from local state without making network reques
 });
 
 test('Android opens the bundled app shell and service worker serves cached shell offline',()=>{
-  assert.match(native,/LOCAL_APP_URL\s*=\s*"https:\/\/appassets\.androidplatform\.net\/assets\/preview-live\/index\.html"/);
+  assert.match(native,/LOCAL_APP_URL\s*=\s*"https:\/\/appassets\.androidplatform\.net\/assets\/preview-live\/android-entry\.html"/);
   assert.match(native,/webView\.loadUrl\(LOCAL_APP_URL\)/);
   assert.match(worker,/caches\.match\(APP_URL\)/);
   assert.match(worker,/if\(coreAsset\)/);
