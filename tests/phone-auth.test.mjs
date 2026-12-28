@@ -20,17 +20,17 @@ test('phone normalization accepts Rwanda local and international formats', () =>
   assert.equal(normalize('1234'), null);
 });
 
-test('owner registration and login use a phone-derived email alias without Twilio or SMS', () => {
-  assert.match(html, /id="signupPhone"[^>]*required/);
+test('owner registration accepts either email-first or phone-first login without SMS dependency', () => {
+  assert.match(html, /id="signupPhone"[^>]*autocomplete="tel"/);
   assert.match(html, /function sheriPhoneLoginEmail\(phone\)/);
   assert.match(html, /phone-login\.shericeri\.test/);
   assert.match(html, /sb\.auth\.signUp\(\{email:loginEmail,password,options\}\)/);
   assert.ok(html.includes("if(data.session){setAuthStatus('Account created. Let’s set up your business…');await onAuthed(data.session);}"), 'registration must continue immediately when Supabase returns a session');
-  assert.ok(html.includes('No Supabase Phone provider, Twilio SID, Auth Token, or SMS is used.'), 'signup screen must explain no-SMS testing mode');
-  assert.match(html, /contact_phone:phone,contact_email:email\|\|null,auth_method:'phone_password_test'/);
-  assert.match(html, /email:sheriPhoneLoginEmail\(phone\),password/);
+  assert.ok(html.includes('Phone-first accounts use the registered phone number to sign in. Email-first accounts use the registered email address.'), 'signup screen must explain both login methods');
+  assert.match(html, /contact_phone:phone\|\|null,contact_email:email\|\|null,auth_method:email\?'email_password':'phone_password_test'/);
+  assert.match(html, /const loginEmail=email\|\|sheriPhoneLoginEmail\(phone\)/);
   assert.match(html, /Legacy phone sign-in request timed out/);
-  assert.match(html, /Confirm email under Supabase Auth/);
+  assert.match(html, /Enter either an email address or a phone number to use as your login/);\n  assert.match(html, /const loginEmail=email\\|\\|sheriPhoneLoginEmail\\(phone\\)/);
 });
 
 test('owner and staff PIN sign-in accept phone or email identifiers', () => {
