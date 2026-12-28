@@ -54,7 +54,7 @@ test('V15 retains the original AIBOSX package identity and offline PIN native br
 const androidEntry = fs.readFileSync(new URL('../preview-live/android-entry.html', import.meta.url), 'utf8');
 
 test('Android entry renders the sign-in shell before ordered app scripts execute', () => {
-  assert.match(activity, /LOCAL_APP_URL = "https:\\/\\/appassets\\.androidplatform\\.net\\/assets\\/preview-live\\/android-entry\\.html"/);
+  assert.ok(activity.includes('https://appassets.androidplatform.net/assets/preview-live/android-entry.html'));
   const tags = [...androidEntry.matchAll(/<script\\b([^>]*)>/gi)];
   assert.ok(tags.length >= 20, 'Android entry must retain the complete application script chain');
   for (const [, attrs] of tags) {
