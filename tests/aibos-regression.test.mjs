@@ -1343,3 +1343,12 @@ test("keep-me-logged-in selects persistent or session-scoped auth storage", () =
   assert.ok(html.includes("const primary=keep?window.localStorage:window.sessionStorage"));
   assert.ok(html.includes("rememberControl.addEventListener('change'"));
 });
+
+
+test("stock reductions require explicit confirmation and explain potential write-off accounting", () => {
+  assert.ok(previewHtml.includes("This adjustment may create a stock-loss expense."));
+  assert.ok(previewHtml.includes("If you are undoing a recent test purchase, cancel/void that purchase instead of editing stock here."));
+  assert.ok(previewHtml.includes("Estimated cost value to expense: "));
+  assert.ok(previewHtml.includes("A negative adjustment may be recorded as a stock-loss expense."));
+  assert.ok(previewHtml.includes("Continue only if the physical stock really decreased."));
+});
