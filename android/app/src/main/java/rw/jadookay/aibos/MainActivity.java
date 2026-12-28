@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
     private static final int MIC_PERMISSION = 4103;
     private static final int SAVE_FILE = 4104;
     private static final String APP_URL = "https://jadookay.github.io/ai-merchant-os-locale-preview/preview-live/?aibos_locale_review=1";
-    private static final String LOCAL_APP_URL = "https://appassets.androidplatform.net/assets/preview-live/index.html";
+    private static final String LOCAL_APP_URL = "https://appassets.androidplatform.net/assets/preview-live/android-entry.html";
 
     private WebView webView;
     private ConnectivityManager connectivityManager;
@@ -80,23 +80,35 @@ public class MainActivity extends Activity {
     private String pendingSaveMimeType;
     private volatile boolean trustedAppOrigin = false;
     private long pageStartedAt = 0L;
+    private long activityCreatedAt = 0L;
+    private long webViewCreatedAt = 0L;
+    private long loadRequestedAt = 0L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean startupVerified = false;
+    private boolean startupContentCommitted = false;
     private boolean pageLoadFailed = false;
     private boolean loadInProgress = false;
+    private int rendererCrashRecoveryAttempts = 0;
+    private long lastRendererCrashAt = 0L;
     private final Runnable startupRecoveryFallback = () -> {
-        if (!startupVerified && webView != null) {
-            Log.e(TAG, "STARTUP_TIMEOUT url=" + webView.getUrl());
-            showRecovery("AIBOSX is taking too long to open",
-                    "The sign-in page did not become responsive. Check your connection and retry.");
+        if (!startupVerified && !startupContentCommitted && webView != null && !pageLoadFailed) {
+            // A slow first render is not a network failure. Keep the local WebView
+            // alive and do not force the user into a misleading Retry screen.
+            Log.w(TAG, "STARTUP_STILL_RENDERING url=" + webView.getUrl());
+            ensureRecoveryPanel();
+            recoveryTitle.setText("AIBOSX is still opening…");
+            recoveryMessage.setText("Please wait. Your saved business data and offline sign-in are being kept safe.");
+            recoveryPanel.setVisibility(View.VISIBLE);
+            recoveryPanel.findViewWithTag("retry").setVisibility(View.GONE);
+            recoveryPanel.findViewWithTag("browser").setVisibility(View.GONE);
         }
     };
     private final Runnable startupTimeout = () -> {
-        if (startupVerified || webView == null) return;
+        if (startupVerified || startupContentCommitted || webView == null) return;
         Log.w(TAG, "STARTUP_TIMEOUT_RECHECK url=" + webView.getUrl());
         handler.removeCallbacks(startupRecoveryFallback);
-        handler.postDelayed(startupRecoveryFallback, 4000L);
-        verifyEntrySurface(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 9, true);
+        handler.postDelayed(startupRecoveryFallback, 2500L);
+        verifyEntrySurface(webView, "STARTUP_TIMEOUT_DOM_ENTRY_SURFACE_VISIBLE", 0, 12, false);
     };
 
     private void verifyEntrySurface(WebView target, String stage, int attempt, int maxAttempts, boolean recoverOnFailure) {
@@ -107,6 +119,9 @@ public class MainActivity extends Activity {
             Log.i(TAG, stage + "=" + value);
             if ("true".equals(value)) {
                 startupVerified = true;
+                startupContentCommitted = true;
+                Log.i(TAG, "LOAD_TO_ENTRY_VISIBLE_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - pageStartedAt));
+                if (activityCreatedAt > 0L && pageStartedAt >= activityCreatedAt) Log.i(TAG, "ACTIVITY_TO_ENTRY_VISIBLE_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - activityCreatedAt));
                 pageLoadFailed = false;
                 loadInProgress = false;
                 handler.removeCallbacks(startupTimeout);
@@ -115,7 +130,7 @@ public class MainActivity extends Activity {
                 return;
             }
             if (attempt + 1 < maxAttempts) {
-                handler.postDelayed(() -> verifyEntrySurface(target, stage, attempt + 1, maxAttempts, recoverOnFailure), 350L);
+                handler.postDelayed(() -> verifyEntrySurface(target, stage, attempt + 1, maxAttempts, recoverOnFailure), 90L);
             } else if (recoverOnFailure) {
                 handler.removeCallbacks(startupRecoveryFallback);
                 pageLoadFailed = true;
@@ -128,9 +143,13 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        activityCreatedAt = SystemClock.elapsedRealtime();
+        Log.i(TAG, "ACTIVITY_CREATE_STARTED=true");
         getWindow().setStatusBarColor(0xFF010080);
         getWindow().setNavigationBarColor(0xFF010080);
         createWebView();
+        webViewCreatedAt = SystemClock.elapsedRealtime();
+        Log.i(TAG, "WEBVIEW_CREATE_DURATION_MS=" + Math.max(0L, webViewCreatedAt - activityCreatedAt));
         registerNetworkMonitor();
         showLoading();
         loadAppUrl();
@@ -164,7 +183,15 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
         webView = new WebView(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // Keep the foreground WebView renderer bound to the app process priority;
+            // low-memory Android devices must not casually kill the active business UI.
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_BOUND, true);
+            Log.i(TAG, "WEBVIEW_RENDERER_PRIORITY_BOUND=true");
+        }
         webView.setBackgroundColor(Color.WHITE);
+        webView.setFocusable(true);
+        webView.setFocusableInTouchMode(true);
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -181,6 +208,13 @@ public class MainActivity extends Activity {
         settings.setLoadsImagesAutomatically(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // Keep WebView forms visible to Android Autofill/password managers.
+        settings.setSaveFormData(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // Explicitly opt the WebView into Android's Autofill framework.
+            webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
+            Log.i(TAG, "WEBVIEW_AUTOFILL_ENABLED=true");
+        }
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -191,29 +225,57 @@ public class MainActivity extends Activity {
                 return local != null ? local : super.shouldInterceptRequest(view, request);
             }
 
+            private boolean handleTelephoneLink(String url) {
+                Uri uri = Uri.parse(url);
+                if (!"tel".equalsIgnoreCase(uri.getScheme())) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_DIAL, uri));
+                } catch (Exception ex) {
+                    Log.e(TAG, "CUSTOMER_CALL_DIALER_FAILED", ex);
+                    Toast.makeText(MainActivity.this, "No phone dialler is available on this device.", Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
+
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return false;
+                return handleTelephoneLink(request.getUrl().toString());
+            }
+
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleTelephoneLink(url);
             }
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 Log.i(TAG, "PAGE_STARTED " + url);
                 pageStartedAt = SystemClock.elapsedRealtime();
+                if (loadRequestedAt > 0L) Log.i(TAG, "LOAD_REQUEST_TO_PAGE_START_MS=" + Math.max(0L, pageStartedAt - loadRequestedAt));
                 Uri pageUri = Uri.parse(url);
                 trustedAppOrigin = "appassets.androidplatform.net".equalsIgnoreCase(pageUri.getHost())
                         && pageUri.getPath() != null
                         && pageUri.getPath().startsWith("/assets/preview-live/");
                 startupVerified = false;
+                startupContentCommitted = false;
                 pageLoadFailed = false;
                 loadInProgress = true;
                 showLoading();
                 handler.removeCallbacks(startupTimeout);
                 handler.removeCallbacks(startupRecoveryFallback);
-                handler.postDelayed(startupTimeout, 18000);
+                handler.postDelayed(startupTimeout, 7000);
             }
 
             @Override public void onPageCommitVisible(WebView view, String url) {
                 Log.i(TAG, "PAGE_COMMIT_VISIBLE " + url);
                 Log.i(TAG, "WEBVIEW_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - pageStartedAt));
+                if (activityCreatedAt > 0L) Log.i(TAG, "ACTIVITY_TO_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - activityCreatedAt));
+                if (webViewCreatedAt > 0L) Log.i(TAG, "WEBVIEW_CREATE_TO_FIRST_PAINT_MS=" + Math.max(0L, SystemClock.elapsedRealtime() - webViewCreatedAt));
+                // Reveal the locally rendered app shell immediately. Authentication
+                // and remote services must never gate the first visible frame.
+                startupContentCommitted = true;
+                loadInProgress = false;
+                handler.removeCallbacks(startupTimeout);
+                handler.removeCallbacks(startupRecoveryFallback);
+                hideRecovery();
+                Log.i(TAG, "NATIVE_FIRST_PAINT_REVEALED=true");
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.saveFile==='function'&&typeof window.AIBOSX_NATIVE.printHtml==='function'})()", value -> Log.i(TAG, "NATIVE_DOCUMENT_BRIDGE_READY=" + value));
                 view.evaluateJavascript("(function(){return !!window.AIBOSX_NATIVE&&typeof window.AIBOSX_NATIVE.setOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.getOfflinePinProfile==='function'&&typeof window.AIBOSX_NATIVE.verifyOfflinePin==='function'&&typeof window.AIBOSX_NATIVE.storeOfflineSession==='function'&&typeof window.AIBOSX_NATIVE.getOfflineSession==='function'})()", value -> Log.i(TAG, "NATIVE_OFFLINE_PIN_BRIDGE_READY=" + value));
                 // Reveal the real sign-in/workspace DOM at first paint rather
@@ -225,13 +287,14 @@ public class MainActivity extends Activity {
                 Log.i(TAG, "PAGE_FINISHED " + url);
                 // Do not equate HTTP completion with a rendered login screen.
                 // Verify that one of the three valid entry surfaces is visible.
-                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 7, true);
+                verifyEntrySurface(view, "DOM_ENTRY_SURFACE_VISIBLE", 0, 16, true);
             }
 
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
                     pageLoadFailed = true;
                     startupVerified = false;
+                    startupContentCommitted = false;
                     loadInProgress = false;
                     handler.removeCallbacks(startupTimeout);
                     handler.removeCallbacks(startupRecoveryFallback);
@@ -256,9 +319,18 @@ public class MainActivity extends Activity {
 
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 boolean rendererCrashed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && detail.didCrash();
-                Log.e(TAG, "WEBVIEW_RENDERER_GONE crashed=" + rendererCrashed);
+                long now = SystemClock.elapsedRealtime();
+                if (now - lastRendererCrashAt > 120000L) rendererCrashRecoveryAttempts = 0;
+                lastRendererCrashAt = now;
+                rendererCrashRecoveryAttempts++;
+                Log.e(TAG, "WEBVIEW_RENDERER_GONE crashed=" + rendererCrashed
+                        + " recovery_attempt=" + rendererCrashRecoveryAttempts
+                        + " free_heap_bytes=" + Runtime.getRuntime().freeMemory()
+                        + " max_heap_bytes=" + Runtime.getRuntime().maxMemory());
                 startupVerified = false;
+                startupContentCommitted = false;
                 pageLoadFailed = true;
+                loadInProgress = false;
                 handler.removeCallbacks(startupTimeout);
                 handler.removeCallbacks(startupRecoveryFallback);
                 if (webView != null) {
@@ -267,15 +339,31 @@ public class MainActivity extends Activity {
                     webView = null;
                 }
                 createWebView();
-                showRecovery("AIBOSX restarted its app display",
-                        "Android stopped the page renderer. Retry to reopen the sign-in screen.");
+                if (rendererCrashRecoveryAttempts == 1) {
+                    Log.w(TAG, "WEBVIEW_RENDERER_AUTO_RECOVERY=1");
+                    handler.postDelayed(() -> {
+                        if (webView != null && !isFinishing()) {
+                            showLoading();
+                            loadAppUrl();
+                        }
+                    }, 500L);
+                } else {
+                    Log.e(TAG, "WEBVIEW_RENDERER_AUTO_RECOVERY_EXHAUSTED=true");
+                    showRecovery("AIBOSX needs attention",
+                            "Android stopped the app display more than once. Retry to reopen AIBOSX.");
+                }
                 return true;
             }
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
-                Log.e(TAG, "WEB_CONSOLE " + message.message() + " at " + message.sourceId() + ":" + message.lineNumber());
+                String text = message.message();
+                if (text != null && text.startsWith("AIBOSX_PERF ")) {
+                    Log.i(TAG, text);
+                } else {
+                    Log.e(TAG, "WEB_CONSOLE " + text + " at " + message.sourceId() + ":" + message.lineNumber());
+                }
                 return true;
             }
 
@@ -399,10 +487,15 @@ public class MainActivity extends Activity {
         private static final String OFFLINE_PIN_PREFS = "aibosx_offline_pin_v1";
         private static final String OFFLINE_PIN_KEY_ALIAS = "aibosx_offline_pin_hmac_v1";
         private static final String OFFLINE_SESSION_KEY_ALIAS = "aibosx_offline_session_aes_v1";
+        private static final String OFFLINE_VAULT_KEY_ALIAS = "aibosx_offline_vault_aes_v1";
         private long offlinePinUnlockUntil = 0L;
         private String offlinePinUnlockedUserId = "";
         private String offlinePinUnlockedMerchantId = "";
+        private long offlineVaultUnlockUntil = 0L;
+        private String offlineVaultUnlockedUserId = "";
+        private String offlineVaultUnlockedMerchantId = "";
         private static final long OFFLINE_PIN_VALIDITY_MS = 30L * 24L * 60L * 60L * 1000L;
+        private static final long OFFLINE_VAULT_GRANT_MS = 8L * 60L * 60L * 1000L;
 
         private SecretKey offlinePinKey() throws Exception {
             KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
@@ -435,6 +528,103 @@ public class MainActivity extends Activity {
                     .setRandomizedEncryptionRequired(true)
                     .build());
             return generator.generateKey();
+        }
+
+        private SecretKey offlineVaultKey() throws Exception {
+            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+            keyStore.load(null);
+            if (keyStore.containsAlias(OFFLINE_VAULT_KEY_ALIAS)) {
+                return (SecretKey) keyStore.getKey(OFFLINE_VAULT_KEY_ALIAS, null);
+            }
+            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(
+                    OFFLINE_VAULT_KEY_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setRandomizedEncryptionRequired(true)
+                    .build());
+            return generator.generateKey();
+        }
+
+        private boolean offlineVaultGrantValid(String userId, String merchantId) {
+            long now = System.currentTimeMillis();
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            if (!isTrustedAppUrl() || userId == null || merchantId == null
+                    || !userId.equals(prefs.getString("user_id", ""))
+                    || !merchantId.equals(prefs.getString("merchant_id", ""))
+                    || prefs.getLong("expires_at", 0L) <= now
+                    || !userId.equals(offlineVaultUnlockedUserId)
+                    || !merchantId.equals(offlineVaultUnlockedMerchantId)
+                    || offlineVaultUnlockUntil <= now) return false;
+            offlineVaultUnlockUntil = now + OFFLINE_VAULT_GRANT_MS;
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean authorizeOfflineVault(String userId, String merchantId) {
+            if (!isTrustedAppUrl() || !hasValidatedNetwork() || userId == null || merchantId == null) return false;
+            SharedPreferences prefs = getSharedPreferences(OFFLINE_PIN_PREFS, MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            if (!userId.equals(prefs.getString("user_id", ""))
+                    || !merchantId.equals(prefs.getString("merchant_id", ""))
+                    || prefs.getString("verifier", "").isEmpty()
+                    || prefs.getLong("expires_at", 0L) <= now) return false;
+            offlineVaultUnlockedUserId = userId;
+            offlineVaultUnlockedMerchantId = merchantId;
+            offlineVaultUnlockUntil = now + OFFLINE_VAULT_GRANT_MS;
+            return true;
+        }
+
+        @JavascriptInterface
+        public void clearOfflineVaultGrant() {
+            if (!isTrustedAppUrl()) return;
+            offlineVaultUnlockedUserId = "";
+            offlineVaultUnlockedMerchantId = "";
+            offlineVaultUnlockUntil = 0L;
+        }
+
+        @JavascriptInterface
+        public String encryptOfflineDraft(String userId, String merchantId, String recordId, String plainText) {
+            if (!offlineVaultGrantValid(userId, merchantId) || recordId == null || recordId.trim().isEmpty()
+                    || recordId.length() > 200 || plainText == null || plainText.length() > 262144) return "";
+            try {
+                Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(Cipher.ENCRYPT_MODE, offlineVaultKey());
+                String aad = "AIBOSX-OFFLINE-DRAFT-v1|" + userId + "|" + merchantId + "|" + recordId;
+                cipher.updateAAD(aad.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                byte[] encrypted = cipher.doFinal(plainText.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                JSONObject envelope = new JSONObject();
+                envelope.put("version", 1);
+                envelope.put("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP));
+                envelope.put("ciphertext", Base64.encodeToString(encrypted, Base64.NO_WRAP));
+                return envelope.toString();
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_DRAFT_ENCRYPT_FAILED", ex);
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String decryptOfflineDraft(String userId, String merchantId, String recordId, String envelopeText) {
+            if (!offlineVaultGrantValid(userId, merchantId) || recordId == null || recordId.trim().isEmpty()
+                    || recordId.length() > 200 || envelopeText == null || envelopeText.length() > 400000) return "";
+            try {
+                JSONObject envelope = new JSONObject(envelopeText);
+                if (envelope.optInt("version", 0) != 1) return "";
+                byte[] iv = Base64.decode(envelope.getString("iv"), Base64.NO_WRAP);
+                byte[] encrypted = Base64.decode(envelope.getString("ciphertext"), Base64.NO_WRAP);
+                if (iv.length != 12 || encrypted.length < 16 || encrypted.length > 300000) return "";
+                Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(Cipher.DECRYPT_MODE, offlineVaultKey(), new GCMParameterSpec(128, iv));
+                String aad = "AIBOSX-OFFLINE-DRAFT-v1|" + userId + "|" + merchantId + "|" + recordId;
+                cipher.updateAAD(aad.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                byte[] plain = cipher.doFinal(encrypted);
+                return new String(plain, java.nio.charset.StandardCharsets.UTF_8);
+            } catch (Exception ex) {
+                Log.w(TAG, "OFFLINE_DRAFT_DECRYPT_FAILED", ex);
+                return "";
+            }
         }
 
         private byte[] offlinePinMac(String pin, String userId, String merchantId, String salt) throws Exception {
@@ -470,6 +660,17 @@ public class MainActivity extends Activity {
                         .remove("session_merchant_id")
                         .remove("session_expires_at")
                         .commit();
+                if (saved) {
+                    offlinePinUnlockedUserId = "";
+                    offlinePinUnlockedMerchantId = "";
+                    offlinePinUnlockUntil = 0L;
+                    // The PIN is created only during a validated online session.
+                    // Authorize the encrypted local vault now so an immediate
+                    // network loss does not disable private offline drafts.
+                    offlineVaultUnlockedUserId = userId;
+                    offlineVaultUnlockedMerchantId = merchantId;
+                    offlineVaultUnlockUntil = System.currentTimeMillis() + OFFLINE_VAULT_GRANT_MS;
+                }
                 return saved;
             } catch (Exception ex) {
                 Log.w(TAG, "OFFLINE_PIN_SETUP_FAILED", ex);
@@ -517,11 +718,17 @@ public class MainActivity extends Activity {
                     offlinePinUnlockedUserId = userId;
                     offlinePinUnlockedMerchantId = merchantId;
                     offlinePinUnlockUntil = now + 60_000L;
+                    offlineVaultUnlockedUserId = userId;
+                    offlineVaultUnlockedMerchantId = merchantId;
+                    offlineVaultUnlockUntil = now + OFFLINE_VAULT_GRANT_MS;
                     return true;
                 }
                 offlinePinUnlockedUserId = "";
                 offlinePinUnlockedMerchantId = "";
                 offlinePinUnlockUntil = 0L;
+                offlineVaultUnlockedUserId = "";
+                offlineVaultUnlockedMerchantId = "";
+                offlineVaultUnlockUntil = 0L;
                 int attempts = prefs.getInt("failed_attempts", 0) + 1;
                 long lockMs = attempts < 5 ? 0L : Math.min(15L * 60L * 1000L, 30_000L * (1L << Math.min(5, attempts - 5)));
                 prefs.edit().putInt("failed_attempts", attempts)
@@ -793,11 +1000,14 @@ public class MainActivity extends Activity {
     private void loadAppUrl() {
         if (webView == null) return;
         Log.i(TAG, "LOAD_LOCAL_ASSET_URL " + LOCAL_APP_URL);
+        loadRequestedAt = SystemClock.elapsedRealtime();
+        Log.i(TAG, "ACTIVITY_TO_LOAD_REQUEST_MS=" + Math.max(0L, loadRequestedAt - activityCreatedAt));
         startupVerified = false;
+        startupContentCommitted = false;
         pageLoadFailed = false;
         loadInProgress = true;
         handler.removeCallbacks(startupTimeout);
-        handler.postDelayed(startupTimeout, 18000);
+        handler.postDelayed(startupTimeout, 7000);
         webView.loadUrl(LOCAL_APP_URL);
     }
 
@@ -807,7 +1017,7 @@ public class MainActivity extends Activity {
             createWebView();
             showLoading();
             loadAppUrl();
-        } else if ((!startupVerified && !loadInProgress) || pageLoadFailed) {
+        } else if ((!startupVerified && !startupContentCommitted && !loadInProgress) || pageLoadFailed) {
             showLoading();
             loadAppUrl();
         }

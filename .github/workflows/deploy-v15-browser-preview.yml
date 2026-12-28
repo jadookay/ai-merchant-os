@@ -1,0 +1,44 @@
+name: Deploy AIBOSX V15 browser preview
+# Publish the isolated V15 browser app from the current V15 continuation branch.
+
+on:
+  push:
+    branches:
+      - work/v15-mainline-continuation-2026-12-26
+    paths:
+      - 'preview-live/**'
+      - '.github/workflows/deploy-v15-browser-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: aibosx-v15-browser-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the exact V15 source commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload V15 browser application
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview-live
+
+      - name: Publish V15 browser preview
+        id: deployment
+        uses: actions/deploy-pages@v4

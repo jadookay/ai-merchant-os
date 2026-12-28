@@ -265,3 +265,20 @@ test("isolated preview exposes Rwanda payroll in Command Center without losing c
   assert.ok(previewPayroll.includes("ensureStatutoryReminders"));
   assert.ok(previewPayroll.includes("aibosPayrollRunAction"));
 });
+
+
+test("isolated browser payroll can save a validated payroll-run draft offline and sync only after reconnect", () => {
+  const previewPayroll = readFileSync(new URL("../preview-live/payroll.js", import.meta.url), "utf8");
+  const start = previewPayroll.indexOf("async function createPayrollRun(){");
+  const end = previewPayroll.indexOf("window.aibosPayrollRunAction=", start);
+  assert.ok(start >= 0 && end > start, "preview payroll-run action must exist");
+  const action = previewPayroll.slice(start, end);
+  const offlineDraft = action.indexOf("if(payrollIsOffline()){");
+  const onlineWrite = action.indexOf("sb.rpc('shericeri_create_payroll_run'");
+  assert.ok(offlineDraft >= 0, "offline payroll run must be stored as a secure local draft");
+  assert.ok(onlineWrite > offlineDraft, "offline branch must return before any server RPC");
+  assert.ok(action.includes("sheriStoreSecureDraft('payroll_run_draft'"), "offline payroll run must use encrypted browser vault storage");
+  assert.ok(action.includes("await loadRuns();return;"), "saved offline payroll draft must refresh the visible run list");
+  assert.ok(previewPayroll.includes("const runDrafts=await sheriLoadSecureDrafts('payroll_run_draft')"), "reconnect flow must discover saved payroll-run drafts");
+  assert.ok(previewPayroll.includes("sheriDeleteSecureDraft('payroll_run_draft',item.record_id)"), "reconnect flow must clear a draft only after server confirmation");
+});

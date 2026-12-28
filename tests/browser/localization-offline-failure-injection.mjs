@@ -63,18 +63,26 @@ function installApprovedFixtures(page, overrides={}) {
   }
   return manifestHandler;
 }
-async function assertEnglishOnly(page, reasonFragment) {
-  await page.waitForFunction(fragment=>{
+async function assertFallbackWithoutDisabling(page) {
+  await page.waitForFunction(()=>{
     const api=window.AIBOS_I18N;if(!api)return false;
+    const supported=api.getSupportedLanguages();
     const status=api.getLocaleStatus();
-    return api.getSupportedLanguages().length===1 &&
-      api.getSupportedLanguages()[0]==='en' &&
-      ['rw','fr','sw'].every(code=>!status[code]?.complete) &&
-      ['rw','fr','sw'].some(code=>String(status[code]?.reason||'').includes(fragment));
-  },reasonFragment,{timeout:20000});
-  const state=await page.evaluate(()=>({supported:window.AIBOS_I18N.getSupportedLanguages(),status:window.AIBOS_I18N.getLocaleStatus(),lang:document.documentElement.lang}));
-  assert.deepEqual(state.supported,['en']);
-  assert.notEqual(state.lang,'fr');assert.notEqual(state.lang,'rw');assert.notEqual(state.lang,'sw');
+    return ['en','rw','fr','sw'].every(code=>supported.includes(code)) &&
+      ['rw','fr','sw'].every(code=>status[code]?.complete===false);
+  },{timeout:20000});
+  const state=await page.evaluate(()=>({
+    supported:window.AIBOS_I18N.getSupportedLanguages(),
+    status:window.AIBOS_I18N.getLocaleStatus(),
+    lang:document.documentElement.lang,
+    options:[...document.querySelectorAll('#aibosLanguageSelect option')].map(x=>({value:x.value,disabled:x.disabled}))
+  }));
+  assert.deepEqual(new Set(state.supported),new Set(['en','rw','fr','sw']));
+  assert.ok(state.options.filter(x=>['en','rw','fr','sw'].includes(x.value)).every(x=>!x.disabled));
+  for(const locale of ['rw','fr','sw','en']){
+    await page.selectOption('#aibosLanguageSelect',locale);
+    await page.waitForFunction(code=>document.documentElement.lang===code,locale,{timeout:10000});
+  }
   return state;
 }
 async function closePage(pair){await pair.context.close();}
@@ -82,13 +90,13 @@ async function closePage(pair){await pair.context.close();}
 const browser=await chromium.launch({headless:true});
 const results=[];
 try {
-  // Actual RC6 manifest: draft/incomplete packs must remain disabled.
+  // Actual RC6 manifest: incomplete packs fall back safely without disabling language selection.
   {
     const pair=await newPage(browser);
     await pair.page.goto(baseURL+'/preview-live/index.html',{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
-    await assertEnglishOnly(pair.page,'release gates are still pending');
-    results.push('PASS: actual draft manifest fails closed to English only');
+    await assertFallbackWithoutDisabling(pair.page);
+    results.push('PASS: incomplete manifest safely falls back while all four languages remain selectable');
     await closePage(pair);
   }
 
@@ -114,24 +122,24 @@ try {
     await closePage(pair);
   }
 
-  // A partial network download must not write or activate any of the three packs.
+  // A partial network download must not activate incomplete packs; all language choices remain available.
   {
     const pair=await newPage(browser);
     installApprovedFixtures(pair.page,{rw:{...approvedPacks.rw,__httpStatus:503}});
     await pair.page.goto(baseURL+'/preview-live/index.html',{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
-    await assertEnglishOnly(pair.page,'No complete, approved and compatible');
+    await assertFallbackWithoutDisabling(pair.page);
     const active=await pair.page.evaluate(()=>new Promise(resolve=>{
       const req=indexedDB.open('aibos_locale_cache_v1',1);
       req.onsuccess=()=>{const db=req.result,tx=db.transaction(['meta'],'readonly'),get=tx.objectStore('meta').get('active-manifest');get.onsuccess=()=>{resolve(!!get.result);db.close();};get.onerror=()=>{resolve(false);db.close();};};
       req.onerror=()=>resolve(false);
     }));
     assert.equal(active,false,'partial download must not create an active manifest');
-    results.push('PASS: interrupted pack download leaves no active manifest and English remains active');
+    results.push('PASS: interrupted pack download leaves no active manifest and all four languages remain selectable');
     await closePage(pair);
   }
 
-  // Missing translation key is rejected before the IndexedDB write.
+  // Missing translation key is rejected before IndexedDB activation while language choices remain available.
   {
     const pair=await newPage(browser);
     const broken={...approvedPacks.sw,translations:{...approvedPacks.sw.translations}};
@@ -139,22 +147,22 @@ try {
     installApprovedFixtures(pair.page,{sw:broken});
     await pair.page.goto(baseURL+'/preview-live/index.html',{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
-    await assertEnglishOnly(pair.page,'No complete, approved and compatible');
-    results.push('PASS: incomplete/corrupt locale pack is rejected before activation');
+    await assertFallbackWithoutDisabling(pair.page);
+    results.push('PASS: incomplete/corrupt locale pack is rejected before activation without disabling languages');
     await closePage(pair);
   }
 
-  // If durable IndexedDB storage is unavailable, the online packs cannot be activated.
+  // If durable IndexedDB storage is unavailable, locale packs cannot activate but language choices remain available.
   {
     const pair=await newPage(browser,()=>Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true}));
     installApprovedFixtures(pair.page);
     await pair.page.goto(baseURL+'/preview-live/index.html',{waitUntil:'domcontentloaded'});
     await waitForRuntime(pair.page);
-    await assertEnglishOnly(pair.page,'No complete, approved and compatible');
-    results.push('PASS: missing IndexedDB storage fails closed without partial language activation');
+    await assertFallbackWithoutDisabling(pair.page);
+    results.push('PASS: missing IndexedDB storage prevents pack activation without disabling languages');
     await closePage(pair);
   }
-  // Draft packs are selectable only with an explicit review query on the isolated preview host.
+  // Draft translation packs can be reviewed in every environment without disabling language choices.
   {
     const pair=await newPage(browser);
     const reviewURL=baseURL+'/preview-live/index.html?aibos_locale_review=1';

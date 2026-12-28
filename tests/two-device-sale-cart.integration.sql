@@ -159,7 +159,17 @@ COMMIT;
 RESET ROLE;
 
 DO $$
-DECLARE v_stock integer; v_sales integer; v_movements integer;
+DECLARE
+  v_stock integer;
+  v_sales integer;
+  v_movements integer;
+  v_revenue_entries integer;
+  v_cogs_entries integer;
+  v_journal_lines integer;
+  v_cash_debit numeric;
+  v_revenue_credit numeric;
+  v_cogs_debit numeric;
+  v_inventory_credit numeric;
 BEGIN
   SELECT stock INTO v_stock FROM public.products
   WHERE id='40000000-0000-4000-8000-000000000001';
@@ -167,8 +177,40 @@ BEGIN
   WHERE transaction_id='60000000-0000-4000-8000-000000000001';
   SELECT count(*) INTO v_movements FROM public.inventory_movements
   WHERE movement_type='sale' AND source_id='60000000-0000-4000-8000-000000000001';
-  IF v_stock<>4 OR v_sales<>1 OR v_movements<>1 THEN
-    RAISE EXCEPTION 'Retry integrity failed: stock %, sale rows %, sale movements %',v_stock,v_sales,v_movements;
+  SELECT count(*) INTO v_revenue_entries FROM public.journal_entries
+  WHERE merchant_id='10000000-0000-4000-8000-000000000001'
+    AND source_type='sale'
+    AND source_id='50000000-0000-4000-8000-000000000001'
+    AND voided=false;
+  SELECT count(*) INTO v_cogs_entries FROM public.journal_entries
+  WHERE merchant_id='10000000-0000-4000-8000-000000000001'
+    AND source_type='sale_cogs'
+    AND source_id='50000000-0000-4000-8000-000000000001'
+    AND voided=false;
+
+  SELECT count(*),
+    coalesce(sum(jl.debit) FILTER (WHERE coa.code='1000'),0),
+    coalesce(sum(jl.credit) FILTER (WHERE coa.code='4000'),0),
+    coalesce(sum(jl.debit) FILTER (WHERE coa.code='5000'),0),
+    coalesce(sum(jl.credit) FILTER (WHERE coa.code='1200'),0)
+  INTO v_journal_lines,v_cash_debit,v_revenue_credit,v_cogs_debit,v_inventory_credit
+  FROM public.journal_lines jl
+  JOIN public.journal_entries je
+    ON je.id=jl.journal_entry_id AND je.merchant_id=jl.merchant_id
+  JOIN public.chart_of_accounts coa
+    ON coa.id=jl.account_id AND coa.merchant_id=jl.merchant_id
+  WHERE je.merchant_id='10000000-0000-4000-8000-000000000001'
+    AND je.source_id='50000000-0000-4000-8000-000000000001'
+    AND je.source_type IN ('sale','sale_cogs')
+    AND je.voided=false;
+
+  IF v_stock<>4 OR v_sales<>1 OR v_movements<>1
+     OR v_revenue_entries<>1 OR v_cogs_entries<>1 OR v_journal_lines<>4
+     OR v_cash_debit<>30 OR v_revenue_credit<>30
+     OR v_cogs_debit<>20 OR v_inventory_credit<>20 THEN
+    RAISE EXCEPTION 'Sale accounting integrity failed: stock %, sales %, movements %, revenue journals %, COGS journals %, journal lines %, Dr Cash %, Cr Revenue %, Dr COGS %, Cr Inventory %',
+      v_stock,v_sales,v_movements,v_revenue_entries,v_cogs_entries,v_journal_lines,
+      v_cash_debit,v_revenue_credit,v_cogs_debit,v_inventory_credit;
   END IF;
-  RAISE NOTICE 'PASS: actual sale-cart RPC posts once, exact retry is idempotent, changed-payload replay is rejected, and inventory remains reconciled.';
+  RAISE NOTICE 'PASS: actual sale-cart RPC posts once, exact retry is idempotent, changed-payload replay is rejected, stock remains reconciled, and balanced Dr Cash/Cr Revenue plus Dr COGS/Cr Inventory journals match the sale.';
 END $$;

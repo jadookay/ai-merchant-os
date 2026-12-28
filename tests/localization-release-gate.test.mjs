@@ -30,14 +30,27 @@ test('locale packs are versioned and remain blocked until complete', () => {
   assert.equal(report.locales.rw.missingCount, 0);
   assert.equal(report.locales.fr.missingCount, 0);
   for (const locale of ['rw', 'fr', 'sw']) {
-    assert.equal(report.locales[locale].translatedKeys, 1375);
-    assert.equal(report.locales[locale].coveredKeys, 1375);
+    assert.equal(report.locales[locale].translatedKeys, 1376);
+    assert.equal(report.locales[locale].coveredKeys, 1376);
     assert.equal(report.locales[locale].extraCount, 0);
   }
   assert.equal(report.locales.sw.missingCount, 0);
   assert.ok(app.includes('rw:{complete:false'));
   assert.ok(app.includes('fr:{complete:false'));
   assert.ok(app.includes('sw:{complete:false'));
+});
+
+test('all four language choices remain enabled in every environment, including offline fallback', () => {
+  assert.match(app, /supported=\['en',\.\.\.AIBOS_LOCALE_CODES\]/);
+  assert.match(app, /option\.disabled=false/);
+  assert.match(app, /reviewAvailable:true/);
+  assert.match(app, /built-in translations and English fallbacks remain active/i);
+  assert.match(app, /manifest\.previewReview\.scope==='all-environments'/);
+  assert.doesNotMatch(app, /non-English languages remain disabled/);
+  const manifest = JSON.parse(readFileSync(new URL('../locales/manifest.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
+  assert.equal(manifest.previewReview.scope, 'all-environments');
+  assert.equal(manifest.previewReview.allowDraftPacks, true);
+  assert.equal(manifest.previewReview.productionEnablement, true);
 });
 
 test('exact punctuation keys are not misclassified as locale extras by normalization', () => {
@@ -212,7 +225,7 @@ test('merchant-facing database errors use stable safe localized messages', () =>
   assert.ok(app.includes('const reason=item.last_error?sheriLocalized('));
   assert.ok(app.includes("console.warn('[Device session revocation]',e)"));
   assert.ok(app.includes("console.error('[Purchase void]',e)"));
-  assert.ok(app.includes("Payment recorded. Accounts Receivable reduced."));
+  assert.ok(app.includes("Payment saved; synchronization is pending."));
 });
 
 
@@ -314,13 +327,16 @@ const existingCallsites = JSON.parse(readFileSync(new URL('../locales/existing-t
 const exceptionTrace = JSON.parse(readFileSync(new URL('../locales/exception-path-trace.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const reconciliation = JSON.parse(readFileSync(new URL('../locales/dynamic-surface-reconciliation.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
 const documentImplementation = JSON.parse(readFileSync(new URL('../locales/document-output-implementation-audit.v14.5.0-rc.6.json', import.meta.url), 'utf8'));
-const gitBlobSha = value => crypto.createHash('sha1')
-  .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(value) + '\0'), Buffer.from(value)]))
-  .digest('hex');
+const gitBlobSha = value => {
+  const normalized = String(value).replace(/\r\n/g, '\n');
+  return crypto.createHash('sha1')
+    .update(Buffer.concat([Buffer.from('blob ' + Buffer.byteLength(normalized) + '\0'), Buffer.from(normalized)]))
+    .digest('hex');
+};
 
-test('rc.6 locale packs have one identical 1375-key inventory and remain draft-only', () => {
+test('rc.6 locale packs have one identical 1376-key inventory and remain draft-only', () => {
   const keys = Object.keys(rc6Packs.rw.translations).sort();
-  assert.equal(keys.length, 1375);
+  assert.equal(keys.length, 1376);
   for (const locale of ['rw','fr','sw']) {
     const pack = rc6Packs[locale];
     assert.equal(pack.locale, locale);
@@ -333,7 +349,7 @@ test('rc.6 locale packs have one identical 1375-key inventory and remain draft-o
   }
   assert.equal(rc6Manifest.status, 'draft');
   assert.equal(rc6Manifest.complete, false);
-  assert.equal(rc6Manifest.requiredKeyCount, 1375);
+  assert.equal(rc6Manifest.requiredKeyCount, 1376);
 });
 
 
@@ -354,7 +370,7 @@ test('rc.6 editorial cleanup is applied without representing native approval', (
   assert.equal(rc6Packs.rw.translations['view suppliers'], 'Reba abaranguza');
   assert.equal(rc6Packs.rw.translations['restock'], 'Rangura');
   assert.equal(rc6Packs.rw.translations['record purchase / restock'], 'Andika ibyo uguze / Rangura');
-  assert.equal(rc6Packs.rw.translations['▦ stock'], '▦ Ibicuruzwa / Stock');
+  assert.equal(rc6Packs.rw.translations['▦ stock'], '▦ Ububiko');
   assert.equal(rc6Packs.rw.translations['low stock items'], 'Ibicuruzwa bike mu bubiko');
   assert.equal(rc6Packs.rw.translations['no suppliers yet.'], 'Nta muranguza uraboneka.');
   assert.equal(rc6Packs.rw.translations['debit'], 'Debiti');

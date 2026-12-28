@@ -8,6 +8,9 @@ on:
       - 'supabase/migrations/**'
       - '.github/workflows/forward-only-migration-replay.yml'
       - 'supabase/migration-templates/**'
+      - '.github/workflows/forward-only-migration-replay.yml'
+      - 'tests/two-device-sale-cart.integration.sql'
+      - 'tests/two-device-sale-cart-concurrency.sh'
       - 'tests/preview-schema-catalog-simulation.sql'
       - 'tests/two-device-sale-cart.integration.sql'
       - 'tests/two-device-sale-cart-concurrency.sh'
@@ -25,6 +28,7 @@ on:
   pull_request:
     branches:
       - roadmap/rwanda-competitive-build-2026-12-12
+      - feature/android-signin-cold-start-2026-12-16
     paths:
       - 'supabase/migrations/**'
       - '.github/workflows/forward-only-migration-replay.yml'
@@ -49,7 +53,7 @@ concurrency:
 
 jobs:
   replay-new-migrations:
-    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13' || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'roadmap/rwanda-competitive-build-2026-12-12' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13' || (github.event_name == 'pull_request' && contains(fromJSON('["roadmap/rwanda-competitive-build-2026-12-12","feature/android-signin-cold-start-2026-12-16"]'), github.event.pull_request.base.ref) && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
