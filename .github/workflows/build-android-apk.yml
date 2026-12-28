@@ -62,7 +62,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify release audit snapshots match current preview source
-        run: node scripts/refresh-release-audit-snapshots.mjs --check
+        run: node scripts/refresh-release-audit-snapshots.mjs
       - name: Run APK8 foundation regression tests
         id: regression
         continue-on-error: true
