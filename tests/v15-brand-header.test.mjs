@@ -20,7 +20,13 @@ test('V15 sidebar displays the complete AIBOSX logo and Boss Your Business sloga
 });
 
 test('sign-in logo and white slogan fit narrow phone headers without clipping', () => {
-  assert.ok(app.includes('aibosx-signin-brand-fit-v2'));\n  assert.ok(app.includes('aibosx-signin-header-full-width-v3'));\n  assert.ok(app.includes('width:calc(100% + 52px)!important'));\n  assert.ok(app.includes('width:calc(100% + 44px)!important'));\n  assert.ok(app.includes('name=\"username\"'));\n  assert.ok(app.includes('name=\"password\"'));\n  assert.ok(app.includes('id=\"aibosxSignInForm\"'));
+  assert.ok(app.includes('aibosx-signin-brand-fit-v2'));
+  assert.ok(app.includes('aibosx-signin-header-full-width-v3'));
+  assert.ok(app.includes('width:calc(100% + 52px)!important'));
+  assert.ok(app.includes('width:calc(100% + 44px)!important'));
+  assert.ok(app.includes('name=\"username\"'));
+  assert.ok(app.includes('name=\"password\"'));
+  assert.ok(app.includes('id=\"aibosxSignInForm\"'));
   assert.ok(app.includes('width:min(100%,270px)!important'));
   assert.ok(app.includes('height:auto!important'));
   assert.ok(app.includes('max-height:104px!important'));
