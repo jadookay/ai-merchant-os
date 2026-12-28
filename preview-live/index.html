@@ -2750,7 +2750,7 @@ function sheriNormalizeFullLegalName(value){
   return parts.length>=2&&parts.every(part=>partPattern.test(part))?name:null;
 }
 
-function markSignupExistingEmail(message){const el=document.getElementById('signupPhone');if(el)el.setAttribute('aria-invalid','true');setAuthStatus(message,true)}
+function markSignupExistingEmail(message){const email=document.getElementById('signupEmail'),phone=document.getElementById('signupPhone'),target=email?.value?.trim()?email:phone;if(target)target.setAttribute('aria-invalid','true');setAuthStatus(message,true)}
 async function handleSignUp(){
   if(sheriTurnstileBusy)return setAuthStatus('Please wait for the current security check to finish.',true);
   const full_name=sheriNormalizeFullLegalName(document.getElementById('signupFullName')?.value);
