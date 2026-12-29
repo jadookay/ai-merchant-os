@@ -46,3 +46,18 @@ This is a voice-transport experiment, not yet the complete hybrid business assis
 - Do not enable the Realtime feature for merchants until the OpenAI key, cost controls, four-language quality, privacy notices and device tests have been reviewed.
 - Realtime latency targets are measured empirically; no fixed 300–600 ms guarantee is made.
 - Passing source tests does not establish microphone, echo-cancellation, voice quality or Android runtime behavior.
+
+## Business-data bridge design gate
+
+The existing `quick-service` Shericeri mode receives a business-context object from the browser. That is useful for the established chained assistant, but it is not an authoritative data source for a Realtime tool call: browser-supplied figures can be stale or altered.
+
+The next phase must therefore:
+
+- Add a separate read-only business-context endpoint that validates the signed-in Supabase user and queries records using that user's JWT, so existing row-level security and per-domain merchant permissions remain in force.
+- Treat the client-supplied merchant ID only as a requested scope; confirm access through RLS before returning any data.
+- Derive financial facts from the authorized accounting ledger/reporting sources, not from figures invented by the voice model or copied from an untrusted client context.
+- Return explicit data coverage and freshness information, and distinguish unavailable permissions, missing records, stale offline data and zero-valued results.
+- Expose only narrow, typed read tools first. Do not give the Realtime model direct database credentials, a service-role key, or unrestricted SQL.
+- Keep all writes out of the Realtime tool surface. Any future write operation must use the existing authorized business workflow, audit trail, idempotency and explicit user confirmation.
+
+Until this bridge is implemented and tested, the Realtime voice beta remains a conversational transport experiment and must not answer merchant-specific financial or inventory questions as though it has live business access.
