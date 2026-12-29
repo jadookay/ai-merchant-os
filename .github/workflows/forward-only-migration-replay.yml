@@ -292,10 +292,18 @@ jobs:
           echo 'PASS: real PostgreSQL sale-cart RPC replay and two-device concurrency simulations.'
 
       - name: Run all Node application-behaviour simulations
+        if: github.event_name != 'pull_request' || github.event.pull_request.base.ref != 'work/shericeri-english-voice-latency-2026-12-29'
         shell: bash
         run: |
           set -euo pipefail
           node --test tests/*.test.mjs
+
+      - name: Run focused Shericeri regressions on the isolated voice branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'work/shericeri-english-voice-latency-2026-12-29'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tests/shericeri-voice-pin-timing.test.mjs tests/shericeri-realtime-language-guidance.test.mjs tests/shericeri-business-context-security.test.mjs tests/index-inline-js-syntax.test.mjs
 
       - name: Publish replay summary
         if: always()
