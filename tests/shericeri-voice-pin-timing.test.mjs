@@ -205,3 +205,74 @@ test('the server persona explicitly forbids speaking punctuation and Markdown ma
   assert.ok(server.includes('Use punctuation only to shape natural pauses and intonation'));
   assert.ok(server.includes('Preserve exact numbers, decimals, currency units, names and factual meaning'));
 });
+
+
+test('Shericeri Realtime session issuer requires an authenticated user and keeps the provider key server-side', async () => {
+  const edge = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
+  assert.ok(edge.includes('Authorization'));
+  assert.ok(edge.includes('/auth/v1/user'));
+  assert.ok(edge.includes('Deno.env.get("OPENAI_API_KEY")'));
+  assert.ok(edge.includes('https://api.openai.com/v1/realtime/client_secrets'));
+  assert.ok(edge.includes('OpenAI-Safety-Identifier'));
+  assert.ok(edge.includes('REALTIME_NOT_CONFIGURED'));
+  assert.ok(!html.includes('OPENAI_API_KEY'));
+});
+
+test('Shericeri Realtime sessions preserve the four language options and spoken name rule', async () => {
+  const edge = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
+  for (const phrase of ['"en-US": "English"', '"fr-FR": "French"', '"rw-RW": "Kinyarwanda"', '"sw-KE": "Kiswahili"', 'Sherry Cherry', 'Respond in ${LANGUAGE_NAMES[language]}']) {
+    assert.ok(edge.includes(phrase), 'missing Realtime language/persona rule: '+phrase);
+  }
+});
+
+test('Shericeri Realtime enables server VAD and interruption while keeping business actions disabled', async () => {
+  const edge = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
+  assert.ok(edge.includes('type: "server_vad"'));
+  assert.ok(edge.includes('interrupt_response: true'));
+  assert.ok(edge.includes('silence_duration_ms: 500'));
+  assert.ok(edge.includes('no access to AIBOSX business records or transaction tools'));
+  assert.ok(edge.includes('Never initiate, approve, post, edit or delete a business transaction'));
+  assert.ok(!edge.includes('tools: ['));
+});
+
+test('Shericeri Realtime client is opt-in, uses WebRTC with echo cancellation, and leaves the standard pipeline available', () => {
+  assert.ok(html.includes('⚡ Real-time voice (beta)'));
+  assert.ok(html.includes('async function startShericeriRealtime()'));
+  assert.ok(html.includes('new RTCPeerConnection()'));
+  assert.ok(html.includes('echoCancellation:true,noiseSuppression:true,autoGainControl:true'));
+  assert.ok(html.includes('https://api.openai.com/v1/realtime/calls'));
+  assert.ok(html.includes('tokenData.value'));
+  assert.ok(html.includes('function stopShericeriRealtime()'));
+  assert.ok(html.includes('Your existing offline Shericeri remains available'));
+  assert.ok(html.includes('function shericeriTranscribeAndRespond(blob,mimeType)'));
+});
+
+test('Shericeri Realtime transcript events are displayed separately from spoken audio', () => {
+  assert.ok(html.includes('response.output_audio_transcript.delta'));
+  assert.ok(html.includes('response.output_audio_transcript.done'));
+  assert.ok(html.includes('sheriRealtimeAddMessage'));
+  assert.ok(html.includes('item.textContent=value'));
+});
+
+test('Shericeri Realtime session endpoint is protected by the Supabase JWT gateway', async () => {
+  const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
+  assert.ok(config.includes('[functions.shericeri-realtime-session]'));
+  assert.ok(config.includes('[functions.shericeri-realtime-session]\\nverify_jwt = true'));
+});
+
+
+test('Shericeri Realtime retains contextual emotional connection across all four languages', async () => {
+  const edge = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
+  for (const phrase of ['Match the user\'s emotional temperature', 'English ("Ah, I see"', 'Kinyarwanda ("Ego"', 'French ("Ah d\'accord"', 'Kiswahili ("Aah"', 'Usually use zero or one such expression', 'Do not assume the user\'s beliefs']) {
+    assert.ok(edge.includes(phrase), 'missing Realtime emotional connection rule: '+phrase);
+  }
+});
+
+test('the existing full-screen Talk control cannot start the standard pipeline over a Realtime session', () => {
+  const start = html.indexOf('function heroShericeriTalk(){');
+  const end = html.indexOf('\n}', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = html.slice(start, end);
+  assert.ok(handler.includes('sheriRealtimeState.active||sheriRealtimeState.starting'));
+  assert.ok(handler.includes('stopShericeriRealtime();return;'));
+});
