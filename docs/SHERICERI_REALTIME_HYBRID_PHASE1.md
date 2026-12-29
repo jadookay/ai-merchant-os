@@ -64,4 +64,6 @@ The first read-only bridge is now implemented on the experimental branch:
 - The Realtime session issuer loads this snapshot server-side and appends it as data-only context. If no merchant is selected, no snapshot is loaded and Shericeri is instructed not to claim access to business records.
 - No direct database credentials, service-role key, arbitrary SQL, customer PII or transaction tools are exposed to the Realtime model.
 
+- A disposable PostgreSQL integration test exercises owner access, an inventory-only member's domain-scoped access, rejection of an out-of-membership merchant, anonymous execution denial, and rollback of all synthetic fixtures.
+
 The bridge is applied to the isolated preview database only. It has not been deployed to production. The Realtime beta still requires live browser/device testing and a review of snapshot freshness behavior before release.
