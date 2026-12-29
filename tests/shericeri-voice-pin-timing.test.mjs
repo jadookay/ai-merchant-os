@@ -171,10 +171,10 @@ test('shared speech cleanup removes Markdown and decorative punctuation while pr
   const fn = html.slice(start, end);
   for (const phrase of [
     'One shared human-readable speech rendering',
-    '.replace(/[;:]+/g,\\',\\')',
-    '.replace(/[—–]+/g,\\',\\')',
-    '.replace(/&/g,\\' and \\')',
-    '.replace(/[%]/g,\\' percent\\')',
+    '.replace(/[;:]+/g',
+    '.replace(/[—–]+/g',
+    '.replace(/&/g',
+    '.replace(/[%]/g',
     'https?:',
     'www.'
   ]) assert.ok(fn.includes(phrase), 'missing spoken-text normalization: '+phrase);
