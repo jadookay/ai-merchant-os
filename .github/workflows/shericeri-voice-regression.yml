@@ -1,0 +1,28 @@
+name: Shericeri voice pin and timing regression
+on:
+  pull_request:
+    branches:
+      - work/v16-speed-auth-legal-2026-12-28
+    paths:
+      - 'index.html'
+      - 'tests/shericeri-voice-pin-timing.test.mjs'
+      - '.github/workflows/shericeri-voice-regression.yml'
+  push:
+    branches:
+      - work/shericeri-english-voice-latency-2026-12-29
+    paths:
+      - 'index.html'
+      - 'tests/shericeri-voice-pin-timing.test.mjs'
+      - '.github/workflows/shericeri-voice-regression.yml'
+permissions:
+  contents: read
+jobs:
+  shericeri-voice-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate Shericeri voice selection and per-turn timing
+        run: node --test tests/shericeri-voice-pin-timing.test.mjs
