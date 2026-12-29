@@ -164,6 +164,24 @@ test('Shericeri removes Markdown and decorative formatting from speech without c
   assert.ok(html.includes('sheriPrepareSpeechText(text,queuedLang)'));
 });
 
+test('shared speech cleanup removes Markdown and decorative punctuation while preserving natural sentence pauses', () => {
+  const start = html.indexOf('function sheriPrepareSpeechText(text,lang){');
+  const end = html.indexOf('\n}\n\nfunction sheriEnqueueSpeech', start);
+  assert.ok(start >= 0 && end > start);
+  const fn = html.slice(start, end);
+  for (const phrase of [
+    'One shared human-readable speech rendering',
+    '.replace(/[;:]+/g,\\',\\')',
+    '.replace(/[—–]+/g,\\',\\')',
+    '.replace(/&/g,\\' and \\')',
+    '.replace(/[%]/g,\\' percent\\')',
+    'https?:',
+    'www.'
+  ]) assert.ok(fn.includes(phrase), 'missing spoken-text normalization: '+phrase);
+  assert.ok(html.includes('text=sheriPrepareSpeechText(text,lang);'));
+  assert.ok(html.includes('text=sheriPrepareSpeechText(text,queuedLang);'));
+});
+
 test('the server persona explicitly forbids speaking punctuation and Markdown marker names', async () => {
   const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
   assert.ok(server.includes('Spoken delivery must never announce or pronounce formatting marks'));
