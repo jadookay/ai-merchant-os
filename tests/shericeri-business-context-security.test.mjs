@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const edge = await readFile(new URL('../supabase/functions/shericeri-business-context/index.ts', import.meta.url), 'utf8');
 const sql = await readFile(new URL('../supabase/migrations/20261229180001_shericeri_read_only_business_context.sql', import.meta.url), 'utf8');
+const periodsSql = await readFile(new URL('../supabase/migrations/20261229183000_shericeri_business_context_period_summaries.sql', import.meta.url), 'utf8');
 const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
 const session = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
@@ -67,4 +68,16 @@ test('Realtime business context is data-only and cannot grant transaction tools'
   assert.ok(session.includes('You have no transaction tools'));
   assert.ok(session.includes('If a section says not_authorized, do not infer or disclose its data'));
   assert.ok(!/tools\s*:\s*\[/.test(session));
+});
+
+test('business context provides separate exact UTC today, seven-day and thirty-day sales and expense summaries', () => {
+  for (const period of ["'today'", "'last_7_days'", "'last_30_days'"]) {
+    assert.ok(periodsSql.includes(period), \`missing period summary \${period}\`);
+  }
+  assert.ok(periodsSql.includes("sum(s.qty::numeric * s.price)"));
+  assert.ok(periodsSql.includes("sum(s.qty::numeric * s.cost)"));
+  assert.ok(periodsSql.includes("sum(e.amount)"));
+  assert.ok(periodsSql.includes("'Sales and expense periods are UTC calendar today, rolling 7 days and rolling 30 days.'"));
+  assert.ok(periodsSql.includes("security invoker"));
+  assert.ok(!/\\b(insert\\s+into|update\\s+public\\.|delete\\s+from|truncate)\\b/i.test(periodsSql));
 });
