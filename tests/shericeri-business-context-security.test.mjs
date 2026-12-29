@@ -73,7 +73,7 @@ test('Realtime business context is data-only and cannot grant transaction tools'
 
 test('business context provides separate exact UTC today, seven-day and thirty-day sales and expense summaries', () => {
   for (const period of ["'today'", "'last_7_days'", "'last_30_days'"]) {
-    assert.ok(periodsSql.includes(period), \`missing period summary \${period}\`);
+    assert.ok(periodsSql.includes(period), 'missing period summary ' + period);
   }
   assert.ok(periodsSql.includes("sum(s.qty::numeric * s.price)"));
   assert.ok(periodsSql.includes("sum(s.qty::numeric * s.cost)"));
