@@ -4884,7 +4884,11 @@ function shericeriListenOnce(){
   // relying on a fixed frequency-domain threshold. Android keeps its proven profile.
   let noiseRms=2.5;
   let noiseSamples=0;
-  const silenceStopMs=isAndroid?Math.max(SHERI_ANDROID_SILENCE_STOP_MS,1400):1200;
+  // English uses a slightly shorter end-of-turn window to reduce the silence
+  // users wait through before transcription begins. Other languages keep the
+  // proven timing profile until they receive their own measured tuning.
+  const englishFastEndpoint=/^en/i.test(currentShericeriLang());
+  const silenceStopMs=isAndroid?(englishFastEndpoint?1000:Math.max(SHERI_ANDROID_SILENCE_STOP_MS,1400)):(englishFastEndpoint?900:1200);
   const minSpeechMs=isAndroid?SHERI_ANDROID_MIN_SPEECH_MS:180;
   // Silence before the user begins is not a reason to end the conversation.
   // Keep the mic session alive and recycle only the recorder after this idle window.
@@ -5837,6 +5841,12 @@ async function shericeriRespond(transcript){
   let fullAnswer='',buffer='',gotAnyChunk=false;
   let streamingEl=null;
   let sheriTurnRoute='';
+  // English gets a progressive first-sentence voice path: start the first
+  // complete sentence as soon as it arrives, then speak the remaining answer
+  // as one continuous follow-up segment. Other languages retain their current
+  // single-utterance behaviour until their voice paths are tuned separately.
+  const progressiveEnglishSpeech=/^en/i.test(currentShericeriLang())&&!effectiveWebSearch;
+  let firstEnglishSentenceQueued=false;
 
   try{
     // Get the freshest Supabase session immediately before the streaming call.
@@ -5932,10 +5942,25 @@ async function shericeriRespond(transcript){
         streamingEl.textContent=fullAnswer;
         box.scrollTop=box.scrollHeight;
       }
-      // One audio segment per assistant turn: sentence-level synthesis caused
-      // long punctuation pauses and inconsistent voice timbre between segments.
-      // Text still streams in the UI; synthesize speech once after the answer completes.
-      buffer=fullAnswer;
+      if(progressiveEnglishSpeech&&!firstEnglishSentenceQueued){
+        // Wait for a complete first sentence so speech never starts mid-word or
+        // mid-thought. Avoid common abbreviations being mistaken for sentence ends.
+        const sentenceMatch=buffer.match(/^([\\s\\S]*?[.!?])(?=\\s|$)/);
+        if(sentenceMatch){
+          const firstSentence=sentenceMatch[1].trim();
+          const lastToken=(firstSentence.match(/(?:^|\\s)([A-Za-z]{1,4}\\.)$/)||[])[1]||'';
+          const isAbbreviation=/^(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|e\\.g|i\\.e|vs)\\.$/i.test(lastToken);
+          if(firstSentence&&!isAbbreviation){
+            firstEnglishSentenceQueued=true;
+            buffer=buffer.slice(sentenceMatch[0].length).trimStart();
+            if(typeof sheriDiagSet==='function'){
+              sheriDiagSet('Progressive English TTS','first complete sentence queued during AI generation');
+              sheriDiagSet('First sentence queued at',Math.round(performance.now()-sheriTurnStartedAt)+' ms from turn start');
+            }
+            sheriEnqueueSpeech(firstSentence,thisTurnId);
+          }
+        }
+      }
     }
   }catch(err){
     console.error('[Sheri advisor] stream failed:',err);
@@ -5948,7 +5973,12 @@ async function shericeriRespond(transcript){
   sheriStreamActive=false;
   sheriResponsePhase='advisor_complete';
   if(typeof sheriDiagSet==='function'){ sheriDiagSet('Response phase','Advisor complete'); sheriDiagSet('Full response',fullAnswer.trim().slice(0,800)); sheriDiagSet('Full response length',String(fullAnswer.trim().length)); sheriDiagSet('Full turn elapsed',Math.round(performance.now()-sheriTurnStartedAt)+' ms'); }
-  if(buffer.trim())sheriEnqueueSpeech(buffer.trim(),thisTurnId);
+  if(buffer.trim()){
+    if(progressiveEnglishSpeech&&firstEnglishSentenceQueued&&typeof sheriDiagSet==='function'){
+      sheriDiagSet('Progressive English TTS','remaining answer queued after first sentence');
+    }
+    sheriEnqueueSpeech(buffer.trim(),thisTurnId);
+  }
 
   if(!gotAnyChunk){
     const fallback="I'm having trouble connecting right now — please try again in a moment.";
