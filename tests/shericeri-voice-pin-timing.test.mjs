@@ -116,3 +116,34 @@ test('Shericeri retains the Kinyarwanda expression bank and applies cross-langua
   assert.ok(guidance.includes("never assume the user's beliefs"));
   assert.ok(guidance.includes('Use only when meaning and tone are clear'));
 });
+
+
+test('Shericeri recognises international currency codes and speaks full currency names naturally', async () => {
+  const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
+  const start = server.indexOf('CURRENCY RECOGNITION AND SPOKEN MONEY — ALL LANGUAGES:');
+  const end = server.indexOf('NAME AND PRONUNCIATION — MANDATORY, EVERY TURN:', start);
+  assert.ok(start >= 0 && end > start);
+  const rules = server.slice(start, end);
+  for (const phrase of [
+    'RWF = Rwandan franc(s)',
+    'KES and KSh = Kenyan shilling(s)',
+    'USD and US$ = US dollar(s)',
+    'EUR and € = euro(s)',
+    'TZS = Tanzanian shilling(s)',
+    'UGX = Ugandan shilling(s)',
+    'BIF = Burundian franc(s)',
+    'CDF = Congolese franc(s)',
+    'GBP and £ = British pound(s)',
+    'ZAR = South African rand(s)',
+    'NGN = Nigerian naira',
+    'GHS = Ghanaian cedi(s)',
+    'do not read a currency code letter by letter',
+    'preserve the exact numeric value and precision',
+    'Never infer a currency solely from the user\'s location',
+    'Never pronounce “RWF” as “R-W-F” or “KSh” as “K-S-H”'
+  ]) assert.ok(rules.includes(phrase), 'missing currency speech rule: '+phrase);
+  assert.ok(rules.includes('francs rwandais'));
+  assert.ok(rules.includes('faranga za Rwanda'));
+  assert.ok(rules.includes('shilingi za Kenya'));
+  assert.ok(rules.includes('These rules apply consistently in English, Kinyarwanda, French and Kiswahili'));
+});
