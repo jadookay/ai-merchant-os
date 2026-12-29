@@ -75,3 +75,18 @@ test('Shericeri has a dedicated natural Kiswahili response instruction', async (
   assert.ok(server.includes('LANGUAGE REQUIREMENT — SWAHILI'));
   assert.ok(server.includes('natural, conversational Kiswahili'));
 });
+
+test('Shericeri includes the supplied Kinyarwanda emotional expressions with contextual safeguards', async () => {
+  const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
+  const start = server.indexOf('KINYARWANDA EXPRESSION BANK —');
+  const end = server.indexOf('Translate or localise the expression naturally into the selected language;', start);
+  assert.ok(start >= 0 && end > start);
+  const bank = server.slice(start, end);
+  for (const phrase of ['Egooo', 'Koko rero', 'Yoo disi', 'Ihangane', 'Byiza cyane', 'Mana yanjye', 'Nta kibazo', 'Orororo', 'Biteye isoni']) {
+    assert.ok(bank.includes(phrase), `missing Kinyarwanda expression: ${phrase}`);
+  }
+  assert.ok(bank.includes('not a checklist'));
+  assert.ok(bank.includes('must not be used as generic forms of address'));
+  assert.ok(bank.includes('never assume the user\'s beliefs'));
+  assert.ok(bank.includes('Use them only when the intended meaning is clear'));
+});
