@@ -81,10 +81,18 @@ Deno.serve(async (request: Request) => {
       return json({ error: "Business context could not be retrieved safely. Existing Shericeri remains available." }, 502);
     }
 
+    if (!data || typeof data !== "object" || data.read_only !== true) {
+      return json({ error: "The business-context response failed its read-only safety check." }, 502);
+    }
+    const serializedContext = JSON.stringify(data);
+    if (new TextEncoder().encode(serializedContext).byteLength > 12000) {
+      return json({ error: "Business context exceeded the safe response size." }, 502);
+    }
+
     return json({
       context: data,
       source: "aibosx_authorized_read_only_snapshot",
-      generated_at: new Date().toISOString(),
+      generated_at: data.generated_at || new Date().toISOString(),
     });
   } catch (error) {
     console.error("Shericeri business-context endpoint error:", error);
