@@ -45,7 +45,7 @@ test('business-context endpoint rejects invalid merchant IDs and unsupported win
 });
 
 test('business-context Edge Function is JWT protected at the Supabase gateway', () => {
-  assert.ok(config.includes('[functions.shericeri-business-context]\\nverify_jwt = true'));
+  assert.ok(/\\[functions\\.shericeri-business-context\\]\\s+verify_jwt = true/.test(config));
 });
 
 
