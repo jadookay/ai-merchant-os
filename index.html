@@ -4623,6 +4623,7 @@ function currentShericeriLang(){
 
 // Experimental online speech-to-speech path. The established chained/local voice
 // pipeline remains untouched and is still the fallback when this feature is unavailable.
+let sheriRealtimeAttempt=0;
 let sheriRealtimeState={active:false,starting:false,pc:null,stream:null,audio:null,channel:null,pendingTranscript:''};
 function sheriRealtimeSetButtons(active,starting=false){
   const label=starting?'Connecting…':(active?'⏹ Stop real-time':'⚡ Real-time voice (beta)');
@@ -4666,6 +4667,7 @@ async function toggleShericeriRealtime(){
   await startShericeriRealtime();
 }
 async function startShericeriRealtime(){
+  const attempt=++sheriRealtimeAttempt;
   if(!navigator.onLine){setSheriStatus('Real-time voice needs internet. Your existing offline Shericeri remains available.');return;}
   if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){setSheriStatus('Real-time voice is not supported in this browser. Use the existing Shericeri voice.');return;}
   if(shericeriActive)stopShericeri();
@@ -4683,8 +4685,10 @@ async function startShericeriRealtime(){
       body:JSON.stringify({language:currentShericeriLang()})
     });
     const tokenData=await tokenResponse.json().catch(()=>null);
+    if(attempt!==sheriRealtimeAttempt)throw new Error('Real-time connection cancelled.');
     if(!tokenResponse.ok||!tokenData?.value)throw new Error(tokenData?.error||'Real-time voice is not configured. Your existing Shericeri voice remains available.');
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(attempt!==sheriRealtimeAttempt)throw new Error('Real-time connection cancelled.');
     pc=new RTCPeerConnection();
     audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.style.display='none';
     document.body.appendChild(audio);
@@ -4707,6 +4711,7 @@ async function startShericeriRealtime(){
       body:offer.sdp
     });
     if(!answerResponse.ok)throw new Error('Realtime connection could not be established (HTTP '+answerResponse.status+').');
+    if(attempt!==sheriRealtimeAttempt)throw new Error('Real-time connection cancelled.');
     await pc.setRemoteDescription({type:'answer',sdp:await answerResponse.text()});
     sheriRealtimeState={active:true,starting:false,pc,stream,audio,channel,pendingTranscript:''};
     sheriRealtimeSetButtons(true,false);
@@ -4721,10 +4726,13 @@ async function startShericeriRealtime(){
     sheriRealtimeSetButtons(false,false);
     hideSheriHero();
     setSheriStatus(error?.message||'Real-time voice could not start. The existing Shericeri voice remains available.');
-    console.warn('[Shericeri Realtime start]',error);
+    if(attempt===sheriRealtimeAttempt){
+      console.warn('[Shericeri Realtime start]',error);
+    }
   }
 }
 function stopShericeriRealtime(){
+  sheriRealtimeAttempt++;
   const current=sheriRealtimeState;
   sheriRealtimeState={active:false,starting:false,pc:null,stream:null,audio:null,channel:null,pendingTranscript:''};
   try{current.channel?.close()}catch(_){}
