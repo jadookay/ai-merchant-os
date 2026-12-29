@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const edge = await readFile(new URL('../supabase/functions/shericeri-business-context/index.ts', import.meta.url), 'utf8');
-const sql = await readFile(new URL('../supabase/migrations/20261229180001_shericeri_read_only_business_context.sql', import.meta.url), 'utf8');
-const periodsSql = await readFile(new URL('../supabase/migrations/20261229183000_shericeri_business_context_period_summaries.sql', import.meta.url), 'utf8');
-const clarifiedSql = await readFile(new URL('../supabase/migrations/20261229184000_shericeri_context_metric_clarifications.sql', import.meta.url), 'utf8');
+const sql = await readFile(new URL('../supabase/migrations/20261229181937_shericeri_read_only_business_context.sql', import.meta.url), 'utf8');
+const periodsSql = await readFile(new URL('../supabase/migrations/20261229182509_shericeri_business_context_period_summaries.sql', import.meta.url), 'utf8');
+const clarifiedSql = await readFile(new URL('../supabase/migrations/20261229182635_shericeri_context_metric_clarifications.sql', import.meta.url), 'utf8');
 const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
 const session = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
