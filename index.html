@@ -693,6 +693,7 @@ window.ensurePdfJs=async function(){
         <option value="en-US">English</option>
         <option value="fr-FR">Français</option>
         <option value="rw-RW">Kinyarwanda</option>
+        <option value="sw-KE">Kiswahili</option>
       </select>
       <button id="shericeriSearchToggle" class="btn secondary" onclick="toggleShericeriSearch()" title="Use Groq Compound Mini live web search; voice research requests can also trigger it automatically">🔍 Web search: off</button>
       <button id="shericeriRealtimeBtn" class="btn secondary" onclick="toggleShericeriRealtime()" title="Experimental online real-time voice; existing offline voice remains available">⚡ Real-time voice (beta)</button>
@@ -859,6 +860,7 @@ window.ensurePdfJs=async function(){
       <option value="en-US">English</option>
       <option value="fr-FR">Français</option>
       <option value="rw-RW">Kinyarwanda</option>
+      <option value="sw-KE">Kiswahili</option>
     </select>
     <button id="sheriHeroTalkBtn" class="btn" type="button" style="min-width:120px" onclick="heroShericeriTalk()">🎙️ Talk</button>
     <button id="sheriHeroRealtimeBtn" class="btn secondary" type="button" onclick="toggleShericeriRealtime()">⚡ Real-time beta</button>
@@ -7450,7 +7452,7 @@ const _v14_1_addExpense=addExpense;addExpense=async function(){const before=stat
 </style>
 <div id="aibosLanguageSwitcher" style="position:fixed;right:12px;top:10px;z-index:1200;display:flex;align-items:center;gap:6px;padding:6px 8px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 2px 10px rgba(15,23,42,.10);font-size:12px;color:#334155">
   <select id="aibosLanguageSelect" aria-label="Choose app language" style="width:auto;min-width:112px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#111827">
-    <option value="en">English</option><option value="rw">Ikinyarwanda</option><option value="fr">Français</option>
+    <option value="en">English</option><option value="rw">Ikinyarwanda</option><option value="fr">Français</option><option value="sw">Kiswahili</option>
   </select>
 </div>
 <script>
@@ -9036,7 +9038,7 @@ const _v14_1_addExpense=addExpense;addExpense=async function(){const before=stat
     "sherry-cherry, at your service — finance, accounting, business intelligence, and the occasional bad pun. tap the mic and let's talk.":"Sherry-Cherry à votre service — finances, comptabilité, analyse commerciale et parfois une petite blague. Appuyez sur le micro pour discuter.",
     "ai business os (aibos) • supabase + groq backend • not a financial or lending decision engine.":"AI Business OS (AIBOS) • Supabase et Groq • Cet outil ne prend pas de décisions financières ou de crédit."
   });
-  const supported=['en','rw','fr'];
+  const supported=['en','rw','fr','sw'];
   let current='en';
   Object.assign(dictionaries.rw,{
     'pending activities on this device':'Ibikorwa bitegereje koherezwa kuri iki gikoresho',
@@ -9178,7 +9180,7 @@ const _v14_1_addExpense=addExpense;addExpense=async function(){const before=stat
     const label=document.getElementById('aibosLanguageLabel');
     const picker=document.getElementById('aibosLanguageSelect');
     if(picker&&picker.value!==current)picker.value=current;
-    const voiceValue=current==='rw'?'rw-RW':current==='fr'?'fr-FR':'en-US';
+    const voiceValue=current==='rw'?'rw-RW':current==='fr'?'fr-FR':current==='sw'?'sw-KE':'en-US';
     ['shericeriLang','sheriHeroLang'].forEach(id=>{const voice=document.getElementById(id);if(voice)voice.value=voiceValue;});
     window.dispatchEvent(new CustomEvent('aibos:languagechange',{detail:{language:current}}));
   }
