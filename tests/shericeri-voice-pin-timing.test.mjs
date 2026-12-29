@@ -54,3 +54,24 @@ test('the server persona makes the spoken name mandatory whenever users ask or t
   assert.ok(server.includes('Whenever you refer to yourself by name in a spoken reply'));
   assert.ok(server.includes('Keep the rest of the answer in the user\'s selected language'));
 });
+
+
+test('Shericeri uses natural, context-sensitive emotional connection interjections without forcing them', async () => {
+  const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
+  const start = server.indexOf('CONVERSATIONAL CONNECTION — NATURAL INTERJECTIONS IN EVERY SUPPORTED LANGUAGE:');
+  const end = server.indexOf('INTELLIGENCE, CREATIVITY AND INNOVATION:', start);
+  assert.ok(start >= 0 && end > start);
+  const guidance = server.slice(start, end);
+  assert.ok(guidance.includes('Usually zero or one per reply is enough'));
+  assert.ok(guidance.includes('Never force one into every response'));
+  assert.ok(guidance.includes('Translate or localise the expression naturally into the selected language'));
+  assert.ok(guidance.includes('Do not celebrate bad news'));
+  assert.ok(guidance.includes('Vary your phrasing creatively and naturally'));
+});
+
+test('Shericeri has a dedicated natural Kiswahili response instruction', async () => {
+  const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
+  assert.ok(server.includes('selectedLanguage === "sw"'));
+  assert.ok(server.includes('LANGUAGE REQUIREMENT — SWAHILI'));
+  assert.ok(server.includes('natural, conversational Kiswahili'));
+});
