@@ -18,6 +18,7 @@ on:
       - 'tests/aibos-regression.test.mjs'
       - 'tests/pos-payment-summary.test.mjs'
       - 'tests/mobile-money-reconciliation.integration.sql'
+      - 'tests/shericeri-business-context.integration.sql'
       - 'tests/aibos-regression.test.mjs'
       - 'tests/pos-payment-summary.test.mjs'
       - 'tests/mobile-money-csv-parser.test.mjs'
@@ -29,6 +30,7 @@ on:
     branches:
       - roadmap/rwanda-competitive-build-2026-12-12
       - feature/android-signin-cold-start-2026-12-16
+      - work/shericeri-english-voice-latency-2026-12-29
     paths:
       - 'supabase/migrations/**'
       - '.github/workflows/forward-only-migration-replay.yml'
@@ -53,7 +55,7 @@ concurrency:
 
 jobs:
   replay-new-migrations:
-    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13' || (github.event_name == 'pull_request' && contains(fromJSON('["roadmap/rwanda-competitive-build-2026-12-12","feature/android-signin-cold-start-2026-12-16"]'), github.event.pull_request.base.ref) && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.ref == 'refs/heads/integration/unified-preview-localization-2026-12-13' || (github.event_name == 'pull_request' && contains(fromJSON('["roadmap/rwanda-competitive-build-2026-12-12","feature/android-signin-cold-start-2026-12-16","work/shericeri-english-voice-latency-2026-12-29"]'), github.event.pull_request.base.ref) && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -284,15 +286,24 @@ jobs:
           set -euo pipefail
           psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/two-device-sale-cart.integration.sql
           psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/batch-inventory-fefo.integration.sql
+          psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/shericeri-business-context.integration.sql
           psql "$SIM_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file=tests/mobile-money-reconciliation.integration.sql
           bash tests/two-device-sale-cart-concurrency.sh
           echo 'PASS: real PostgreSQL sale-cart RPC replay and two-device concurrency simulations.'
 
       - name: Run all Node application-behaviour simulations
+        if: github.event_name != 'pull_request' || github.event.pull_request.base.ref != 'work/shericeri-english-voice-latency-2026-12-29'
         shell: bash
         run: |
           set -euo pipefail
           node --test tests/*.test.mjs
+
+      - name: Run focused Shericeri regressions on the isolated voice branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'work/shericeri-english-voice-latency-2026-12-29'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tests/shericeri-voice-pin-timing.test.mjs tests/shericeri-realtime-language-guidance.test.mjs tests/shericeri-business-context-security.test.mjs tests/index-inline-js-syntax.test.mjs
 
       - name: Publish replay summary
         if: always()
