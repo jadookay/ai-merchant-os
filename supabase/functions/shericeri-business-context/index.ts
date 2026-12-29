@@ -47,11 +47,6 @@ Deno.serve(async (request: Request) => {
     if (typeof merchantId !== "string" || !UUID.test(merchantId)) {
       return json({ error: "A valid active merchant ID is required." }, 400);
     }
-    const windowDays = body.windowDays === undefined ? 30 : body.windowDays;
-    if (![1, 7, 30].includes(windowDays as number)) {
-      return json({ error: "The reporting window must be 1, 7, or 30 days." }, 400);
-    }
-
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
     if (!supabaseUrl || !supabaseAnonKey) {
@@ -72,7 +67,7 @@ Deno.serve(async (request: Request) => {
 
     const { data, error } = await supabase.rpc("shericeri_read_business_context", {
       p_merchant_id: merchantId,
-      p_window_days: windowDays,
+      p_window_days: 30,
     });
 
     if (error) {
