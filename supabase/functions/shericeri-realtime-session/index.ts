@@ -13,6 +13,8 @@ const json = (value: unknown, status = 200) =>
     headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
   });
 
+const REALTIME_MODEL = "gpt-realtime-2.1-mini";
+
 const LANGUAGE_NAMES: Record<string, string> = {
   "en-US": "English",
   "fr-FR": "French",
@@ -61,6 +63,7 @@ Deno.serve(async (request: Request) => {
     }
     const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
       headers: { apikey: supabaseAnonKey, Authorization: authorization },
+      signal: AbortSignal.timeout(8000),
     });
     if (!userResponse.ok) return json({ error: "Your AIBOSX session is invalid or expired. Please sign in again." }, 401);
     const user = await userResponse.json();
@@ -74,8 +77,26 @@ Deno.serve(async (request: Request) => {
       }, 503);
     }
 
-    const body = await request.json().catch(() => ({}));
-    const requested = String(body?.language || "en-US").trim().toLowerCase();
+    const contentLength = Number(request.headers.get("content-length") || "0");
+    if (contentLength > 1024) return json({ error: "Invalid session request." }, 413);
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 1024) {
+      return json({ error: "Invalid session request." }, 413);
+    }
+    let body: Record<string, unknown> = {};
+    try {
+      const parsed = rawBody ? JSON.parse(rawBody) : {};
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return json({ error: "Invalid session request." }, 400);
+      }
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return json({ error: "Invalid session request." }, 400);
+    }
+    if (body.language !== undefined && (typeof body.language !== "string" || body.language.length > 12)) {
+      return json({ error: "Unsupported Shericeri language." }, 400);
+    }
+    const requested = String(body.language || "en-US").trim().toLowerCase();
     const language = LANGUAGE_ALIASES[requested] || LANGUAGE_ALIASES[requested.slice(0, 2)];
     if (!language || !LANGUAGE_NAMES[language]) {
       return json({ error: "Unsupported Shericeri language." }, 400);
@@ -93,7 +114,7 @@ Deno.serve(async (request: Request) => {
       expires_after: { anchor: "created_at", seconds: 120 },
       session: {
         type: "realtime",
-        model: "gpt-realtime-2.1",
+        model: REALTIME_MODEL,
         instructions: `${BASE_INSTRUCTIONS}\n\nThe user's selected response language is ${LANGUAGE_NAMES[language]}. Respond in ${LANGUAGE_NAMES[language]} throughout this session. Do not switch languages randomly. Preserve names, amounts and factual meaning.`,
         audio: {
           input: {
@@ -120,6 +141,7 @@ Deno.serve(async (request: Request) => {
         "OpenAI-Safety-Identifier": safetyIdentifier,
       },
       body: JSON.stringify(sessionConfig),
+      signal: AbortSignal.timeout(12000),
     });
 
     const result = await response.json().catch(() => null);
@@ -136,7 +158,7 @@ Deno.serve(async (request: Request) => {
       value: result.value,
       expires_at: result.expires_at,
       session_id: result.session?.id || null,
-      model: "gpt-realtime-2.1",
+      model: REALTIME_MODEL,
       voice: "marin",
       language,
     });
