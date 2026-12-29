@@ -299,3 +299,48 @@ test('Kiswahili is retained by app localization and maps to the Shericeri sw-KE 
   assert.ok(html.includes("const supported=['en','rw','fr','sw'];"));
   assert.ok(html.includes("current==='sw'?'sw-KE':'en-US'"));
 });
+
+
+test('Realtime startup asks for microphone permission before minting a provider credential', () => {
+  const start = html.indexOf('async function startShericeriRealtime(){');
+  const end = html.indexOf('\nfunction stopShericeriRealtime(', start);
+  const block = html.slice(start, end);
+  assert.ok(block.indexOf('getUserMedia(') < block.indexOf('/functions/v1/shericeri-realtime-session'));
+  assert.ok(block.includes('attempt!==sheriRealtimeAttempt'));
+});
+
+test('Realtime startup cancellation cannot overwrite a newer session state', () => {
+  const start = html.indexOf('async function startShericeriRealtime(){');
+  const end = html.indexOf('\nfunction stopShericeriRealtime(', start);
+  const block = html.slice(start, end);
+  assert.ok(block.includes('if(attempt===sheriRealtimeAttempt){'));
+  assert.ok(block.includes('sheriRealtimeCleanupResources({pc,stream,audio,channel})'));
+});
+
+test('Realtime cleanup releases media, data channel, peer connection and disconnect timer', () => {
+  const start = html.indexOf('function sheriRealtimeCleanupResources(current){');
+  const end = html.indexOf('\nfunction sheriRealtimeHandleEvent(', start);
+  const block = html.slice(start, end);
+  for (const phrase of ['clearTimeout(current.disconnectTimer)', 'current.channel?.close()', 'current.pc?.close()', 'current.stream?.getTracks().forEach(track=>track.stop())', 'current.audio.srcObject=null', 'current.audio.remove()']) {
+    assert.ok(block.includes(phrase), 'missing cleanup step: '+phrase);
+  }
+});
+
+test('Realtime recovers transient disconnection and falls back after sustained loss or offline transition', () => {
+  assert.ok(html.includes("pc.connectionState==='disconnected'"));
+  assert.ok(html.includes('},7000)'));
+  assert.ok(html.includes("pc.connectionState==='failed'||pc.connectionState==='closed'"));
+  assert.ok(html.includes("window.addEventListener('offline'"));
+  assert.ok(html.includes('Your existing offline Shericeri remains available'));
+});
+
+test('Realtime session issuer uses the lower-cost mini model and bounds input and network waits', async () => {
+  const edge = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
+  assert.ok(edge.includes('const REALTIME_MODEL = "gpt-realtime-2.1-mini"'));
+  assert.ok(edge.includes('contentLength > 1024'));
+  assert.ok(edge.includes('byteLength > 1024'));
+  assert.ok(edge.includes('AbortSignal.timeout(8000)'));
+  assert.ok(edge.includes('AbortSignal.timeout(12000)'));
+  assert.ok(edge.includes('model: REALTIME_MODEL'));
+  assert.ok(!edge.includes('model: "gpt-realtime-2.1"'));
+});
