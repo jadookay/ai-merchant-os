@@ -147,3 +147,27 @@ test('Shericeri recognises international currency codes and speaks full currency
   assert.ok(rules.includes('shilingi za Kenya'));
   assert.ok(rules.includes('These rules apply consistently in English, Kinyarwanda, French and Kiswahili'));
 });
+
+
+test('Shericeri removes Markdown and decorative formatting from speech without changing spoken meaning', () => {
+  const start = html.indexOf('function sheriPrepareSpeechText(text,lang){');
+  const end = html.indexOf('\n}\n\nfunction sheriEnqueueSpeech', start);
+  assert.ok(start >= 0 && end > start, 'speech preparation function is present');
+  const fn = html.slice(start, end);
+  for (const phrase of [
+    'Spoken output is a human-readable rendering, never a reading of Markdown',
+    'replace(/\\*{1,3}([^*]+)\\*{1,3}/g,\'$1\')',
+    'replace(/https?:\\/\\/\\S+/gi,\'\')',
+    'replace(/\\s+/g,\' \')'
+  ]) assert.ok(fn.includes(phrase), 'missing speech cleanup: '+phrase);
+  assert.ok(html.includes('sheriPrepareSpeechText(text,queuedLang)'));
+});
+
+test('the server persona explicitly forbids speaking punctuation and Markdown marker names', async () => {
+  const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
+  assert.ok(server.includes('Spoken delivery must never announce or pronounce formatting marks'));
+  assert.ok(server.includes('asterisk'));
+  assert.ok(server.includes('open bracket'));
+  assert.ok(server.includes('Use punctuation only to shape natural pauses and intonation'));
+  assert.ok(server.includes('Preserve exact numbers, decimals, currency units, names and factual meaning'));
+});
