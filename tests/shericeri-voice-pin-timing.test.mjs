@@ -181,6 +181,22 @@ test('shared speech cleanup removes Markdown and decorative punctuation while pr
   assert.ok(html.includes('text=sheriPrepareSpeechText(text,queuedLang);'));
 });
 
+test('Shericeri balances natural conversational brevity with complete business explanations', async () => {
+  const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
+  const start = server.indexOf('CONVERSATIONAL DELIVERY AND ANSWER SHAPING:');
+  const end = server.indexOf('VOICE AND RESPONSE STYLE:', start);
+  assert.ok(start >= 0 && end > start);
+  const guidance = server.slice(start, end);
+  for (const phrase of [
+    'Treat each turn as a real conversation',
+    'do not enforce a rigid word limit',
+    'financial, inventory, tax, compliance, operational or troubleshooting questions',
+    'Respect the selected language as the default',
+    'never switch languages randomly',
+    'Never sacrifice factual completeness, financial precision, safety or user control'
+  ]) assert.ok(guidance.includes(phrase), 'missing conversational delivery rule: '+phrase);
+});
+
 test('the server persona explicitly forbids speaking punctuation and Markdown marker names', async () => {
   const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
   assert.ok(server.includes('Spoken delivery must never announce or pronounce formatting marks'));
