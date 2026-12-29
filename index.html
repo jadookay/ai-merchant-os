@@ -5311,7 +5311,7 @@ function sheriPrepareSpeechText(text,lang){
   let out=String(text||'').trim();
   // The brand spelling is for display only. In speech, always use the
   // approved English phonetic form so the name is never read as written.
-  out=out.replace(/\\bSheriCeri\\b/gi,'Sherry Cherry');
+  out=out.replace(/\bSheriCeri\b/gi,'Sherry Cherry');
   if(/^rw/i.test(String(lang||''))){
     // Keep sentence punctuation: Kinyarwanda TTS needs natural pauses and
     // question intonation. Only remove decorative quotation marks.
