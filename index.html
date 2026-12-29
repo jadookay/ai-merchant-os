@@ -4481,7 +4481,7 @@ function sheriRecordLatency(field,value,lang=currentShericeriLang()){
   const record=sheriLatencyByLanguage[key]||(sheriLatencyByLanguage[key]={});
   record[field]=Math.round(Number(value));
   const summary=Object.entries(sheriLatencyByLanguage).map(([code,v])=>
-    code+': mic '+(v.mic??'—')+' ms, queue '+(v.queue??'—')+' ms, greeting '+(v.greeting??'—')+' ms, first speech '+(v.firstSpeech??'—')+' ms, reply audio '+(v.response??'—')+' ms'
+    code+': mic '+(v.mic??'—')+' ms, queue '+(v.queue??'—')+' ms, greeting '+(v.greeting??'—')+' ms, first speech '+(v.firstSpeech??'—')+' ms, first audible reply '+(v.response??'—')+' ms'
   ).join(' | ');
   sheriDiagSet('Latency by language',summary);
 }
@@ -5413,8 +5413,8 @@ async function sheriOnlineKinyaTts(text,lang,turnId,finish){
           sheriDiagSet('Greeting queue → audible start',Math.round(audibleAt-sheriGreetingQueuedAt)+' ms (rw-RW)');
           sheriGreetingQueuedAt=0;
         }else{
-          const responseLatency=sheriMicReadyAt?Math.round(audibleAt-sheriMicReadyAt):null;
-          sheriDiagSet('Mic ready → first audible response',responseLatency!==null?responseLatency+' ms (rw-RW)':'mic ready timestamp unavailable');
+          const responseLatency=sheriTurnStartedAt?Math.round(audibleAt-sheriTurnStartedAt):null;
+          sheriDiagSet('Turn → first audible response',responseLatency!==null?responseLatency+' ms (rw-RW)':'turn start timestamp unavailable');
           if(responseLatency!==null)sheriRecordLatency('response',responseLatency,'rw-RW');
         }
       };
@@ -5592,8 +5592,8 @@ function sheriDrainSpeakQueue(){
         sheriDiagSet('Greeting queue → audible start',Math.round(performance.now()-sheriGreetingQueuedAt)+' ms ('+lang+')');
         sheriGreetingQueuedAt=0;
       }else{
-        const responseLatency=sheriMicReadyAt?Math.round(performance.now()-sheriMicReadyAt):null;
-        sheriDiagSet('Mic ready → first audible response',responseLatency!==null?responseLatency+' ms ('+currentShericeriLang()+')':'mic ready timestamp unavailable');
+        const responseLatency=sheriTurnStartedAt?Math.round(performance.now()-sheriTurnStartedAt):null;
+        sheriDiagSet('Turn → first audible response',responseLatency!==null?responseLatency+' ms ('+currentShericeriLang()+')':'turn start timestamp unavailable');
         if(responseLatency!==null)sheriRecordLatency('response',responseLatency,currentShericeriLang());
       }
       sheriDiagSet('TTS turn ID',String(turnId));
