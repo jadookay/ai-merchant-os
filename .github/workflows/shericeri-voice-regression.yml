@@ -33,5 +33,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check the Realtime session issuer
+        run: deno check supabase/functions/shericeri-realtime-session/index.ts
       - name: Validate Shericeri voice selection and per-turn timing
         run: node --test tests/shericeri-voice-pin-timing.test.mjs tests/index-inline-js-syntax.test.mjs
