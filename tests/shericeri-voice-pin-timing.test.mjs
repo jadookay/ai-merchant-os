@@ -155,10 +155,9 @@ test('Shericeri removes Markdown and decorative formatting from speech without c
   assert.ok(start >= 0 && end > start, 'speech preparation function is present');
   const fn = html.slice(start, end);
   for (const phrase of [
-    'Spoken output is a human-readable rendering, never a reading of Markdown',
-    'currency values and sentence punctuation',
+    'One shared human-readable speech rendering',
     'https?:',
-    'www.',
+    'www\\.',
     'trim();'
   ]) assert.ok(fn.includes(phrase), 'missing speech cleanup: '+phrase);
   assert.ok(html.includes('sheriPrepareSpeechText(text,queuedLang)'));
@@ -176,7 +175,7 @@ test('shared speech cleanup removes Markdown and decorative punctuation while pr
     '.replace(/&/g',
     '.replace(/[%]/g',
     'https?:',
-    'www.'
+    'www\\.'
   ]) assert.ok(fn.includes(phrase), 'missing spoken-text normalization: '+phrase);
   assert.ok(html.includes('text=sheriPrepareSpeechText(text,lang);'));
   assert.ok(html.includes('text=sheriPrepareSpeechText(text,queuedLang);'));
