@@ -242,7 +242,7 @@ test('Shericeri Realtime client is opt-in, uses WebRTC with echo cancellation, a
   assert.ok(html.includes('echoCancellation:true,noiseSuppression:true,autoGainControl:true'));
   assert.ok(html.includes('https://api.openai.com/v1/realtime/calls'));
   assert.ok(html.includes('tokenData.value'));
-  assert.ok(html.includes('function stopShericeriRealtime()'));
+  assert.ok(html.includes('function stopShericeriRealtime(message)'));
   assert.ok(html.includes('Your existing offline Shericeri remains available'));
   assert.ok(html.includes('function shericeriTranscribeAndRespond(blob,mimeType)'));
 });
