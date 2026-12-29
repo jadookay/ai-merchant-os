@@ -5945,20 +5945,23 @@ async function shericeriRespond(transcript){
       if(progressiveEnglishSpeech&&!firstEnglishSentenceQueued){
         // Wait for a complete first sentence so speech never starts mid-word or
         // mid-thought. Avoid common abbreviations being mistaken for sentence ends.
-        const sentenceMatch=buffer.match(/^([\s\S]*?[.!?])(?=\s|$)/);
-        if(sentenceMatch){
-          const firstSentence=sentenceMatch[1].trim();
-          const lastToken=(firstSentence.match(/(?:^|\s)([A-Za-z]{1,4}\.)$/)||[])[1]||'';
-          const isAbbreviation=/^(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|e\.g|i\.e|vs)\.$/i.test(lastToken);
-          if(firstSentence&&!isAbbreviation){
-            firstEnglishSentenceQueued=true;
-            buffer=buffer.slice(sentenceMatch[0].length).trimStart();
-            if(typeof sheriDiagSet==='function'){
-              sheriDiagSet('Progressive English TTS','first complete sentence queued during AI generation');
-              sheriDiagSet('First sentence queued at',Math.round(performance.now()-sheriTurnStartedAt)+' ms from turn start');
-            }
-            sheriEnqueueSpeech(firstSentence,thisTurnId);
+        const sentenceBoundary=/[.!?](?=\\s)/g;
+        let sentenceEnd=-1,boundary;
+        while((boundary=sentenceBoundary.exec(buffer))!==null){
+          const candidate=buffer.slice(0,boundary.index+1).trim();
+          const lastToken=(candidate.match(/(?:^|\\s)([A-Za-z]{1,4}\\.)$/)||[])[1]||'';
+          const isAbbreviation=/^(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|e\\.g|i\\.e|vs)\\.$/i.test(lastToken);
+          if(!isAbbreviation){sentenceEnd=boundary.index+1;break;}
+        }
+        if(sentenceEnd>0){
+          const firstSentence=buffer.slice(0,sentenceEnd).trim();
+          firstEnglishSentenceQueued=true;
+          buffer=buffer.slice(sentenceEnd).trimStart();
+          if(typeof sheriDiagSet==='function'){
+            sheriDiagSet('Progressive English TTS','first complete sentence queued during AI generation');
+            sheriDiagSet('First sentence queued at',Math.round(performance.now()-sheriTurnStartedAt)+' ms from turn start');
           }
+          sheriEnqueueSpeech(firstSentence,thisTurnId);
         }
       }
     }
