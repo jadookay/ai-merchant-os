@@ -42,3 +42,15 @@ test('English progressive speech queues a complete first sentence and then the r
   assert.ok(html.includes('remaining answer queued after first sentence'));
 });
 
+
+test('spoken SheriCeri brand references are always converted to the approved English phonetic name', () => {
+  assert.ok(html.includes("out=out.replace(/\\\\bSheriCeri\\\\b/gi,'Sherry Cherry');"));
+});
+
+test('the server persona makes the spoken name mandatory whenever users ask or the assistant self-identifies', async () => {
+  const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
+  assert.ok(server.includes('spoken English pronunciation is always exactly “Sherry Cherry” (two words)'));
+  assert.ok(server.includes('Whenever a user asks your name, who you are, what to call you'));
+  assert.ok(server.includes('Whenever you refer to yourself by name in a spoken reply'));
+  assert.ok(server.includes('Keep the rest of the answer in the user\'s selected language'));
+});
