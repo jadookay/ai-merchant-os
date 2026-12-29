@@ -189,7 +189,7 @@ test('Shericeri balances natural conversational brevity with complete business e
   const guidance = server.slice(start, end);
   for (const phrase of [
     'Treat each turn as a real conversation',
-    'do not enforce a rigid word limit',
+    'Do not enforce a rigid word limit',
     'financial, inventory, tax, compliance, operational or troubleshooting questions',
     'Respect the selected language as the default',
     'never switch languages randomly',
