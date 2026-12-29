@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "release": "V14.5.0-rc.6-unified-preview",
+  "createdAt": "2026-12-13",
+  "integrationBranch": "integration/unified-preview-localization-2026-12-13",
+  "base": {
+    "branch": "roadmap/rwanda-competitive-build-2026-12-12",
+    "commit": "8f883d538274084a0008923c47ca4184837e948a"
+  },
+  "historicalLocalizationSource": {
+    "branch": "feature/atomic-localization-release-2026-12-12",
+    "commit": "c221f2c738f5561b6708bb2a2c5fb506e68b11de",
+    "appBlobSha": "2501b99bc90ef4e3fed7e57559b768ee94d16ce5"
+  },
+  "integratedAppBlobSha": "eff5d900b2a6b566ce233ee8491ff575143d6a93",
+  "integrationScope": [
+    "V3 atomic locale manifest and pack loader",
+    "fail-closed draft review gate restricted to isolated preview URL",
+    "locale-aware POS receipt rendering",
+    "locale-aware invoice, payment receipt and supplier bill PDF output",
+    "locale-aware inventory movement report and inventory CSV/Excel/Word/PDF exports",
+    "locale-aware financial statement exports",
+    "language review workbook, draft locale packs, audits, scripts and release tests",
+    "10 additional report/navigation static strings and audited cash-void wording reconciled into the 1,276-key draft inventory"
+  ],
+  "preservedFromBase": [
+    "financial transaction and payment recording",
+    "inventory posting and stock movement accounting",
+    "journal posting and accounting formulas",
+    "cash-flow and financial statement reconciliation safeguards",
+    "append-only financial record and void/reversal protections",
+    "offline outbox, synchronization and idempotency",
+    "backup restore fail-closed gate",
+    "preview Supabase isolation"
+  ],
+  "sourceEvidence": {
+    "historicalAuditsRemainBoundToOriginalBlob": true,
+    "freshStaticAndCallsiteAuditRequired": true,
+    "nativeLanguageReviewPending": true,
+    "shericeriVoiceReviewPending": true,
+    "renderedPdfAndThermalReceiptValidationPending": true,
+    "browserOfflineFailureInjectionPending": true,
+    "productionEnablement": false,
+    "staticInventoryReconciledToUnifiedApp": true,
+    "dynamicCallsiteAuditFresh": false,
+    "exceptionPropagationAuditFresh": false,
+    "documentOutputAuditFresh": false
+  },
+  "releaseStatus": "integration-candidate-awaiting-ci-and-fresh-dynamic-audit",
+  "sourceInventoryKeyCount": 1276,
+  "sourceInventorySourceBlobSha": "eff5d900b2a6b566ce233ee8491ff575143d6a93"
+}

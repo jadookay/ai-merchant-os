@@ -14,7 +14,7 @@ test("contractor module is reachable from isolated navigation and Command Center
  assert.ok(html.includes("show('contractors')"));
  assert.ok(html.includes('id="contractors"'));
  assert.ok(html.includes('id="contractorsAppHost"'));
- assert.ok(html.includes("'businessInsight','payroll','contractors'"));
+ assert.ok(html.includes("'businessInsight','actionCentre','payroll','contractors'"));
  assert.ok(html.includes('src="contractors.js?v=1"'));
  assert.ok(html.includes('V14.4.100 durable offline writes'));
 });

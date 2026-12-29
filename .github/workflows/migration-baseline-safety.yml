@@ -1,0 +1,47 @@
+name: Historical migration baseline safety gate
+
+on:
+  push:
+    branches:
+      - integration/unified-preview-localization-2026-12-13
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/baseline/**'
+      - 'docs/AIBOSX_CLEAN_MIGRATION_REPLAY_BASELINE_BLOCKER_2026-12-13.md'
+      - 'tests/migration-replay-baseline.test.mjs'
+      - '.github/workflows/migration-baseline-safety.yml'
+  pull_request:
+    branches:
+      - roadmap/rwanda-competitive-build-2026-12-12
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/baseline/**'
+      - 'docs/AIBOSX_CLEAN_MIGRATION_REPLAY_BASELINE_BLOCKER_2026-12-13.md'
+      - 'tests/migration-replay-baseline.test.mjs'
+      - '.github/workflows/migration-baseline-safety.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify historical replay stays blocked without its original baseline
+        run: node --test tests/migration-replay-baseline.test.mjs
+      - name: Explain the required baseline
+        run: |
+          {
+            echo '## Historical migration replay status'
+            echo ''
+            echo '**BLOCKED — authoritative pre-migration baseline missing.**'
+            echo ''
+            echo 'This is an intentional safety gate, not a successful historical replay. The earliest tracked migration alters existing application tables. The test prevents a present-day schema snapshot from being mistaken for the historical starting schema.'
+            echo ''
+            echo 'See docs/AIBOSX_CLEAN_MIGRATION_REPLAY_BASELINE_BLOCKER_2026-12-13.md for evidence and the recovery procedure.'
+          } >> "$GITHUB_STEP_SUMMARY"

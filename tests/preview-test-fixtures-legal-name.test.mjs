@@ -15,5 +15,5 @@ test('preview fixture Auth identities satisfy the server-side legal-name trigger
 test('fixture legal-name metadata remains explicitly synthetic and cleanup-identifiable', () => {
   assert.match(fixture, /const TEST_DOMAIN = "aibosx-test\.invalid"/);
   assert.match(fixture, /const TEST_MARKER = "aibosx_preview_fixture_v1"/);
-  assert.match(fixture, /fixtureOwner\.user_metadata\?\.\[TEST_MARKER\] !== true/);
+  assert.match(fixture, /fixtureOwner\.user\.user_metadata\?\.\[TEST_MARKER\] !== true/);
 });

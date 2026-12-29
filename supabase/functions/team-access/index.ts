@@ -162,7 +162,7 @@ Deno.serve(async (req: Request) => {
       }
       if (!phone) return json({ error: "A staff phone number is required. Enter a valid international phone number." }, 400);
       const isOwner = merchant.user_id === callerData.user.id;
-      if (!isOwner && !(await hasActiveDeviceSession(admin, merchantId, callerData.user.id, bearer))) {
+      if (!(await hasActiveDeviceSession(admin, merchantId, callerData.user.id, bearer))) {
         return json({ error: "This device session is no longer authorized. Sign in again." }, 403);
       }
       let canManage = isOwner;
@@ -342,7 +342,7 @@ Deno.serve(async (req: Request) => {
         if (!phone) return json({ error: "Enter a valid international phone number. For Rwanda, you may enter 078… or +25078… ." }, 400);
       }
       const isOwner = merchant.user_id === callerData.user.id;
-      if (!isOwner && !(await hasActiveDeviceSession(admin, merchantId, callerData.user.id, bearer))) {
+      if (!(await hasActiveDeviceSession(admin, merchantId, callerData.user.id, bearer))) {
         return json({ error: "This device session is no longer authorized. Sign in again." }, 403);
       }
       let callerRole = isOwner ? "owner" : null;

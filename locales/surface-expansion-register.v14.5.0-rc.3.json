@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "releaseLine": "V14.5.0-rc.3",
+  "capturedAt": "2026-12-12",
+  "status": "candidate-register-review-required",
+  "purpose": "Additive register of merchant-visible document/report labels and error surfaces discovered after the 1,088-key baseline. These candidates are deliberately not promoted into the canonical inventory or translated packs until a human confirms context, placeholders and actual visibility.",
+  "sourceBaseline": {
+    "inventory": "locales/source-inventory.v14.5.0-rc.2.json",
+    "canonicalKeyCount": 1088,
+    "documentAudit": "locales/document-output-audit.v14.5.0-rc.2.json",
+    "databaseAudit": "locales/database-message-audit.v14.5.0-rc.2.json"
+  },
+  "documentCandidates": [
+    {
+      "surface": "POS thermal receipt",
+      "namespace": "documents",
+      "active": true,
+      "sourceLines": [
+        10752,
+        10759
+      ],
+      "labels": [
+        "SALES RECEIPT",
+        "Tel",
+        "Receipt",
+        "Date",
+        "Cashier",
+        "Payment",
+        "Customer",
+        "Phone",
+        "Item",
+        "Qty",
+        "Price",
+        "Total",
+        "Amount due",
+        "Due date",
+        "Note",
+        "Thank you for doing business with us!",
+        "Please come back!"
+      ]
+    },
+    {
+      "surface": "Invoice PDF",
+      "namespace": "documents",
+      "active": true,
+      "sourceLines": [
+        6616,
+        6619
+      ],
+      "labels": [
+        "Business",
+        "Customer",
+        "Walk-in",
+        "Issue",
+        "Due",
+        "Description",
+        "Qty",
+        "Unit",
+        "Total",
+        "Subtotal",
+        "Tax"
+      ]
+    },
+    {
+      "surface": "Payment receipt PDF",
+      "namespace": "documents",
+      "active": true,
+      "sourceLines": [
+        6618,
+        6620
+      ],
+      "labels": [
+        "PAYMENT RECEIPT",
+        "Date",
+        "Amount",
+        "Type",
+        "Reference"
+      ]
+    },
+    {
+      "surface": "Supplier bill PDF",
+      "namespace": "documents",
+      "active": true,
+      "sourceLines": [
+        6621,
+        6635
+      ],
+      "labels": [
+        "SUPPLIER BILL",
+        "Supplier",
+        "Inventory / stock",
+        "Operating expense",
+        "Service / professional fees",
+        "Other purchase",
+        "Supplier bill",
+        "Bill number"
+      ]
+    },
+    {
+      "surface": "Financial statement export",
+      "namespace": "reports",
+      "active": true,
+      "sourceLines": [
+        6970,
+        6990
+      ],
+      "labels": [
+        "Business",
+        "Statement",
+        "Reporting period",
+        "Currency",
+        "Item",
+        "Amount",
+        "No data",
+        "Could not export this statement. Please try again."
+      ]
+    },
+    {
+      "surface": "Inventory movement report",
+      "namespace": "reports",
+      "active": true,
+      "sourceLines": [
+        3179,
+        3190
+      ],
+      "labels": [
+        "No inventory movement data for this product and period.",
+        "Product",
+        "Opening",
+        "Stock in",
+        "Stock out",
+        "Closing",
+        "Receipts",
+        "Sales",
+        "Returns",
+        "Void reversals",
+        "Adjustments",
+        "Write-offs",
+        "Unit cost",
+        "Stock value",
+        "COGS",
+        "Movement details",
+        "Date",
+        "Movement",
+        "Change",
+        "Before",
+        "After",
+        "Source",
+        "Reason",
+        "User",
+        "No movements match the selected direction in this period."
+      ]
+    }
+  ],
+  "errorSurfaces": [
+    {
+      "surface": "Product cost correction",
+      "namespace": "inventory",
+      "rpc": "shericeri_correct_product_cost",
+      "sourceLine": 3045,
+      "exposure": "raw error.message appended to toast",
+      "classification": "needs-stable-error-code-and-localized-actionable-message"
+    },
+    {
+      "surface": "Device session revocation",
+      "namespace": "accessibility",
+      "rpc": "shericeri_revoke_device_session",
+      "sourceLine": 3601,
+      "exposure": "raw error.message assigned to team status text",
+      "classification": "needs-stable-error-code-and-localized-actionable-message"
+    },
+    {
+      "surface": "Received purchase void",
+      "namespace": "purchases",
+      "rpc": "void_received_purchase",
+      "sourceLine": 6086,
+      "exposure": "raw error.message appended to toast",
+      "classification": "needs-stable-error-code-and-localized-actionable-message"
+    },
+    {
+      "surface": "Customer receipt recording",
+      "namespace": "parties",
+      "rpc": "shericeri_record_customer_receipt",
+      "sourceLine": 10814,
+      "exposure": "raw error.message displayed in toast",
+      "classification": "needs-stable-error-code-and-localized-actionable-message"
+    },
+    {
+      "surface": "Durable outbox failure status",
+      "namespace": "offline",
+      "sourceLines": [
+        1338,
+        1345,
+        1778,
+        1804
+      ],
+      "exposure": "raw database err.message persisted in last_error and first issue can appear in connectivity/degraded status",
+      "classification": "localized-safe-summary-with-technical-diagnostic-retained"
+    },
+    {
+      "surface": "Pending sync activity panel",
+      "namespace": "offline",
+      "sourceLine": 949,
+      "exposure": "last_error is rendered as merchant-facing reason text in the pending activity panel",
+      "classification": "localized-safe-summary-with-technical-diagnostic-retained"
+    }
+  ],
+  "handlingPolicy": {
+    "actionableValidationAndAuthorization": "Map stable server error identifiers to localized merchant-safe messages; retain SQLSTATE/status and retry/permanent classification.",
+    "internalIntegrityAndReconciliation": "Do not expose or translate raw integrity diagnostics as merchant instructions. Show a neutral localized message and retain full detail in restricted technical/audit diagnostics.",
+    "syncAndIdempotency": "Do not change RPC identity, payload, SQLSTATE, retry classification, backoff, outbox state transitions, or idempotency behavior as part of localization.",
+    "documentValues": "Translate labels only; preserve merchant-entered names, item descriptions, references, amounts, dates and identifiers."
+  },
+  "review": {
+    "sourceEvidence": "read-only source review",
+    "visibilityAndContext": "pending-human-review",
+    "placeholderAndNamespaceReview": "pending",
+    "translations": "not-started",
+    "canonicalInventoryPromotion": "not-approved",
+    "runtimeChanges": true,
+    "languageEnablement": false,
+    "renderedPdfAndPrinterValidation": "not-run",
+    "nativeLanguageReview": "not-started",
+    "callCatchPropagation": "source-line trace completed for six identified raw-error paths, including the pending-sync drawer; browser runtime visibility and role testing remain pending",
+    "runtimeChangeScope": "Client-only merchant error presentation: stable-code/SQLSTATE safe localized summaries in four identified RPC surfaces and sync connectivity status. Raw diagnostics remain in console/outbox diagnostics. No database, RPC payload, SQLSTATE, retry, outbox transition, idempotency, accounting or transaction behavior changed. The pending-sync drawer now displays localized neutral failure summaries instead of raw last_error or storage exception text.",
+    "errorMapper": "implemented-client-only; native language review pending"
+  },
+  "exclusions": [
+    "Legacy standard receipt implementation at lines 2741–2746 is overridden and excluded from active candidates.",
+    "This register is additive evidence only; it does not assert complete dynamic-string coverage or release readiness."
+  ],
+  "propagationReview": [
+    {
+      "rpc": "shericeri_correct_product_cost",
+      "sourceLines": [
+        3041,
+        3045
+      ],
+      "flow": "RPC error is returned directly as a localized-language prefix plus raw error.message in a toast; this is a confirmed direct exposure, not an outbox path.",
+      "risk": "internal SQL/integrity details may leak to merchant and English may leak in all locales.",
+      "next": "Replace raw detail with stable safe code mapping; keep full error in restricted diagnostics."
+    },
+    {
+      "rpc": "shericeri_revoke_device_session",
+      "sourceLines": [
+        3597,
+        3601
+      ],
+      "flow": "RPC failure is thrown into catch and raw e.message is assigned to team status text; data.ok false without error becomes generic English fallback.",
+      "risk": "raw server text and English fallback.",
+      "next": "Use stable response code and localized team status."
+    },
+    {
+      "rpc": "void_received_purchase",
+      "sourceLines": [
+        6081,
+        6086
+      ],
+      "flow": "RPC error is thrown into catch; console receives technical detail and merchant toast concatenates raw e.message after localized prefix.",
+      "risk": "raw database detail exposed in toast.",
+      "next": "Keep console/technical diagnostics restricted; display localized safe message."
+    },
+    {
+      "rpc": "shericeri_record_customer_receipt",
+      "sourceLines": [
+        10804,
+        10818
+      ],
+      "flow": "RPC error is thrown; catch displays raw e.message in toast. Successful confirmation message is hard-coded English.",
+      "risk": "raw error and success-message English leakage.",
+      "next": "Map error identifiers and localize confirmed success text without changing stable payment_id retry semantics."
+    },
+    {
+      "rpc": "outbox RPC family",
+      "sourceLines": [
+        1338,
+        1345,
+        1778,
+        1804
+      ],
+      "flow": "sheriSyncErrorInfo stores raw message/status and classifies retryability; durable outbox stores raw last_error; connectivity/degraded status exposes firstFailure.info.message. Queue continues processing other operations.",
+      "risk": "internal integrity messages and server-specific text appear in merchant connectivity UI; retry/permanent classification is message/status-sensitive.",
+      "next": "Keep internal error detail in durable diagnostics, show localized generic/actionable summary, preserve status/permanent classification and retry scheduling unchanged."
+    },
+    {
+      "rpc": "pending outbox activity panel",
+      "sourceLines": [
+        949,
+        952
+      ],
+      "flow": "The pending-sync drawer rendered item.last_error directly and also displayed raw local read errors in its catch block. This is a confirmed merchant-visible path independent of the degraded connectivity banner.",
+      "risk": "Database/constraint internals and browser storage errors can be exposed in a merchant-facing panel.",
+      "next": "Render a localized neutral retry/review summary; keep raw last_error only in diagnostic storage and console logs."
+    }
+  ]
+}

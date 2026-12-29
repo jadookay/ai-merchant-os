@@ -1,0 +1,1569 @@
+{
+  "schemaVersion": 1,
+  "auditId": "V14.5.0-rc.2-preview-edge-functions",
+  "capturedAt": "2026-12-12",
+  "scope": {
+    "environment": "isolated preview Supabase project",
+    "projectRef": "hicvgrkltwkqhnioakcg",
+    "readOnly": true,
+    "functionsInspected": 4,
+    "limitation": "This is a source-snapshot audit of the four active Edge Functions returned by the preview Supabase project. Candidate line counts are lexical discovery aids, not proof that every candidate reaches a merchant. Trace each response through client handling before promoting it to the canonical user-facing inventory."
+  },
+  "functions": [
+    {
+      "slug": "advisor",
+      "version": 5,
+      "sourceSha256": "6a827d1be9f032757f048fddb67c998a760d5db21b681e7e79bc5d05bfc341f1",
+      "sourceLineCount": 17,
+      "merchantResponseOrThrowCandidateLineCount": 7,
+      "messageCandidateLines": [
+        6,
+        7,
+        8,
+        9,
+        13,
+        15,
+        17
+      ],
+      "language": {
+        "sourceLines": [
+          16
+        ],
+        "supportedExplicitly": [
+          "rw",
+          "fr"
+        ],
+        "fallback": "English",
+        "gap": "Any language other than Kinyarwanda or French is instructed to answer in English; Kiswahili is not explicitly supported."
+      },
+      "reviewStatus": "source-snapshot-only; client propagation not traced",
+      "candidateEvidence": [
+        {
+          "line": 6,
+          "excerpt": "async function groq(api:string,body:any){const r=await fetch(`${GROQ}/chat/completions`,{method:\"POST\",headers:{\"Content-Type\":\"application/json\",Authorization:`Bearer ${api}`},body:JSON.stringify(body)});if(!r.ok)throw new Error(`Groq ${r.status}: ${await r.text()}`);return r.json();}"
+        },
+        {
+          "line": 7,
+          "excerpt": "async function transcribeGroq(api:string,bytes:Uint8Array,mime:string,language?:string){const b=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);const f=new FormData();f.append(\"file\",new Blob([b],{type:mime}),mime.includes(\"ogg\")?\"shericeri.ogg\":mime.includes(\"wav\")?\"shericeri.wav\":\"shericeri.webm\");f.append(\"model\",WHISPER);f.append(\"response_format\",\"json\");f.append(\"temperature\",\"0\");if(language===\"rw\"){f.append(\"prompt\",\"Ikinyarwanda cyo mu Rwanda. Shakisha amagambo y’Ikinyarwanda, amazina y’abantu, amafaranga mu mafaranga y’u Rwanda (RWF), n’amagambo ajyanye n’ubucuruzi. Ntuhindure imvugo y’Ikinyarwanda ngo ibe Igiporutugali, Icyesipanyolo cyangwa urundi rurimi.\")"
+        },
+        {
+          "line": 8,
+          "excerpt": "async function kinyaStt(_api:string,bytes:Uint8Array,mime:string){const m=mime.toLowerCase();const ext=m.includes(\"ogg\")?\".ogg\":m.includes(\"wav\")?\".wav\":m.includes(\"mp4\")?\".m4a\":\".webm\";const uploadMime=ext===\".ogg\"?\"audio/ogg\":ext===\".wav\"?\"audio/wav\":ext===\".m4a\"?\"audio/mp4\":\"audio/webm\";const f=new FormData();f.append(\"audio\",new Blob([bytes],{type:uploadMime}),\"shericeri-rw\"+ext);const r=await fetch(\"https://api.pindo.io/ai/stt/rw/public\",{method:\"POST\",body:f});const raw=await r.text();let x:any=null;try{x=raw?JSON.parse(raw):null}catch{}if(!r.ok)throw new Error(`Pindo Kinyarwanda STT HTTP ${r.status}: ${raw.slice(0,1200)} (upload ${uploadMime}, ${bytes.length} bytes)`);const t=String(x"
+        },
+        {
+          "line": 9,
+          "excerpt": "async function tts(text:string){const r=await fetch(\"https://api.pindo.io/ai/tts/rw/public\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({text,lang:\"rw\",speech_rate:1})});const raw=await r.text();let x:any=null;try{x=raw?JSON.parse(raw):null}catch{}if(!r.ok)throw new Error(`Pindo TTS ${r.status}: ${raw}`);return String(x?.data?.generated_audio_url||x?.generated_audio_url||\"\");}"
+        },
+        {
+          "line": 13,
+          "excerpt": "if(mode===\"kinya_tts\"){if(typeof text!==\"string\"||!text.trim())return J({error:\"Missing TTS text.\"},400);const u=await tts(text);if(!u)return J({error:\"Pindo returned no generated audio URL.\"},502);const url=new URL(u,\"https://api.pindo.io/\").toString();const r=await fetch(url);if(!r.ok)return J({error:`Generated audio HTTP ${r.status}`},502);const b=new Uint8Array(await r.arrayBuffer());let s=\"\";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return J({provider:\"Pindo VoiceAI\",language:\"rw\",mime_type:r.headers.get(\"content-type\")||\"audio/wav\",audio_base64:btoa(s)});}"
+        },
+        {
+          "line": 15,
+          "excerpt": "if(!question||typeof question!==\"string\")return J({error:\"Missing question.\"},400);"
+        },
+        {
+          "line": 17,
+          "excerpt": "}catch(e){return J({error:String(e)},500)}});"
+        }
+      ]
+    },
+    {
+      "slug": "kinya-tts",
+      "version": 5,
+      "sourceSha256": "7fb07d81d284fbb892d20ccf83a2d63f48355b8b5b8d3cbce2204a7ccfeb3f63",
+      "sourceLineCount": 167,
+      "merchantResponseOrThrowCandidateLineCount": 21,
+      "messageCandidateLines": [
+        34,
+        38,
+        50,
+        53,
+        62,
+        67,
+        70,
+        84,
+        86,
+        92,
+        102,
+        104,
+        108,
+        111,
+        113,
+        115,
+        121,
+        126,
+        127,
+        128,
+        164
+      ],
+      "language": {
+        "sourceLines": [
+          128
+        ],
+        "supportedExplicitly": [
+          "rw"
+        ],
+        "fallback": "HTTP 400 rejection",
+        "gap": "Endpoint is Kinyarwanda-only; no French or Kiswahili TTS route is present in this function."
+      },
+      "reviewStatus": "source-snapshot-only; provider failures and client fallback propagation not traced",
+      "candidateEvidence": [
+        {
+          "line": 34,
+          "excerpt": "    throw new Error(\"Pindo returned an invalid audio URL.\");"
+        },
+        {
+          "line": 38,
+          "excerpt": "    throw new Error(\"Pindo audio URL host is not allowlisted: \" + url.hostname);"
+        },
+        {
+          "line": 50,
+          "excerpt": "      if (!location || hop === 2) throw new Error(\"Pindo audio redirect was missing or exceeded the safe redirect limit.\");"
+        },
+        {
+          "line": 53,
+          "excerpt": "        throw new Error(\"Pindo audio redirect host is not allowlisted: \" + nextUrl.hostname);"
+        },
+        {
+          "line": 62,
+          "excerpt": "    throw new Error(\"Generated audio download failed: HTTP \" + (response?.status ?? \"unknown\"));"
+        },
+        {
+          "line": 67,
+          "excerpt": "    throw new Error(\"Pindo returned a non-audio response (\" + mime + \").\");"
+        },
+        {
+          "line": 70,
+          "excerpt": "  if (!bytes.length || bytes.length > 12000000) throw new Error(\"Generated speech audio was empty or too large.\");"
+        },
+        {
+          "line": 84,
+          "excerpt": "  if (!response.ok) throw new Error(\"Pindo public TTS HTTP \" + response.status + \": \" + raw.slice(0, 220));"
+        },
+        {
+          "line": 86,
+          "excerpt": "  if (typeof audioPath !== \"string\" || !audioPath.trim()) throw new Error(\"Pindo did not return an audio URL.\");"
+        },
+        {
+          "line": 92,
+          "excerpt": "  if (!key) throw new Error(\"IjwiLab API key is not configured; its free Studio is not an API endpoint.\");"
+        },
+        {
+          "line": 102,
+          "excerpt": "  if (!response.ok) throw new Error(\"IjwiLab TTS HTTP \" + response.status + \": \" + raw.slice(0, 220));"
+        },
+        {
+          "line": 104,
+          "excerpt": "  if (typeof outputUrl !== \"string\" || !outputUrl.trim()) throw new Error(\"IjwiLab did not return an output URL.\");"
+        },
+        {
+          "line": 108,
+          "excerpt": "    throw new Error(\"IjwiLab audio URL host is not allowlisted: \" + url.hostname);"
+        },
+        {
+          "line": 111,
+          "excerpt": "  if (!audioResponse.ok) throw new Error(\"IjwiLab audio download failed: HTTP \" + audioResponse.status);"
+        },
+        {
+          "line": 113,
+          "excerpt": "  if (!(mime.startsWith(\"audio/\") || mime === \"application/octet-stream\")) throw new Error(\"IjwiLab returned a non-audio response.\");"
+        },
+        {
+          "line": 115,
+          "excerpt": "  if (!bytes.length || bytes.length > 12000000) throw new Error(\"Generated speech audio was empty or too large.\");"
+        },
+        {
+          "line": 121,
+          "excerpt": "  if (req.method !== \"POST\") return json({ error: \"Method not allowed.\" }, 405);"
+        },
+        {
+          "line": 126,
+          "excerpt": "    if (!text) return json({ error: \"Missing TTS text.\" }, 400);"
+        },
+        {
+          "line": 127,
+          "excerpt": "    if (text.length > 1200) return json({ error: \"Speech text is too long.\" }, 413);"
+        },
+        {
+          "line": 128,
+          "excerpt": "    if (lang !== \"rw\") return json({ error: \"This endpoint supports Kinyarwanda (rw) only.\" }, 400);"
+        },
+        {
+          "line": 164,
+          "excerpt": "    return json({ error: \"Kinyarwanda speech generation failed. The written reply is still available.\" }, 502);"
+        }
+      ]
+    },
+    {
+      "slug": "team-access",
+      "version": 6,
+      "sourceSha256": "4bf2369141834aa763ec30f620aeff922c3a7498f509b6b4009b30f5280e561e",
+      "sourceLineCount": 445,
+      "merchantResponseOrThrowCandidateLineCount": 47,
+      "messageCandidateLines": [
+        70,
+        75,
+        87,
+        92,
+        100,
+        107,
+        114,
+        128,
+        135,
+        147,
+        149,
+        151,
+        153,
+        158,
+        161,
+        163,
+        166,
+        181,
+        193,
+        198,
+        202,
+        204,
+        311,
+        317,
+        330,
+        331,
+        333,
+        334,
+        335,
+        336,
+        339,
+        342,
+        346,
+        357,
+        364,
+        368,
+        373,
+        375,
+        376,
+        377,
+        378,
+        379,
+        383,
+        386,
+        423,
+        426,
+        442
+      ],
+      "language": {
+        "sourceLines": [],
+        "supportedExplicitly": [],
+        "fallback": "English response payloads",
+        "gap": "No locale selection or localized response catalog was found in this function; server validation and access errors are authored in English."
+      },
+      "reviewStatus": "source-snapshot-only; client error rendering not traced",
+      "candidateEvidence": [
+        {
+          "line": 70,
+          "excerpt": "  if (req.method !== \"POST\") return json({ error: \"Method not allowed\" }, 405);"
+        },
+        {
+          "line": 75,
+          "excerpt": "  if (!url || !anonKey || !serviceKey) return json({ error: \"Server configuration is incomplete\" }, 500);"
+        },
+        {
+          "line": 87,
+          "excerpt": "      if (!identifier || !/^\\d{1,6}$/.test(merchantCode) || pin.length < 6 || pin.length > 8 || !/^[0-9]+$/.test(pin)) return json({ error: \"Enter your 1–6 digit business ID, name, phone or email, and a 6–8 digit PIN.\" }, 400);"
+        },
+        {
+          "line": 92,
+          "excerpt": "      if (merchantError || !merchant) return json({ error: \"Business account ID was not recognized.\" }, 404);"
+        },
+        {
+          "line": 100,
+          "excerpt": "      if (!verified?.ok) return json({ error: verified?.rate_limited ? \"Too many attempts. Try again in 15 minutes.\" : \"The sign-in details were not recognized.\" }, 401);"
+        },
+        {
+          "line": 107,
+          "excerpt": "      if (!loginEmail) return json({ error: \"This staff account needs an email-based Auth identity.\" }, 409);"
+        },
+        {
+          "line": 114,
+          "excerpt": "      if (!tokenHash) throw new Error(\"Secure sign-in token could not be created.\");"
+        },
+        {
+          "line": 128,
+          "excerpt": "      if (!bearer) return json({ error: \"Manager sign-in required.\" }, 401);"
+        },
+        {
+          "line": 135,
+          "excerpt": "      if (callerError || !callerData?.user) return json({ error: \"Manager session is invalid.\" }, 401);"
+        },
+        {
+          "line": 147,
+          "excerpt": "        return json({ error: \"Provide a business, full legal name with at least two name parts, and a 6–8 digit PIN.\" }, 400);"
+        },
+        {
+          "line": 149,
+          "excerpt": "      if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: \"Enter a valid email address.\" }, 400);"
+        },
+        {
+          "line": 151,
+          "excerpt": "      if (username && !/^[a-z0-9._-]{3,40}$/.test(username)) return json({ error: \"Username must be 3 to 40 letters, numbers, dots, underscores or hyphens.\" }, 400);"
+        },
+        {
+          "line": 153,
+          "excerpt": "        return json({ error: \"Invalid team role.\" }, 400);"
+        },
+        {
+          "line": 158,
+          "excerpt": "      if (merchantError || !merchant) return json({ error: \"Business account not found.\" }, 404);"
+        },
+        {
+          "line": 161,
+          "excerpt": "        if (!phone) return json({ error: \"Enter a valid international phone number. For Rwanda, you may enter 078… or +25078… .\" }, 400);"
+        },
+        {
+          "line": 163,
+          "excerpt": "      if (!phone) return json({ error: \"A staff phone number is required. Enter a valid international phone number.\" }, 400);"
+        },
+        {
+          "line": 166,
+          "excerpt": "        return json({ error: \"This device session is no longer authorized. Sign in again.\" }, 403);"
+        },
+        {
+          "line": 181,
+          "excerpt": "      if (!canManage) return json({ error: \"You do not have permission to manage this team.\" }, 403);"
+        },
+        {
+          "line": 193,
+          "excerpt": "          return json({ error: \"The requested permission is not recognized.\" }, 400);"
+        },
+        {
+          "line": 198,
+          "excerpt": "          return json({ error: \"You cannot grant a permission you do not have.\" }, 403);"
+        },
+        {
+          "line": 202,
+          "excerpt": "      if ((permissions.manage_team === true || permissions.manage_sales === true) && role !== \"manager\" && role !== \"admin\") return json({ error: \"Manager-level controls can only be assigned to a manager or administrator role.\" }, 400);"
+        },
+        {
+          "line": 204,
+          "excerpt": "        return json({ error: \"Only the business owner or an administrator can create another administrator.\" }, 403);"
+        },
+        {
+          "line": 311,
+          "excerpt": "      if (!bearer) return json({ error: \"Manager sign-in required.\" }, 401);"
+        },
+        {
+          "line": 317,
+          "excerpt": "      if (callerError || !callerData?.user) return json({ error: \"Manager session is invalid.\" }, 401);"
+        },
+        {
+          "line": 330,
+          "excerpt": "      if (!merchantId || !memberId || !fullName) return json({ error: \"Business, member and full legal name are required.\" }, 400);"
+        },
+        {
+          "line": 331,
+          "excerpt": "      if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: \"Enter a valid email address.\" }, 400);"
+        },
+        {
+          "line": 333,
+          "excerpt": "      if (username && !/^[a-z0-9._-]{3,40}$/.test(username)) return json({ error: \"Username must be 3 to 40 letters, numbers, dots, underscores or hyphens.\" }, 400);"
+        },
+        {
+          "line": 334,
+          "excerpt": "      if (![\"admin\", \"manager\", \"cashier\", \"inventory\", \"accountant\", \"custom\"].includes(role)) return json({ error: \"Invalid team role.\" }, 400);"
+        },
+        {
+          "line": 335,
+          "excerpt": "      if (![\"active\", \"suspended\"].includes(status)) return json({ error: \"Invalid team status.\" }, 400);"
+        },
+        {
+          "line": 336,
+          "excerpt": "      if (pin && !/^\\d{6,8}$/.test(pin)) return json({ error: \"A new PIN must contain 6 to 8 digits.\" }, 400);"
+        },
+        {
+          "line": 339,
+          "excerpt": "      if (merchantError || !merchant) return json({ error: \"Business account not found.\" }, 404);"
+        },
+        {
+          "line": 342,
+          "excerpt": "        if (!phone) return json({ error: \"Enter a valid international phone number. For Rwanda, you may enter 078… or +25078… .\" }, 400);"
+        },
+        {
+          "line": 346,
+          "excerpt": "        return json({ error: \"This device session is no longer authorized. Sign in again.\" }, 403);"
+        },
+        {
+          "line": 357,
+          "excerpt": "          return json({ error: \"You do not have permission to manage this team.\" }, 403);"
+        },
+        {
+          "line": 364,
+          "excerpt": "      if (!target) return json({ error: \"Team member not found.\" }, 404);"
+        },
+        {
+          "line": 368,
+          "excerpt": "        return json({ error: \"The staff member’s full legal name must contain at least two name parts (3–120 characters).\" }, 400);"
+        },
+        {
+          "line": 373,
+          "excerpt": "      if (!nextPhone) return json({ error: \"A staff phone number is required. Add a valid phone number before saving this team member.\" }, 400);"
+        },
+        {
+          "line": 375,
+          "excerpt": "      if (!nextEmail && !nextPhone && !nextUsername) return json({ error: \"Keep at least one staff login identifier: email, phone or username.\" }, 400);"
+        },
+        {
+          "line": 376,
+          "excerpt": "      if (target.user_id === callerData.user.id) return json({ error: \"Use the owner account to change another administrator's access; self-edits are disabled here.\" }, 403);"
+        },
+        {
+          "line": 377,
+          "excerpt": "      if (target.role === \"admin\" && !privileged) return json({ error: \"Only the owner or an administrator can change an administrator account.\" }, 403);"
+        },
+        {
+          "line": 378,
+          "excerpt": "      if ((permissions.manage_team === true || permissions.manage_sales === true) && role !== \"manager\" && role !== \"admin\") return json({ error: \"Manager-level controls can only be assigned to a manager or administrator role.\" }, 400);"
+        },
+        {
+          "line": 379,
+          "excerpt": "      if (role === \"admin\" && !privileged) return json({ error: \"Only the owner or an administrator can assign administrator access.\" }, 403);"
+        },
+        {
+          "line": 383,
+          "excerpt": "        if (!grantable.has(permission) && enabled === true) return json({ error: \"The requested permission is not recognized.\" }, 400);"
+        },
+        {
+          "line": 386,
+          "excerpt": "          return json({ error: \"You cannot grant a permission you do not have.\" }, 403);"
+        },
+        {
+          "line": 423,
+          "excerpt": "      return json({ error: \"Team accounts are suspended, not deleted, to preserve transaction and audit history. Use update_member with status=suspended.\" }, 409);"
+        },
+        {
+          "line": 426,
+          "excerpt": "    return json({ error: \"Unsupported action.\" }, 400);"
+        },
+        {
+          "line": 442,
+          "excerpt": "    return json({ ok: false, error: \"The team access request failed on the server. Check the details and try again.\" }, 500);"
+        }
+      ]
+    },
+    {
+      "slug": "quick-service",
+      "version": 6,
+      "sourceSha256": "1c0a9e61659430f6f36eb62cc3a6f987dbdb41a2deae004b82f78523ae530c83",
+      "sourceLineCount": 1097,
+      "merchantResponseOrThrowCandidateLineCount": 28,
+      "messageCandidateLines": [
+        169,
+        272,
+        384,
+        394,
+        498,
+        501,
+        535,
+        553,
+        556,
+        589,
+        605,
+        610,
+        617,
+        642,
+        658,
+        663,
+        695,
+        699,
+        706,
+        724,
+        752,
+        810,
+        819,
+        935,
+        1035,
+        1058,
+        1087,
+        1093
+      ],
+      "language": {
+        "sourceLines": [
+          385,
+          386,
+          387,
+          388,
+          389,
+          390,
+          977
+        ],
+        "supportedExplicitly": [
+          "rw",
+          "fr"
+        ],
+        "fallback": "English language instruction",
+        "gap": "selectedLanguage accepts the two-letter code, but the prompt instruction has only rw and fr branches; sw and other locales receive the English instruction."
+      },
+      "reviewStatus": "source-snapshot-only; response-path and client propagation not fully traced",
+      "candidateEvidence": [
+        {
+          "line": 169,
+          "excerpt": "    throw new Error(`Groq request failed (model=${body.model}): ${errText}`);"
+        },
+        {
+          "line": 272,
+          "excerpt": "  throw new Error(lastError);"
+        },
+        {
+          "line": 384,
+          "excerpt": "    if (!apiKey) return json({ error: \"GROQ_API_KEY is not configured on the server.\" }, 500);"
+        },
+        {
+          "line": 394,
+          "excerpt": "      if (!barcode || typeof barcode !== \"string\") return json({ error: \"Missing barcode.\" }, 400);"
+        },
+        {
+          "line": 498,
+          "excerpt": "        return json({ error: \"Missing photo for extraction.\" }, 400);"
+        },
+        {
+          "line": 501,
+          "excerpt": "        return json({ error: \"That photo is too large. Try a smaller image.\" }, 413);"
+        },
+        {
+          "line": 535,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 553,
+          "excerpt": "        return json({ error: \"Missing photo for extraction.\" }, 400);"
+        },
+        {
+          "line": 556,
+          "excerpt": "        return json({ error: \"That photo is too large. Try a smaller image.\" }, 413);"
+        },
+        {
+          "line": 589,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 605,
+          "excerpt": "      return json({ error: \"Could not read a product list from that photo. Try a clearer, well-lit shot.\" }, 422);"
+        },
+        {
+          "line": 610,
+          "excerpt": "      if (!Array.isArray(rows) || rows.length === 0) return json({ error: \"No rows to organize.\" }, 400);"
+        },
+        {
+          "line": 617,
+          "excerpt": "        return json({ error: \"That spreadsheet is too large to organize in one go — try a smaller file or fewer rows.\" }, 413);"
+        },
+        {
+          "line": 642,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 658,
+          "excerpt": "      return json({ error: \"Could not interpret that spreadsheet's columns.\" }, 422);"
+        },
+        {
+          "line": 663,
+          "excerpt": "        return json({ error: \"Business data context is required for a complete review.\" }, 400);"
+        },
+        {
+          "line": 695,
+          "excerpt": "        return json({ error: \"The complete business review could not be generated. Please try again.\", detail: String(err) }, 502);"
+        },
+        {
+          "line": 699,
+          "excerpt": "      if (!answer) return json({ error: \"The business review model returned an empty report.\" }, 502);"
+        },
+        {
+          "line": 706,
+          "excerpt": "      if (!question || typeof question !== \"string\") return json({ error: \"Missing question.\" }, 400);"
+        },
+        {
+          "line": 724,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 752,
+          "excerpt": "        return json({ error: \"Base64 decode failed: \" + String(err) }, 400);"
+        },
+        {
+          "line": 810,
+          "excerpt": "        return json({ error: \"Could not decode audio data.\" }, 400);"
+        },
+        {
+          "line": 819,
+          "excerpt": "        return json({ error: \"That recording is too long.\" }, 413);"
+        },
+        {
+          "line": 935,
+          "excerpt": "      if (!question || typeof question !== \"string\") return json({ error: \"Missing question.\" }, 400);"
+        },
+        {
+          "line": 1035,
+          "excerpt": "        return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 1058,
+          "excerpt": "    if (!question || typeof question !== \"string\") return json({ error: \"Missing question.\" }, 400);"
+        },
+        {
+          "line": 1087,
+          "excerpt": "      return json({ error: String(err) }, 502);"
+        },
+        {
+          "line": 1093,
+          "excerpt": "    return json({ error: String(err) }, 500);"
+        }
+      ]
+    }
+  ],
+  "releaseImplications": [
+    "Expand the canonical localization inventory beyond preview-live/index.html to include server response payloads and errors from all four Edge Functions.",
+    "Trace each candidate response through the browser client to classify merchant-visible text versus internal-only diagnostics before translation.",
+    "Add explicit Kiswahili language instructions and parity tests for quick-service and advisor routes before claiming Kiswahili AI response support.",
+    "Decide and implement French and Kiswahili TTS routes, or clearly label their voice capabilities as unavailable; do not imply parity with the Kinyarwanda-only TTS endpoint.",
+    "Preserve provider diagnostics internally while returning stable, localized, non-sensitive error codes/messages to clients."
+  ],
+  "status": "review-required",
+  "humanReview": "not-started",
+  "propagationReview": "not-verified",
+  "translationsCreated": false,
+  "runtimeChanged": false,
+  "clientPropagationAudit": {
+    "source": "preview-live/index.html",
+    "sourceLineCount": 10835,
+    "scope": "Callsite trace from the current feature branch. Visibility classification is based on the immediate client handling shown in the captured lines; full end-to-end browser execution and all catch callers are not tested.",
+    "routes": [
+      {
+        "function": "quick-service",
+        "mode": "extract",
+        "clientCallLine": 2878,
+        "handlingLines": [
+          2879,
+          2880
+        ],
+        "surface": "merchant-visible product form status",
+        "serverTextExposure": "data.error is assigned directly to status.textContent",
+        "classification": "confirmed-merchant-visible"
+      },
+      {
+        "function": "quick-service",
+        "mode": "barcode",
+        "clientCallLine": 2956,
+        "handlingLines": [
+          2960,
+          2967,
+          2969
+        ],
+        "surface": "merchant-visible product form status",
+        "serverTextExposure": "generic client-authored English statuses; no server error payload displayed in shown path",
+        "classification": "client-authored-hardcoded-English"
+      },
+      {
+        "function": "quick-service",
+        "mode": "extract_batch",
+        "clientCallLine": 3325,
+        "handlingLines": [
+          3326,
+          3327
+        ],
+        "surface": "merchant-visible import status",
+        "serverTextExposure": "generic client-authored English failure status; provider payload not displayed in shown path",
+        "classification": "client-authored-hardcoded-English"
+      },
+      {
+        "function": "quick-service",
+        "mode": "organize_import",
+        "clientCallLine": 3341,
+        "handlingLines": [
+          3342,
+          3343
+        ],
+        "surface": "merchant-visible import status",
+        "serverTextExposure": "generic client-authored English failure status; provider payload not displayed in shown path",
+        "classification": "client-authored-hardcoded-English"
+      },
+      {
+        "function": "quick-service",
+        "mode": "advisor/search",
+        "clientCallLine": 3950,
+        "handlingLines": [
+          3951,
+          3955,
+          3958,
+          3962
+        ],
+        "surface": "merchant-visible AI Advisor answer and offline fallback",
+        "serverTextExposure": "generated answer inserted into UI; offline fallback has rw/fr/en branches only",
+        "classification": "confirmed-merchant-visible-generated-content"
+      },
+      {
+        "function": "quick-service",
+        "mode": "shericeri",
+        "clientCallLine": 5881,
+        "handlingLines": [
+          5884,
+          5902,
+          5927,
+          5940
+        ],
+        "surface": "merchant-visible Shericeri streamed answer plus diagnostics",
+        "serverTextExposure": "streamed server response rendered as assistant answer; HTTP failure body copied into thrown error; diagnostics record first response chunk",
+        "classification": "confirmed-merchant-visible-generated-content"
+      },
+      {
+        "function": "quick-service",
+        "mode": "business_insight",
+        "clientCallLine": 6188,
+        "handlingLines": [
+          6189
+        ],
+        "surface": "merchant-visible business review report",
+        "serverTextExposure": "generated answer passed to osRenderInsight",
+        "classification": "confirmed-merchant-visible-generated-content"
+      },
+      {
+        "function": "team-access",
+        "mode": "update_member",
+        "clientCallLine": 3658,
+        "handlingLines": [
+          3659,
+          3663
+        ],
+        "surface": "merchant-visible team edit status",
+        "serverTextExposure": "server data.error or response body error is returned as Error.message and displayed",
+        "classification": "confirmed-merchant-visible-server-error"
+      },
+      {
+        "function": "team-access",
+        "mode": "reset_pin",
+        "clientCallLine": 3672,
+        "handlingLines": [
+          3677,
+          3680
+        ],
+        "surface": "merchant-visible team status",
+        "serverTextExposure": "server data.error or response body error is returned as Error.message and displayed",
+        "classification": "confirmed-merchant-visible-server-error"
+      },
+      {
+        "function": "team-access",
+        "mode": "update_status",
+        "clientCallLine": 3687,
+        "handlingLines": [
+          3688,
+          3691
+        ],
+        "surface": "merchant-visible team status",
+        "serverTextExposure": "server data.error or response body error is returned as Error.message and displayed",
+        "classification": "confirmed-merchant-visible-server-error"
+      },
+      {
+        "function": "team-access",
+        "mode": "create_member",
+        "clientCallLine": 3693,
+        "handlingLines": [
+          3693
+        ],
+        "surface": "merchant-visible team status",
+        "serverTextExposure": "server data.error or response body error is returned as Error.message and displayed",
+        "classification": "confirmed-merchant-visible-server-error"
+      },
+      {
+        "function": "kinya-tts",
+        "mode": "tts",
+        "clientCallLine": 5442,
+        "handlingLines": [
+          5458,
+          5466,
+          5481
+        ],
+        "surface": "developer diagnostics, not normal user-facing status in shown path",
+        "serverTextExposure": "provider error is written to Shericeri diagnostics; route returns false",
+        "classification": "diagnostic-only-in-inspected-path"
+      },
+      {
+        "function": "database-rpc",
+        "mode": "revoke_device_session",
+        "clientCallLine": 3597,
+        "handlingLines": [
+          3598,
+          3601
+        ],
+        "surface": "merchant-visible team status",
+        "serverTextExposure": "database RPC error message may be displayed directly",
+        "classification": "confirmed-merchant-visible-database-error"
+      }
+    ],
+    "sourceEvidence": [
+      {
+        "startLine": 2878,
+        "endLine": 2880,
+        "source": [
+          {
+            "line": 2878,
+            "text": "const {data,error}=await sb.functions.invoke('quick-service',{body:{mode:'extract',image:e.target.result}});"
+          },
+          {
+            "line": 2879,
+            "text": "if(error||!data){status.textContent='Photo attached. Could not read details automatically — fill the form manually.';return}"
+          },
+          {
+            "line": 2880,
+            "text": "if(data.error){status.textContent=data.error;return}"
+          }
+        ]
+      },
+      {
+        "startLine": 2956,
+        "endLine": 2970,
+        "source": [
+          {
+            "line": 2956,
+            "text": "const {data,error}=await sb.functions.invoke('quick-service',{body:{mode:'barcode',barcode:code}});"
+          },
+          {
+            "line": 2957,
+            "text": "stopBarcodeScan();"
+          },
+          {
+            "line": 2958,
+            "text": "document.getElementById('addProduct').style.display='block';"
+          },
+          {
+            "line": 2959,
+            "text": "pBarcode.value=code;"
+          },
+          {
+            "line": 2960,
+            "text": "if(error||!data){status.textContent=`Barcode ${code} captured, but the lookup service is unreachable — please fill the rest in manually.`;return}"
+          },
+          {
+            "line": 2961,
+            "text": "if(data.found&&data.fields){"
+          },
+          {
+            "line": 2962,
+            "text": "const f=data.fields;"
+          },
+          {
+            "line": 2963,
+            "text": "if(f.name)pName.value=f.name;"
+          },
+          {
+            "line": 2964,
+            "text": "if(f.category)pCat.value=f.category;"
+          },
+          {
+            "line": 2965,
+            "text": "if(f.sell!=null)pSell.value=f.sell;"
+          },
+          {
+            "line": 2966,
+            "text": "if(f.cost!=null)pCost.value=f.cost;"
+          },
+          {
+            "line": 2967,
+            "text": "status.textContent=`Found via ${data.source}: filled in what we could — please review price, stock and reorder level.`;"
+          },
+          {
+            "line": 2968,
+            "text": "}else{"
+          },
+          {
+            "line": 2969,
+            "text": "status.textContent=`Barcode ${code} captured, but no product info was found for it — please fill in the rest manually. It's saved with the product either way.`;"
+          },
+          {
+            "line": 2970,
+            "text": "}"
+          }
+        ]
+      },
+      {
+        "startLine": 3325,
+        "endLine": 3343,
+        "source": [
+          {
+            "line": 3325,
+            "text": "const {data,error}=await sb.functions.invoke('quick-service',{body:{mode:'extract_batch',image:dataUrl}});"
+          },
+          {
+            "line": 3326,
+            "text": "if(error||!data?.items){status.textContent='Could not read a product list from that photo. Try a clearer, well-lit shot.';return []}"
+          },
+          {
+            "line": 3327,
+            "text": "return data.items;"
+          },
+          {
+            "line": 3328,
+            "text": "}"
+          },
+          {
+            "line": 3329,
+            "text": "async function organizeImportRows(rows,status){"
+          },
+          {
+            "line": 3330,
+            "text": "if(!rows.length)return [];"
+          },
+          {
+            "line": 3331,
+            "text": "const cleanRows=rows.map(row=>{"
+          },
+          {
+            "line": 3332,
+            "text": "const out={};"
+          },
+          {
+            "line": 3333,
+            "text": "for(const k in row){"
+          },
+          {
+            "line": 3334,
+            "text": "let v=row[k];"
+          },
+          {
+            "line": 3335,
+            "text": "if(typeof v==='string'&&/^\\d{4}-\\d{2}-\\d{2}T/.test(v))v=v.slice(0,10);"
+          },
+          {
+            "line": 3336,
+            "text": "out[k]=v;"
+          },
+          {
+            "line": 3337,
+            "text": "}"
+          },
+          {
+            "line": 3338,
+            "text": "return out;"
+          },
+          {
+            "line": 3339,
+            "text": "});"
+          },
+          {
+            "line": 3340,
+            "text": "status.textContent=`AI is organizing ${cleanRows.length} row(s) into your inventory format…`;"
+          },
+          {
+            "line": 3341,
+            "text": "const {data,error}=await sb.functions.invoke('quick-service',{body:{mode:'organize_import',rows:cleanRows.slice(0,300)}});"
+          },
+          {
+            "line": 3342,
+            "text": "if(error||!data?.items){status.textContent='Could not interpret that spreadsheet\\'s columns automatically.';return []}"
+          },
+          {
+            "line": 3343,
+            "text": "return data.items;"
+          }
+        ]
+      },
+      {
+        "startLine": 3947,
+        "endLine": 3962,
+        "source": [
+          {
+            "line": 3947,
+            "text": "const body=effectiveWebSearch"
+          },
+          {
+            "line": 3948,
+            "text": "?{mode:'search',question:q,language:window.AIBOS_I18N?.getLanguage?.()||'en'}"
+          },
+          {
+            "line": 3949,
+            "text": ":{question:q||'What do you see in this photo, and does it relate to my business?',context,image:img?img.dataUrl:null,language:window.AIBOS_I18N?.getLanguage?.()||'en'};"
+          },
+          {
+            "line": 3950,
+            "text": "const {data,error}=await sb.functions.invoke('quick-service',{body});"
+          },
+          {
+            "line": 3951,
+            "text": "if(!error&&data?.answer){"
+          },
+          {
+            "line": 3952,
+            "text": "document.getElementById(thinkingId).innerHTML=esc(data.answer).replace(/\\n/g,'<br>');"
+          },
+          {
+            "line": 3953,
+            "text": "answered=true;advisorAvailable=true;"
+          },
+          {
+            "line": 3954,
+            "text": "}"
+          },
+          {
+            "line": 3955,
+            "text": "}catch(err){/* fall through to offline */}"
+          },
+          {
+            "line": 3956,
+            "text": "}"
+          },
+          {
+            "line": 3957,
+            "text": "if(!answered){"
+          },
+          {
+            "line": 3958,
+            "text": "const lang=window.AIBOS_I18N?.getLanguage?.()||'en';"
+          },
+          {
+            "line": 3959,
+            "text": "const webOffline=lang==='rw'?'Gushakisha kuri murandasi ntibikora ubu. Ongera ugerageze nyuma.':lang==='fr'?'La recherche sur le Web est momentanément indisponible. Réessayez plus tard.':'Web search isn\\'t reachable right now. Please try again later.';"
+          },
+          {
+            "line": 3960,
+            "text": "const photoOffline=lang==='rw'?'Sinshobora gusoma ifoto igihe ntari kuri murandasi — ':lang==='fr'?'Je ne peux pas analyser les photos hors ligne — ':'I can\\'t read photos while offline — ';"
+          },
+          {
+            "line": 3961,
+            "text": "const offlineNote=lang==='rw'?'(Ibarura rishingiye ku makuru abitswe kuri iki gikoresho. Ibitarahuzwa na murandasi bishobora kutagaragaramo.)':lang==='fr'?'(Calcul effectué à partir des données enregistrées sur cet appareil. Les modifications non synchronisées peuvent manquer.)':'(Calculated from records saved on this device. Changes not yet synchronized may be missing.)';"
+          },
+          {
+            "line": 3962,
+            "text": "document.getElementById(thinkingId).innerHTML=webSearch?webOffline:(img?photoOffline:'')+offlineAnswer(q||'how am I doing')+'<div class=\"sub\" style=\"margin-top:6px\">'+offlineNote+'</div>';"
+          }
+        ]
+      },
+      {
+        "startLine": 5881,
+        "endLine": 5940,
+        "source": [
+          {
+            "line": 5881,
+            "text": "let res=await fetch(`${SUPABASE_URL}/functions/v1/quick-service`,{"
+          },
+          {
+            "line": 5882,
+            "text": "method:'POST',"
+          },
+          {
+            "line": 5883,
+            "text": "headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+currentSession.access_token},"
+          },
+          {
+            "line": 5884,
+            "text": "body:JSON.stringify({mode:'shericeri',question:transcript,context,memory:sheriMemoryPayload,webSearch:effectiveWebSearch,language:currentShericeriLang(),history:sheriHistorySnapshot()})"
+          },
+          {
+            "line": 5885,
+            "text": "});"
+          },
+          {
+            "line": 5886,
+            "text": "// If the gateway rejects the token once, refresh the session and retry exactly once."
+          },
+          {
+            "line": 5887,
+            "text": "if(res.status===401){"
+          },
+          {
+            "line": 5888,
+            "text": "console.warn('[Sheri auth] Advisor returned 401; refreshing session and retrying once.');"
+          },
+          {
+            "line": 5889,
+            "text": "const {data:{session:refreshedSession},error:refreshError}=await sb.auth.refreshSession();"
+          },
+          {
+            "line": 5890,
+            "text": "if(refreshError||!refreshedSession?.access_token) throw refreshError||new Error('Session refresh failed after 401');"
+          },
+          {
+            "line": 5891,
+            "text": "session=refreshedSession;"
+          },
+          {
+            "line": 5892,
+            "text": "res=await fetch(`${SUPABASE_URL}/functions/v1/quick-service`,{"
+          },
+          {
+            "line": 5893,
+            "text": "method:'POST',"
+          },
+          {
+            "line": 5894,
+            "text": "headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+refreshedSession.access_token},"
+          },
+          {
+            "line": 5895,
+            "text": "body:JSON.stringify({mode:'shericeri',question:transcript,context,memory:sheriMemoryPayload,webSearch:effectiveWebSearch,language:currentShericeriLang(),history:sheriHistorySnapshot()})"
+          },
+          {
+            "line": 5896,
+            "text": "});"
+          },
+          {
+            "line": 5897,
+            "text": "}"
+          },
+          {
+            "line": 5898,
+            "text": "const advisorMs=Math.round(performance.now()-advisorStart);"
+          },
+          {
+            "line": 5899,
+            "text": "sheriResponsePhase=res.ok?'advisor_streaming':'advisor_failed';"
+          },
+          {
+            "line": 5900,
+            "text": "sheriDiagSet('AI service HTTP',res.status+(res.ok?' OK':' FAILED'));"
+          },
+          {
+            "line": 5901,
+            "text": "sheriDiagSet('Response phase',res.ok?'Advisor streaming':'Advisor failed');"
+          },
+          {
+            "line": 5902,
+            "text": "if(res.ok){"
+          },
+          {
+            "line": 5903,
+            "text": "const usedModel=res.headers.get('X-Sheri-Model');"
+          },
+          {
+            "line": 5904,
+            "text": "const usedRoute=res.headers.get('X-Sheri-Route');"
+          },
+          {
+            "line": 5905,
+            "text": "const orchIntent=res.headers.get('X-Sheri-Intent');"
+          },
+          {
+            "line": 5906,
+            "text": "const orchComplexity=res.headers.get('X-Sheri-Complexity');"
+          },
+          {
+            "line": 5907,
+            "text": "const orchTool=res.headers.get('X-Sheri-Tool');"
+          },
+          {
+            "line": 5908,
+            "text": "const orchResponse=res.headers.get('X-Sheri-Response-Mode');"
+          },
+          {
+            "line": 5909,
+            "text": "const remainingRequests=res.headers.get('X-Sheri-Rate-Remaining-Requests');"
+          },
+          {
+            "line": 5910,
+            "text": "const remainingTokens=res.headers.get('X-Sheri-Rate-Remaining-Tokens');"
+          },
+          {
+            "line": 5911,
+            "text": "const resetRequests=res.headers.get('X-Sheri-Rate-Reset-Requests');"
+          },
+          {
+            "line": 5912,
+            "text": "const searchMs=res.headers.get('X-Sheri-Search-Ms');"
+          },
+          {
+            "line": 5913,
+            "text": "if(usedModel)sheriDiagSet('Advisor model',usedModel);"
+          },
+          {
+            "line": 5914,
+            "text": "if(searchMs)sheriDiagSet('Server web-search time',searchMs+' ms');"
+          },
+          {
+            "line": 5915,
+            "text": "if(usedRoute){sheriDiagSet('Advisor route',usedRoute);sheriTurnRoute=usedRoute;}"
+          },
+          {
+            "line": 5916,
+            "text": "if(orchIntent)sheriDiagSet('Orchestrator intent',orchIntent);"
+          },
+          {
+            "line": 5917,
+            "text": "if(orchComplexity)sheriDiagSet('Orchestrator complexity',orchComplexity);"
+          },
+          {
+            "line": 5918,
+            "text": "if(orchTool)sheriDiagSet('Orchestrator tool',orchTool);"
+          },
+          {
+            "line": 5919,
+            "text": "if(orchResponse)sheriDiagSet('Orchestrator response mode',orchResponse);"
+          },
+          {
+            "line": 5920,
+            "text": "if(effectiveWebSearch){ sheriDiagSet('Web research route','Groq Compound Mini / built-in Web Search'); }"
+          },
+          {
+            "line": 5921,
+            "text": "if(remainingRequests)sheriDiagSet('Model RPD remaining',remainingRequests);"
+          },
+          {
+            "line": 5922,
+            "text": "if(remainingTokens)sheriDiagSet('Model TPM remaining',remainingTokens);"
+          },
+          {
+            "line": 5923,
+            "text": "if(resetRequests)sheriDiagSet('Model RPD reset',resetRequests);"
+          },
+          {
+            "line": 5924,
+            "text": "}"
+          },
+          {
+            "line": 5925,
+            "text": "sheriDiagSet('Advisor round-trip',advisorMs+' ms');"
+          },
+          {
+            "line": 5926,
+            "text": "console.log(`[Sheri timing] advisor HTTP ${res.status}: ${advisorMs}ms`);"
+          },
+          {
+            "line": 5927,
+            "text": "if(!res.ok||!res.body){"
+          },
+          {
+            "line": 5928,
+            "text": "let detail='';"
+          },
+          {
+            "line": 5929,
+            "text": "try{detail=(await res.text()).slice(0,800)}catch(_){}"
+          },
+          {
+            "line": 5930,
+            "text": "throw new Error(`stream request failed: ${res.status}${detail?' — '+detail:''}`);"
+          },
+          {
+            "line": 5931,
+            "text": "}"
+          },
+          {
+            "line": 5932,
+            "text": "const reader=res.body.getReader();"
+          },
+          {
+            "line": 5933,
+            "text": "const decoder=new TextDecoder();"
+          },
+          {
+            "line": 5934,
+            "text": "while(true){"
+          },
+          {
+            "line": 5935,
+            "text": "const {done,value}=await reader.read();"
+          },
+          {
+            "line": 5936,
+            "text": "if(done)break;"
+          },
+          {
+            "line": 5937,
+            "text": "const chunkText=decoder.decode(value,{stream:true});"
+          },
+          {
+            "line": 5938,
+            "text": "if(!chunkText)continue;"
+          },
+          {
+            "line": 5939,
+            "text": "gotAnyChunk=true;"
+          },
+          {
+            "line": 5940,
+            "text": "if(fullAnswer.length===0){ sheriAdvisorFirstChunkAt=performance.now(); if(typeof sheriDiagSet==='function'){ sheriDiagSet('First response chunk',chunkText.slice(0,300)); sheriDiagSet('Response phase','Advisor first chunk received'); sheriDiagSet('Turn → first response chunk',Math.round(sheriAdvisorFirstChunkAt-sheriTurnStartedAt)+' ms'); sheriDiagSet('Whisper → advisor first chunk',Math.round(sheriAdvisorFirstChunkAt-sheriWhisperFinishedAt)+' ms'); } }"
+          }
+        ]
+      },
+      {
+        "startLine": 6188,
+        "endLine": 6189,
+        "source": [
+          {
+            "line": 6188,
+            "text": "const {data,error}=await sb.functions.invoke('quick-service',{body:{mode:'business_insight',question:'Prepare a complete current business review covering sales, customers, inventory, suppliers and purchasing, expenses, cash flow, profitability, risks and opportunities. Write connected, substantial full paragraphs with transitions, not bullet points or a short summary. Use all available records accurately, explain implications, distinguish facts from estimates, identify gaps, and conclude with pr"
+          },
+          {
+            "line": 6189,
+            "text": "if(error||!data?.answer)throw error||new Error('The business review service returned no report.');"
+          }
+        ]
+      },
+      {
+        "startLine": 3603,
+        "endLine": 3608,
+        "source": [
+          {
+            "line": 3603,
+            "text": "async function sheriTeamFunctionError(error,data,fallback='The team request could not be completed.'){"
+          },
+          {
+            "line": 3604,
+            "text": "let message=data?.error||'';"
+          },
+          {
+            "line": 3605,
+            "text": "if(error?.context){"
+          },
+          {
+            "line": 3606,
+            "text": "try{const response=typeof error.context.clone==='function'?error.context.clone():error.context;const body=await response.json();message=body?.error||message;}catch(_){}"
+          },
+          {
+            "line": 3607,
+            "text": "}"
+          },
+          {
+            "line": 3608,
+            "text": "return new Error(message||error?.message||fallback);"
+          }
+        ]
+      },
+      {
+        "startLine": 3658,
+        "endLine": 3663,
+        "source": [
+          {
+            "line": 3658,
+            "text": "const {data,error}=await sb.functions.invoke('team-access',{body:{action:'update_member',merchant_id:state.merchant.id,member_id:id,full_name,email,phone,username,role,responsibility,permissions,status:m.status}});"
+          },
+          {
+            "line": 3659,
+            "text": "if(error||!data?.ok)throw await sheriTeamFunctionError(error,data,'Could not update team access.');"
+          },
+          {
+            "line": 3660,
+            "text": "closeTeamMemberEdit();"
+          },
+          {
+            "line": 3661,
+            "text": "const teamStatus=document.getElementById('teamStatus');if(teamStatus)teamStatus.textContent='Staff access updated. Permission changes take effect on the next data request.';"
+          },
+          {
+            "line": 3662,
+            "text": "await loadTeamMembers(true);"
+          },
+          {
+            "line": 3663,
+            "text": "}catch(e){if(status)status.textContent=e?.message||'Could not update team access.';}"
+          }
+        ]
+      },
+      {
+        "startLine": 3672,
+        "endLine": 3680,
+        "source": [
+          {
+            "line": 3672,
+            "text": "const {data,error}=await sb.functions.invoke('team-access',{body:{"
+          },
+          {
+            "line": 3673,
+            "text": "action:'update_member',merchant_id:state.merchant.id,member_id:id,full_name:m.full_name,"
+          },
+          {
+            "line": 3674,
+            "text": "email:m.email||null,phone:m.phone||null,username:m.username||null,role:m.role,"
+          },
+          {
+            "line": 3675,
+            "text": "responsibility:m.responsibility||'',permissions:m.permissions||{},status:m.status,pin:pin.trim()"
+          },
+          {
+            "line": 3676,
+            "text": "}});"
+          },
+          {
+            "line": 3677,
+            "text": "if(error||!data?.ok)throw await sheriTeamFunctionError(error,data,'Could not reset the staff PIN.');"
+          },
+          {
+            "line": 3678,
+            "text": "if(status)status.textContent='PIN reset successfully. Give the new PIN to the employee privately.';"
+          },
+          {
+            "line": 3679,
+            "text": "sheriToast('Staff PIN reset successfully.');"
+          },
+          {
+            "line": 3680,
+            "text": "}catch(e){if(status)status.textContent=e?.message||'Could not reset the staff PIN.';}"
+          }
+        ]
+      },
+      {
+        "startLine": 3687,
+        "endLine": 3693,
+        "source": [
+          {
+            "line": 3687,
+            "text": "const {data,error}=await sb.functions.invoke('team-access',{body:{action:'update_member',merchant_id:state.merchant.id,member_id:id,full_name:m.full_name,role:m.role,responsibility:m.responsibility||'',permissions:m.permissions||{},status}});"
+          },
+          {
+            "line": 3688,
+            "text": "if(error||!data?.ok)throw await sheriTeamFunctionError(error,data,'Could not update staff status.');"
+          },
+          {
+            "line": 3689,
+            "text": "await loadTeamMembers(true);"
+          },
+          {
+            "line": 3690,
+            "text": "const statusEl=document.getElementById('teamStatus');if(statusEl)statusEl.textContent=m.full_name+' is now '+status+'.';"
+          },
+          {
+            "line": 3691,
+            "text": "}catch(e){const statusEl=document.getElementById('teamStatus');if(statusEl)statusEl.textContent=e?.message||'Could not update staff status.';}"
+          },
+          {
+            "line": 3692,
+            "text": "}"
+          },
+          {
+            "line": 3693,
+            "text": "async function createTeamMember(){const status=document.getElementById('teamStatus');try{const full_name=sheriNormalizeFullLegalName(document.getElementById('teamFullName').value),username=document.getElementById('teamUsername').value.trim(),email=document.getElementById('teamEmail').value.trim(),phone=sheriNormalizeAuthPhone(document.getElementById('teamPhone').value),pin=document.getElementById('teamPin').value.trim(),role=document.getElementById('teamRole').value,responsibility=document.getEl"
+          }
+        ]
+      },
+      {
+        "startLine": 5442,
+        "endLine": 5466,
+        "source": [
+          {
+            "line": 5442,
+            "text": "const call=()=>fetch(SUPABASE_URL+'/functions/v1/kinya-tts',{"
+          },
+          {
+            "line": 5443,
+            "text": "method:'POST',"
+          },
+          {
+            "line": 5444,
+            "text": "headers:{"
+          },
+          {
+            "line": 5445,
+            "text": "'Content-Type':'application/json',"
+          },
+          {
+            "line": 5446,
+            "text": "'apikey':SUPABASE_ANON_KEY,"
+          },
+          {
+            "line": 5447,
+            "text": "'Authorization':'Bearer '+currentSession.access_token"
+          },
+          {
+            "line": 5448,
+            "text": "},"
+          },
+          {
+            "line": 5449,
+            "text": "body:JSON.stringify({text:String(text),lang:'rw'})"
+          },
+          {
+            "line": 5450,
+            "text": "});"
+          },
+          {
+            "line": 5451,
+            "text": "let res=await call();"
+          },
+          {
+            "line": 5452,
+            "text": "if(res.status===401){"
+          },
+          {
+            "line": 5453,
+            "text": "const {data:{session:refreshedSession},error}=await sb.auth.refreshSession();"
+          },
+          {
+            "line": 5454,
+            "text": "if(error||!refreshedSession?.access_token)throw error||new Error('Session refresh failed after Kinyarwanda TTS 401');"
+          },
+          {
+            "line": 5455,
+            "text": "currentSession=refreshedSession;"
+          },
+          {
+            "line": 5456,
+            "text": "res=await call();"
+          },
+          {
+            "line": 5457,
+            "text": "}"
+          },
+          {
+            "line": 5458,
+            "text": "const raw=await res.text();"
+          },
+          {
+            "line": 5459,
+            "text": "let body=null;try{body=raw?JSON.parse(raw):null}catch(_){}"
+          },
+          {
+            "line": 5460,
+            "text": "if(!res.ok||!body?.audio_base64){"
+          },
+          {
+            "line": 5461,
+            "text": "const detail=String(body?.error||('Kinyarwanda TTS HTTP '+res.status));"
+          },
+          {
+            "line": 5462,
+            "text": "if(typeof sheriDiagSet==='function'){"
+          },
+          {
+            "line": 5463,
+            "text": "sheriDiagSet('Kinyarwanda TTS providers',detail.slice(0,220));"
+          },
+          {
+            "line": 5464,
+            "text": "if(Array.isArray(body?.attempts))sheriDiagSet('TTS provider attempts',body.attempts.join(' | ').slice(0,350));"
+          },
+          {
+            "line": 5465,
+            "text": "}"
+          },
+          {
+            "line": 5466,
+            "text": "return false;"
+          }
+        ]
+      },
+      {
+        "startLine": 3597,
+        "endLine": 3601,
+        "source": [
+          {
+            "line": 3597,
+            "text": "const {data,error}=await sb.rpc('shericeri_revoke_device_session',{p_merchant_id:state.merchant.id,p_session_id:sessionId});"
+          },
+          {
+            "line": 3598,
+            "text": "if(error||!data?.ok)throw error||new Error('The device session could not be revoked.');"
+          },
+          {
+            "line": 3599,
+            "text": "await loadTeamDevices();"
+          },
+          {
+            "line": 3600,
+            "text": "const status=document.getElementById('teamStatus');if(status)status.textContent='Device session revoked. Its next server request will be denied.';"
+          },
+          {
+            "line": 3601,
+            "text": "}catch(e){const status=document.getElementById('teamStatus');if(status)status.textContent=e?.message||'Could not revoke device session.';}"
+          }
+        ]
+      }
+    ],
+    "reviewStatus": "source-callsite-traced; runtime-and-catch-path-validation-pending",
+    "humanReview": "not-started",
+    "translationsAdded": false
+  }
+}
