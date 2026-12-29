@@ -695,6 +695,7 @@ window.ensurePdfJs=async function(){
         <option value="rw-RW">Kinyarwanda</option>
       </select>
       <button id="shericeriSearchToggle" class="btn secondary" onclick="toggleShericeriSearch()" title="Use Groq Compound Mini live web search; voice research requests can also trigger it automatically">🔍 Web search: off</button>
+      <button id="shericeriRealtimeBtn" class="btn secondary" onclick="toggleShericeriRealtime()" title="Experimental online real-time voice; existing offline voice remains available">⚡ Real-time voice (beta)</button>
       <button id="sheriVoiceDiagnosticButton" class="btn secondary" style="display:none" onclick="toggleShericeriDiagnostic()" title="Developer-only voice diagnostics">🔧 Voice diagnostic</button>
     </div>
     <button id="shericeriTalkBtn" class="btn" style="width:120px;height:120px;border-radius:50%;font-size:36px;line-height:1" onclick="toggleShericeri()">🎙️</button>
@@ -860,6 +861,7 @@ window.ensurePdfJs=async function(){
       <option value="rw-RW">Kinyarwanda</option>
     </select>
     <button id="sheriHeroTalkBtn" class="btn" type="button" style="min-width:120px" onclick="heroShericeriTalk()">🎙️ Talk</button>
+    <button id="sheriHeroRealtimeBtn" class="btn secondary" type="button" onclick="toggleShericeriRealtime()">⚡ Real-time beta</button>
     <button class="btn danger" type="button" onclick="stopShericeriHero()">End</button>
   </div>
 </div>
@@ -4575,8 +4577,9 @@ function hideSheriHero(){
   setTimeout(()=>hero.classList.remove('active'),350);
 }
 function launchShericeri(){toggleShericeri()}
-function stopShericeriHero(){stopShericeri()}
+function stopShericeriHero(){if(sheriRealtimeState.active||sheriRealtimeState.starting){stopShericeriRealtime();return;}stopShericeri()}
 function heroShericeriTalk(){
+  if(sheriRealtimeState.active||sheriRealtimeState.starting){stopShericeriRealtime();return;}
   // The full-screen hero intentionally sits above the page mic button.
   // Give the hero its own talk control so the user is never trapped with only End.
   if(!shericeriActive){
@@ -4619,7 +4622,130 @@ function currentShericeriLang(){
   return (heroLang&&heroLang.offsetParent!==null?heroLang.value:null)||(pageLang?pageLang.value:'en-US');
 }
 
+// Experimental online speech-to-speech path. The established chained/local voice
+// pipeline remains untouched and is still the fallback when this feature is unavailable.
+let sheriRealtimeAttempt=0;
+let sheriRealtimeState={active:false,starting:false,pc:null,stream:null,audio:null,channel:null,pendingTranscript:''};
+function sheriRealtimeSetButtons(active,starting=false){
+  const label=starting?'Connecting…':(active?'⏹ Stop real-time':'⚡ Real-time voice (beta)');
+  const page=document.getElementById('shericeriRealtimeBtn');
+  const hero=document.getElementById('sheriHeroRealtimeBtn');
+  if(page){page.textContent=label;page.disabled=starting;}
+  if(hero){hero.textContent=starting?'Connecting…':(active?'⏹ Stop real-time':'⚡ Real-time beta');hero.disabled=starting;}
+}
+function sheriRealtimeAddMessage(role,text){
+  const value=String(text||'').trim();if(!value)return;
+  const box=document.getElementById('shericeriMessages');if(!box)return;
+  const item=document.createElement('div');item.className='msg '+(role==='user'?'user':'ai');item.textContent=value;
+  box.appendChild(item);box.scrollTop=box.scrollHeight;
+}
+function sheriRealtimeHandleEvent(raw){
+  let event;try{event=JSON.parse(raw)}catch(_){return}
+  if(event.type==='input_audio_buffer.speech_started'){setSheriStatus('Listening…');return;}
+  if(event.type==='conversation.item.input_audio_transcription.completed'&&event.transcript){
+    sheriRealtimeAddMessage('user',event.transcript);return;
+  }
+  if(event.type==='response.output_audio_transcript.delta'){
+    sheriRealtimeState.pendingTranscript+=String(event.delta||'');return;
+  }
+  if(event.type==='response.output_audio_transcript.done'){
+    const transcript=String(event.transcript||sheriRealtimeState.pendingTranscript||'').trim();
+    if(transcript)sheriRealtimeAddMessage('ai',transcript);
+    sheriRealtimeState.pendingTranscript='';
+    setSheriStatus('Listening…');return;
+  }
+  if(event.type==='response.done'){
+    if(sheriRealtimeState.pendingTranscript.trim())sheriRealtimeAddMessage('ai',sheriRealtimeState.pendingTranscript);
+    sheriRealtimeState.pendingTranscript='';setSheriStatus('Listening…');return;
+  }
+  if(event.type==='error'){
+    const message=event.error?.message||'The real-time voice session encountered an error.';
+    setSheriStatus(message);console.warn('[Shericeri Realtime]',event.error||event);
+  }
+}
+async function toggleShericeriRealtime(){
+  if(sheriRealtimeState.active||sheriRealtimeState.starting){stopShericeriRealtime();return;}
+  await startShericeriRealtime();
+}
+async function startShericeriRealtime(){
+  const attempt=++sheriRealtimeAttempt;
+  if(!navigator.onLine){setSheriStatus('Real-time voice needs internet. Your existing offline Shericeri remains available.');return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){setSheriStatus('Real-time voice is not supported in this browser. Use the existing Shericeri voice.');return;}
+  if(shericeriActive)stopShericeri();
+  sheriRealtimeState.starting=true;sheriRealtimeSetButtons(false,true);
+  showSheriHero();setSheriStatus('Preparing secure real-time voice…');
+  let stream=null,pc=null,audio=null,channel=null;
+  try{
+    await sheriInitSupabase();
+    const {data:{session},error:sessionError}=await sb.auth.getSession();
+    if(sessionError||!session?.access_token)throw new Error('Please sign in again before starting real-time voice.');
+    const tokenResponse=await fetch(`${SUPABASE_URL}/functions/v1/shericeri-realtime-session`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
+      cache:'no-store',
+      body:JSON.stringify({language:currentShericeriLang()})
+    });
+    const tokenData=await tokenResponse.json().catch(()=>null);
+    if(attempt!==sheriRealtimeAttempt)throw new Error('Real-time connection cancelled.');
+    if(!tokenResponse.ok||!tokenData?.value)throw new Error(tokenData?.error||'Real-time voice is not configured. Your existing Shericeri voice remains available.');
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(attempt!==sheriRealtimeAttempt)throw new Error('Real-time connection cancelled.');
+    pc=new RTCPeerConnection();
+    audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.style.display='none';
+    document.body.appendChild(audio);
+    pc.ontrack=event=>{audio.srcObject=event.streams[0];audio.play().catch(()=>setSheriStatus('Tap the page once to allow Shericeri audio playback.'));};
+    stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+    channel=pc.createDataChannel('oai-events');
+    channel.onmessage=event=>sheriRealtimeHandleEvent(event.data);
+    channel.onopen=()=>setSheriStatus('Connected — Shericeri is listening. Say hello!');
+    channel.onerror=()=>setSheriStatus('Real-time event channel interrupted.');
+    pc.onconnectionstatechange=()=>{
+      if(pc.connectionState==='failed'||pc.connectionState==='disconnected'||pc.connectionState==='closed'){
+        if(sheriRealtimeState.active)setSheriStatus('Real-time connection ended. You can return to standard voice.');
+      }
+    };
+    const offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    const answerResponse=await fetch('https://api.openai.com/v1/realtime/calls',{
+      method:'POST',
+      headers:{Authorization:'Bearer '+tokenData.value,'Content-Type':'application/sdp'},
+      body:offer.sdp
+    });
+    if(!answerResponse.ok)throw new Error('Realtime connection could not be established (HTTP '+answerResponse.status+').');
+    if(attempt!==sheriRealtimeAttempt)throw new Error('Real-time connection cancelled.');
+    await pc.setRemoteDescription({type:'answer',sdp:await answerResponse.text()});
+    sheriRealtimeState={active:true,starting:false,pc,stream,audio,channel,pendingTranscript:''};
+    sheriRealtimeSetButtons(true,false);
+    setSheriStatus('Connected — Shericeri is listening. Say hello!');
+    if(typeof sheriDiagSet==='function')sheriDiagSet('Voice route','REALTIME WEBRTC — experimental');
+  }catch(error){
+    try{channel?.close()}catch(_){}
+    try{pc?.close()}catch(_){}
+    try{stream?.getTracks().forEach(track=>track.stop())}catch(_){}
+    try{audio?.pause();audio?.remove()}catch(_){}
+    sheriRealtimeState={active:false,starting:false,pc:null,stream:null,audio:null,channel:null,pendingTranscript:''};
+    sheriRealtimeSetButtons(false,false);
+    hideSheriHero();
+    setSheriStatus(error?.message||'Real-time voice could not start. The existing Shericeri voice remains available.');
+    if(attempt===sheriRealtimeAttempt){
+      console.warn('[Shericeri Realtime start]',error);
+    }
+  }
+}
+function stopShericeriRealtime(){
+  sheriRealtimeAttempt++;
+  const current=sheriRealtimeState;
+  sheriRealtimeState={active:false,starting:false,pc:null,stream:null,audio:null,channel:null,pendingTranscript:''};
+  try{current.channel?.close()}catch(_){}
+  try{current.pc?.close()}catch(_){}
+  try{current.stream?.getTracks().forEach(track=>track.stop())}catch(_){}
+  try{current.audio?.pause();current.audio?.srcObject&&(current.audio.srcObject=null);current.audio?.remove()}catch(_){}
+  sheriRealtimeSetButtons(false,false);
+  hideSheriHero();
+  setSheriStatus('Real-time voice ended. Tap the microphone for standard Shericeri voice.');
+}
 function toggleShericeri(){
+  if(sheriRealtimeState.active||sheriRealtimeState.starting){stopShericeriRealtime();return}
   if(!shericeriActive){startShericeriLoop();return}
   if(sheriAwaitingUserTurn){sheriAwaitingUserTurn=false; const btn=document.getElementById('shericeriTalkBtn'); if(btn){btn.textContent='⏹️';btn.style.background='#dc2626'} shericeriListenOnce(); return}
   stopShericeri();
