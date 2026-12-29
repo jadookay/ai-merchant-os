@@ -1894,6 +1894,8 @@ function sheriOfflineLocalAnswer(q){
   return null;
 }
 async function sheriLocalTts(text,lang){
+  text=sheriPrepareSpeechText(text,lang);
+  if(!text)return false;
   const offlineTurn=++sheriLocalTtsSeq;
   sheriIsSpeaking=true;
   sheriResponsePhase='tts_speaking';
@@ -4386,13 +4388,25 @@ function pickVoice(lang){
   };
   const candidates=voices.filter(compatible);
   if(!candidates.length)return null;
+
+  // Shericeri's approved English voice, identified from the user's live
+  // V14.4.32 diagnostics. Pin by exact exposed voice name + locale before
+  // any general quality ranking; do not substitute another "Ava" variant.
+  const preferredEnglishVoiceName='Microsoft Ava Multilingual Online (Natural) - English (United States)';
+  if(normalized==='en-us'){
+    const pinned=candidates.find(v=>
+      String(v.name||'').trim().toLowerCase()===preferredEnglishVoiceName.toLowerCase() &&
+      String(v.lang||'').toLowerCase().replace('_','-')==='en-us'
+    );
+    if(pinned)return pinned;
+  }
+
   const qualityRank=v=>{
     const n=String(v.name||'').toLowerCase();
     const vl=String(v.lang||'').toLowerCase().replace('_','-');
     let score=0;
-    // Prefer a genuinely female-labelled voice when the platform exposes one.
-    // Gender metadata is not standardized by Web Speech, so this is intentionally
-    // a conservative name/label heuristic; language matching remains the first rule.
+    // Preserve the existing cross-platform fallback ranking for platforms
+    // that do not expose the approved Microsoft Ava voice.
     if(/\b(female|woman|girl|samantha|zira|hazel|susan|susan|karen|ava|sara|aria|jenny|libby|sonia|google us english female)\b/.test(n))score-=12;
     if(/\b(david|mark|george|daniel|alex|guy|male|man)\b/.test(n))score+=8;
     if(n.includes('natural')||n.includes('neural')||n.includes('premium')||n.includes('enhanced'))score-=8;
@@ -4469,7 +4483,7 @@ function sheriRecordLatency(field,value,lang=currentShericeriLang()){
   const record=sheriLatencyByLanguage[key]||(sheriLatencyByLanguage[key]={});
   record[field]=Math.round(Number(value));
   const summary=Object.entries(sheriLatencyByLanguage).map(([code,v])=>
-    code+': mic '+(v.mic??'—')+' ms, queue '+(v.queue??'—')+' ms, greeting '+(v.greeting??'—')+' ms, first speech '+(v.firstSpeech??'—')+' ms, reply audio '+(v.response??'—')+' ms'
+    code+': mic '+(v.mic??'—')+' ms, queue '+(v.queue??'—')+' ms, greeting '+(v.greeting??'—')+' ms, first speech '+(v.firstSpeech??'—')+' ms, first audible reply '+(v.response??'—')+' ms'
   ).join(' | ');
   sheriDiagSet('Latency by language',summary);
 }
@@ -4860,6 +4874,9 @@ function shericeriListenOnce(){
 
   setSheriStatus('Listening…');
   document.getElementById('sheriHero').classList.add('listening');
+  // Reset per-utterance timing; never carry the previous turn's clock forward.
+  sheriFirstSpeechAt=0;
+  sheriTurnStartedAt=0;
   shericeriRecorder.start(250);
   sheriDiagSet('Recording','started ('+mimeType+')');
   sheriDiagSet('Recording ID',recordingId);
@@ -4884,7 +4901,11 @@ function shericeriListenOnce(){
   // relying on a fixed frequency-domain threshold. Android keeps its proven profile.
   let noiseRms=2.5;
   let noiseSamples=0;
-  const silenceStopMs=isAndroid?Math.max(SHERI_ANDROID_SILENCE_STOP_MS,1400):1200;
+  // English uses a slightly shorter end-of-turn window to reduce the silence
+  // users wait through before transcription begins. Other languages keep the
+  // proven timing profile until they receive their own measured tuning.
+  const englishFastEndpoint=/^en/i.test(currentShericeriLang());
+  const silenceStopMs=isAndroid?(englishFastEndpoint?1000:Math.max(SHERI_ANDROID_SILENCE_STOP_MS,1400)):(englishFastEndpoint?900:1200);
   const minSpeechMs=isAndroid?SHERI_ANDROID_MIN_SPEECH_MS:180;
   // Silence before the user begins is not a reason to end the conversation.
   // Keep the mic session alive and recycle only the recorder after this idle window.
@@ -4942,6 +4963,8 @@ function shericeriListenOnce(){
           speechConfirmed=true;
           hasSpoken=true;
           sheriFirstSpeechAt=performance.now();
+          // Anchor response latency to this utterance, not the lifetime of the mic session.
+          sheriTurnStartedAt=sheriFirstSpeechAt;
           const firstSpeechLatency=sheriMicReadyAt?Math.round(sheriFirstSpeechAt-sheriMicReadyAt):null;
           sheriDiagSet('Mic ready → first speech',firstSpeechLatency!==null?firstSpeechLatency+' ms ('+currentShericeriLang()+')':'mic ready timestamp unavailable');
           if(firstSpeechLatency!==null)sheriRecordLatency('firstSpeech',firstSpeechLatency);
@@ -5288,11 +5311,39 @@ function sheriResetSpeechState(){
 
 function sheriPrepareSpeechText(text,lang){
   let out=String(text||'').trim();
-  if(/^rw/i.test(String(lang||''))){
-    // Keep sentence punctuation: Kinyarwanda TTS needs natural pauses and
-    // question intonation. Only remove decorative quotation marks.
-    out=out.replace(/[“”„‟"‘’]/g,'').replace(/[()[\]{}]/g,' ').replace(/\s+/g,' ').trim();
-  }
+  // One shared human-readable speech rendering for Shericeri and every
+  // AIBOSX module whose answer is sent through the voice engine.
+  out=out.replace(/\bSheriCeri\b/gi,'Sherry Cherry');
+  out=out
+    .replace(/<\/?(?:strong|em|b|i|u|code|pre|p|div|span|br|li|ul|ol|h[1-6])\b[^>]*>/gi,' ')
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^)]+\)/gi,'$1')
+    .replace(/https?:\/\/\S+/gi,'')
+    .replace(/\bwww\.\S+/gi,'')
+    .replace(/^\s{0,3}#{1,6}\s+/gm,'')
+    .replace(/^\s{0,3}>\s?/gm,'')
+    .replace(/^\s*[-+*•▪◦]\s+/gm,'')
+    .replace(/^\s*\d+[.)]\s+/gm,'')
+    .replace(/\*{1,3}([^*]+)\*{1,3}/g,'$1')
+    .replace(/(?<!\*)\*{1,3}(?!\*)/g,'')
+    .replace(/_{1,3}([^_]+)_{1,3}/g,'$1')
+    .replace(/(?<!_)_{1,3}(?!_)/g,'')
+    .replace(/~~([^~]+)~~/g,'$1')
+    .replace(/\x60{1,3}/g,'')
+    .replace(/[“”„‟"‘’]/g,'')
+    .replace(/[()[\]{}]/g,' ')
+    .replace(/[|]/g,' ')
+    .replace(/&/g,' and ')
+    // Punctuation shapes pauses; its names are never part of the spoken text.
+    .replace(/\.{3,}/g,'.')
+    .replace(/[;:]+/g,',')
+    .replace(/[—–]+/g,',')
+    .replace(/[%]/g,' percent')
+    .replace(/[★☆◆◇►▶✓✔✦✧]/g,' ')
+    .replace(/\s+/g,' ')
+    .replace(/\s+([,.!?])/g,'$1')
+    .replace(/([,.!?])(?=\S)/g,'$1 ')
+    .replace(/^[,\s]+|[,\s]+$/g,'')
+    .trim();
   return out;
 }
 
@@ -5397,8 +5448,8 @@ async function sheriOnlineKinyaTts(text,lang,turnId,finish){
           sheriDiagSet('Greeting queue → audible start',Math.round(audibleAt-sheriGreetingQueuedAt)+' ms (rw-RW)');
           sheriGreetingQueuedAt=0;
         }else{
-          const responseLatency=sheriMicReadyAt?Math.round(audibleAt-sheriMicReadyAt):null;
-          sheriDiagSet('Mic ready → first audible response',responseLatency!==null?responseLatency+' ms (rw-RW)':'mic ready timestamp unavailable');
+          const responseLatency=sheriTurnStartedAt?Math.round(audibleAt-sheriTurnStartedAt):null;
+          sheriDiagSet('Turn → first audible response',responseLatency!==null?responseLatency+' ms (rw-RW)':'turn start timestamp unavailable');
           if(responseLatency!==null)sheriRecordLatency('response',responseLatency,'rw-RW');
         }
       };
@@ -5576,8 +5627,8 @@ function sheriDrainSpeakQueue(){
         sheriDiagSet('Greeting queue → audible start',Math.round(performance.now()-sheriGreetingQueuedAt)+' ms ('+lang+')');
         sheriGreetingQueuedAt=0;
       }else{
-        const responseLatency=sheriMicReadyAt?Math.round(performance.now()-sheriMicReadyAt):null;
-        sheriDiagSet('Mic ready → first audible response',responseLatency!==null?responseLatency+' ms ('+currentShericeriLang()+')':'mic ready timestamp unavailable');
+        const responseLatency=sheriTurnStartedAt?Math.round(performance.now()-sheriTurnStartedAt):null;
+        sheriDiagSet('Turn → first audible response',responseLatency!==null?responseLatency+' ms ('+currentShericeriLang()+')':'turn start timestamp unavailable');
         if(responseLatency!==null)sheriRecordLatency('response',responseLatency,currentShericeriLang());
       }
       sheriDiagSet('TTS turn ID',String(turnId));
@@ -5837,6 +5888,12 @@ async function shericeriRespond(transcript){
   let fullAnswer='',buffer='',gotAnyChunk=false;
   let streamingEl=null;
   let sheriTurnRoute='';
+  // English gets a progressive first-sentence voice path: start the first
+  // complete sentence as soon as it arrives, then speak the remaining answer
+  // as one continuous follow-up segment. Other languages retain their current
+  // single-utterance behaviour until their voice paths are tuned separately.
+  const progressiveEnglishSpeech=/^en/i.test(currentShericeriLang())&&!effectiveWebSearch;
+  let firstEnglishSentenceQueued=false;
 
   try{
     // Get the freshest Supabase session immediately before the streaming call.
@@ -5932,10 +5989,28 @@ async function shericeriRespond(transcript){
         streamingEl.textContent=fullAnswer;
         box.scrollTop=box.scrollHeight;
       }
-      // One audio segment per assistant turn: sentence-level synthesis caused
-      // long punctuation pauses and inconsistent voice timbre between segments.
-      // Text still streams in the UI; synthesize speech once after the answer completes.
-      buffer=fullAnswer;
+      if(progressiveEnglishSpeech&&!firstEnglishSentenceQueued){
+        // Wait for a complete first sentence so speech never starts mid-word or
+        // mid-thought. Avoid common abbreviations being mistaken for sentence ends.
+        const sentenceBoundary=/[.!?](?=\s)/g;
+        let sentenceEnd=-1,boundary;
+        while((boundary=sentenceBoundary.exec(buffer))!==null){
+          const candidate=buffer.slice(0,boundary.index+1).trim();
+          const lastToken=(candidate.match(/(?:^|\s)([A-Za-z]{1,4}\.)$/)||[])[1]||'';
+          const isAbbreviation=/^(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|e\.g|i\.e|vs)\.$/i.test(lastToken);
+          if(!isAbbreviation){sentenceEnd=boundary.index+1;break;}
+        }
+        if(sentenceEnd>0){
+          const firstSentence=buffer.slice(0,sentenceEnd).trim();
+          firstEnglishSentenceQueued=true;
+          buffer=buffer.slice(sentenceEnd).trimStart();
+          if(typeof sheriDiagSet==='function'){
+            sheriDiagSet('Progressive English TTS','first complete sentence queued during AI generation');
+            sheriDiagSet('First sentence queued at',Math.round(performance.now()-sheriTurnStartedAt)+' ms from turn start');
+          }
+          sheriEnqueueSpeech(firstSentence,thisTurnId);
+        }
+      }
     }
   }catch(err){
     console.error('[Sheri advisor] stream failed:',err);
@@ -5948,7 +6023,12 @@ async function shericeriRespond(transcript){
   sheriStreamActive=false;
   sheriResponsePhase='advisor_complete';
   if(typeof sheriDiagSet==='function'){ sheriDiagSet('Response phase','Advisor complete'); sheriDiagSet('Full response',fullAnswer.trim().slice(0,800)); sheriDiagSet('Full response length',String(fullAnswer.trim().length)); sheriDiagSet('Full turn elapsed',Math.round(performance.now()-sheriTurnStartedAt)+' ms'); }
-  if(buffer.trim())sheriEnqueueSpeech(buffer.trim(),thisTurnId);
+  if(buffer.trim()){
+    if(progressiveEnglishSpeech&&firstEnglishSentenceQueued&&typeof sheriDiagSet==='function'){
+      sheriDiagSet('Progressive English TTS','remaining answer queued after first sentence');
+    }
+    sheriEnqueueSpeech(buffer.trim(),thisTurnId);
+  }
 
   if(!gotAnyChunk){
     const fallback="I'm having trouble connecting right now — please try again in a moment.";
