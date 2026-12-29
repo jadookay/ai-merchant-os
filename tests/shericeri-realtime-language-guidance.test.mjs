@@ -18,7 +18,8 @@ test('Realtime SheriCeri has distinct spoken-language guidance for all four supp
 });
 
 test('Kinyarwanda voice guidance prioritizes idiomatic Rwanda speech rather than literal translation', () => {
-  const start = edge.indexOf('"rw-RW":');
+  const mapStart = edge.indexOf('const LANGUAGE_STYLE_GUIDANCE:');
+  const start = edge.indexOf('"rw-RW":', mapStart);
   const end = edge.indexOf('\n  "sw-KE":', start);
   const guidance = edge.slice(start, end);
   for (const phrase of [
@@ -32,7 +33,8 @@ test('Kinyarwanda voice guidance prioritizes idiomatic Rwanda speech rather than
 });
 
 test('Kiswahili voice guidance avoids forced regional slang and literal English translation', () => {
-  const start = edge.indexOf('"sw-KE":');
+  const mapStart = edge.indexOf('const LANGUAGE_STYLE_GUIDANCE:');
+  const start = edge.indexOf('"sw-KE":', mapStart);
   const end = edge.indexOf('\n};', start);
   const guidance = edge.slice(start, end);
   assert.ok(guidance.includes('broadly understood across East Africa'));
