@@ -113,6 +113,6 @@ test('Shericeri retains the Kinyarwanda expression bank and applies cross-langua
   const guidance = server.slice(guidanceStart, guidanceEnd);
   assert.ok(guidance.includes('not a script or checklist'));
   assert.ok(guidance.includes('not generic forms of address'));
-  assert.ok(guidance.includes('never assume the user\\'s beliefs'));
+  assert.ok(guidance.includes("never assume the user's beliefs"));
   assert.ok(guidance.includes('Use only when meaning and tone are clear'));
 });
