@@ -4579,6 +4579,7 @@ function hideSheriHero(){
 function launchShericeri(){toggleShericeri()}
 function stopShericeriHero(){if(sheriRealtimeState.active||sheriRealtimeState.starting){stopShericeriRealtime();return;}stopShericeri()}
 function heroShericeriTalk(){
+  if(sheriRealtimeState.active||sheriRealtimeState.starting){stopShericeriRealtime();return;}
   // The full-screen hero intentionally sits above the page mic button.
   // Give the hero its own talk control so the user is never trapped with only End.
   if(!shericeriActive){
