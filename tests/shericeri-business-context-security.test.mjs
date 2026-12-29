@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const edge = await readFile(new URL('../supabase/functions/shericeri-business-context/index.ts', import.meta.url), 'utf8');
+const sql = await readFile(new URL('../supabase/migrations/20261229180001_shericeri_read_only_business_context.sql', import.meta.url), 'utf8');
+const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
+
+test('business-context Edge Function validates JWT and forwards the same user session to PostgREST', () => {
+  assert.ok(edge.includes('supabase.auth.getUser(match[1])'));
+  assert.ok(edge.includes('global: { headers: { Authorization: authorization } }'));
+  assert.ok(edge.includes('supabase.rpc("shericeri_read_business_context"'));
+  assert.ok(edge.includes('Cache-Control: "no-store"'));
+  assert.ok(!edge.includes('SUPABASE_SERVICE_ROLE_KEY'));
+});
+
+test('business-context SQL is SECURITY INVOKER and enforces active merchant access', () => {
+  assert.match(sql, /security invoker/i);
+  assert.ok(sql.includes("private.user_can_access_merchant(p_merchant_id, 'view_dashboard')"));
+  assert.ok(sql.includes("private.user_can_access_merchant(p_merchant_id, 'view_sales')"));
+  assert.ok(sql.includes("private.user_can_access_merchant(p_merchant_id, 'view_inventory')"));
+  assert.ok(sql.includes("private.user_can_access_merchant(p_merchant_id, 'view_expenses')"));
+  assert.ok(sql.includes("grant execute on function public.shericeri_read_business_context(uuid, integer) to authenticated"));
+  assert.ok(sql.includes("revoke all on function public.shericeri_read_business_context(uuid, integer) from anon"));
+});
+
+test('business context is read-only, bounded and exact about currency and coverage', () => {
+  assert.ok(sql.includes("'read_only', true"));
+  assert.ok(sql.includes("'complete', true"));
+  assert.ok(sql.includes("::text"));
+  assert.ok(sql.includes("v_window_days not in (1, 7, 30)"));
+  assert.ok(sql.includes('limit 10'));
+  assert.ok(sql.includes('voided = false'));
+  assert.ok(sql.includes('deleted = false'));
+  assert.ok(sql.includes("'timezone', 'UTC'"));
+  assert.ok(!/\b(insert\s+into|update\s+public\.|delete\s+from|truncate)\b/i.test(sql));
+});
+
+test('business-context endpoint rejects invalid merchant IDs and unsupported windows', () => {
+  assert.ok(edge.includes('!UUID.test(merchantId)'));
+  assert.ok(edge.includes('[1, 7, 30].includes(windowDays as number)'));
+  assert.ok(edge.includes('new TextEncoder().encode(rawBody).byteLength > 2048'));
+});
+
+test('business-context Edge Function is JWT protected at the Supabase gateway', () => {
+  assert.ok(config.includes('[functions.shericeri-business-context]\\nverify_jwt = true'));
+});
