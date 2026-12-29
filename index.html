@@ -4872,6 +4872,9 @@ function shericeriListenOnce(){
 
   setSheriStatus('Listening…');
   document.getElementById('sheriHero').classList.add('listening');
+  // Reset per-utterance timing; never carry the previous turn's clock forward.
+  sheriFirstSpeechAt=0;
+  sheriTurnStartedAt=0;
   shericeriRecorder.start(250);
   sheriDiagSet('Recording','started ('+mimeType+')');
   sheriDiagSet('Recording ID',recordingId);
@@ -4958,6 +4961,8 @@ function shericeriListenOnce(){
           speechConfirmed=true;
           hasSpoken=true;
           sheriFirstSpeechAt=performance.now();
+          // Anchor response latency to this utterance, not the lifetime of the mic session.
+          sheriTurnStartedAt=sheriFirstSpeechAt;
           const firstSpeechLatency=sheriMicReadyAt?Math.round(sheriFirstSpeechAt-sheriMicReadyAt):null;
           sheriDiagSet('Mic ready → first speech',firstSpeechLatency!==null?firstSpeechLatency+' ms ('+currentShericeriLang()+')':'mic ready timestamp unavailable');
           if(firstSpeechLatency!==null)sheriRecordLatency('firstSpeech',firstSpeechLatency);
