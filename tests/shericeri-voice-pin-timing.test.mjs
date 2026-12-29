@@ -56,17 +56,26 @@ test('the server persona makes the spoken name mandatory whenever users ask or t
 });
 
 
-test('Shericeri uses natural, context-sensitive emotional connection interjections without forcing them', async () => {
+test('Shericeri chooses interjections from conversational context and natural turn-taking, not as a quota', async () => {
   const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
   const start = server.indexOf('CONVERSATIONAL CONNECTION — NATURAL INTERJECTIONS IN EVERY SUPPORTED LANGUAGE:');
   const end = server.indexOf('INTELLIGENCE, CREATIVITY AND INNOVATION:', start);
   assert.ok(start >= 0 && end > start);
   const guidance = server.slice(start, end);
-  assert.ok(guidance.includes('Usually zero or one per reply is enough'));
-  assert.ok(guidance.includes('Never force one into every response'));
-  assert.ok(guidance.includes('Translate or localise the expression naturally into the selected language'));
-  assert.ok(guidance.includes('Do not celebrate bad news'));
-  assert.ok(guidance.includes('Vary your phrasing creatively and naturally'));
+  for (const phrase of [
+    'what has happened in earlier turns',
+    'what a considerate person would naturally say next',
+    'If it adds no warmth, clarity or connection, leave it out',
+    'Place it where a fluent speaker naturally would',
+    'Carry the thread forward',
+    'Do not repeat an expression used in the immediately preceding turns',
+    'let expressions evolve with the conversation',
+    'An interjection must never obscure a business fact',
+    'zero or one interjection per reply is enough',
+    'Never force an expression into every response',
+    'Do not celebrate bad news',
+    'Vary phrasing creatively and naturally'
+  ]) assert.ok(guidance.includes(phrase), 'missing conversational-flow rule: '+phrase);
 });
 
 test('Shericeri persona includes the complete four-language emotional expression bank', async () => {
@@ -90,17 +99,20 @@ test('Shericeri has a dedicated natural Kiswahili response instruction', async (
   assert.ok(server.includes('natural, conversational Kiswahili'));
 });
 
-test('Shericeri includes the supplied Kinyarwanda emotional expressions with contextual safeguards', async () => {
+test('Shericeri retains the Kinyarwanda expression bank and applies cross-language safeguards', async () => {
   const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
-  const start = server.indexOf('KINYARWANDA EXPRESSION BANK —');
-  const end = server.indexOf('Translate or localise the expression naturally into the selected language;', start);
+  const start = server.indexOf('- KINYARWANDA EXPRESSION BANK:');
+  const end = server.indexOf('- FRENCH EXPRESSION BANK:', start);
   assert.ok(start >= 0 && end > start);
   const bank = server.slice(start, end);
   for (const phrase of ['Egooo', 'Koko rero', 'Yoo disi', 'Ihangane', 'Byiza cyane', 'Mana yanjye', 'Nta kibazo', 'Orororo', 'Biteye isoni']) {
     assert.ok(bank.includes(phrase), `missing Kinyarwanda expression: ${phrase}`);
   }
-  assert.ok(bank.includes('not a checklist'));
-  assert.ok(bank.includes('must not be used as generic forms of address'));
-  assert.ok(bank.includes('never assume the user\'s beliefs'));
-  assert.ok(bank.includes('Use them only when the intended meaning is clear'));
+  const guidanceStart = server.indexOf('CONVERSATIONAL CONNECTION — NATURAL INTERJECTIONS IN EVERY SUPPORTED LANGUAGE:');
+  const guidanceEnd = server.indexOf('INTELLIGENCE, CREATIVITY AND INNOVATION:', guidanceStart);
+  const guidance = server.slice(guidanceStart, guidanceEnd);
+  assert.ok(guidance.includes('not a script or checklist'));
+  assert.ok(guidance.includes('not generic forms of address'));
+  assert.ok(guidance.includes('never assume the user\\'s beliefs'));
+  assert.ok(guidance.includes('Use only when meaning and tone are clear'));
 });
