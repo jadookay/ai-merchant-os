@@ -4386,13 +4386,25 @@ function pickVoice(lang){
   };
   const candidates=voices.filter(compatible);
   if(!candidates.length)return null;
+
+  // Shericeri's approved English voice, identified from the user's live
+  // V14.4.32 diagnostics. Pin by exact exposed voice name + locale before
+  // any general quality ranking; do not substitute another "Ava" variant.
+  const preferredEnglishVoiceName='Microsoft Ava Multilingual Online (Natural) - English (United States)';
+  if(normalized==='en-us'){
+    const pinned=candidates.find(v=>
+      String(v.name||'').trim().toLowerCase()===preferredEnglishVoiceName.toLowerCase() &&
+      String(v.lang||'').toLowerCase().replace('_','-')==='en-us'
+    );
+    if(pinned)return pinned;
+  }
+
   const qualityRank=v=>{
     const n=String(v.name||'').toLowerCase();
     const vl=String(v.lang||'').toLowerCase().replace('_','-');
     let score=0;
-    // Prefer a genuinely female-labelled voice when the platform exposes one.
-    // Gender metadata is not standardized by Web Speech, so this is intentionally
-    // a conservative name/label heuristic; language matching remains the first rule.
+    // Preserve the existing cross-platform fallback ranking for platforms
+    // that do not expose the approved Microsoft Ava voice.
     if(/\b(female|woman|girl|samantha|zira|hazel|susan|susan|karen|ava|sara|aria|jenny|libby|sonia|google us english female)\b/.test(n))score-=12;
     if(/\b(david|mark|george|daniel|alex|guy|male|man)\b/.test(n))score+=8;
     if(n.includes('natural')||n.includes('neural')||n.includes('premium')||n.includes('enhanced'))score-=8;
