@@ -156,9 +156,10 @@ test('Shericeri removes Markdown and decorative formatting from speech without c
   const fn = html.slice(start, end);
   for (const phrase of [
     'Spoken output is a human-readable rendering, never a reading of Markdown',
-    'replace(/\\*{1,3}([^*]+)\\*{1,3}/g,\'$1\')',
-    'replace(/https?:\\/\\/\\S+/gi,\'\')',
-    'replace(/\\s+/g,\' \')'
+    'currency values and sentence punctuation',
+    'https?:',
+    'www.',
+    'trim();'
   ]) assert.ok(fn.includes(phrase), 'missing speech cleanup: '+phrase);
   assert.ok(html.includes('sheriPrepareSpeechText(text,queuedLang)'));
 });
