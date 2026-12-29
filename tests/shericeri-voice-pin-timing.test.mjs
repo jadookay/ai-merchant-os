@@ -230,7 +230,7 @@ test('Shericeri Realtime enables server VAD and interruption while keeping busin
   assert.ok(edge.includes('type: "server_vad"'));
   assert.ok(edge.includes('interrupt_response: true'));
   assert.ok(edge.includes('silence_duration_ms: 500'));
-  assert.ok(edge.includes('no access to AIBOSX business records or transaction tools'));
+  assert.ok(edge.includes('You may use only an explicitly labeled AUTHORIZED BUSINESS CONTEXT snapshot'));
   assert.ok(edge.includes('Never initiate, approve, post, edit or delete a business transaction'));
   assert.ok(!edge.includes('tools: ['));
 });
