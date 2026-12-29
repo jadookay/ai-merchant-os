@@ -60,6 +60,7 @@ The first read-only bridge is now implemented on the experimental branch:
 - The Edge Function independently validates the Supabase user and forwards the same user JWT to the RPC. It does not use a service-role key.
 - The active merchant ID from the signed-in app is treated only as a requested scope; the database verifies access using the existing active device-session and merchant permission model.
 - The response contains exact decimal-string totals for UTC today, rolling 7 days and rolling 30 days; current inventory counts; a maximum of ten low-stock examples; source timestamps; and explicit offline-freshness limitations.
+- Inventory freshness is represented by the snapshot generation time and current counts; the bridge deliberately does not label product creation timestamps as inventory movement activity or read the cost-restricted movement ledger.
 - The Realtime session issuer loads this snapshot server-side and appends it as data-only context. If no merchant is selected, no snapshot is loaded and Shericeri is instructed not to claim access to business records.
 - No direct database credentials, service-role key, arbitrary SQL, customer PII or transaction tools are exposed to the Realtime model.
 
