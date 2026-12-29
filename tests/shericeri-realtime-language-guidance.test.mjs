@@ -48,7 +48,7 @@ test('Realtime language guidance preserves exact names, amounts and business fac
   assert.ok(edge.includes('Never trade accuracy for fluency.'));
   assert.ok(edge.includes('Your spoken name is pronounced in English exactly "Sherry Cherry"'));
   assert.ok(edge.includes('Do not invent business figures'));
-  assert.ok(edge.includes('no access to AIBOSX business records or transaction tools'));
+  assert.ok(edge.includes('You may use only an explicitly labeled AUTHORIZED BUSINESS CONTEXT snapshot'));
 });
 
 test('Realtime remains opt-in and does not add paid calls to the offline voice path', async () => {
