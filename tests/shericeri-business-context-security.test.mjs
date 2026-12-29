@@ -16,6 +16,9 @@ test('business-context Edge Function validates JWT and forwards the same user se
   assert.ok(edge.includes('global: { headers: { Authorization: authorization } }'));
   assert.ok(edge.includes('supabase.rpc("shericeri_read_business_context"'));
   assert.ok(edge.includes('"Cache-Control": "no-store"'));
+  assert.ok(edge.includes('data.read_only !== true'));
+  assert.ok(edge.includes('byteLength > 12000'));
+  assert.ok(edge.includes('generated_at: data.generated_at || new Date().toISOString()'));
   assert.ok(!edge.includes('SUPABASE_SERVICE_ROLE_KEY'));
 });
 
