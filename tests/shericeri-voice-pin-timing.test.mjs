@@ -15,7 +15,7 @@ test('Shericeri pins the exact approved English voice before fallback ranking', 
 });
 
 test('a new recording clears stale speech and response timestamps', () => {
-  const reset = html.indexOf('// Reset per-utterance timing; never carry the previous turn\\'s clock forward.');
+  const reset = html.indexOf('Reset per-utterance timing; never carry the previous turn');
   const recorder = html.indexOf('shericeriRecorder.start(250)', reset);
   assert.ok(reset >= 0 && recorder > reset);
   const block = html.slice(reset, recorder);
