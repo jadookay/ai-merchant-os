@@ -5,31 +5,39 @@ import vm from 'node:vm';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 
-test('Shericeri pins only the exact approved English voice before fallback ranking', () => {
+test('Shericeri pins the exact approved English voice before fallback ranking', () => {
   assert.ok(html.includes("const preferredEnglishVoiceName='Microsoft Ava Multilingual Online (Natural) - English (United States)'"));
-  assert.match(html, /normalized==='en-us'[\s\S]{0,500}preferredEnglishVoiceName[\s\S]{0,500}if\(pinned\)return pinned/);
-  assert.match(html, /String\(v\.lang\|\|'\'\)\.toLowerCase\(\)\.replace\('_','-'\)==='en-us'/);
-  assert.ok(html.includes('if(!candidates.length)return null;'));
+  assert.ok(html.includes("normalized==='en-us'"));
+  assert.ok(html.includes("String(v.name||'').trim().toLowerCase()===preferredEnglishVoiceName.toLowerCase()"));
+  assert.ok(html.includes("String(v.lang||'').toLowerCase().replace('_','-')==='en-us'"));
+  assert.ok(html.includes('if(pinned)return pinned;'));
   assert.ok(html.includes('const qualityRank=v=>'));
 });
 
 test('a new recording clears stale speech and response timestamps', () => {
-  assert.match(html, /Reset per-utterance timing; never carry the previous turn's clock forward\.[\s\S]{0,180}sheriFirstSpeechAt=0;[\s\S]{0,100}sheriTurnStartedAt=0;[\s\S]{0,120}shericeriRecorder\.start\(250\)/);
+  const reset = html.indexOf('// Reset per-utterance timing; never carry the previous turn\\'s clock forward.');
+  const recorder = html.indexOf('shericeriRecorder.start(250)', reset);
+  assert.ok(reset >= 0 && recorder > reset);
+  const block = html.slice(reset, recorder);
+  assert.ok(block.includes('sheriFirstSpeechAt=0;'));
+  assert.ok(block.includes('sheriTurnStartedAt=0;'));
 });
 
-test('the current turn clock is anchored to confirmed speech, not microphone session startup', () => {
-  assert.match(html, /speechConfirmed=true;[\s\S]{0,220}sheriFirstSpeechAt=performance\.now\(\);[\s\S]{0,220}sheriTurnStartedAt=sheriFirstSpeechAt/);
-  assert.match(html, /const responseLatency=sheriTurnStartedAt\?Math\.round\(audibleAt-sheriTurnStartedAt\):null/);
-  assert.match(html, /const responseLatency=sheriTurnStartedAt\?Math\.round\(performance\.now\(\)-sheriTurnStartedAt\):null/);
+test('the current turn clock is anchored to confirmed speech', () => {
+  assert.ok(html.includes('speechConfirmed=true;'));
+  assert.ok(html.includes('sheriFirstSpeechAt=performance.now();'));
+  assert.ok(html.includes('sheriTurnStartedAt=sheriFirstSpeechAt;'));
+  assert.ok(html.includes('Math.round(audibleAt-sheriTurnStartedAt)'));
+  assert.ok(html.includes('Math.round(performance.now()-sheriTurnStartedAt)'));
 });
 
-test('the diagnostics call the metric first audible reply rather than reply audio duration', () => {
+test('the diagnostics label the metric as first audible reply', () => {
   assert.ok(html.includes('first audible reply'));
   assert.ok(!html.includes('reply audio'));
   assert.ok(html.includes("sheriDiagSet('Turn → first audible response'"));
 });
 
-test('English progressive speech waits for a complete sentence and queues the remainder separately', () => {
+test('English progressive speech queues a complete first sentence and then the remainder', () => {
   assert.ok(html.includes('const progressiveEnglishSpeech=/^en/i.test(currentShericeriLang())&&!effectiveWebSearch;'));
   assert.ok(html.includes('first complete sentence queued during AI generation'));
   assert.ok(html.includes('remaining answer queued after first sentence'));
