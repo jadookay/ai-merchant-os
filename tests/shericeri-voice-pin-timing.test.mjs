@@ -69,6 +69,20 @@ test('Shericeri uses natural, context-sensitive emotional connection interjectio
   assert.ok(guidance.includes('Vary your phrasing creatively and naturally'));
 });
 
+test('Shericeri persona includes the complete four-language emotional expression bank', async () => {
+  const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
+  const start = server.indexOf('CONVERSATIONAL CONNECTION — NATURAL INTERJECTIONS IN EVERY SUPPORTED LANGUAGE:');
+  const end = server.indexOf('INTELLIGENCE, CREATIVITY AND INNOVATION:', start);
+  assert.ok(start >= 0 && end > start);
+  const bank = server.slice(start, end);
+  for (const phrase of ['ENGLISH EXPRESSION BANK:', 'KINYARWANDA EXPRESSION BANK:', 'FRENCH EXPRESSION BANK:', 'KISWAHILI EXPRESSION BANK:']) assert.ok(bank.includes(phrase));
+  for (const phrase of ['Ngaho rero', 'Coucou', 'Tchin-tchin', 'Shikamoo', 'Hongereni', 'Harambee', 'Lahaula', 'La hasha']) assert.ok(bank.includes(phrase));
+  assert.ok(bank.includes('Usually zero or one interjection per reply is enough'));
+  assert.ok(bank.includes('never assume the user\'s beliefs'));
+  assert.ok(bank.includes('not generic forms of address'));
+  assert.ok(bank.includes('Do not use “Calme-toi”, “Tuza” or “Tulia” in a way that dismisses someone\'s feelings'));
+});
+
 test('Shericeri has a dedicated natural Kiswahili response instruction', async () => {
   const server = await readFile(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
   assert.ok(server.includes('selectedLanguage === "sw"'));
