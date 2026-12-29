@@ -44,7 +44,7 @@ test('English progressive speech queues a complete first sentence and then the r
 
 
 test('spoken SheriCeri brand references are always converted to the approved English phonetic name', () => {
-  assert.ok(html.includes("out=out.replace(/\\\\bSheriCeri\\\\b/gi,'Sherry Cherry');"));
+  assert.match(html,/out=out\.replace\(\/\\bSheriCeri\\b\/gi,'Sherry Cherry'\);/);
 });
 
 test('the server persona makes the spoken name mandatory whenever users ask or the assistant self-identifies', async () => {
