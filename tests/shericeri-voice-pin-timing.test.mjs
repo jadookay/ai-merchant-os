@@ -259,3 +259,20 @@ test('Shericeri Realtime session endpoint is protected by the Supabase JWT gatew
   assert.ok(config.includes('[functions.shericeri-realtime-session]'));
   assert.ok(config.includes('[functions.shericeri-realtime-session]\\nverify_jwt = true'));
 });
+
+
+test('Shericeri Realtime retains contextual emotional connection across all four languages', async () => {
+  const edge = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
+  for (const phrase of ['Match the user\'s emotional temperature', 'English ("Ah, I see"', 'Kinyarwanda ("Ego"', 'French ("Ah d\'accord"', 'Kiswahili ("Aah"', 'Usually use zero or one such expression', 'Do not assume the user\'s beliefs']) {
+    assert.ok(edge.includes(phrase), 'missing Realtime emotional connection rule: '+phrase);
+  }
+});
+
+test('the existing full-screen Talk control cannot start the standard pipeline over a Realtime session', () => {
+  const start = html.indexOf('function heroShericeriTalk(){');
+  const end = html.indexOf('\n}', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = html.slice(start, end);
+  assert.ok(handler.includes('sheriRealtimeState.active||sheriRealtimeState.starting'));
+  assert.ok(handler.includes('stopShericeriRealtime();return;'));
+});
