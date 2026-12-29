@@ -4699,7 +4699,7 @@ async function startShericeriRealtime(){
       method:'POST',
       headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
       cache:'no-store',
-      body:JSON.stringify({language:currentShericeriLang()})
+      body:JSON.stringify({language:currentShericeriLang(),merchantId:state.merchant?.id||null})
     });
     const tokenData=await tokenResponse.json().catch(()=>null);
     if(attempt!==sheriRealtimeAttempt)return;
