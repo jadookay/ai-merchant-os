@@ -13,6 +13,8 @@ Add an optional online speech-to-speech path for Shericeri while preserving the 
 - Uses server-side VAD with interruption enabled.
 - Requests browser echo cancellation, noise suppression and automatic gain control.
 - Displays the assistant's generated audio transcript separately from the audio stream.
+- On an explicitly started Realtime session, the server loads a compact read-only business snapshot for the active merchant using the signed-in user's JWT and existing RLS/merchant permission checks.
+- The snapshot includes separate UTC today, rolling 7-day and rolling 30-day sales and expense totals, plus current inventory counts and up to ten low-stock examples. Monetary totals remain exact decimal strings.
 - Requests microphone permission directly from the user action before minting a provider credential.
 - Cleans up the peer connection, microphone tracks, data channel, disconnect timer and audio element when the user ends the session.
 - Handles transient disconnections, sustained connection loss, microphone termination and browser offline transitions without disturbing a newer connection attempt.
@@ -22,8 +24,9 @@ Add an optional online speech-to-speech path for Shericeri while preserving the 
 
 This is a voice-transport experiment, not yet the complete hybrid business assistant.
 
-- The Realtime session has **no AIBOSX business-data tools** and no transaction permissions.
-- It must not quote merchant-specific balances, sales, stock or financial reports because those records are not connected to this session.
+- The Realtime session has **no transaction tools** and no write permissions.
+- It may use only the server-loaded read-only snapshot and only the business domains marked `allowed`; it must not infer data for a domain marked `not_authorized`.
+- The snapshot is generated at session start, uses UTC reporting periods, and may be stale if the device has unsynchronized offline changes.
 - It cannot post, edit, approve or delete business records.
 - The endpoint bounds request size and upstream authentication/provider timeouts.
 - The endpoint requires a server-side OPENAI_API_KEY secret. If it is absent, it returns a clear configuration response and the existing voice path remains available.
@@ -36,8 +39,8 @@ This is a voice-transport experiment, not yet the complete hybrid business assis
 1. Verify the session issuer and browser WebRTC lifecycle in a non-production preview.
 2. Benchmark microphone startup, first audible response, interruption stop time and reconnect behavior on desktop Chrome and the Itel A06.
 3. Evaluate English, French, Kinyarwanda and Kiswahili voice quality independently. Do not claim equivalent language quality until tested.
-4. Add a server-controlled sideband for authorized AIBOSX business queries. The backend must retrieve and validate real business records before Shericeri speaks figures.
-5. Add confirmation-gated transaction tools only after business authorization, audit logging, idempotency and user confirmation are enforced server-side.
+4. Evaluate whether a narrow server-side sideband is needed for refreshed, question-specific read queries rather than relying on the session-start snapshot.
+5. Add confirmation-gated transaction workflows only after business authorization, audit logging, idempotency and explicit user confirmation are enforced server-side; do not expose writes directly to the Realtime model.
 6. Retain and test the local offline voice path for airplane mode and loss of connectivity.
 
 ## Release gates
@@ -51,13 +54,13 @@ This is a voice-transport experiment, not yet the complete hybrid business assis
 
 The existing `quick-service` Shericeri mode receives a business-context object from the browser. That is useful for the established chained assistant, but it is not an authoritative data source for a Realtime tool call: browser-supplied figures can be stale or altered.
 
-The next phase must therefore:
+The first read-only bridge is now implemented on the experimental branch:
 
-- Add a separate read-only business-context endpoint that validates the signed-in Supabase user and queries records using that user's JWT, so existing row-level security and per-domain merchant permissions remain in force.
-- Treat the client-supplied merchant ID only as a requested scope; confirm access through RLS before returning any data.
-- Derive financial facts from the authorized accounting ledger/reporting sources, not from figures invented by the voice model or copied from an untrusted client context.
-- Return explicit data coverage and freshness information, and distinguish unavailable permissions, missing records, stale offline data and zero-valued results.
-- Expose only narrow, typed read tools first. Do not give the Realtime model direct database credentials, a service-role key, or unrestricted SQL.
-- Keep all writes out of the Realtime tool surface. Any future write operation must use the existing authorized business workflow, audit trail, idempotency and explicit user confirmation.
+- `public.shericeri_read_business_context(uuid, integer)` is `SECURITY INVOKER`, uses the existing `private.user_can_access_merchant` checks for dashboard, sales, inventory and expense permissions, and is executable by authenticated users but not `anon`.
+- The Edge Function independently validates the Supabase user and forwards the same user JWT to the RPC. It does not use a service-role key.
+- The active merchant ID from the signed-in app is treated only as a requested scope; the database verifies access using the existing active device-session and merchant permission model.
+- The response contains exact decimal-string totals for UTC today, rolling 7 days and rolling 30 days; current inventory counts; a maximum of ten low-stock examples; source timestamps; and explicit offline-freshness limitations.
+- The Realtime session issuer loads this snapshot server-side and appends it as data-only context. If no merchant is selected, no snapshot is loaded and Shericeri is instructed not to claim access to business records.
+- No direct database credentials, service-role key, arbitrary SQL, customer PII or transaction tools are exposed to the Realtime model.
 
-Until this bridge is implemented and tested, the Realtime voice beta remains a conversational transport experiment and must not answer merchant-specific financial or inventory questions as though it has live business access.
+The bridge is applied to the isolated preview database only. It has not been deployed to production. The Realtime beta still requires live browser/device testing and a review of snapshot freshness behavior before release.
