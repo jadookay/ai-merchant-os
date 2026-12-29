@@ -10,6 +10,10 @@ on:
       - 'tests/shericeri-voice-pin-timing.test.mjs'
       - 'supabase/functions/quick-service/index.ts'
       - 'supabase/functions/shericeri-realtime-session/index.ts'
+      - 'supabase/functions/shericeri-business-context/index.ts'
+      - 'supabase/migrations/20261229*_shericeri_*.sql'
+      - 'tests/shericeri-realtime-language-guidance.test.mjs'
+      - 'tests/shericeri-business-context-security.test.mjs'
       - 'supabase/config.toml'
       - '.github/workflows/shericeri-voice-regression.yml'
   push:
@@ -21,6 +25,10 @@ on:
       - 'tests/shericeri-voice-pin-timing.test.mjs'
       - 'supabase/functions/quick-service/index.ts'
       - 'supabase/functions/shericeri-realtime-session/index.ts'
+      - 'supabase/functions/shericeri-business-context/index.ts'
+      - 'supabase/migrations/20261229*_shericeri_*.sql'
+      - 'tests/shericeri-realtime-language-guidance.test.mjs'
+      - 'tests/shericeri-business-context-security.test.mjs'
       - 'supabase/config.toml'
       - '.github/workflows/shericeri-voice-regression.yml'
 permissions:
@@ -36,7 +44,7 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check the Realtime session issuer
-        run: deno check supabase/functions/shericeri-realtime-session/index.ts
+      - name: Type-check Shericeri Realtime and business-context Edge Functions
+        run: deno check supabase/functions/shericeri-realtime-session/index.ts supabase/functions/shericeri-business-context/index.ts
       - name: Validate Shericeri voice selection and per-turn timing
         run: node --test tests/shericeri-voice-pin-timing.test.mjs tests/shericeri-realtime-language-guidance.test.mjs tests/shericeri-business-context-security.test.mjs tests/index-inline-js-syntax.test.mjs
