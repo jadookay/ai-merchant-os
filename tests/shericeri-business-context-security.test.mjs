@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const edge = await readFile(new URL('../supabase/functions/shericeri-business-context/index.ts', import.meta.url), 'utf8');
 const sql = await readFile(new URL('../supabase/migrations/20261229180001_shericeri_read_only_business_context.sql', import.meta.url), 'utf8');
 const periodsSql = await readFile(new URL('../supabase/migrations/20261229183000_shericeri_business_context_period_summaries.sql', import.meta.url), 'utf8');
+const clarifiedSql = await readFile(new URL('../supabase/migrations/20261229184000_shericeri_context_metric_clarifications.sql', import.meta.url), 'utf8');
 const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
 const session = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
@@ -80,4 +81,11 @@ test('business context provides separate exact UTC today, seven-day and thirty-d
   assert.ok(periodsSql.includes("'Sales and expense periods are UTC calendar today, rolling 7 days and rolling 30 days.'"));
   assert.ok(periodsSql.includes("security invoker"));
   assert.ok(!/\\b(insert\\s+into|update\\s+public\\.|delete\\s+from|truncate)\\b/i.test(periodsSql));
+});
+
+test('Shericeri labels sale-line margin and product expiry fields without overstating accounting coverage', () => {
+  assert.ok(clarifiedSql.includes("'sales_line_margin_before_expenses'"));
+  assert.ok(clarifiedSql.includes("'product_expiry_date_past_count'"));
+  assert.ok(clarifiedSql.includes('not net profit or an official ledger financial statement'));
+  assert.ok(!clarifiedSql.includes("'gross_profit'"));
 });
