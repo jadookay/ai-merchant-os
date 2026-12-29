@@ -276,3 +276,26 @@ test('the existing full-screen Talk control cannot start the standard pipeline o
   assert.ok(handler.includes('sheriRealtimeState.active||sheriRealtimeState.starting'));
   assert.ok(handler.includes('stopShericeriRealtime();return;'));
 });
+
+
+test('English, French, Kinyarwanda and Kiswahili remain selectable in every app and Shericeri language selector', () => {
+  for (const [id, options] of [
+    ['shericeriLang', ['en-US', 'fr-FR', 'rw-RW', 'sw-KE']],
+    ['sheriHeroLang', ['en-US', 'fr-FR', 'rw-RW', 'sw-KE']],
+    ['aibosLanguageSelect', ['en', 'rw', 'fr', 'sw']]
+  ]) {
+    const start = html.indexOf('id="' + id + '"');
+    assert.ok(start >= 0, 'missing language selector: ' + id);
+    const end = html.indexOf('</select>', start);
+    assert.ok(end > start, 'selector is not properly closed: ' + id);
+    const select = html.slice(start, end);
+    for (const value of options) {
+      assert.ok(select.includes('value="' + value + '"'), id + ' is missing ' + value);
+    }
+  }
+});
+
+test('Kiswahili is retained by app localization and maps to the Shericeri sw-KE voice locale', () => {
+  assert.ok(html.includes("const supported=['en','rw','fr','sw'];"));
+  assert.ok(html.includes("current==='sw'?'sw-KE':'en-US'"));
+});
