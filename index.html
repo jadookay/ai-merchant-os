@@ -5945,11 +5945,11 @@ async function shericeriRespond(transcript){
       if(progressiveEnglishSpeech&&!firstEnglishSentenceQueued){
         // Wait for a complete first sentence so speech never starts mid-word or
         // mid-thought. Avoid common abbreviations being mistaken for sentence ends.
-        const sentenceMatch=buffer.match(/^([\\s\\S]*?[.!?])(?=\\s|$)/);
+        const sentenceMatch=buffer.match(/^([\s\S]*?[.!?])(?=\s|$)/);
         if(sentenceMatch){
           const firstSentence=sentenceMatch[1].trim();
-          const lastToken=(firstSentence.match(/(?:^|\\s)([A-Za-z]{1,4}\\.)$/)||[])[1]||'';
-          const isAbbreviation=/^(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|e\\.g|i\\.e|vs)\\.$/i.test(lastToken);
+          const lastToken=(firstSentence.match(/(?:^|\s)([A-Za-z]{1,4}\.)$/)||[])[1]||'';
+          const isAbbreviation=/^(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|e\.g|i\.e|vs)\.$/i.test(lastToken);
           if(firstSentence&&!isAbbreviation){
             firstEnglishSentenceQueued=true;
             buffer=buffer.slice(sentenceMatch[0].length).trimStart();
