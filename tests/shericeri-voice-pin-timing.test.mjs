@@ -257,7 +257,7 @@ test('Shericeri Realtime transcript events are displayed separately from spoken 
 test('Shericeri Realtime session endpoint is protected by the Supabase JWT gateway', async () => {
   const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
   assert.ok(config.includes('[functions.shericeri-realtime-session]'));
-  assert.ok(config.includes('[functions.shericeri-realtime-session]\\nverify_jwt = true'));
+  assert.match(config, /\\[functions\\.shericeri-realtime-session\\]\\s+verify_jwt = true/);
 });
 
 
