@@ -6,6 +6,7 @@ const edge = await readFile(new URL('../supabase/functions/shericeri-business-co
 const sql = await readFile(new URL('../supabase/migrations/20261229181937_shericeri_read_only_business_context.sql', import.meta.url), 'utf8');
 const periodsSql = await readFile(new URL('../supabase/migrations/20261229182509_shericeri_business_context_period_summaries.sql', import.meta.url), 'utf8');
 const clarifiedSql = await readFile(new URL('../supabase/migrations/20261229182635_shericeri_context_metric_clarifications.sql', import.meta.url), 'utf8');
+const activitySql = await readFile(new URL('../supabase/migrations/20261229190000_shericeri_inventory_snapshot_activity_accuracy.sql', import.meta.url), 'utf8');
 const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
 const session = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
@@ -42,7 +43,8 @@ test('business context is read-only, bounded and exact about currency and covera
 
 test('business-context endpoint rejects invalid merchant IDs and unsupported windows', () => {
   assert.ok(edge.includes('!UUID.test(merchantId)'));
-  assert.ok(edge.includes('[1, 7, 30].includes(windowDays as number)'));
+  assert.ok(edge.includes('p_window_days: 30,'));
+  assert.ok(!edge.includes('body.windowDays'));
   assert.ok(edge.includes('new TextEncoder().encode(rawBody).byteLength > 2048'));
 });
 
@@ -88,4 +90,14 @@ test('Shericeri labels sale-line margin and product expiry fields without overst
   assert.ok(clarifiedSql.includes("'product_expiry_date_past_count'"));
   assert.ok(clarifiedSql.includes('not net profit or an official ledger financial statement'));
   assert.ok(!clarifiedSql.includes("'gross_profit'"));
+});
+
+test('inventory context does not mislabel product creation time as inventory activity', () => {
+  const inventoryStart = activitySql.indexOf('if v_inventory_allowed then');
+  const expensesStart = activitySql.indexOf('if v_expenses_allowed then', inventoryStart);
+  assert.ok(inventoryStart >= 0 && expensesStart > inventoryStart);
+  const inventorySection = activitySql.slice(inventoryStart, expensesStart);
+  assert.ok(!inventorySection.includes("'latest_activity_at'"));
+  assert.ok(!inventorySection.includes('max(p.created_at)'));
+  assert.ok(activitySql.includes("'generated_at', v_to"));
 });
