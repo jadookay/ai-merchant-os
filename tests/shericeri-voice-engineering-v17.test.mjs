@@ -182,7 +182,7 @@ test('SheriCeri spoken narration answers the user instead of reading the interfa
   assert.ok(quickService.includes("Never read menu or button labels, field names, headings"));
   assert.ok(quickService.includes('spoken section must be shorter than the display section'));
   assert.ok(quickService.includes('display section must add useful detail the spoken section omits'));
-  assert.ok(quickService.includes("Both sections must agree on facts and figures"));
+  assert.ok(quickService.includes('Preserve all source facts and ensure both sections agree exactly wherever they overlap'));
 });
 
 test('SheriCeri returns distinct spoken and display channels in one streamed model response', () => {
@@ -247,7 +247,7 @@ test('SheriCeri avoids canned AI identity disclaimers and robotic openings',()=>
 });
 
 test('English speech normalization spells out RWF amounts, cents and transaction counts',()=>{
- const start=preview.indexOf('// Convert figures into natural spoken English for TTS only.');
+ const start=preview.indexOf('// Convert figures into natural spoken English for TTS only;');
  const end=preview.indexOf('function sheriPrepareSpeechText(text,lang){',start);
  assert.ok(start>=0&&end>start,'speech number helpers are present');
  const helpers=preview.slice(start,end);
