@@ -3379,6 +3379,35 @@ function repeatCustomerCount(){return customerStats().filter(c=>c.visits>1).leng
 function revenue(){return state.sales.filter(x=>!x.voided).reduce((s,x)=>s+x.qty*x.price,0)}
 function cogs(){return state.sales.filter(x=>!x.voided).reduce((s,x)=>s+x.qty*(x.cost??0),0)}
 function totalExpenses(){return state.expenses.filter(x=>!x.deleted).reduce((s,x)=>s+Number(x.amount||0),0)}
+// Period summaries prevent lifetime totals from being presented as today's or quarter-to-date activity.
+function sheriPeriodFinanceSnapshot(now=new Date()){
+  const todayKey=sheriLocalDateKey(now),quarterMonth=Math.floor(now.getMonth()/3)*3;
+  const quarterStart=new Date(now.getFullYear(),quarterMonth,1),quarterStartKey=sheriLocalDateKey(quarterStart);
+  const quarterLabel=now.getFullYear()+' Q'+(Math.floor(now.getMonth()/3)+1);
+  const inRange=(value,start,end)=>{if(!value)return false;const d=new Date(value);if(!Number.isFinite(d.getTime()))return false;const key=sheriLocalDateKey(d);return key>=start&&key<=end;};
+  const summarize=(start,end)=>{
+    const rows=state.sales.filter(x=>!x.voided&&inRange(x.created_at,start,end));
+    const salesRevenue=rows.reduce((sum,x)=>sum+Number(x.qty||0)*Number(x.price||0),0);
+    const missingCostRows=rows.filter(x=>x.cost==null||!Number.isFinite(Number(x.cost)));
+    const knownCogs=rows.reduce((sum,x)=>sum+(x.cost==null?0:Number(x.qty||0)*Number(x.cost)),0);
+    const expenses=state.expenses.filter(x=>!x.deleted&&inRange(x.created_at,start,end)).reduce((sum,x)=>sum+Number(x.amount||0),0);
+    return {startDate:start,endDate:end,revenue:salesRevenue,knownCogs,expenses,transactions:rows.length,salesMissingCostCount:missingCostRows.length,estimatedNetProfit:missingCostRows.length?null:salesRevenue-knownCogs-expenses,profitStatus:missingCostRows.length?'incomplete_missing_sale_costs':'operational_estimate'};
+  };
+  return {today:summarize(todayKey,todayKey),quarterToDate:{...summarize(quarterStartKey,todayKey),quarter:quarterLabel}};
+}
+async function sheriFetchRwfUsdRate(){
+  try{
+    if(!navigator.onLine)return null;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
+    try{
+      const response=await fetch('https://open.er-api.com/v6/latest/RWF',{signal:controller.signal,cache:'no-store'});
+      if(!response.ok)return null;
+      const data=await response.json(),rate=Number(data?.rates?.USD);
+      if(data?.result!=='success'||!Number.isFinite(rate)||rate<=0)return null;
+      return {usdPerRwf:rate,base:'RWF',quote:'USD',rateDate:data.time_last_update_utc||data.time_last_update_unix||null,source:'open.er-api.com'};
+    }finally{clearTimeout(timer);}
+  }catch(_){return null;}
+}
 function osAccountingProfitSnapshot(){
   if(!Array.isArray(state.accounts)||!state.accounts.length||!Array.isArray(state.journalEntries)||typeof accReportTotals!=='function'||typeof accStatementTotal!=='function')return null;
   const balances=accReportTotals(null,sheriLocalDateKey(new Date()));
@@ -5069,8 +5098,17 @@ async function askAI(webSearch){
     ...(state.bills||[]).filter(x=>x.due_date).map(x=>({date:x.due_date,type:'bill_due',title:'Bill due: '+(x.bill_number||x.number||x.id),amount:x.total,reference:x.bill_number||x.number||x.id})),
     ...(state.recurringTransactions||[]).filter(x=>x.next_run).map(x=>({date:x.next_run,type:'recurring_transaction',title:x.description||x.name||'Recurring transaction',amount:x.amount||null}))
   ].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const periodFinance=sheriAiAccessScope().finance?sheriPeriodFinanceSnapshot():null;
+  const ledgerProfitSnapshot=sheriAiAccessScope().finance?osAccountingProfitSnapshot():null;
+  const asksForDollars=/\\b(usd|us dollars?|dollars?|\$)\\b/i.test(transcript);
+  const liveRwfUsdRate=asksForDollars&&String(state.merchant.currency||'RWF').toUpperCase()==='RWF'?await sheriFetchRwfUsdRate():null;
   const context={
     currentDateTime,currentTimeZone,businessCalendar:businessCalendar.filter(x=>x.type==='product_expiry'?sheriAiAccessScope().inventory:sheriAiAccessScope().finance),
+    // Unqualified totals are explicitly lifetime-to-date; use periodFinance for "today" and "this quarter".
+    allTime:{revenue:sheriAiAccessScope().finance?revenue():null,cogs:sheriAiAccessScope().finance?cogs():null,expenses:sheriAiAccessScope().expenses?totalExpenses():null,profit:sheriAiAccessScope().finance?profit():null,salesCount:sheriAiAccessScope().sales?state.sales.filter(s=>!s.voided).length:null},
+    periodFinance,
+    profitCalculation:ledgerProfitSnapshot?{basis:'accounting_ledger',salesRevenue:ledgerProfitSnapshot.salesRevenue,totalIncome:ledgerProfitSnapshot.totalIncome,costOfSales:ledgerProfitSnapshot.costOfSales,expenses:ledgerProfitSnapshot.expenses,grossProfit:ledgerProfitSnapshot.grossProfit,netProfit:ledgerProfitSnapshot.netProfit}: {basis:'operational_estimate',revenue:revenue(),cogs:cogs(),expenses:totalExpenses(),netProfit:revenue()-cogs()-totalExpenses()},
+    fxRate:liveRwfUsdRate,
     revenue:sheriAiAccessScope().finance?revenue():null,cogs:sheriAiAccessScope().finance?cogs():null,expenses:sheriAiAccessScope().expenses?totalExpenses():null,profit:sheriAiAccessScope().finance?profit():null,
     salesCount:sheriAiAccessScope().sales?state.sales.filter(s=>!s.voided).length:null,
     merchantName:state.merchant.name,merchantCategory:state.merchant.category,merchantTin:sheriAiAccessScope().finance?state.merchant.tin||null:null,fiscalYear:sheriAiAccessScope().finance?state.merchant.fiscal_year||null:null,country:state.merchant.country||'RW',currency:state.merchant.currency||'RWF',
