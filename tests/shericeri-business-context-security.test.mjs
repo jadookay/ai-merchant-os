@@ -9,7 +9,7 @@ const clarifiedSql = await readFile(new URL('../supabase/migrations/202612291826
 const activitySql = await readFile(new URL('../supabase/migrations/20261229183543_shericeri_inventory_snapshot_activity_accuracy.sql', import.meta.url), 'utf8');
 const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
 const session = await readFile(new URL('../supabase/functions/shericeri-realtime-session/index.ts', import.meta.url), 'utf8');
-const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const html = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 
 test('business-context Edge Function validates JWT and forwards the same user session to PostgREST', () => {
   assert.ok(edge.includes('supabase.auth.getUser(match[1])'));
