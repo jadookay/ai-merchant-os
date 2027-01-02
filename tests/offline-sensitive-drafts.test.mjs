@@ -105,7 +105,7 @@ test('V14-to-V15 migration uses a checksum-verified IndexedDB-only backup and sa
   assert.match(gradle,/if \(System\.getenv\('AIBOS_UPLOAD_STORE_FILE'\)\)/);
   assert.match(gradle,/signingConfig signingConfigs\.release/);
   assert.match(workflow,/AIBOS_UPLOAD_KEYSTORE_BASE64/);
-  assert.match(workflow,/AIBOSX-V15-Migration-Release/);
+  assert.match(workflow,/AIBOSX-V17-Speed-Auth-Legal-Release/);
   assert.match(workflow,/1f6f5a89477b9e6000809e848b0e1172440627508b044fb5e204ae9d4355a82d/);
 });
 
