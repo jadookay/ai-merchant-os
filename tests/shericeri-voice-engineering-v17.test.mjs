@@ -257,3 +257,13 @@ test('English speech normalization spells out RWF amounts, cents and transaction
  assert.equal(api.sheriNormalizeEnglishSpeechNumbers('RF 25,300'),'twenty-five thousand three hundred Rwandan francs');
  assert.equal(api.sheriNormalizeEnglishSpeechNumbers('USD 1,250.50'),'one thousand two hundred fifty US dollars and fifty cents');
 });
+
+test('English speech output contains no numeric digit strings after normalization',()=>{
+ const start=preview.indexOf('// Convert figures into natural spoken English for TTS only;');
+ const end=preview.indexOf('function sheriPrepareSpeechText(text,lang){',start);
+ const api=runInNewContext(preview.slice(start,end)+';({sheriNormalizeEnglishSpeechNumbers})');
+ const spoken=api.sheriNormalizeEnglishSpeechNumbers('Profit RF 2,611,136.9314; costs RF 6,114,844.8286; expenses RF 25,300.');
+ assert.doesNotMatch(spoken,/\\d/);
+ assert.match(spoken,/two million six hundred eleven thousand/);
+ assert.match(spoken,/ninety-three centimes/);
+});
