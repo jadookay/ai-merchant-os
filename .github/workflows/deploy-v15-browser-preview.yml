@@ -1,11 +1,12 @@
 name: Deploy AIBOSX V17 browser preview
-# Publish the isolated V15 browser app from the current V17 upgrade branch.
+# Publish the isolated V17 browser app from approved preview branches.
 
 on:
   push:
     branches:
       - work/v15-mainline-continuation-2026-12-26
       - work/v16-speed-auth-legal-2026-12-28
+      - repair/v17-release-gates-2027-01-02
     paths:
       - 'preview-live/**'
       - '.github/workflows/deploy-v15-browser-preview.yml'
@@ -17,7 +18,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: aibosx-v15-browser-preview
+  group: aibosx-v17-browser-preview
   cancel-in-progress: true
 
 jobs:
@@ -40,6 +41,6 @@ jobs:
         with:
           path: preview-live
 
-      - name: Publish V15 browser preview
+      - name: Publish V17 browser preview
         id: deployment
         uses: actions/deploy-pages@v4
