@@ -1,0 +1,56 @@
+name: SheriCeri V17 Voice Regression
+
+on:
+  push:
+    branches:
+      - work/v16-speed-auth-legal-2026-12-28
+    paths:
+      - 'preview-live/index.html'
+      - 'supabase/functions/quick-service/index.ts'
+      - 'supabase/functions/shericeri-realtime-session/index.ts'
+      - 'supabase/functions/shericeri-business-context/index.ts'
+      - 'supabase/config.toml'
+      - 'tests/shericeri-voice-engineering-v17.test.mjs'
+      - 'tests/shericeri-realtime-language-guidance.test.mjs'
+      - 'tests/shericeri-business-context-security.test.mjs'
+      - '.github/workflows/shericeri-voice-regression.yml'
+  pull_request:
+    branches:
+      - work/v16-speed-auth-legal-2026-12-28
+    paths:
+      - 'preview-live/index.html'
+      - 'supabase/functions/quick-service/index.ts'
+      - 'supabase/functions/shericeri-realtime-session/index.ts'
+      - 'supabase/functions/shericeri-business-context/index.ts'
+      - 'supabase/config.toml'
+      - 'tests/shericeri-voice-engineering-v17.test.mjs'
+      - 'tests/shericeri-realtime-language-guidance.test.mjs'
+      - 'tests/shericeri-business-context-security.test.mjs'
+      - '.github/workflows/shericeri-voice-regression.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shericeri-v17-voice-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  voice-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out V17 source
+        uses: actions/checkout@v4
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check SheriCeri Edge Functions
+        run: deno check supabase/functions/quick-service/index.ts supabase/functions/shericeri-realtime-session/index.ts supabase/functions/shericeri-business-context/index.ts
+      - name: Run focused SheriCeri V17 voice and security regressions
+        run: node --test tests/shericeri-voice-engineering-v17.test.mjs tests/shericeri-realtime-language-guidance.test.mjs tests/shericeri-business-context-security.test.mjs
