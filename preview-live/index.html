@@ -5100,7 +5100,7 @@ async function askAI(webSearch){
   ].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const periodFinance=sheriAiAccessScope().finance?sheriPeriodFinanceSnapshot():null;
   const ledgerProfitSnapshot=sheriAiAccessScope().finance?osAccountingProfitSnapshot():null;
-  const asksForDollars=/\\b(usd|us dollars?|dollars?|\$)\\b/i.test(transcript);
+  const asksForDollars=/(usd|us dollars?|dollars?|\\$)/i.test(transcript);
   const liveRwfUsdRate=asksForDollars&&String(state.merchant.currency||'RWF').toUpperCase()==='RWF'?await sheriFetchRwfUsdRate():null;
   const context={
     currentDateTime,currentTimeZone,businessCalendar:businessCalendar.filter(x=>x.type==='product_expiry'?sheriAiAccessScope().inventory:sheriAiAccessScope().finance),
