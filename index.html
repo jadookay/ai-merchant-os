@@ -5313,23 +5313,24 @@ function sheriEnglishIntegerWords(value){
 }
 function sheriSpeakNumberToken(raw){
   const clean=String(raw).replace(/,/g,'');
-  if(!/^\d+(?:\.\d+)?$/.test(clean))return raw;
-  const [whole,fraction]=clean.split('.');
-  const words=sheriEnglishIntegerWords(Number(whole));
+  if(!/^-?\d+(?:\.\d+)?$/.test(clean))return raw;
+  const negative=clean.startsWith('-');
+  const unsigned=negative?clean.slice(1):clean;
+  const [whole,fraction]=unsigned.split('.');
+  const words=(negative?'minus ':'')+sheriEnglishIntegerWords(Number(whole));
   return fraction?words+' point '+fraction.split('').map(d=>sheriEnglishIntegerWords(Number(d))).join(' '):words;
 }
 function sheriPrepareSpeechText(text,lang){
   let out=String(text||'').trim();
   const code=String(lang||'en').toLowerCase().split('-')[0];
-  // First release: English number/currency speech. Other language paths retain
-  // their original text until their locale-specific number grammar is applied.
+  // English speech conversion only; other languages keep their original text
+  // until their locale-specific number grammar has been validated.
   if(code==='en'){
-    out=out.replace(/\b(?:RF|RWF)\s*([\d,]+(?:\.\d+)?)/gi,(_,amount)=>{
-      const clean=amount.replace(/,/g,'');
-      const [whole,fraction]=clean.split('.');
-      return sheriEnglishIntegerWords(Number(whole))+' Rwandan francs'+(fraction?' and '+sheriEnglishIntegerWords(Number(fraction))+' centimes':'');
+    out=out.replace(/\b(?:RF|RWF)\s*(-?[\d,]+(?:\.\d+)?)/gi,(_,amount)=>{
+      const spoken=sheriSpeakNumberToken(amount);
+      return spoken+' Rwandan francs';
     });
-    out=out.replace(/\b\d[\d,]*(?:\.\d+)?\b/g,match=>sheriSpeakNumberToken(match));
+    out=out.replace(/-?\b\d[\d,]*(?:\.\d+)?\b/g,match=>sheriSpeakNumberToken(match));
     out=out.replace(/%/g,' percent');
   }
   if(/^rw/i.test(String(lang||''))){
