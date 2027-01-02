@@ -196,3 +196,33 @@ test('SheriCeri returns distinct spoken and display channels in one streamed mod
   assert.ok(preview.includes('format fallback used; no answer discarded'));
   assert.ok(preview.includes('const dualStart='), 'The dual channel uses one existing response stream');
 });
+
+
+test('SheriCeri financial context separates today, quarter-to-date and lifetime totals', () => {
+  assert.ok(preview.includes('function sheriPeriodFinanceSnapshot(now=new Date())'));
+  assert.ok(preview.includes('periodFinance.today'));
+  assert.ok(preview.includes('periodFinance.quarterToDate'));
+  assert.ok(preview.includes('allTime:'));
+  assert.ok(preview.includes('salesMissingCostCount'));
+  assert.ok(preview.includes('estimatedNetProfit'));
+});
+
+test('SheriCeri profit explanations use one reconciled accounting basis', () => {
+  assert.ok(preview.includes('profitCalculation:ledgerProfitSnapshot?'));
+  assert.ok(preview.includes("basis:'accounting_ledger'"));
+  assert.ok(preview.includes('ledgerProfitSnapshot.totalIncome'));
+  assert.ok(quickService.includes('FINANCIAL PERIOD AND RECONCILIATION RULES'));
+  assert.ok(quickService.includes('never salesRevenue minus those values'));
+  assert.ok(quickService.includes('Never mix a profit value from one basis with cost/expense figures from another'));
+});
+
+test('USD conversions require a live sourced RWF/USD rate', () => {
+  assert.ok(preview.includes("https://open.er-api.com/v6/latest/RWF"));
+  assert.ok(preview.includes('fxRate:liveRwfUsdRate'));
+  assert.ok(quickService.includes('if no current fxRate is supplied, say a reliable live conversion is unavailable'));
+});
+
+test('spoken and display answers must be meaningfully distinct', () => {
+  assert.ok(quickService.includes('The spoken section must be shorter than the display section'));
+  assert.ok(quickService.includes('Do not repeat the spoken section verbatim as the entire display section'));
+});
