@@ -1017,7 +1017,7 @@ test("Android APK keeps the existing AIBOSX package identity while loading isola
   assert.ok(gradle.includes("rw.v14.5.0-rc.6.json"));
   assert.ok(gradle.includes("fr.v14.5.0-rc.6.json"));
   assert.ok(gradle.includes("sw.v14.5.0-rc.6.json"));
-  assert.ok(manifest.includes('android:label="AIBOSX"'));
+  assert.ok(manifest.includes('android:label="AIBOSX Offline V15"'));
   assert.ok(manifest.includes('android:icon="@drawable/aibosx_logo"'));
   assert.ok(manifest.includes('android:roundIcon="@drawable/aibosx_logo"'));
   assert.ok(activity.includes("onRenderProcessGone"));
