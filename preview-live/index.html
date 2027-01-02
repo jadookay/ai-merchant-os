@@ -3390,7 +3390,7 @@ function sheriPeriodFinanceSnapshot(now=new Date()){
     const salesRevenue=rows.reduce((sum,x)=>sum+Number(x.qty||0)*Number(x.price||0),0);
     const missingCostRows=rows.filter(x=>x.cost==null||!Number.isFinite(Number(x.cost)));
     const knownCogs=rows.reduce((sum,x)=>sum+(x.cost==null?0:Number(x.qty||0)*Number(x.cost)),0);
-    const expenses=state.expenses.filter(x=>!x.deleted&&inRange(x.created_at,start,end)).reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const expenses=state.expenses.filter(x=>!x.deleted&&inRange(x.created_at||x.date||x.expense_date,start,end)).reduce((sum,x)=>sum+Number(x.amount||0),0);
     return {startDate:start,endDate:end,revenue:salesRevenue,knownCogs,expenses,transactions:rows.length,salesMissingCostCount:missingCostRows.length,estimatedNetProfit:missingCostRows.length?null:salesRevenue-knownCogs-expenses,profitStatus:missingCostRows.length?'incomplete_missing_sale_costs':'operational_estimate'};
   };
   return {today:summarize(todayKey,todayKey),quarterToDate:{...summarize(quarterStartKey,todayKey),quarter:quarterLabel}};
@@ -5107,7 +5107,7 @@ async function askAI(webSearch){
     // Unqualified totals are explicitly lifetime-to-date; use periodFinance for "today" and "this quarter".
     allTime:{revenue:sheriAiAccessScope().finance?revenue():null,cogs:sheriAiAccessScope().finance?cogs():null,expenses:sheriAiAccessScope().expenses?totalExpenses():null,profit:sheriAiAccessScope().finance?profit():null,salesCount:sheriAiAccessScope().sales?state.sales.filter(s=>!s.voided).length:null},
     periodFinance,
-    profitCalculation:ledgerProfitSnapshot?{basis:'accounting_ledger',salesRevenue:ledgerProfitSnapshot.salesRevenue,totalIncome:ledgerProfitSnapshot.totalIncome,costOfSales:ledgerProfitSnapshot.costOfSales,expenses:ledgerProfitSnapshot.expenses,grossProfit:ledgerProfitSnapshot.grossProfit,netProfit:ledgerProfitSnapshot.netProfit}: {basis:'operational_estimate',revenue:revenue(),cogs:cogs(),expenses:totalExpenses(),netProfit:revenue()-cogs()-totalExpenses()},
+    profitCalculation:ledgerProfitSnapshot?{basis:'accounting_ledger',salesRevenue:ledgerProfitSnapshot.salesRevenue,totalIncome:ledgerProfitSnapshot.totalIncome,costOfSales:ledgerProfitSnapshot.costOfSales,expenses:ledgerProfitSnapshot.expenses,grossProfit:ledgerProfitSnapshot.grossProfit,netProfit:ledgerProfitSnapshot.netProfit}: {basis:'operational_estimate',revenue:revenue(),cogs:cogs(),expenses:totalExpenses(),salesMissingCostCount:state.sales.filter(s=>!s.voided&&(s.cost==null||!Number.isFinite(Number(s.cost)))).length,netProfit:state.sales.some(s=>!s.voided&&(s.cost==null||!Number.isFinite(Number(s.cost))))?null:revenue()-cogs()-totalExpenses()},
     fxRate:liveRwfUsdRate,
     revenue:sheriAiAccessScope().finance?revenue():null,cogs:sheriAiAccessScope().finance?cogs():null,expenses:sheriAiAccessScope().expenses?totalExpenses():null,profit:sheriAiAccessScope().finance?profit():null,
     salesCount:sheriAiAccessScope().sales?state.sales.filter(s=>!s.voided).length:null,
