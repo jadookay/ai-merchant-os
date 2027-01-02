@@ -97,9 +97,9 @@ test('Shericeri source audit records current language and voice release blockers
   const lang=app.slice(app.indexOf('function sheriLanguageKey()'),app.indexOf('function sheriTapGreeting()'));
   assert.match(lang,/return \/\^fr\/i\.test\(l\)\?'fr':\/\^rw\/i\.test\(l\)\?'rw':'en'/);
   assert.doesNotMatch(lang,/sw/);
-  assert.match(app,/<option value="rw-RW" disabled>Kinyarwanda — pack in progress<\/option>/);
-  assert.match(app,/<option value="sw-KE" disabled>Kiswahili — pack in progress<\/option>/);
-  assert.match(app,/<option value="fr-FR" disabled>Français — pack in progress<\/option>/);
+  assert.match(app,/<option value="rw-RW"(?! disabled)>Kinyarwanda<\/option>/);
+  assert.match(app,/<option value="sw-KE"(?! disabled)>Kiswahili<\/option>/);
+  assert.match(app,/<option value="fr-FR"(?! disabled)>Français<\/option>/);
   assert.ok(app.includes("if(/^rw/i.test(requestedLang))"));
   assert.ok(app.includes("Kinyarwanda native bridge required — no browser fallback"));
 });
@@ -111,7 +111,7 @@ test('Kinyarwanda speech-to-text still uses its dedicated route while other lang
 
 test('Shericeri first-response path is not silently treated as device-certified by these tests',()=>{
   assert.ok(app.includes('getUserMedia permission latency'));
-  assert.ok(app.includes('Mic ready → first speech'));
+  assert.ok(app.includes('Session mic ready → first audible response'));
   assert.ok(app.includes('Turn → first audible response'));
   // The source exposes instrumentation, but CI does not launch real microphones or speakers.
   assert.ok(app.includes('navigator.mediaDevices.getUserMedia'));
