@@ -7350,9 +7350,18 @@ async function shericeriRespond(transcript){
       dualPending=dualPending.slice(start+dualDisplayStart.length);channelMode='display';
     }
     if(channelMode==='display'){
-      const end=dualPending.indexOf(dualDisplayEnd),visible=end>=0?dualPending.slice(0,end):dualPending;
-      if(visible){fullAnswer+=visible;renderSheriDisplay();}
-      if(end>=0){dualPending='';channelMode='complete';}
+      const end=dualPending.indexOf(dualDisplayEnd);
+      if(end>=0){
+        const visible=dualPending.slice(0,end);
+        if(visible){fullAnswer+=visible;renderSheriDisplay();}
+        dualPending='';channelMode='complete';
+      }else{
+        // Retain a possible split closing marker across network chunks.
+        const safeLength=Math.max(0,dualPending.length-dualDisplayEnd.length+1);
+        const visible=dualPending.slice(0,safeLength);
+        dualPending=dualPending.slice(safeLength);
+        if(visible){fullAnswer+=visible;renderSheriDisplay();}
+      }
     }
   }
 
@@ -7456,6 +7465,7 @@ async function shericeriRespond(transcript){
   }
 
   if(channelMode==='undecided'&&rawResponse){channelMode='legacy';processLegacySheriText(rawResponse);rawResponse='';}
+  if(channelMode==='display'&&dualPending){fullAnswer+=dualPending;dualPending='';renderSheriDisplay();channelMode='complete';}
   if(channelMode==='spoken'||channelMode==='display-marker'){
     const fallbackText=(rawResponse||dualStart+spokenResponse+dualPending).replace(/\\[\\[\\/?SHERI_(?:SPOKEN|DISPLAY)\\]\\]/g,'').trim();
     if(!fullAnswer)fullAnswer=fallbackText;
