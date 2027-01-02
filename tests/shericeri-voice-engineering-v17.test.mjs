@@ -103,6 +103,13 @@ test('spoken currency names follow the merchant currency and selected voice lang
   assert.ok(preview.includes('const spokenCurrency=sheriSpokenCurrencyLabel(currency,lang)'));
 });
 
+test('first-audio diagnostics are captured once per turn, not overwritten by later chunks', () => {
+  assert.ok(preview.includes('let sheriFirstAudibleTurnId=0;'));
+  assert.ok(preview.includes('if(!sheriTtsQueuedAt)sheriTtsQueuedAt=performance.now();'));
+  assert.ok(preview.includes('else if(sheriFirstAudibleTurnId!==turnId)'));
+  assert.ok(preview.includes('Session mic ready → first audible response'));
+});
+
 test('mood classification is passed into conversational delivery instructions', () => {
   assert.ok(quickService.includes('const conversationDelivery ='));
   assert.ok(quickService.includes('SUPPORTIVE: acknowledge the difficulty'));
