@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Script } from 'node:vm';
+import { Script, runInNewContext } from 'node:vm';
 
 const preview = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const quickService = readFileSync(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
@@ -244,4 +244,16 @@ test('SheriCeri avoids canned AI identity disclaimers and robotic openings',()=>
  assert.ok(quickService.includes('Never begin ordinary business answers by introducing yourself'));
  assert.ok(quickService.includes('vary sentence rhythms'));
  assert.ok(quickService.includes('never output digits in the spoken TTS channel'));
+});
+
+test('English speech normalization spells out RWF amounts, cents and transaction counts',()=>{
+ const start=preview.indexOf('// Convert figures into natural spoken English for TTS only.');
+ const end=preview.indexOf('function sheriPrepareSpeechText(text,lang){',start);
+ assert.ok(start>=0&&end>start,'speech number helpers are present');
+ const helpers=preview.slice(start,end);
+ const api=runInNewContext(helpers+';({sheriNormalizeEnglishSpeechNumbers})');
+ assert.equal(api.sheriNormalizeEnglishSpeechNumbers('RF 9,124,881.76 across 79 transactions'),'nine million one hundred twenty-four thousand eight hundred eighty-one Rwandan francs and seventy-six centimes across seventy-nine transactions');
+ assert.equal(api.sheriNormalizeEnglishSpeechNumbers('RWF 2,611,136.9314'),'two million six hundred eleven thousand one hundred thirty-six Rwandan francs and ninety-three centimes');
+ assert.equal(api.sheriNormalizeEnglishSpeechNumbers('RF 25,300'),'twenty-five thousand three hundred Rwandan francs');
+ assert.equal(api.sheriNormalizeEnglishSpeechNumbers('USD 1,250.50'),'one thousand two hundred fifty US dollars and fifty cents');
 });
