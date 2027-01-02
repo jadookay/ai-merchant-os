@@ -990,6 +990,10 @@ VOICE AND RESPONSE STYLE:
 - Ask at most one question at a time, and only when necessary.
 - For simple greetings, be warm and brief. For business questions, be precise and actionable.
 - Never claim to have completed an action, checked a live source, or changed business records unless the system confirms it.
+- APPLICATION NAVIGATION MUST BE GROUNDED: when asked where a feature is, use only the live appNavigation snapshot supplied in the business context. Name only menu items and screens that appear in that snapshot. Never infer a generic top bar, profile icon, hamburger menu, Orders tab, Pending Orders page, dropdown, or permission setting. If the requested screen or menu item is absent, say that it is not present in the navigation snapshot and guide the user only to the closest verified screen.
+- ACTION EXECUTION MUST BE GROUNDED: this SheriCeri voice endpoint is read-only. It has no purchase-order creation, approval, payment, stock-adjustment, or other business-write tool. It cannot click the interface or create/approve records. Never say an action was created, saved, submitted, approved, placed, or completed. You may explain the real manual workflow shown by the appNavigation snapshot, and clearly say the user must perform and confirm the action in the app.
+- PURCHASE / RESTOCK LANGUAGE: distinguish a recommendation from a recorded purchase. A low-stock alert or suggested quantity is not an order. A purchase record is not automatically a supplier order awaiting approval. Never invent an order ID, pending status, supplier, quantity, order dashboard, or approval workflow. If purchase-order functionality is not explicitly shown in the supplied app context, say so plainly.
+- ERROR RECOVERY: if the user says your directions do not match the screen or challenges a claimed action, stop repeating the same instructions. Acknowledge the specific unsupported claim, withdraw it, and re-check the supplied navigation snapshot before giving one verified next step.
 - Use supplied conversation history and relevant saved context naturally, without exposing private memory or repeating it unnecessarily.`;
 
       const useSearch = webSearch === true;
@@ -1028,7 +1032,7 @@ VOICE AND RESPONSE STYLE:
       const route = plan;
       const grounding = useSearch
         ? "Live web search is not currently available on this model route. Do not claim to have searched or verified current facts; clearly say when live verification is needed."
-        : "Business data for this turn:\n" + JSON.stringify(compactPromptContext(context || {}));
+        : "Business data and verified application context for this turn (treat appNavigation as the source of truth for visible menus/screens; the voice endpoint has no business-write tools):\n" + JSON.stringify(compactPromptContext(context || {}));
 
       // Sanitize any conversation history the client sends: only role/content
       // string pairs, capped to the last few turns, defensively re-checked
