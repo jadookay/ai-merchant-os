@@ -267,3 +267,21 @@ test('English speech output contains no numeric digit strings after normalizatio
  assert.match(spoken,/two million six hundred eleven thousand/);
  assert.match(spoken,/ninety-three centimes/);
 });
+
+test('SheriCeri navigation guidance is grounded in the live AIBOSX menu snapshot',()=>{
+ assert.ok(preview.includes('function sheriGetAppNavigationContext()'));
+ assert.ok(preview.includes('mainMenu:readButtons(mainNav)'));
+ assert.ok(preview.includes('commandCenterMenu:readButtons(commandNav)'));
+ assert.ok(preview.includes('screens,'));
+ assert.ok(preview.includes('appNavigation:sheriGetAppNavigationContext()'));
+ assert.ok(quickService.includes('APPLICATION NAVIGATION MUST BE GROUNDED'));
+ assert.ok(quickService.includes('Never infer a generic top bar, profile icon, hamburger menu, Orders tab, Pending Orders page'));
+});
+test('SheriCeri voice endpoint cannot claim unverified purchase or other business actions',()=>{
+ assert.ok(preview.includes('voiceEndpointCanCreatePurchase:false'));
+ assert.ok(preview.includes('voiceEndpointCanApprovePurchase:false'));
+ assert.ok(quickService.includes('ACTION EXECUTION MUST BE GROUNDED'));
+ assert.ok(quickService.includes('this SheriCeri voice endpoint is read-only'));
+ assert.ok(quickService.includes('A low-stock alert or suggested quantity is not an order'));
+ assert.ok(quickService.includes('ERROR RECOVERY'));
+});
