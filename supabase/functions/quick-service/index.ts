@@ -1064,7 +1064,7 @@ VOICE AND RESPONSE STYLE:
         const streamed = await streamGroqText(apiKey, {
           model,
           temperature: 0.7,
-          max_tokens: plan.complexity === "complex" ? 220 : 150,
+          max_tokens: plan.complexity === "complex" ? 360 : 240,
           reasoning_effort: plan.complexity === "complex" ? "medium" : "low",
           messages: [
             { role: "system", content: SHERICERI_PERSONA + "\n\n" + languageInstruction + "\n\n" + conversationDelivery + "\n\n" + grounding + memoryContext },
