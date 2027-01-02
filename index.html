@@ -5330,6 +5330,7 @@ function sheriPrepareSpeechText(text,lang){
       return sheriEnglishIntegerWords(Number(whole))+' Rwandan francs'+(fraction?' and '+sheriEnglishIntegerWords(Number(fraction))+' centimes':'');
     });
     out=out.replace(/\b\d[\d,]*(?:\.\d+)?\b/g,match=>sheriSpeakNumberToken(match));
+    out=out.replace(/%/g,' percent');
   }
   if(/^rw/i.test(String(lang||''))){
     // Keep sentence punctuation: Kinyarwanda TTS needs natural pauses and
