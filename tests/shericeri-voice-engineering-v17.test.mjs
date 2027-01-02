@@ -174,3 +174,12 @@ test('original 29 December multilingual phrase bank is preserved in full', () =>
     assert.ok(quickService.includes(phrase), 'Original 29 December expression missing: ' + phrase);
   }
 });
+
+
+test('SheriCeri spoken narration answers the user instead of reading the interface', () => {
+  assert.ok(quickService.includes("rather than narrating the interface"));
+  assert.ok(quickService.includes("never read menu or button labels, field names, section headings"));
+  assert.ok(quickService.includes("not every visible data point"));
+  assert.ok(quickService.includes("do not recite the whole report"));
+  assert.ok(quickService.includes("Keep every amount, date, product name and business figure you do mention exact"));
+});
