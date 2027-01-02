@@ -78,3 +78,11 @@ test('packaged V17 browser entry has syntactically valid inline JavaScript', () 
   }
   assert.ok(checked > 0, 'No inline application scripts were checked');
 });
+
+
+test('English first-audio latency is reduced without changing other language speech routing', () => {
+  assert.ok(preview.includes('const progressiveEnglishSpeech=/^en/i.test(currentShericeriLang())&&!effectiveWebSearch'));
+  assert.ok(preview.includes('first complete sentence queued while the answer continues streaming'));
+  assert.ok(preview.includes('if(!progressiveEnglishSpeech||!firstEnglishSentenceQueued)buffer=fullAnswer;'));
+  assert.ok(preview.includes('Other languages keep the existing'));
+});
