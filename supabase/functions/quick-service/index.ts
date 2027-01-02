@@ -86,7 +86,7 @@ function compactPromptValue(value: unknown, depth = 0, key = ""): unknown {
     if (/image|base64|data_url|audio_blob|binary/i.test(key)) return "[omitted]";
     return value.slice(0, 140);
   }
-  if (Array.isArray(value)) return value.slice(-6).map((item) => compactPromptValue(item, depth + 1, key));
+  if (Array.isArray(value)) return (/(menu|screen|navigation)/i.test(key) ? value.slice(0, 20) : value.slice(-6)).map((item) => compactPromptValue(item, depth + 1, key));
   if (typeof value === "object") {
     if (depth >= 4) return "[nested details omitted]";
     const entries = Object.entries(value as Record<string, unknown>)
