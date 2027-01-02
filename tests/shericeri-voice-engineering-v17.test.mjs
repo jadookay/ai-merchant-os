@@ -285,3 +285,7 @@ test('SheriCeri voice endpoint cannot claim unverified purchase or other busines
  assert.ok(quickService.includes('A low-stock alert or suggested quantity is not an order'));
  assert.ok(quickService.includes('ERROR RECOVERY'));
 });
+
+test('SheriCeri grounding preserves the full app menu instead of truncating its first entries',()=>{
+ assert.ok(quickService.includes('/(menu|screen|navigation)/i.test(key) ? value.slice(0, 20) : value.slice(-6)'));
+});
