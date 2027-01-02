@@ -125,7 +125,7 @@ test("AI Advisor, extraction and Shericeri use the deployed quick-service functi
   assert.match(html, /functions\/v1\/quick-service/);
   assert.match(quickService, /mode === "shericeri"/);
   assert.match(quickService, /LANGUAGE REQUIREMENT — KINYARWANDA:[\s\S]*?Do NOT draft in English\/French and translate sentence-by-sentence/);
-  assert.match(quickService, /LANGUAGE REQUIREMENT: Reply entirely in clear, natural French/);
+  assert.match(quickService, /LANGUAGE REQUIREMENT — FRENCH: Reply entirely in idiomatic, conversational French/);
   assert.doesNotMatch(html, /sb\.functions\.invoke\('advisor',\{body:\{mode:'(?:extract|barcode|extract_batch|organize_import)/);
 });
 
