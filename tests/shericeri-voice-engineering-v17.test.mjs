@@ -39,3 +39,28 @@ test('emotional interjections are contextual and never forced', () => {
   assert.match(quickService, /Never celebrate bad news, losses, mistakes, distress/);
   assert.match(quickService, /Never use interjections to pretend to have human experiences or feelings/);
 });
+
+
+test('all four SheriCeri voice languages remain selectable in both voice surfaces', () => {
+  for (const id of ['shericeriLang', 'sheriHeroLang']) {
+    const start = preview.indexOf('id="' + id + '"');
+    assert.ok(start >= 0, 'Missing language selector ' + id);
+    const end = preview.indexOf('</select>', start);
+    const selector = preview.slice(start, end);
+    for (const locale of ['en-US', 'fr-FR', 'rw-RW', 'sw-KE']) {
+      assert.ok(selector.includes('value="' + locale + '"'), id + ' is missing ' + locale);
+    }
+    assert.doesNotMatch(selector, /<option[^>]*disabled/);
+  }
+});
+
+test('Realtime beta is opt-in and keeps the standard offline voice route', () => {
+  assert.ok(preview.includes('id="shericeriRealtimeBtn"'));
+  assert.ok(preview.includes('id="sheriHeroRealtimeBtn"'));
+  assert.ok(preview.includes('function startShericeriRealtime()'));
+  assert.ok(preview.includes('function stopShericeriRealtime(message)'));
+  assert.ok(preview.includes('Your existing offline Shericeri remains available'));
+  assert.ok(preview.includes('/functions/v1/shericeri-realtime-session'));
+  assert.ok(preview.includes('echoCancellation:true'));
+  assert.ok(preview.includes('noiseSuppression:true'));
+});
