@@ -5802,6 +5802,7 @@ function sheriSyncLangSelectors(source){
   if(hero&&hero.value!==value)hero.value=value;
   /* App display language is independent from Shericeri speech language. */
   if(typeof sheriDiagSet==='function')sheriDiagSet('Selected language',value);
+  if(typeof sheriRealtimeSetButtons==='function')sheriRealtimeSetButtons(!!sheriRealtimeState?.active,!!sheriRealtimeState?.starting);
   try{ ensureVoicesLoaded().then(()=>{
     const v=pickVoice(value);
     if(typeof sheriDiagSet==='function')sheriDiagSet('Selected TTS voice',v?`${v.name} (${v.lang})`:(sheriIsKinyarwanda()?'No rw-RW voice exposed; bridge/device fallback required':'platform default'));
@@ -5824,6 +5825,7 @@ function sheriRealtimeSetButtons(active,starting=false){
   if(page){page.textContent=label;page.disabled=starting;}
   if(hero){hero.textContent=starting?sheriLocalized('Connecting…','Connexion…','Guhuza…','Inaunganisha…'):(active?sheriLocalized('⏹ Stop real-time','⏹ Arrêter la voix en temps réel','⏹ Hagarika ijwi ryo kuri internet','⏹ Simamisha sauti ya moja kwa moja'):'⚡ '+sheriLocalized('Real-time beta','Temps réel bêta','Igerageza ry’ijwi ryo kuri internet','Beta ya sauti ya moja kwa moja'));hero.disabled=starting;}
 }
+sheriRealtimeSetButtons(false,false);
 function sheriRealtimeAddMessage(role,text){
   const value=String(text||'').trim();if(!value)return;
   const box=document.getElementById('shericeriMessages');if(!box)return;
@@ -5840,7 +5842,7 @@ function sheriRealtimeCleanupResources(current){
 }
 function sheriRealtimeHandleEvent(raw){
   let event;try{event=JSON.parse(raw)}catch(_){return}
-  if(event.type==='input_audio_buffer.speech_started'){setSheriStatus('Listening…');return;}
+  if(event.type==='input_audio_buffer.speech_started'){setSheriStatus(sheriLocalized('Listening…','À l’écoute…','Ndakumva…','Ninasikiliza…'));return;}
   if(event.type==='conversation.item.input_audio_transcription.completed'&&event.transcript){
     sheriRealtimeAddMessage('user',event.transcript);return;
   }
@@ -5851,11 +5853,11 @@ function sheriRealtimeHandleEvent(raw){
     const transcript=String(event.transcript||sheriRealtimeState.pendingTranscript||'').trim();
     if(transcript)sheriRealtimeAddMessage('ai',transcript);
     sheriRealtimeState.pendingTranscript='';
-    setSheriStatus('Listening…');return;
+    setSheriStatus(sheriLocalized('Listening…','À l’écoute…','Ndakumva…','Ninasikiliza…'));return;
   }
   if(event.type==='response.done'){
     if(sheriRealtimeState.pendingTranscript.trim())sheriRealtimeAddMessage('ai',sheriRealtimeState.pendingTranscript);
-    sheriRealtimeState.pendingTranscript='';setSheriStatus('Listening…');return;
+    sheriRealtimeState.pendingTranscript='';setSheriStatus(sheriLocalized('Listening…','À l’écoute…','Ndakumva…','Ninasikiliza…'));return;
   }
   if(event.type==='error'){
     const message=event.error?.message||'The real-time voice session encountered an error.';
@@ -5868,12 +5870,12 @@ async function toggleShericeriRealtime(){
 }
 async function startShericeriRealtime(){
   const attempt=++sheriRealtimeAttempt;
-  if(!navigator.onLine){setSheriStatus('Real-time voice needs internet. Your existing offline Shericeri remains available.');return;}
-  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){setSheriStatus('Real-time voice is not supported in this browser. Use the existing Shericeri voice.');return;}
+  if(!navigator.onLine){setSheriStatus(sheriLocalized('Real-time voice needs internet. Your existing offline Shericeri remains available.','La voix en temps réel nécessite Internet. La voix hors ligne de Shericeri reste disponible.','Ijwi ryo kuri internet risaba murandasi. Shericeri yo kuri telefone iracyakora.','Sauti ya moja kwa moja inahitaji intaneti. Shericeri ya nje ya mtandao bado inapatikana.'));return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){setSheriStatus(sheriLocalized('Real-time voice is not supported in this browser. Use the existing Shericeri voice.','Ce navigateur ne prend pas en charge la voix en temps réel. Utilisez la voix Shericeri habituelle.','Iyi browser ntishyigikira ijwi ryo kuri internet. Koresha ijwi risanzwe rya Shericeri.','Kivinjari hiki hakitumii sauti ya moja kwa moja. Tumia sauti ya kawaida ya Shericeri.'));return;}
   if(shericeriActive)stopShericeri();
   sheriRealtimeState={active:false,starting:true,pc:null,stream:null,audio:null,channel:null,pendingTranscript:'',disconnectTimer:null};
   sheriRealtimeSetButtons(false,true);
-  showSheriHero();setSheriStatus('Allow microphone access to start real-time voice…');
+  showSheriHero();setSheriStatus(sheriLocalized('Allow microphone access to start real-time voice…','Autorisez l’accès au microphone pour démarrer la voix en temps réel…','Emera gukoresha mikoro kugira ngo utangize ijwi ryo kuri internet…','Ruhusu matumizi ya maikrofoni ili kuanzisha sauti ya moja kwa moja…'));
   let stream=null,pc=null,audio=null,channel=null;
   try{
     // Ask for microphone permission immediately from the user's button action.
@@ -5883,7 +5885,7 @@ async function startShericeriRealtime(){
     if(attempt!==sheriRealtimeAttempt){stream.getTracks().forEach(track=>track.stop());return;}
     await sheriInitSupabase();
     const {data:{session},error:sessionError}=await sb.auth.getSession();
-    if(sessionError||!session?.access_token)throw new Error('Please sign in again before starting real-time voice.');
+    if(sessionError||!session?.access_token)throw new Error(sheriLocalized('Please sign in again before starting real-time voice.','Veuillez vous reconnecter avant de démarrer la voix en temps réel.','Ongera winjire mbere yo gutangiza ijwi ryo kuri internet.','Tafadhali ingia tena kabla ya kuanzisha sauti ya moja kwa moja.'));
     const tokenResponse=await fetch(`${SUPABASE_URL}/functions/v1/shericeri-realtime-session`,{
       method:'POST',
       headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
@@ -5892,39 +5894,39 @@ async function startShericeriRealtime(){
     });
     const tokenData=await tokenResponse.json().catch(()=>null);
     if(attempt!==sheriRealtimeAttempt)return;
-    if(!tokenResponse.ok||!tokenData?.value)throw new Error(tokenData?.error||'Real-time voice is not configured. Your existing Shericeri voice remains available.');
+    if(!tokenResponse.ok||!tokenData?.value)throw new Error(tokenData?.error||sheriLocalized('Real-time voice is not configured. Your existing Shericeri voice remains available.','La voix en temps réel n’est pas configurée. La voix Shericeri habituelle reste disponible.','Ijwi ryo kuri internet ntirateguwe. Ijwi risanzwe rya Shericeri riracyaboneka.','Sauti ya moja kwa moja haijasanidiwa. Sauti ya kawaida ya Shericeri bado inapatikana.'));
     pc=new RTCPeerConnection();
     audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.setAttribute('playsinline','');audio.style.display='none';
     document.body.appendChild(audio);
     pc.ontrack=event=>{
       if(attempt!==sheriRealtimeAttempt)return;
       audio.srcObject=event.streams?.[0]||new MediaStream([event.track]);
-      audio.play().catch(()=>setSheriStatus('Tap the page once to allow Shericeri audio playback.'));
+      audio.play().catch(()=>setSheriStatus(sheriLocalized('Tap the page once to allow Shericeri audio playback.','Touchez une fois la page pour autoriser la lecture audio de Shericeri.','Kanda kuri paji rimwe kugira ngo wemerere Shericeri kuvuga.','Gusa ukurasa mara moja ili kuruhusu sauti ya Shericeri.')));
     };
     stream.getTracks().forEach(track=>pc.addTrack(track,stream));
     channel=pc.createDataChannel('oai-events');
     channel.onmessage=event=>{if(attempt===sheriRealtimeAttempt)sheriRealtimeHandleEvent(event.data)};
-    channel.onopen=()=>{if(attempt===sheriRealtimeAttempt&&sheriRealtimeState.active)setSheriStatus('Connected — Shericeri is listening. Say hello!')};
-    channel.onerror=()=>{if(attempt===sheriRealtimeAttempt)setSheriStatus('Real-time event channel interrupted. Reconnect or use standard voice.')};
+    channel.onopen=()=>{if(attempt===sheriRealtimeAttempt&&sheriRealtimeState.active)setSheriStatus(sheriLocalized('Connected — Shericeri is listening. Say hello!','Connecté — Shericeri vous écoute. Dites bonjour !','Byahujwe — Shericeri irakumva. Yisuhuze!','Imeunganishwa — Shericeri inakusikiliza. Sema jambo!'))};
+    channel.onerror=()=>{if(attempt===sheriRealtimeAttempt)setSheriStatus(sheriLocalized('Real-time event channel interrupted. Reconnect or use standard voice.','Le canal vocal en temps réel est interrompu. Reconnectez-vous ou utilisez la voix standard.','Umuyoboro w’ijwi ryo kuri internet wahagaze. Ongera uhuze cyangwa ukoreshe ijwi risanzwe.','Kituo cha sauti ya moja kwa moja kimekatika. Unganisha tena au tumia sauti ya kawaida.'))};
     pc.onconnectionstatechange=()=>{
       if(attempt!==sheriRealtimeAttempt)return;
       if(pc.connectionState==='connected'){
         if(sheriRealtimeState.disconnectTimer){clearTimeout(sheriRealtimeState.disconnectTimer);sheriRealtimeState.disconnectTimer=null;}
-        if(sheriRealtimeState.active)setSheriStatus('Connected — Shericeri is listening. Say hello!');
+        if(sheriRealtimeState.active)setSheriStatus(sheriLocalized('Connected — Shericeri is listening. Say hello!','Connecté — Shericeri vous écoute. Dites bonjour !','Byahujwe — Shericeri irakumva. Yisuhuze!','Imeunganishwa — Shericeri inakusikiliza. Sema jambo!'));
       }else if(pc.connectionState==='disconnected'){
         if(!sheriRealtimeState.disconnectTimer){
           sheriRealtimeState.disconnectTimer=setTimeout(()=>{
             if(attempt===sheriRealtimeAttempt&&pc.connectionState==='disconnected'){
-              stopShericeriRealtime('The real-time connection was lost. Your offline Shericeri remains available.');
+              stopShericeriRealtime(sheriLocalized('The real-time connection was lost. Your offline Shericeri remains available.','La connexion en temps réel a été perdue. Shericeri hors ligne reste disponible.','Umuyoboro w’ijwi ryo kuri internet wacitse. Shericeri yo kuri telefone iracyaboneka.','Muunganisho wa moja kwa moja umepotea. Shericeri ya nje ya mtandao bado inapatikana.'));
             }
           },7000);
         }
       }else if(pc.connectionState==='failed'||pc.connectionState==='closed'){
-        stopShericeriRealtime('The real-time connection ended. Your offline Shericeri remains available.');
+        stopShericeriRealtime(sheriLocalized('The real-time connection ended. Your offline Shericeri remains available.','La connexion en temps réel est terminée. Shericeri hors ligne reste disponible.','Umuyoboro w’ijwi ryo kuri internet warangiye. Shericeri yo kuri telefone iracyaboneka.','Muunganisho wa moja kwa moja umekoma. Shericeri ya nje ya mtandao bado inapatikana.'));
       }
     };
     stream.getTracks().forEach(track=>track.addEventListener('ended',()=>{
-      if(attempt===sheriRealtimeAttempt)stopShericeriRealtime('Microphone access ended. Your offline Shericeri remains available.');
+      if(attempt===sheriRealtimeAttempt)stopShericeriRealtime(sheriLocalized('Microphone access ended. Your offline Shericeri remains available.','L’accès au microphone a pris fin. Shericeri hors ligne reste disponible.','Uburenganzira bwo gukoresha mikoro bwahagaze. Shericeri yo kuri telefone iracyaboneka.','Ufikiaji wa maikrofoni umekoma. Shericeri ya nje ya mtandao bado inapatikana.'));
     },{once:true}));
     const offer=await pc.createOffer();
     await pc.setLocalDescription(offer);
@@ -5960,10 +5962,10 @@ function stopShericeriRealtime(message){
   sheriRealtimeCleanupResources(current);
   sheriRealtimeSetButtons(false,false);
   hideSheriHero();
-  setSheriStatus(message||'Real-time voice ended. Tap the microphone for standard Shericeri voice.');
+  setSheriStatus(message||sheriLocalized('Real-time voice ended. Tap the microphone for standard Shericeri voice.','La voix en temps réel est terminée. Appuyez sur le microphone pour utiliser Shericeri standard.','Ijwi ryo kuri internet rirangiye. Kanda mikoro ukoreshe ijwi risanzwe rya Shericeri.','Sauti ya moja kwa moja imeisha. Gusa maikrofoni kutumia sauti ya kawaida ya Shericeri.'));
 }
 window.addEventListener('offline',()=>{
-  if(sheriRealtimeState.active||sheriRealtimeState.starting)stopShericeriRealtime('Internet connection lost. Your existing offline Shericeri remains available.');
+  if(sheriRealtimeState.active||sheriRealtimeState.starting)stopShericeriRealtime(sheriLocalized('Internet connection lost. Your existing offline Shericeri remains available.','Connexion Internet perdue. Shericeri hors ligne reste disponible.','Murandasi yacitse. Shericeri yo kuri telefone iracyaboneka.','Muunganisho wa intaneti umepotea. Shericeri ya nje ya mtandao bado inapatikana.'));
 });
 function toggleShericeri(){
   if(sheriRealtimeState.active||sheriRealtimeState.starting){stopShericeriRealtime();return;}
@@ -6219,7 +6221,7 @@ function shericeriListenOnce(){
     await shericeriTranscribeAndRespond(blob,mimeType);
   };
 
-  setSheriStatus('Listening…');
+  setSheriStatus(sheriLocalized('Listening…','À l’écoute…','Ndakumva…','Ninasikiliza…'));
   document.getElementById('sheriHero').classList.add('listening');
   shericeriRecorder.start(250);
   sheriDiagSet('Recording','started ('+mimeType+')');
