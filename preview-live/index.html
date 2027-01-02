@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#111827">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="application-name" content="AIBOSX">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <meta name="apple-mobile-web-app-title" content="AIBOSX">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -10892,7 +10892,7 @@ addOSPurchase=async function(){
   async function loadLocalePacks(){
     let manifest=null;
     try{
-      const manifestUrl=new URL('../locales/manifest.v14.5.0-rc.6.json',document.baseURI);
+      const manifestUrl=new URL('./locales/manifest.v14.5.0-rc.6.json',document.baseURI);
       const response=await fetch(manifestUrl.href,{cache:'no-store'});
       if(!response.ok)throw new Error('Language-pack manifest request failed: '+response.status);
       manifest=await response.json();
@@ -10904,7 +10904,7 @@ addOSPurchase=async function(){
       }
       const loaded=await Promise.all(AIBOS_LOCALE_CODES.map(async locale=>{
         const filename=manifest.packFiles?.[locale];if(!filename)throw new Error('Missing '+locale+' pack path in manifest.');
-        const url=new URL('../locales/'+filename,document.baseURI),res=await fetch(url.href,{cache:'no-store'});
+        const url=new URL('./locales/'+filename,document.baseURI),res=await fetch(url.href,{cache:'no-store'});
         if(!res.ok)throw new Error(locale+' language-pack request failed: '+res.status);
         return[locale,await res.json()];
       }));
