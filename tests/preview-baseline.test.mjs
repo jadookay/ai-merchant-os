@@ -31,19 +31,21 @@ test("isolated preview is versioned V14.4.100 and retains every preview-only ext
   assert.ok(html.includes(path), "Missing preview module "+path);
 });
 
-test("owner registration and sign-in use phone plus password without Twilio or SMS",()=>{
+test("owner registration and sign-in support email-first and phone-first login",()=>{
  assert.ok(html.includes('id="signupPhone"'));
  assert.ok(html.includes('id="signupFullName"'));
  assert.ok(html.includes("function sheriPhoneLoginEmail(phone)"));
  assert.ok(html.includes("phone-login.shericeri.test"));
  assert.ok(html.includes("auth_method:email?'email_password':'phone_password_test'"));
- assert.ok(html.includes("No Supabase Phone provider, Twilio SID, Auth Token, or SMS is used."));
+ assert.ok(html.includes("Phone-first accounts use the registered phone number to sign in. Email-first accounts use the registered email address."));
+ assert.ok(html.includes("Email address or phone number"));
  const signup=block("async function handleSignUp(){","async function handleSignIn(){");
  assert.ok(signup.includes("sheriPhoneLoginEmail(phone)"));
  assert.ok(signup.includes("contact_phone:phone"));
  assert.doesNotMatch(signup,/signUp\(\{phone/);
  const signin=block("async function handleSignIn(){","async function probeAuthProviders()");
  assert.ok(signin.includes("sheriPhoneLoginEmail(phone)"));
+ assert.ok(signin.includes("const credentials=isPhone?{email:sheriPhoneLoginEmail(phone),password}:{email,password}"));
  assert.ok(signin.includes("Enter your phone number or email and password."));
 });
 
