@@ -52,7 +52,7 @@ test('Realtime language guidance preserves exact names, amounts and business fac
 });
 
 test('Realtime remains opt-in and does not add paid calls to the offline voice path', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../preview-live/index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('⚡ Real-time voice (beta)'));
   assert.ok(html.includes('Your existing offline Shericeri remains available'));
   assert.ok(html.includes('async function startShericeriRealtime()'));
