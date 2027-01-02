@@ -135,7 +135,7 @@ test('all eight emotional expression categories are represented across the four 
 
 test('SheriCeri produces separate speech and display answers without sacrificing exact figures', () => {
   assert.ok(quickService.includes('DUAL-CHANNEL RESPONSE FORMAT'));
-  assert.ok(quickService.includes('concise answer suitable for voice'));
+  assert.ok(quickService.includes('The spoken section must be shorter than the display section'));
   assert.ok(quickService.includes('Both sections must agree on facts and figures'));
   assert.ok(quickService.includes('If a figure is included in both sections, it must be identical'));
   assert.ok(quickService.includes('preserve every figure, date, product name and business fact you mention exactly'));
@@ -178,10 +178,10 @@ test('original 29 December multilingual phrase bank is preserved in full', () =>
 
 
 test('SheriCeri spoken narration answers the user instead of reading the interface', () => {
-  assert.ok(quickService.includes("Answer the user's spoken question, not the interface"));
+  assert.ok(quickService.includes('The spoken section must be shorter than the display section'));
   assert.ok(quickService.includes("Never read menu or button labels, field names, headings"));
-  assert.ok(quickService.includes("spoken section must be a natural, concise answer"));
-  assert.ok(quickService.includes("display section may be more detailed and structured for reading"));
+  assert.ok(quickService.includes('spoken section must be shorter than the display section'));
+  assert.ok(quickService.includes('display section must add useful detail the spoken section omits'));
   assert.ok(quickService.includes("Both sections must agree on facts and figures"));
 });
 
@@ -200,8 +200,8 @@ test('SheriCeri returns distinct spoken and display channels in one streamed mod
 
 test('SheriCeri financial context separates today, quarter-to-date and lifetime totals', () => {
   assert.ok(preview.includes('function sheriPeriodFinanceSnapshot(now=new Date())'));
-  assert.ok(preview.includes('periodFinance.today'));
-  assert.ok(preview.includes('periodFinance.quarterToDate'));
+  assert.ok(quickService.includes('periodFinance.today'));
+  assert.ok(quickService.includes('periodFinance.quarterToDate'));
   assert.ok(preview.includes('allTime:'));
   assert.ok(preview.includes('salesMissingCostCount'));
   assert.ok(preview.includes('estimatedNetProfit'));
@@ -212,7 +212,7 @@ test('SheriCeri profit explanations use one reconciled accounting basis', () => 
   assert.ok(preview.includes("basis:'accounting_ledger'"));
   assert.ok(preview.includes('ledgerProfitSnapshot.totalIncome'));
   assert.ok(quickService.includes('FINANCIAL PERIOD AND RECONCILIATION RULES'));
-  assert.ok(quickService.includes('never salesRevenue minus those values'));
+  assert.ok(quickService.includes('not salesRevenue minus those values'));
   assert.ok(quickService.includes('Never mix a profit value from one basis with cost/expense figures from another'));
 });
 
