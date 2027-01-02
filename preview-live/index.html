@@ -6694,8 +6694,36 @@ function sheriResetSpeechState(){
   if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(_){}
 }
 
+function sheriSpokenCurrencyLabel(currency,lang){
+  const code=String(currency||merchantCurrency()||'RWF').toUpperCase();
+  const locale=String(lang||currentShericeriLang()||'en').toLowerCase().slice(0,2);
+  const labels={
+    RWF:{en:'Rwandan francs',rw:"amafaranga y'u Rwanda",fr:'francs rwandais',sw:'faranga za Rwanda'},
+    USD:{en:'US dollars',rw:"amadolari y'Amerika",fr:'dollars américains',sw:'dola za Marekani'},
+    EUR:{en:'euros',rw:'ama-euro',fr:'euros',sw:'euro'},
+    KES:{en:'Kenyan shillings',rw:'amashilingi ya Kenya',fr:'shillings kényans',sw:'shilingi za Kenya'},
+    UGX:{en:'Ugandan shillings',rw:'amashilingi ya Uganda',fr:'shillings ougandais',sw:'shilingi za Uganda'},
+    TZS:{en:'Tanzanian shillings',rw:'amashilingi ya Tanzania',fr:'shillings tanzaniens',sw:'shilingi za Tanzania'},
+    BIF:{en:'Burundian francs',rw:'amafaranga y’u Burundi',fr:'francs burundais',sw:'faranga za Burundi'},
+    GBP:{en:'British pounds',rw:'amapawundi y’Ubwongereza',fr:'livres sterling',sw:'pauni za Uingereza'},
+    XOF:{en:'West African CFA francs',rw:'amafaranga CFA yo muri Afurika y’Iburengerazuba',fr:'francs CFA ouest-africains',sw:'faranga za CFA za Afrika Magharibi'},
+    XAF:{en:'Central African CFA francs',rw:'amafaranga CFA yo muri Afurika yo hagati',fr:'francs CFA d’Afrique centrale',sw:'faranga za CFA za Afrika ya Kati'}
+  };
+  return labels[code]?.[locale]||code;
+}
 function sheriPrepareSpeechText(text,lang){
   let out=String(text||'').trim();
+  // Preserve exact figures while speaking the merchant's configured currency by name.
+  const currency=String(merchantCurrency()||'RWF').toUpperCase();
+  const spokenCurrency=sheriSpokenCurrencyLabel(currency,lang);
+  const currencyTokens={RWF:'(?:RWF|FRW|FRw|Frw|RF)',USD:'(?:USD|\\$)',EUR:'(?:EUR|€)',GBP:'(?:GBP|£)',KES:'(?:KES|KSh)',UGX:'UGX',TZS:'TZS',BIF:'BIF',XOF:'XOF',XAF:'XAF'};
+  const token=currencyTokens[currency]||currency;
+  const amount='([+-]?\\d[\\d,]*(?:\\.\\d+)?)';
+  try{
+    out=out.replace(new RegExp(amount+'\\s*'+token+'\\b','gi'),(_,value)=>value+' '+spokenCurrency);
+    out=out.replace(new RegExp(token+'\\s*'+amount,'gi'),(_,value)=>value+' '+spokenCurrency);
+  }catch(_){}
+
   // The written brand remains SheriCeri; speech always receives its approved
   // English phonetic form. Keep names, IDs, dates and figures intact.
   out=out.replace(/\bSheriCeri\b/gi,'Sherry Cherry');
