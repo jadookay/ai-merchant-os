@@ -13,7 +13,7 @@ test('SheriCeri spoken name is normalized without changing written branding', ()
 
 test('spoken output removes formatting while preserving sentence punctuation', () => {
   for (const token of [
-    'human-readable rendering',
+    'Speak the content, not Markdown',
     'https?:\\\\/\\\\/',
     'percent',
     'Sherry Cherry'
