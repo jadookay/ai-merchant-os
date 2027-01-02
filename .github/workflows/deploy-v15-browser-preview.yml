@@ -8,7 +8,7 @@ on:
       - work/v16-speed-auth-legal-2026-12-28
       - repair/v17-release-gates-2027-01-02
     paths:
-      - 'preview-live/**'
+      - 'preview-live/**'\n      - 'locales/**'
       - '.github/workflows/deploy-v15-browser-preview.yml'
   workflow_dispatch:
 
@@ -36,10 +36,23 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Assemble V17 browser application with language packs
+        run: |
+          mkdir -p "$RUNNER_TEMP/aibosx-pages/locales"
+          cp -R preview-live/. "$RUNNER_TEMP/aibosx-pages/"
+          cp locales/manifest.v14.5.0-rc.6.json locales/rw.v14.5.0-rc.6.json locales/fr.v14.5.0-rc.6.json locales/sw.v14.5.0-rc.6.json "$RUNNER_TEMP/aibosx-pages/locales/"
+          cat > "$RUNNER_TEMP/aibosx-pages/favicon.svg" <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+            <rect width="64" height="64" rx="13" fill="#111827"/>
+            <path d="M32 9 8 55h12l12-24 12 24h12L32 9Z" fill="#D4AF37"/>
+            <path d="M24 43h16" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          SVG
+
       - name: Upload V17 browser application
         uses: actions/upload-pages-artifact@v3
         with:
-          path: preview-live
+          path: ${{ runner.temp }}/aibosx-pages
 
       - name: Publish V17 browser preview
         id: deployment
