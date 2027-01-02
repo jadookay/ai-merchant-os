@@ -136,9 +136,9 @@ test('all eight emotional expression categories are represented across the four 
 test('SheriCeri produces separate speech and display answers without sacrificing exact figures', () => {
   assert.ok(quickService.includes('DUAL-CHANNEL RESPONSE FORMAT'));
   assert.ok(quickService.includes('The spoken section must be shorter than the display section'));
-  assert.ok(quickService.includes('Both sections must agree on facts and figures'));
-  assert.ok(quickService.includes('If a figure is included in both sections, it must be identical'));
-  assert.ok(quickService.includes('preserve every figure, date, product name and business fact you mention exactly'));
+  assert.ok(quickService.includes('Preserve all source facts and ensure both sections agree exactly wherever they overlap'));
+  assert.ok(quickService.includes('ensure both sections agree exactly wherever they overlap'));
+  assert.ok(quickService.includes('never output digits in the spoken TTS channel'));
   assert.ok(quickService.includes('max_tokens: plan.complexity === "complex" ? 360 : 240'));
 });
 
