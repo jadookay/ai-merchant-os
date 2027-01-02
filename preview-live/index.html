@@ -7347,7 +7347,34 @@ async function shericeriRespond(transcript){
 
   setSheriStatus(effectiveWebSearch?'Shericeri is checking live information…':'Shericeri is thinking…');
   if(typeof sheriDiagSet==='function')sheriDiagSet('Response source','CLOUD ADVISOR');
+  // Capture the actual navigation rendered by this AIBOSX build. SheriCeri
+  // uses this snapshot to give precise directions instead of guessing generic UI.
+  function sheriGetAppNavigationContext(){
+    const root=document.getElementById('appRoot');
+    const mainNav=root?.querySelector('.side .nav');
+    const commandNav=document.getElementById('aibosCommandSubnav');
+    const readButtons=host=>Array.from(host?.querySelectorAll(':scope > button')||[]).map(button=>({
+      label:String(button.getAttribute('aria-label')||button.textContent||'').replace(/\\s+/g,' ').trim().slice(0,90),
+      view:button.dataset?.view||null,
+      action:(button.getAttribute('onclick')||'').replace(/\\s+/g,' ').trim().slice(0,120)||null,
+      commandCenter:button.dataset?.navCommandCenter==='1'
+    }));
+    const screens=Array.from(root?.querySelectorAll('main .view')||[]).map(view=>({
+      id:view.id||null,
+      title:String(view.querySelector('.top h1, h1, h2')?.textContent||'').replace(/\\s+/g,' ').trim().slice(0,90)||null
+    }));
+    return {
+      mainMenu:readButtons(mainNav),
+      commandCenterMenu:readButtons(commandNav),
+      screens,
+      currentScreen:root?.querySelector('main .view.active')?.id||null,
+      verifiedFromRenderedApp:true,
+      note:'Only listed menu items and screens are verified. This snapshot does not grant permission to execute business actions.'
+    };
+  }
   const context={
+    appNavigation:sheriGetAppNavigationContext(),
+    actionCapabilities:{voiceEndpointCanCreatePurchase:false,voiceEndpointCanApprovePurchase:false,voiceEndpointCanRecordPayment:false,voiceEndpointCanChangeStock:false,voiceEndpointCanNavigateInterface:false},
     revenue:sheriAiAccessScope().finance?revenue():null,cogs:sheriAiAccessScope().finance?cogs():null,expenses:sheriAiAccessScope().expenses?totalExpenses():null,profit:sheriAiAccessScope().finance?profit():null,
     salesCount:sheriAiAccessScope().sales?state.sales.filter(s=>!s.voided).length:null,
     merchantName:state.merchant.name,merchantCategory:state.merchant.category,merchantTin:sheriAiAccessScope().finance?state.merchant.tin||null:null,fiscalYear:sheriAiAccessScope().finance?state.merchant.fiscal_year||null:null,country:state.merchant.country||'RW',currency:state.merchant.currency||'RWF',
