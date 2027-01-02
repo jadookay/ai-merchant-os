@@ -306,8 +306,8 @@ function orchestrateShericeriTurn(question: string, useSearch: boolean, language
   ];
   const creativeMode = /(brainstorm|innovate|innovation|creative|creativity|idea|ideas|design|campaign|slogan|create|develop|improve|solution|isesengura|gereranya|ingamba|igitekerezo|ibitekerezo|udushya|guhanga|tegurira|kampanye|kunoza|igisubizo|analyse|strategie|idees?|creer|concevoir|ameliorer|campagne|slogan)/i.test(q);
   const deep = q.length>180 || deepPatterns.some(p=>p.test(q));
-  const distress = /(i feel (sad|down|afraid|scared|overwhelmed|anxious)|i am (sad|afraid|scared|stressed|frustrated)|i'm (sad|afraid|scared|stressed|frustrated)|ndababaye|ndahangayitse|ndarakaye|ndacitse intege|birangoye cyane|ndatinya|je suis (triste|angoisse|inquiet|inquietee|stresse|frustre))/i.test(q);
-  const celebration = /(congratulat|i did it|we did it|great news|i'm happy|so happy|ndishimye|byagenze neza|twabigezeho|intsinzi|bravo|felicitations|je suis content|je suis contente|bonne nouvelle)/i.test(q);
+  const distress = /(i feel (sad|down|afraid|scared|overwhelmed|anxious|disappointed|exhausted|worried)|i am (sad|afraid|scared|stressed|frustrated|worried|overwhelmed|disappointed)|i'm (sad|afraid|scared|stressed|frustrated|worried|overwhelmed|disappointed)|this is (hard|difficult|terrible)|i can't cope|i am struggling|ndababaye|ndahangayitse|ndarakaye|ndacitse intege|birangoye cyane|ndatinya|ndafite impungenge|je suis (triste|angoisse|inquiet|inquietee|stresse|frustre|decue|epuisee)|c'est difficile)/i.test(q);
+  const celebration = /(congratulat|i did it|we did it|great news|i'm happy|so happy|i am happy|proud of|we succeeded|ndishimye|byagenze neza|twabigezeho|intsinzi|turabishoboye|bravo|felicitations|je suis content|je suis contente|bonne nouvelle|nous avons reussi)/i.test(q);
   const emotionalMode = distress?"supportive":celebration?"celebratory":/(urgent|emergency|quickly|byihuse|vuba cyane|vite)/i.test(q)?"calm":"neutral";
   const casual = q.length<=120 && /^(hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you|ok|okay|great|nice|wow|you (look|are) |i (love|like|miss|feel)|how are you|what('?s| is) your name|who are you|good night|tell me a joke|make me laugh|muraho|mwaramutse|mwiriwe|bite|amakuru|uraho|urakomeye|umeze ute|uritwa nde|murakoze|ni byiza|bonjour|bonsoir|salut|coucou|merci|ca va|comment ca va|tu vas bien|qui es tu|bonne nuit)/i.test(q);
   if(needsBusinessData) return deep
@@ -993,6 +993,14 @@ VOICE AND RESPONSE STYLE:
       // V11 explicit orchestrator: one deterministic decision selects intent,
       // complexity, tool need, response mode, and model. No extra LLM/router call.
       const plan = orchestrateShericeriTurn(question, useSearch, selectedLanguage);
+      const emotionalDelivery = {
+        supportive: "SUPPORTIVE: acknowledge the difficulty with calm empathy before offering help. Never sound cheerful about a problem.",
+        celebratory: "CELEBRATORY: respond with specific warmth, then continue naturally without exaggerated excitement.",
+        calm: "CALM AND URGENT: speak clearly and steadily; prioritize the immediate next step and avoid filler.",
+        neutral: "ATTENTIVE AND NATURAL: sound engaged and conversational, using a brief acknowledgement only when it fits."
+      }[plan.emotionalMode];
+      const conversationDelivery = "CONVERSATIONAL DELIVERY MODE — " + plan.emotionalMode.toUpperCase() + ": " + emotionalDelivery +
+        "\\nUse recent dialogue to understand mood and intent, not keywords alone. Reflect emotion gently, adapt warmth and pacing, and use a language-specific interjection only when it genuinely fits. Avoid repetitive greetings, scripted reactions and list-reading cadence. Use contractions, connected speakable sentences, varied sentence length and natural pauses. Never invent emotion or claim human feelings.";
       const model = plan.primary;
       const route = plan;
       const grounding = useSearch
@@ -1040,7 +1048,7 @@ VOICE AND RESPONSE STYLE:
           max_tokens: plan.complexity === "complex" ? 220 : 150,
           reasoning_effort: plan.complexity === "complex" ? "medium" : "low",
           messages: [
-            { role: "system", content: SHERICERI_PERSONA + "\n\n" + languageInstruction + "\n\n" + grounding + memoryContext },
+            { role: "system", content: SHERICERI_PERSONA + "\n\n" + languageInstruction + "\n\n" + conversationDelivery + "\\n\\n" + grounding + memoryContext },
             ...cleanHistory,
             { role: "user", content: question },
           ],
