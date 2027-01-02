@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { Script } from 'node:vm';
 
 const preview = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const quickService = readFileSync(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
@@ -14,7 +15,7 @@ test('SheriCeri spoken name is normalized without changing written branding', ()
 test('spoken output removes formatting while preserving sentence punctuation', () => {
   for (const token of [
     'Speak the content, not Markdown',
-    'https?:\\\\/\\\\/',
+    'replace(/https?:',
     'percent',
     'Sherry Cherry'
   ]) assert.ok(preview.includes(token), 'Missing speech-cleanup behavior: ' + token);
@@ -63,4 +64,17 @@ test('Realtime beta is opt-in and keeps the standard offline voice route', () =>
   assert.ok(preview.includes('/functions/v1/shericeri-realtime-session'));
   assert.ok(preview.includes('echoCancellation:true'));
   assert.ok(preview.includes('noiseSuppression:true'));
+});
+
+
+test('packaged V17 browser entry has syntactically valid inline JavaScript', () => {
+  const scripts = [...preview.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  let checked = 0;
+  for (const match of scripts) {
+    const attributes = match[1] || '';
+    if (/\bsrc\s*=|application\/ld\+json|application\/json/i.test(attributes)) continue;
+    new Script(match[2], { filename: 'preview-live/index.html:inline-script-' + checked });
+    checked++;
+  }
+  assert.ok(checked > 0, 'No inline application scripts were checked');
 });
