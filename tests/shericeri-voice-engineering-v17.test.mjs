@@ -226,3 +226,22 @@ test('spoken and display answers must be meaningfully distinct', () => {
   assert.ok(quickService.includes('The spoken section must be shorter than the display section'));
   assert.ok(quickService.includes('Do not repeat the spoken section verbatim as the entire display section'));
 });
+
+test('English speech converts currency amounts and counts into words before TTS',()=>{
+ assert.ok(preview.includes('function sheriEnglishIntegerWords(value)'));
+ assert.ok(preview.includes('function sheriEnglishCurrencyAmount(value,currency)'));
+ assert.ok(preview.includes('function sheriNormalizeEnglishSpeechNumbers(text)'));
+ assert.ok(preview.includes('sheriNormalizeEnglishSpeechNumbers(out)'));
+ assert.ok(preview.includes('text=sheriPrepareSpeechText(text,requestedLang)'));
+});
+test('spoken normalization leaves visible financial figures unchanged',()=>{
+ assert.ok(preview.includes('text=sheriPrepareSpeechText(text,queuedLang)'));
+ assert.ok(preview.includes('sheriCommitAssistantHistory(thisTurnId,fullAnswer.trim())'));
+ assert.ok(quickService.includes('keep exact digits in the display section'));
+});
+test('SheriCeri avoids canned AI identity disclaimers and robotic openings',()=>{
+ assert.ok(quickService.includes('Do not volunteer robotic identity disclaimers'));
+ assert.ok(quickService.includes('Never begin ordinary business answers by introducing yourself'));
+ assert.ok(quickService.includes('vary sentence rhythms'));
+ assert.ok(quickService.includes('never output digits in the spoken TTS channel'));
+});
