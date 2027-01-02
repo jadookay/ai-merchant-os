@@ -36,7 +36,7 @@ test("owner registration and sign-in use phone plus password without Twilio or S
  assert.ok(html.includes('id="signupFullName"'));
  assert.ok(html.includes("function sheriPhoneLoginEmail(phone)"));
  assert.ok(html.includes("phone-login.shericeri.test"));
- assert.ok(html.includes("auth_method:'phone_password_test'"));
+ assert.ok(html.includes("auth_method:email?'email_password':'phone_password_test'"));
  assert.ok(html.includes("No Supabase Phone provider, Twilio SID, Auth Token, or SMS is used."));
  const signup=block("async function handleSignUp(){","async function handleSignIn(){");
  assert.ok(signup.includes("sheriPhoneLoginEmail(phone)"));
