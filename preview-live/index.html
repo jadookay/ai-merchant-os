@@ -6791,6 +6791,7 @@ function sheriNormalizeEnglishSpeechNumbers(text){
 
 function sheriPrepareSpeechText(text,lang){
   let out=String(text||'').trim();
+  if(/^en(?:-|$)/i.test(String(lang||currentShericeriLang()||'en')))out=sheriNormalizeEnglishSpeechNumbers(out);
   // Preserve exact figures while speaking the merchant's configured currency by name.
   const currency=String(merchantCurrency()||'RWF').toUpperCase();
   const spokenCurrency=sheriSpokenCurrencyLabel(currency,lang);
