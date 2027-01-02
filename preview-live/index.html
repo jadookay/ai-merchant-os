@@ -5569,7 +5569,7 @@ function sheriDiagClearTurn(){
   // Keep session-level microphone/greeting measurements visible while replacing
   // only per-turn ASR/AI/TTS details on the next utterance.
   const keep=new Set([
-    'Browser','TTSavailable','MediaRecorder','Selectedlanguage','SelectedTTSvoice',
+    'Browser','TTSavailable','MediaRecorder','Selectedlanguage','SelectedTTSvoice','ApprovedAvavoice',
     'Microphonestartupclock','getUserMediapermissionlatency','Micstartupready','Latencybylanguage','Micreadyfirstaudibleresponse','Turnfirstaudibleresponse',
     'Microphoneready','Microphoneautoselection','Microphoneexactdeviceretry',
     'Microphoneselectedinputattempt','Greetinglanguage','Micreadyfirstspeech',
@@ -5809,6 +5809,11 @@ function sheriSyncLangSelectors(source){
   try{ ensureVoicesLoaded().then(()=>{
     const v=pickVoice(value);
     if(typeof sheriDiagSet==='function')sheriDiagSet('Selected TTS voice',v?`${v.name} (${v.lang})`:(sheriIsKinyarwanda()?'No rw-RW voice exposed; bridge/device fallback required':'platform default'));
+     if(typeof sheriDiagSet==='function'&&String(value).toLowerCase()==='en-us'){
+       const voices=window.speechSynthesis?speechSynthesis.getVoices():[];
+       const ava=voices.find(x=>String(x.name||'').trim().toLowerCase()==='microsoft ava multilingual online (natural) - english (united states)'&&String(x.lang||'').toLowerCase().replace('_','-')==='en-us');
+       sheriDiagSet('Approved Ava voice',ava?'AVAILABLE — '+ava.name:'UNAVAILABLE — platform fallback active; Ava requirement not met on this device');
+     }
   }).catch(()=>{}); }catch(_){}
 }
 function currentShericeriLang(){
