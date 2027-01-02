@@ -6,6 +6,16 @@ import { Script } from 'node:vm';
 const preview = readFileSync(new URL('../preview-live/index.html', import.meta.url), 'utf8');
 const quickService = readFileSync(new URL('../supabase/functions/quick-service/index.ts', import.meta.url), 'utf8');
 
+test('V17 Pages deployment includes locale packs and uses app-relative locale URLs', () => {
+  assert.ok(preview.includes("new URL('./locales/manifest.v14.5.0-rc.6.json',document.baseURI)"));
+  assert.ok(preview.includes("new URL('./locales/'+filename,document.baseURI)"));
+  assert.ok(!preview.includes("new URL('../locales/"));
+  const workflow = readFileSync(new URL('../.github/workflows/deploy-v15-browser-preview.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.includes("'locales/**'"));
+  assert.ok(workflow.includes('cp locales/manifest.v14.5.0-rc.6.json'));
+  assert.ok(workflow.includes('aibosx-pages/favicon.svg'));
+});
+
 test('SheriCeri spoken name is normalized without changing written branding', () => {
   assert.match(preview, /out=out\.replace\(\/\\bSheriCeri\\b\/gi,'Sherry Cherry'\)/);
   assert.match(quickService, /pronounced in English exactly “Sherry Cherry” \(two words\)/);
