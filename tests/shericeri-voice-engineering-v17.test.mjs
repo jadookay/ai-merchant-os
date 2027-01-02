@@ -183,3 +183,15 @@ test('SheriCeri spoken narration answers the user instead of reading the interfa
   assert.ok(quickService.includes("do not recite the whole report"));
   assert.ok(quickService.includes("Keep every amount, date, product name and business figure you do mention exact"));
 });
+
+test('SheriCeri returns distinct spoken and display channels in one streamed model response', () => {
+  for (const marker of ['[[SHERI_SPOKEN]]','[[/SHERI_SPOKEN]]','[[SHERI_DISPLAY]]','[[/SHERI_DISPLAY]]']) {
+    assert.ok(quickService.includes(marker), 'Backend channel contract missing ' + marker);
+    assert.ok(preview.includes(marker), 'Client channel parser missing ' + marker);
+  }
+  assert.ok(preview.includes("channelMode==='spoken'"));
+  assert.ok(preview.includes("channelMode==='display'"));
+  assert.ok(preview.includes("sheriCommitAssistantHistory(thisTurnId,fullAnswer.trim())"), 'Only the display answer is committed to conversation history');
+  assert.ok(preview.includes('format fallback used; no answer discarded'));
+  assert.ok(preview.includes('const dualStart='), 'The dual channel uses one existing response stream');
+});
