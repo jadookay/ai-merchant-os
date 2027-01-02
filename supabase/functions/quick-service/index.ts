@@ -836,7 +836,8 @@ find genuinely conflicting information, say so briefly instead of picking one ar
 
       // IMPORTANT: use an exact ArrayBuffer slice. Do not hand Blob() the
       // Uint8Array's potentially shared backing buffer.
-      const exactBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      const exactBuffer = new ArrayBuffer(bytes.byteLength);
+      new Uint8Array(exactBuffer).set(bytes);
 
       // WebM/EBML files begin with 1A 45 DF A3. This does not prove the whole
       // file is decodable, but it catches a corrupted/incorrectly decoded
