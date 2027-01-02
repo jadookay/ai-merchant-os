@@ -5581,6 +5581,7 @@ function sheriResetTurnDiagnostics(){
   sheriTurnStartedAt=performance.now();
   sheriTtsQueuedAt=0;
   sheriTtsStartedAt=0;
+  sheriFirstAudibleTurnId=0;
   sheriWhisperFinishedAt=0;
   sheriRecordingStoppedAt=0;
   sheriAdvisorFirstChunkAt=0;
@@ -6308,7 +6309,7 @@ function shericeriListenOnce(){
           hasSpoken=true;
           sheriFirstSpeechAt=performance.now();
           const firstSpeechLatency=sheriMicReadyAt?Math.round(sheriFirstSpeechAt-sheriMicReadyAt):null;
-          sheriDiagSet('Mic ready → first speech',firstSpeechLatency!==null?firstSpeechLatency+' ms ('+currentShericeriLang()+')':'mic ready timestamp unavailable');
+          sheriDiagSet('Session mic ready → first speech',firstSpeechLatency!==null?firstSpeechLatency+' ms ('+currentShericeriLang()+')':'mic ready timestamp unavailable');
           if(firstSpeechLatency!==null)sheriRecordLatency('firstSpeech',firstSpeechLatency);
           sheriVadDiag('VAD speech confirmed','YES');
           sheriVadDiag('VAD speech start',((speechStartTime-startTime)/1000).toFixed(1)+'s');
@@ -6680,6 +6681,7 @@ let sheriFirstSpeechAt=0;
 let sheriGreetingQueuedAt=0;
 let sheriTtsQueuedAt=0;
 let sheriTtsStartedAt=0;
+let sheriFirstAudibleTurnId=0;
 let sheriWhisperFinishedAt=0;
 let sheriRecordingStoppedAt=0;
 let sheriAdvisorFirstChunkAt=0;
@@ -6771,7 +6773,7 @@ function sheriEnqueueSpeech(text,turnId=sheriTurnId){
     return;
   }
   sheriResponsePhase='tts_queued';
-  sheriTtsQueuedAt=performance.now();
+  if(!sheriTtsQueuedAt)sheriTtsQueuedAt=performance.now();
   if(sheriAdvisorFirstChunkAt) sheriDiagSet('Advisor first chunk → TTS queue',Math.round(sheriTtsQueuedAt-sheriAdvisorFirstChunkAt)+' ms');
   if(typeof sheriDiagSet==='function'){
     sheriDiagSet('Response phase','TTS queued');
@@ -6862,7 +6864,7 @@ async function sheriOnlineKinyaTts(text,lang,turnId,finish){
           sheriGreetingQueuedAt=0;
         }else{
           const responseLatency=sheriMicReadyAt?Math.round(audibleAt-sheriMicReadyAt):null;
-          sheriDiagSet('Mic ready → first audible response',responseLatency!==null?responseLatency+' ms (rw-RW)':'mic ready timestamp unavailable');
+          sheriDiagSet('Session mic ready → first audible response',responseLatency!==null?responseLatency+' ms (rw-RW)':'mic ready timestamp unavailable');
           if(responseLatency!==null)sheriRecordLatency('response',responseLatency,'rw-RW');
         }
       };
@@ -7039,14 +7041,17 @@ function sheriDrainSpeakQueue(){
         if(greetingLatency!==null)sheriRecordLatency('greeting',greetingLatency,lang);
         sheriDiagSet('Greeting queue → audible start',Math.round(performance.now()-sheriGreetingQueuedAt)+' ms ('+lang+')');
         sheriGreetingQueuedAt=0;
-      }else{
+      }else if(sheriFirstAudibleTurnId!==turnId){
+        // Capture first-audio latency once; later streamed sentence chunks must
+        // not overwrite the first-response measurement for this conversation turn.
+        sheriFirstAudibleTurnId=turnId;
         const responseLatency=sheriMicReadyAt?Math.round(performance.now()-sheriMicReadyAt):null;
-        sheriDiagSet('Mic ready → first audible response',responseLatency!==null?responseLatency+' ms ('+currentShericeriLang()+')':'mic ready timestamp unavailable');
+        sheriDiagSet('Session mic ready → first audible response',responseLatency!==null?responseLatency+' ms ('+currentShericeriLang()+')':'mic ready timestamp unavailable');
         if(responseLatency!==null)sheriRecordLatency('response',responseLatency,currentShericeriLang());
+        sheriDiagSet('TTS turn ID',String(turnId));
+        sheriDiagSet('Turn → first audible response',Math.round(performance.now()-sheriTurnStartedAt)+' ms');
+        sheriDiagSet('TTS queue → audible start',sheriTtsQueuedAt?Math.round(performance.now()-sheriTtsQueuedAt)+' ms':'not recorded');
       }
-      sheriDiagSet('TTS turn ID',String(turnId));
-      sheriDiagSet('Turn → first audible response',Math.round(performance.now()-sheriTurnStartedAt)+' ms');
-      sheriDiagSet('TTS queue → audible start',Math.round(performance.now()-sheriTtsQueuedAt)+' ms');
       sheriDiagSet('TTS requested language',lang);
       if(/^rw/i.test(lang)) sheriDiagSet('Kinyarwanda TTS bridge',window.SHERICERI_VOICE_BRIDGE?.speak?'READY':'NOT INSTALLED');
       sheriDiagSet('TTS selected voice',voice?`${voice.name} (${voice.lang})`:(isAndroid?'Android platform/OS default voice':'none'));
