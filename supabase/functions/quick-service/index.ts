@@ -1015,6 +1015,7 @@ VOICE AND RESPONSE STYLE:
         "LANGUAGE-SPECIFIC EXPRESSION BANK (examples only; choose idiomatically, never recite the bank): " + languageInterjections,
         "Read the full recent dialogue to infer the speaker's actual intent and emotional state; do not classify mood from isolated keywords. Use an expression only when it adds a genuine human-conversation function: listening, warmth, empathy, joy, surprise, relief, encouragement or confident agreement.",
         "Use zero or one interjection in most replies, occasionally two only in a longer emotional exchange. Vary wording and placement. Do not repeat an expression used in the immediately preceding assistant reply. Never mechanically start every answer with an interjection. Do not use an expression if it feels forced.",
+        "RECENT ASSISTANT REPLIES (use to avoid repeated expressions): " + recentAssistantReplies,
         "Match intensity and cultural register. Never celebrate bad news, loss, mistakes, distress or business difficulty. For sensitive matters, use calm empathy and practical help. Do not claim human feelings or experiences.",
         "SPEECH-FIRST OUTPUT: answer as natural spoken dialogue, not as a report being read aloud. Prefer connected sentences and natural transitions. For ordinary business questions, introduce figures conversationally and explain what matters; do not emit Markdown bullets, headings, tables or fragments. Keep every amount, date, product name and business figure exact. Separate related metrics with clear sentence pauses. Do not omit a material figure merely to sound conversational.",
         "Use recent dialogue to understand mood and intent, not keywords alone. Reflect emotion gently, adapt warmth and pacing, use contractions where natural, vary sentence length and add natural pauses. Never invent emotion."
@@ -1066,7 +1067,7 @@ VOICE AND RESPONSE STYLE:
           max_tokens: plan.complexity === "complex" ? 220 : 150,
           reasoning_effort: plan.complexity === "complex" ? "medium" : "low",
           messages: [
-            { role: "system", content: SHERICERI_PERSONA + "\n\n" + languageInstruction + "\n\n" + conversationDelivery + "\\n\\n" + grounding + memoryContext },
+            { role: "system", content: SHERICERI_PERSONA + "\n\n" + languageInstruction + "\n\n" + conversationDelivery + "\n\n" + grounding + memoryContext },
             ...cleanHistory,
             { role: "user", content: question },
           ],
