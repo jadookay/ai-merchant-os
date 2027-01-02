@@ -137,7 +137,7 @@ test('all eight emotional expression categories are represented across the four 
 test('SheriCeri produces speech-first business answers without sacrificing exact figures', () => {
   assert.ok(quickService.includes('SPEECH-FIRST OUTPUT'));
   assert.ok(quickService.includes('do not emit Markdown bullets, headings, tables or fragments') || quickService.includes('Do not emit Markdown bullets, headings, tables or fragments'));
-  assert.ok(quickService.includes('Keep every amount, date, product name and business figure exact'));
+  assert.ok(quickService.includes('Keep every amount, date, product name and business figure you do mention exact'));
   assert.ok(quickService.includes('Separate related metrics with clear sentence pauses'));
 });
 
