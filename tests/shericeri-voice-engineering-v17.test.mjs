@@ -96,3 +96,17 @@ test('English first-audio latency is reduced without changing other language spe
   assert.ok(preview.includes('if(!progressiveEnglishSpeech||!firstEnglishSentenceQueued)buffer=fullAnswer;'));
   assert.ok(preview.includes('Other languages keep the existing'));
 });
+
+test('spoken currency names follow the merchant currency and selected voice language', () => {
+  assert.ok(preview.includes('function sheriSpokenCurrencyLabel(currency,lang)'));
+  assert.ok(preview.includes("RWF:{en:'Rwandan francs',rw:\"amafaranga y'u Rwanda\",fr:'francs rwandais',sw:'faranga za Rwanda'}"));
+  assert.ok(preview.includes('const spokenCurrency=sheriSpokenCurrencyLabel(currency,lang)'));
+});
+
+test('mood classification is passed into conversational delivery instructions', () => {
+  assert.ok(quickService.includes('const conversationDelivery ='));
+  assert.ok(quickService.includes('SUPPORTIVE: acknowledge the difficulty'));
+  assert.ok(quickService.includes('Use recent dialogue to understand mood and intent'));
+  assert.ok(quickService.includes('conversationDelivery +'));
+  assert.ok(quickService.includes('i am struggling'));
+});
