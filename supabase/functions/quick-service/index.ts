@@ -999,8 +999,26 @@ VOICE AND RESPONSE STYLE:
         calm: "CALM AND URGENT: speak clearly and steadily; prioritize the immediate next step and avoid filler.",
         neutral: "ATTENTIVE AND NATURAL: sound engaged and conversational, using a brief acknowledgement only when it fits."
       }[plan.emotionalMode];
-      const conversationDelivery = "CONVERSATIONAL DELIVERY MODE — " + plan.emotionalMode.toUpperCase() + ": " + emotionalDelivery +
-        "\\nUse recent dialogue to understand mood and intent, not keywords alone. Reflect emotion gently, adapt warmth and pacing, and use a language-specific interjection only when it genuinely fits. Avoid repetitive greetings, scripted reactions and list-reading cadence. Use contractions, connected speakable sentences, varied sentence length and natural pauses. Never invent emotion or claim human feelings.";
+      const interjectionBank: Record<string, string> = {
+        en: "ACTIVE LISTENING: Mhm, Aha, I see, Right. WARMTH: Of course, Absolutely, Certainly. EMPATHY: Oh no, I'm sorry that's happening, That sounds frustrating, I can see why. JOY: That's wonderful, Brilliant, I'm glad to hear that. SURPRISE: Oh, really, That's unexpected. RELIEF: That's a relief, Phew. ENCOURAGEMENT: You've got this, Let's work through it, No doubt. CONFIDENT AGREEMENT: Absolutely, Of course, No doubt, Obviously (only when genuinely obvious and not patronising).",
+        rw: "KUMVA NO KWAKIRA: Ego, Ahaa, Ndabyumva, Ni byo. KWITAHO: Nta kibazo, Birumvikana. IMPUHWE: Yoo disi, Ihangane, Ndumva uko bikubabaje. IBYISHIMO: Ni byiza cyane, Byiza rwose, Nishimiye kubyumva. GUTANGARA: Eeeh koko?, Mbega! KOROHERWA: Imana ishimwe, Yoo, biraruhutse. GUSHISHIKARIZA: Urabishoboye, Reka tubikemure, Turabigeraho. Use natural Rwandan Kinyarwanda, not literal translations.",
+        fr: "ÉCOUTE: Hmm, Ah oui, Je vois, D'accord. CHALEUR: Bien sûr, Absolument, Avec plaisir. EMPATHIE: Oh non, Je comprends que ce soit difficile, Je vois pourquoi. JOIE: Génial, Quelle bonne nouvelle, Ça me fait plaisir de l'entendre. SURPRISE: Ah bon ?, Waouh. SOULAGEMENT: Ouf, Quel soulagement. ENCOURAGEMENT: Vous allez y arriver, On va trouver une solution, Sans aucun doute.",
+        sw: "KUSIKILIZA: Naam, Ahaa, Nimekupata, Ndiyo. UKARIBU: Bila shaka, Hakuna shida, Karibu. HURUMA: Pole sana, Naelewa kwa nini hilo limekukera. FURAHA: Hongera, Vizuri sana, Nimefurahi kusikia hivyo. MSHANGAO: Kweli?, Aisee. AFUENI: Ah, afadhali, Hiyo ni nafuu. HAMASA: Unaweza, Tutalitatua pamoja, Bila shaka."
+      };
+      const languageInterjections = interjectionBank[selectedLanguage] || interjectionBank.en;
+      const recentAssistantReplies = Array.isArray(history)
+        ? history.filter((m: any) => m && m.role === "assistant" && typeof m.content === "string")
+            .slice(-2).map((m: any) => m.content.slice(0, 500)).join(" | ")
+        : "";
+      const conversationDelivery = [
+        "CONVERSATIONAL DELIVERY MODE — " + plan.emotionalMode.toUpperCase() + ": " + emotionalDelivery,
+        "LANGUAGE-SPECIFIC EXPRESSION BANK (examples only; choose idiomatically, never recite the bank): " + languageInterjections,
+        "Read the full recent dialogue to infer the speaker's actual intent and emotional state; do not classify mood from isolated keywords. Use an expression only when it adds a genuine human-conversation function: listening, warmth, empathy, joy, surprise, relief, encouragement or confident agreement.",
+        "Use zero or one interjection in most replies, occasionally two only in a longer emotional exchange. Vary wording and placement. Do not repeat an expression used in the immediately preceding assistant reply. Never mechanically start every answer with an interjection. Do not use an expression if it feels forced.",
+        "Match intensity and cultural register. Never celebrate bad news, loss, mistakes, distress or business difficulty. For sensitive matters, use calm empathy and practical help. Do not claim human feelings or experiences.",
+        "SPEECH-FIRST OUTPUT: answer as natural spoken dialogue, not as a report being read aloud. Prefer connected sentences and natural transitions. For ordinary business questions, introduce figures conversationally and explain what matters; do not emit Markdown bullets, headings, tables or fragments. Keep every amount, date, product name and business figure exact. Separate related metrics with clear sentence pauses. Do not omit a material figure merely to sound conversational.",
+        "Use recent dialogue to understand mood and intent, not keywords alone. Reflect emotion gently, adapt warmth and pacing, use contractions where natural, vary sentence length and add natural pauses. Never invent emotion."
+      ].join("\n");
       const model = plan.primary;
       const route = plan;
       const grounding = useSearch
