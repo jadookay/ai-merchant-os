@@ -117,3 +117,22 @@ test('mood classification is passed into conversational delivery instructions', 
   assert.ok(quickService.includes('conversationDelivery +'));
   assert.ok(quickService.includes('i am struggling'));
 });
+
+test('contextual interjection banks cover listening, empathy, joy, relief and encouragement in all four languages', () => {
+  for (const locale of ['en', 'rw', 'fr', 'sw']) {
+    assert.ok(quickService.includes(locale + ': "'), 'Missing interjection bank for ' + locale);
+  }
+  for (const phrase of ['Of course', 'Absolutely', 'No doubt', 'Obviously', 'Yoo disi', 'Ihangane', 'Hongera', 'Ouf']) {
+    assert.ok(quickService.includes(phrase), 'Missing agreed conversational expression: ' + phrase);
+  }
+  assert.ok(quickService.includes('Do not repeat an expression used in the immediately preceding assistant reply'));
+  assert.ok(quickService.includes('Use zero or one interjection in most replies'));
+  assert.ok(quickService.includes('examples only; choose idiomatically, never recite the bank'));
+});
+
+test('SheriCeri produces speech-first business answers without sacrificing exact figures', () => {
+  assert.ok(quickService.includes('SPEECH-FIRST OUTPUT'));
+  assert.ok(quickService.includes('do not emit Markdown bullets, headings, tables or fragments'));
+  assert.ok(quickService.includes('Keep every amount, date, product name and business figure exact'));
+  assert.ok(quickService.includes('Separate related metrics with clear sentence pauses'));
+});
