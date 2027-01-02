@@ -92,7 +92,7 @@ test('packaged V17 browser entry has syntactically valid inline JavaScript', () 
 
 test('English first-audio latency is reduced without changing other language speech routing', () => {
   assert.ok(preview.includes('const progressiveEnglishSpeech=/^en/i.test(currentShericeriLang())&&!effectiveWebSearch'));
-  assert.ok(preview.includes('first complete sentence queued while the answer continues streaming'));
+  assert.ok(preview.includes('firstEnglishSentenceQueued=true;'));
   assert.ok(preview.includes('if(!progressiveEnglishSpeech||!firstEnglishSentenceQueued)buffer=fullAnswer;'));
   assert.ok(preview.includes('Other languages keep the existing'));
 });
@@ -139,7 +139,7 @@ test('SheriCeri produces separate speech and display answers without sacrificing
   assert.ok(quickService.includes('concise answer suitable for voice'));
   assert.ok(quickService.includes('Both sections must agree on facts and figures'));
   assert.ok(quickService.includes('If a figure is included in both sections, it must be identical'));
-  assert.ok(quickService.includes('Keep every figure, date, product name and business fact you mention exactly'));
+  assert.ok(quickService.includes('preserve every figure, date, product name and business fact you mention exactly'));
   assert.ok(quickService.includes('max_tokens: plan.complexity === "complex" ? 360 : 240'));
 });
 
