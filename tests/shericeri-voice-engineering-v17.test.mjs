@@ -118,16 +118,20 @@ test('mood classification is passed into conversational delivery instructions', 
   assert.ok(quickService.includes('i am struggling'));
 });
 
-test('contextual interjection banks cover listening, empathy, joy, relief and encouragement in all four languages', () => {
+test('all eight emotional expression categories are represented across the four language banks', () => {
   for (const locale of ['en', 'rw', 'fr', 'sw']) {
     assert.ok(quickService.includes(locale + ': "'), 'Missing interjection bank for ' + locale);
   }
-  for (const phrase of ['Of course', 'Absolutely', 'No doubt', 'Obviously', 'Yoo disi', 'Ihangane', 'Hongera', 'Ouf']) {
-    assert.ok(quickService.includes(phrase), 'Missing agreed conversational expression: ' + phrase);
+  for (const category of ['ACTIVE LISTENING', 'WARMTH', 'EMPATHY', 'JOY', 'SURPRISE', 'RELIEF', 'FRUSTRATION', 'ENCOURAGEMENT']) {
+    assert.ok(quickService.includes(category), 'Missing expression category: ' + category);
+  }
+  for (const phrase of ['Of course', 'Absolutely', 'No doubt', 'Obviously', 'Yoo disi', 'Ihangane', 'Hongera', 'Ouf', 'Quelle galère', 'Twende kazi']) {
+    assert.ok(quickService.includes(phrase), 'Missing conversational expression: ' + phrase);
   }
   assert.ok(quickService.includes('Do not repeat an expression used in the immediately preceding assistant reply'));
   assert.ok(quickService.includes('Use zero or one interjection in most replies'));
   assert.ok(quickService.includes('examples only; choose idiomatically, never recite the bank'));
+  assert.ok(quickService.includes('Rallying expressions should encourage without pressuring'));
 });
 
 test('SheriCeri produces speech-first business answers without sacrificing exact figures', () => {
