@@ -7311,11 +7311,50 @@ async function shericeriRespond(transcript){
   let fullAnswer='',buffer='',gotAnyChunk=false;
   let streamingEl=null;
   let sheriTurnRoute='';
-  // Start English speech after its first complete sentence arrives, while the
-  // remaining answer continues streaming. Other languages keep the existing
-  // single-utterance path until their prosody is tuned separately.
+  // New responses use one model stream with separate spoken/display channels.
+  // A malformed envelope falls back to the established plain-text speech path.
   const progressiveEnglishSpeech=/^en/i.test(currentShericeriLang())&&!effectiveWebSearch;
   let firstEnglishSentenceQueued=false;
+  const dualStart='[[SHERI_SPOKEN]]',dualSpeechEnd='[[/SHERI_SPOKEN]]',dualDisplayStart='[[SHERI_DISPLAY]]',dualDisplayEnd='[[/SHERI_DISPLAY]]';
+  let channelMode='undecided',rawResponse='',dualPending='',spokenResponse='',dualSpeechQueued=false;
+  function renderSheriDisplay(){
+    if(!box)return;
+    if(!streamingEl){streamingEl=document.createElement('div');streamingEl.className='msg ai';box.appendChild(streamingEl);}
+    streamingEl.textContent=fullAnswer;
+    box.scrollTop=box.scrollHeight;
+  }
+  function processLegacySheriText(text){
+    if(!text)return;
+    buffer+=text;fullAnswer+=text;renderSheriDisplay();
+    if(progressiveEnglishSpeech&&!firstEnglishSentenceQueued){
+      const sentenceBoundary=/[.!?](?=\\s)/g;let sentenceEnd=-1,boundary;
+      while((boundary=sentenceBoundary.exec(buffer))!==null){
+        const candidate=buffer.slice(0,boundary.index+1).trim();
+        if(candidate.length<18||/\\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|e\\.g|i\\.e)\\.$/i.test(candidate))continue;
+        sentenceEnd=boundary.index+1;break;
+      }
+      if(sentenceEnd>0){const firstSentence=buffer.slice(0,sentenceEnd).trim();buffer=buffer.slice(sentenceEnd).trim();if(firstSentence){sheriEnqueueSpeech(firstSentence,thisTurnId);firstEnglishSentenceQueued=true;}}
+    }
+    if(!progressiveEnglishSpeech||!firstEnglishSentenceQueued)buffer=fullAnswer;
+  }
+  function processDualSheriText(text){
+    dualPending+=text;
+    if(channelMode==='spoken'){
+      const end=dualPending.indexOf(dualSpeechEnd);if(end<0)return;
+      spokenResponse=dualPending.slice(0,end).trim();dualPending=dualPending.slice(end+dualSpeechEnd.length);channelMode='display-marker';
+      if(spokenResponse){sheriEnqueueSpeech(spokenResponse,thisTurnId);dualSpeechQueued=true;}
+      if(typeof sheriDiagSet==='function')sheriDiagSet('Response channels','spoken narration separated; awaiting display channel');
+    }
+    if(channelMode==='display-marker'){
+      const start=dualPending.indexOf(dualDisplayStart);if(start<0)return;
+      dualPending=dualPending.slice(start+dualDisplayStart.length);channelMode='display';
+    }
+    if(channelMode==='display'){
+      const end=dualPending.indexOf(dualDisplayEnd),visible=end>=0?dualPending.slice(0,end):dualPending;
+      if(visible){fullAnswer+=visible;renderSheriDisplay();}
+      if(end>=0){dualPending='';channelMode='complete';}
+    }
+  }
 
   try{
     // Get the freshest Supabase session immediately before the streaming call.
@@ -7397,44 +7436,16 @@ async function shericeriRespond(transcript){
       if(done)break;
       const chunkText=decoder.decode(value,{stream:true});
       if(!chunkText)continue;
+      if(!gotAnyChunk){sheriAdvisorFirstChunkAt=performance.now();if(typeof sheriDiagSet==='function'){sheriDiagSet('First response chunk',chunkText.slice(0,300));sheriDiagSet('Response phase','Advisor first chunk received');sheriDiagSet('Turn → first response chunk',Math.round(sheriAdvisorFirstChunkAt-sheriTurnStartedAt)+' ms');sheriDiagSet('Whisper → advisor first chunk',Math.round(sheriAdvisorFirstChunkAt-sheriWhisperFinishedAt)+' ms');}}
       gotAnyChunk=true;
-      if(fullAnswer.length===0){ sheriAdvisorFirstChunkAt=performance.now(); if(typeof sheriDiagSet==='function'){ sheriDiagSet('First response chunk',chunkText.slice(0,300)); sheriDiagSet('Response phase','Advisor first chunk received'); sheriDiagSet('Turn → first response chunk',Math.round(sheriAdvisorFirstChunkAt-sheriTurnStartedAt)+' ms'); sheriDiagSet('Whisper → advisor first chunk',Math.round(sheriAdvisorFirstChunkAt-sheriWhisperFinishedAt)+' ms'); } }
-      buffer+=chunkText;
-      fullAnswer+=chunkText;
-      if(box){
-        if(!streamingEl){
-          const div=document.createElement('div');
-          div.className='msg ai';
-          box.appendChild(div);
-          streamingEl=div;
-        }
-        streamingEl.textContent=fullAnswer;
-        box.scrollTop=box.scrollHeight;
+      if(channelMode==='undecided'){
+        rawResponse+=chunkText;const candidate=rawResponse.trimStart();
+        if(dualStart.startsWith(candidate))continue;
+        if(candidate.startsWith(dualStart)){channelMode='spoken';dualPending=candidate.slice(dualStart.length);processDualSheriText('');continue;}
+        channelMode='legacy';processLegacySheriText(rawResponse);rawResponse='';continue;
       }
-      if(progressiveEnglishSpeech&&!firstEnglishSentenceQueued){
-        const sentenceBoundary=/[.!?](?=\s)/g;
-        let sentenceEnd=-1,boundary;
-        while((boundary=sentenceBoundary.exec(buffer))!==null){
-          const candidate=buffer.slice(0,boundary.index+1).trim();
-          if(candidate.length<18)continue;
-          if(/\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|e\.g|i\.e)\.$/i.test(candidate))continue;
-          sentenceEnd=boundary.index+1;
-          break;
-        }
-        if(sentenceEnd>0){
-          const firstSentence=buffer.slice(0,sentenceEnd).trim();
-          buffer=buffer.slice(sentenceEnd).trim();
-          if(firstSentence){
-            sheriEnqueueSpeech(firstSentence,thisTurnId);
-            firstEnglishSentenceQueued=true;
-            if(typeof sheriDiagSet==='function')sheriDiagSet('Progressive English TTS','first complete sentence queued while the answer continues streaming');
-          }
-        }
-      }
-      // Keep the established single-utterance route for other languages. Once
-      // the first English sentence is queued, buffer holds only the remaining
-      // text and is completed/queued after the stream ends.
-      if(!progressiveEnglishSpeech||!firstEnglishSentenceQueued)buffer=fullAnswer;
+      if(channelMode==='legacy')processLegacySheriText(chunkText);
+      else if(channelMode==='spoken'||channelMode==='display-marker'||channelMode==='display')processDualSheriText(chunkText);
     }
   }catch(err){
     console.error('[Sheri advisor] stream failed:',err);
@@ -7444,9 +7455,19 @@ async function shericeriRespond(transcript){
     sheriTurnFailed=true;
   }
 
+  if(channelMode==='undecided'&&rawResponse){channelMode='legacy';processLegacySheriText(rawResponse);rawResponse='';}
+  if(channelMode==='spoken'||channelMode==='display-marker'){
+    const fallbackText=(rawResponse||dualStart+spokenResponse+dualPending).replace(/\\[\\[\\/?SHERI_(?:SPOKEN|DISPLAY)\\]\\]/g,'').trim();
+    if(!fullAnswer)fullAnswer=fallbackText;
+    renderSheriDisplay();
+    if(!dualSpeechQueued&&fullAnswer)sheriEnqueueSpeech(fullAnswer,thisTurnId);
+    else if(!dualSpeechQueued&&spokenResponse)sheriEnqueueSpeech(spokenResponse,thisTurnId);
+    channelMode='legacy';
+    if(typeof sheriDiagSet==='function')sheriDiagSet('Response channels','format fallback used; no answer discarded');
+  }
   sheriStreamActive=false;
   sheriResponsePhase='advisor_complete';
-  if(typeof sheriDiagSet==='function'){ sheriDiagSet('Response phase','Advisor complete'); sheriDiagSet('Full response',fullAnswer.trim().slice(0,800)); sheriDiagSet('Full response length',String(fullAnswer.trim().length)); sheriDiagSet('Full turn elapsed',Math.round(performance.now()-sheriTurnStartedAt)+' ms'); }
+  if(typeof sheriDiagSet==='function'){sheriDiagSet('Response phase','Advisor complete');sheriDiagSet('Response channels',channelMode==='complete'?'spoken and display separated':'legacy single channel');sheriDiagSet('Full response',fullAnswer.trim().slice(0,800));sheriDiagSet('Full response length',String(fullAnswer.trim().length));sheriDiagSet('Full turn elapsed',Math.round(performance.now()-sheriTurnStartedAt)+' ms');}
   if(buffer.trim())sheriEnqueueSpeech(buffer.trim(),thisTurnId);
 
   if(!gotAnyChunk){
