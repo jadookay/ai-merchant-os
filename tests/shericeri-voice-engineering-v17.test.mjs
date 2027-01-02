@@ -140,3 +140,37 @@ test('SheriCeri produces speech-first business answers without sacrificing exact
   assert.ok(quickService.includes('Keep every amount, date, product name and business figure exact'));
   assert.ok(quickService.includes('Separate related metrics with clear sentence pauses'));
 });
+
+
+test('original 29 December multilingual phrase bank is preserved in full', () => {
+  const originalPhrases = [
+    // Active listening and agreement
+    'Mhm','Uh-huh','Yeah','Right','Exactly','Totally','Aha','Indeed',
+    'Ego','Yego','Eeh','Mmm','Cyane','Cyane rwose','Koko','Niko bimeze','Ahaa',
+    'Ouais','Oui','Mmh','Carrément','Grave','Tout à fait','Voilà',
+    'Ee','Naam','Ndiyo','Sawa','Sawasawa','Kweli','Kabisa','Ewaa',
+    // Warmth, affection and greeting
+    'Aww','Aw','Hey','Cheers','Bless you','Yoo','Yoooh','Cheri','Sheri','Nshuti','Karibu','Urakoze','Murakoze',
+    'Coucou','Chéri','Chérie','Mon ami','Bienvenue','Santé','Bisous','Asante','Rafiki','Mpenzi','Mungu akubariki','Shikamoo','Marahaba',
+    // Empathy, sympathy and comfort
+    'Oh no','Oh dear','Poor thing','Alas','Bummer','Yoo disi','Ihangane','Mwihangane','Pole','Mbabarira','Ayiwe',
+    'Oh là là','Pauvre chou','Courage','Bon courage','Désolé','Mince','Dommage','Poleni','Maskini','Makiwa','Samahani','Kumradhi','Haidhuru',
+    // Joy, celebration and praise
+    'Yay','Hooray','Bravo','Awesome','Kudos','Amazing','Wooo','Yeee','Ni byiza','Byiza cyane','Komera','Imana ishimwe',
+    'Youpi','Hourra','Chapeau','Génial','Super','Formidable','Oyee','Heko','Hongera','Pongezi','Safi','Poa','Shabashi','Vyema',
+    // Surprise and disbelief
+    'Whoa','Wow','No way','Really','Seriously','Goodness','Eeeh','Ewana','Mana yanjye','Koko se','Harya','Yewe',
+    'Waouh','Quoi','Sans blague','Sérieux','Mon Dieu','Tiens','Lo','Ala','Jamani','Aisee','Kumbe','Eti','Lahaula','Do',
+    // Relief and soothing
+    'Phew','Whew','Thank God','Thank goodness','Easy','Shh','Huuh','Nta kibazo','Tuza','Gahoro','Shhh','Buretse',
+    'Ouf','Dieu merci',"T'inquiète",'Doucement','Chut','Allez','Afadhali','Hamna shida','Tulia','Polepole','Kimya','Basi',
+    // Playful venting and hesitation
+    'Ugh','Argh','Gah','Ouch','Ow','Oops','Whoops','Uh-oh','Darn','Dang','Drat','Shoot','Fudge','Shucks','Ahem','Um','Uh','Well','Meh','Pfft','Yuck','Eww',
+    'Ayi','Orororo','Uuuh','Oya da','Biteye isoni','Sha','Wa mugani',
+    'Oups','Bof','Pff','Roh','Beurk','Pouah','Euh','Ben','Eh bien','Bref',
+    "Ebu",'Hebu',"Ng'o",'Yaani','Khaa','Hasha','La hasha'
+  ];
+  for (const phrase of originalPhrases) {
+    assert.ok(quickService.includes(phrase), 'Original 29 December expression missing: ' + phrase);
+  }
+});
