@@ -7271,6 +7271,11 @@ async function shericeriRespond(transcript){
   let fullAnswer='',buffer='',gotAnyChunk=false;
   let streamingEl=null;
   let sheriTurnRoute='';
+  // Start English speech after its first complete sentence arrives, while the
+  // remaining answer continues streaming. Other languages keep the existing
+  // single-utterance path until their prosody is tuned separately.
+  const progressiveEnglishSpeech=/^en/i.test(currentShericeriLang())&&!effectiveWebSearch;
+  let firstEnglishSentenceQueued=false;
 
   try{
     // Get the freshest Supabase session immediately before the streaming call.
@@ -7366,10 +7371,30 @@ async function shericeriRespond(transcript){
         streamingEl.textContent=fullAnswer;
         box.scrollTop=box.scrollHeight;
       }
-      // One audio segment per assistant turn: sentence-level synthesis caused
-      // long punctuation pauses and inconsistent voice timbre between segments.
-      // Text still streams in the UI; synthesize speech once after the answer completes.
-      buffer=fullAnswer;
+      if(progressiveEnglishSpeech&&!firstEnglishSentenceQueued){
+        const sentenceBoundary=/[.!?](?=\s)/g;
+        let sentenceEnd=-1,boundary;
+        while((boundary=sentenceBoundary.exec(buffer))!==null){
+          const candidate=buffer.slice(0,boundary.index+1).trim();
+          if(candidate.length<18)continue;
+          if(/\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|e\.g|i\.e)\.$/i.test(candidate))continue;
+          sentenceEnd=boundary.index+1;
+          break;
+        }
+        if(sentenceEnd>0){
+          const firstSentence=buffer.slice(0,sentenceEnd).trim();
+          buffer=buffer.slice(sentenceEnd).trim();
+          if(firstSentence){
+            sheriEnqueueSpeech(firstSentence,thisTurnId);
+            firstEnglishSentenceQueued=true;
+            if(typeof sheriDiagSet==='function')sheriDiagSet('Progressive English TTS','first complete sentence queued while the answer continues streaming');
+          }
+        }
+      }
+      // Keep the established single-utterance route for other languages. Once
+      // the first English sentence is queued, buffer holds only the remaining
+      // text and is completed/queued after the stream ends.
+      if(!progressiveEnglishSpeech||!firstEnglishSentenceQueued)buffer=fullAnswer;
     }
   }catch(err){
     console.error('[Sheri advisor] stream failed:',err);
