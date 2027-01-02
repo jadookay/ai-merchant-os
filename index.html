@@ -5286,8 +5286,51 @@ function sheriResetSpeechState(){
   if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(_){}
 }
 
+// Convert numeric tokens to speech-friendly words before they reach TTS.
+// The visible assistant answer and business data remain unchanged.
+function sheriEnglishIntegerWords(value){
+  const n=Number(value);
+  if(!Number.isSafeInteger(n)||n<0)return String(value);
+  if(n===0)return 'zero';
+  const ones=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const underThousand=x=>{
+    const parts=[];
+    if(x>=100){parts.push(ones[Math.floor(x/100)]+' hundred');x%=100;}
+    if(x>=20){parts.push(tens[Math.floor(x/10)]+(x%10?'-'+ones[x%10]:''));}
+    else if(x>0)parts.push(ones[x]);
+    return parts.join(' ');
+  };
+  const scales=['','thousand','million','billion','trillion'];
+  const groups=[];
+  let x=n,scale=0;
+  while(x>0&&scale<scales.length){
+    const part=x%1000;
+    if(part)groups.unshift(underThousand(part)+(scales[scale]?' '+scales[scale]:''));
+    x=Math.floor(x/1000);scale++;
+  }
+  return groups.join(', ');
+}
+function sheriSpeakNumberToken(raw){
+  const clean=String(raw).replace(/,/g,'');
+  if(!/^\d+(?:\.\d+)?$/.test(clean))return raw;
+  const [whole,fraction]=clean.split('.');
+  const words=sheriEnglishIntegerWords(Number(whole));
+  return fraction?words+' point '+fraction.split('').map(d=>sheriEnglishIntegerWords(Number(d))).join(' '):words;
+}
 function sheriPrepareSpeechText(text,lang){
   let out=String(text||'').trim();
+  const code=String(lang||'en').toLowerCase().split('-')[0];
+  // First release: English number/currency speech. Other language paths retain
+  // their original text until their locale-specific number grammar is applied.
+  if(code==='en'){
+    out=out.replace(/\b(?:RF|RWF)\s*([\d,]+(?:\.\d+)?)/gi,(_,amount)=>{
+      const clean=amount.replace(/,/g,'');
+      const [whole,fraction]=clean.split('.');
+      return sheriEnglishIntegerWords(Number(whole))+' Rwandan francs'+(fraction?' and '+sheriEnglishIntegerWords(Number(fraction))+' centimes':'');
+    });
+    out=out.replace(/\b\d[\d,]*(?:\.\d+)?\b/g,match=>sheriSpeakNumberToken(match));
+  }
   if(/^rw/i.test(String(lang||''))){
     // Keep sentence punctuation: Kinyarwanda TTS needs natural pauses and
     // question intonation. Only remove decorative quotation marks.
