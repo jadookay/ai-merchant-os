@@ -13724,7 +13724,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 </body>
 </html>?'USD':c==='€'?'EUR':c==='£'?'GBP':'');
- out=out.replace(new RegExp('\\b'+cur+'\\s*'+amt,'gi'),(m,c,v)=>sheriEnglishCurrencyAmount(v,key(c)));
+ out=out.replace(new RegExp('\\b('+cur+')\\s*'+amt,'gi'),(m,c,v)=>sheriEnglishCurrencyAmount(v,key(c)));
  out=out.replace(new RegExp(amt+'\\s*'+cur+'\\b','gi'),(m,v,c)=>sheriEnglishCurrencyAmount(v,key(c)));
  return out.replace(/(?<![A-Za-z])\d[\d,]*(?:\.\d+)?(?![A-Za-z])/g,v=>{const z=v.replace(/,/g,'');if(!/^[-+]?\d+(?:\.\d+)?$/.test(z))return v;const [w,d]=z.replace(/^[-+]/,'').split('.');const words=sheriEnglishIntegerWords(w);return (z.startsWith('-')?'minus ':'')+words+(d?' point '+[...d].map(n=>['zero','one','two','three','four','five','six','seven','eight','nine'][+n]).join(' '):'');});
 }
