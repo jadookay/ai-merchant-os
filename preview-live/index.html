@@ -5502,6 +5502,15 @@ function pickVoice(lang){
   };
   const candidates=voices.filter(compatible);
   if(!candidates.length)return null;
+  // Pin the approved Windows English voice when installed; keep the normal
+  // language-matched fallback on every other device.
+  if(normalized==='en-us'){
+    const pinned=candidates.find(v=>
+      String(v.name||'').trim().toLowerCase()==='microsoft ava multilingual online (natural) - english (united states)' &&
+      String(v.lang||'').toLowerCase().replace('_','-')==='en-us'
+    );
+    if(pinned)return pinned;
+  }
   const qualityRank=v=>{
     const n=String(v.name||'').toLowerCase();
     const vl=String(v.lang||'').toLowerCase().replace('_','-');
@@ -6527,11 +6536,39 @@ function sheriResetSpeechState(){
 
 function sheriPrepareSpeechText(text,lang){
   let out=String(text||'').trim();
-  if(/^rw/i.test(String(lang||''))){
-    // Keep sentence punctuation: Kinyarwanda TTS needs natural pauses and
-    // question intonation. Only remove decorative quotation marks.
-    out=out.replace(/[“”„‟"‘’]/g,'').replace(/[()[\]{}]/g,' ').replace(/\s+/g,' ').trim();
-  }
+  // The written brand remains SheriCeri; speech always receives its approved
+  // English phonetic form. Keep names, IDs, dates and figures intact.
+  out=out.replace(/\bSheriCeri\b/gi,'Sherry Cherry');
+  // Speak the content, not Markdown, HTML formatting, URLs or decorative symbols.
+  out=out
+    .replace(/<\/?(?:strong|em|b|i|u|code|pre|p|div|span|br|li|ul|ol|h[1-6])\b[^>]*>/gi,' ')
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^)]+\)/gi,'$1')
+    .replace(/https?:\/\/\S+/gi,'')
+    .replace(/\bwww\.\S+/gi,'')
+    .replace(/^\s{0,3}#{1,6}\s+/gm,'')
+    .replace(/^\s{0,3}>\s?/gm,'')
+    .replace(/^\s*[-+*•▪◦]\s+/gm,'')
+    .replace(/^\s*\d+[.)]\s+/gm,'')
+    .replace(/\*{1,3}([^*]+)\*{1,3}/g,'$1')
+    .replace(/(?<!\*)\*{1,3}(?!\*)/g,'')
+    .replace(/_{1,3}([^_]+)_{1,3}/g,'$1')
+    .replace(/(?<!_)_{1,3}(?!_)/g,'')
+    .replace(/~~([^~]+)~~/g,'$1')
+    .replace(/\x60{1,3}/g,'')
+    .replace(/[“”„‟"‘’]/g,'')
+    .replace(/[()[\]{}]/g,' ')
+    .replace(/[|]/g,' ')
+    .replace(/&/g,' and ')
+    .replace(/\.{3,}/g,'.')
+    .replace(/[;:]+/g,',')
+    .replace(/[—–]+/g,',')
+    .replace(/[%]/g,' percent')
+    .replace(/[★☆◆◇►▶✓✔✦✧]/g,' ')
+    .replace(/\s+/g,' ')
+    .replace(/\s+([,.!?])/g,'$1')
+    .replace(/([,.!?])(?=\S)/g,'$1 ')
+    .replace(/^[,\s]+|[,\s]+$/g,'')
+    .trim();
   return out;
 }
 
