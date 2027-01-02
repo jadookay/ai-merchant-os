@@ -289,3 +289,8 @@ test('SheriCeri voice endpoint cannot claim unverified purchase or other busines
 test('SheriCeri grounding preserves the full app menu instead of truncating its first entries',()=>{
  assert.ok(quickService.includes('/(menu|screen|navigation)/i.test(key) ? value.slice(0, 20) : value.slice(-6)'));
 });
+
+test('Verified AIBOSX navigation remains in context even when web search mode is selected',()=>{
+ assert.ok(quickService.includes('const verifiedAppContext = JSON.stringify(compactPromptContext({'));
+ assert.ok(quickService.includes('Verified AIBOSX navigation and action capabilities (authoritative)'));
+});
