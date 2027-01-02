@@ -90,7 +90,7 @@ test('packaged V17 browser entry has syntactically valid inline JavaScript', () 
 });
 
 
-test('English first-audio latency is reduced without changing other language speech routing', () => {
+test('plain-text fallback retains progressive English first-sentence speech', () => {
   assert.ok(preview.includes('const progressiveEnglishSpeech=/^en/i.test(currentShericeriLang())&&!effectiveWebSearch'));
   assert.ok(preview.includes('firstEnglishSentenceQueued=true;'));
   assert.ok(preview.includes('if(!progressiveEnglishSpeech||!firstEnglishSentenceQueued)buffer=fullAnswer;'));
