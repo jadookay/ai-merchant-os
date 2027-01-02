@@ -42,8 +42,8 @@ test('slow first paint receives repeated DOM checks rather than an immediate fal
 
 test('V15 retains the original AIBOSX package identity and offline PIN native bridge', () => {
   assert.match(gradle, /applicationId 'rw\.jadookay\.aibos'/);
-  assert.match(gradle, /versionCode 16/);
-  assert.match(workflow, /AIBOSX-V15-Migration-Debug/);
+  assert.match(gradle, /versionCode 17/);
+  assert.match(workflow, /AIBOSX-V17-Speed-Auth-Legal-Debug/);
   assert.match(workflow, /test \"\$PACKAGE\" = \"rw\.jadookay\.aibos\"/);
   assert.match(emulator, /PACKAGE=rw\.jadookay\.aibos/);
   for (const method of ['setOfflinePin', 'getOfflinePinProfile', 'verifyOfflinePin', 'storeOfflineSession', 'getOfflineSession']) {
