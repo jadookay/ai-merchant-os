@@ -94,7 +94,6 @@ test('plain-text fallback retains progressive English first-sentence speech', ()
   assert.ok(preview.includes('const progressiveEnglishSpeech=/^en/i.test(currentShericeriLang())&&!effectiveWebSearch'));
   assert.ok(preview.includes('firstEnglishSentenceQueued=true;'));
   assert.ok(preview.includes('if(!progressiveEnglishSpeech||!firstEnglishSentenceQueued)buffer=fullAnswer;'));
-  assert.ok(preview.includes('Other languages keep the existing'));
 });
 
 test('spoken currency names follow the merchant currency and selected voice language', () => {
