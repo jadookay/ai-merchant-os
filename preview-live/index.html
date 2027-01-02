@@ -7450,7 +7450,7 @@ async function shericeriRespond(transcript){
       if(channelMode==='undecided'){
         rawResponse+=chunkText;const candidate=rawResponse.trimStart();
         if(dualStart.startsWith(candidate))continue;
-        if(candidate.startsWith(dualStart)){channelMode='spoken';dualPending=candidate.slice(dualStart.length);processDualSheriText('');continue;}
+        if(candidate.startsWith(dualStart)){channelMode='spoken';dualPending=candidate.slice(dualStart.length);rawResponse='';processDualSheriText('');continue;}
         channelMode='legacy';processLegacySheriText(rawResponse);rawResponse='';continue;
       }
       if(channelMode==='legacy')processLegacySheriText(chunkText);
