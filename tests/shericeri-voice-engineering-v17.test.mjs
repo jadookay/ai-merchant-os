@@ -134,11 +134,13 @@ test('all eight emotional expression categories are represented across the four 
   assert.ok(quickService.includes('Rallying expressions should encourage without pressuring'));
 });
 
-test('SheriCeri produces speech-first business answers without sacrificing exact figures', () => {
-  assert.ok(quickService.includes('SPEECH-FIRST OUTPUT'));
-  assert.ok(quickService.includes('do not emit Markdown bullets, headings, tables or fragments') || quickService.includes('Do not emit Markdown bullets, headings, tables or fragments'));
-  assert.ok(quickService.includes('Keep every amount, date, product name and business figure you do mention exact'));
-  assert.ok(quickService.includes('Separate related metrics with clear sentence pauses'));
+test('SheriCeri produces separate speech and display answers without sacrificing exact figures', () => {
+  assert.ok(quickService.includes('DUAL-CHANNEL RESPONSE FORMAT'));
+  assert.ok(quickService.includes('concise answer suitable for voice'));
+  assert.ok(quickService.includes('Both sections must agree on facts and figures'));
+  assert.ok(quickService.includes('If a figure is included in both sections, it must be identical'));
+  assert.ok(quickService.includes('Keep every figure, date, product name and business fact you mention exactly'));
+  assert.ok(quickService.includes('max_tokens: plan.complexity === "complex" ? 360 : 240'));
 });
 
 
@@ -177,11 +179,11 @@ test('original 29 December multilingual phrase bank is preserved in full', () =>
 
 
 test('SheriCeri spoken narration answers the user instead of reading the interface', () => {
-  assert.ok(quickService.includes("rather than narrating the interface"));
-  assert.ok(quickService.includes("never read menu or button labels, field names, section headings"));
-  assert.ok(quickService.includes("not every visible data point"));
-  assert.ok(quickService.includes("do not recite the whole report"));
-  assert.ok(quickService.includes("Keep every amount, date, product name and business figure you do mention exact"));
+  assert.ok(quickService.includes("Answer the user's spoken question, not the interface"));
+  assert.ok(quickService.includes("Never read menu or button labels, field names, headings"));
+  assert.ok(quickService.includes("spoken section must be a natural, concise answer"));
+  assert.ok(quickService.includes("display section may be more detailed and structured for reading"));
+  assert.ok(quickService.includes("Both sections must agree on facts and figures"));
 });
 
 test('SheriCeri returns distinct spoken and display channels in one streamed model response', () => {
