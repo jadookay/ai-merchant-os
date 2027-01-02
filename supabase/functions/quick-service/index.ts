@@ -1030,9 +1030,13 @@ VOICE AND RESPONSE STYLE:
       ].join("\n");
       const model = plan.primary;
       const route = plan;
+      const verifiedAppContext = JSON.stringify(compactPromptContext({
+        appNavigation: context?.appNavigation ?? null,
+        actionCapabilities: context?.actionCapabilities ?? null,
+      }));
       const grounding = useSearch
-        ? "Live web search is not currently available on this model route. Do not claim to have searched or verified current facts; clearly say when live verification is needed."
-        : "Business data and verified application context for this turn (treat appNavigation as the source of truth for visible menus/screens; the voice endpoint has no business-write tools):\n" + JSON.stringify(compactPromptContext(context || {}));
+        ? "Live web search is not currently available on this model route. Do not claim to have searched or verified current facts; clearly say when live verification is needed.\\n\\nVerified AIBOSX navigation and action capabilities (authoritative):\\n" + verifiedAppContext
+        : "Business data and verified application context for this turn (treat appNavigation as the source of truth for visible menus/screens; the voice endpoint has no business-write tools):\\n" + JSON.stringify(compactPromptContext(context || {}));
 
       // Sanitize any conversation history the client sends: only role/content
       // string pairs, capped to the last few turns, defensively re-checked
